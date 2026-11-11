@@ -3,9 +3,9 @@ id: T-010
 title: 人物の設定書と、最初の5分の台本
 model: fable
 wave: 1
-status: pending
+status: in_progress
 deps: []
-owns: [content/personas/**, content/fronts/oshi/first-session/**, content/fronts/ceo/first-session/**, docs/characters/**]
+owns: [content/personas/**, content/fronts/oshi/first-session/**, content/fronts/ceo/first-session/**, docs/characters/**, docs/02-oshi.md, docs/10-art-brief.md]
 ---
 
 ## 目的
