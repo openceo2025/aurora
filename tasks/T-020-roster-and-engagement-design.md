@@ -3,7 +3,7 @@ id: T-020
 title: 設計の作り直し（100人の立ち絵、表情の目録、組み合わせ、心理設計）
 model: fable
 wave: 1
-status: pending
+status: in_progress
 deps: []
 owns: [docs/**, tasks/**]
 ---
