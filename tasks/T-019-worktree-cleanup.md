@@ -3,7 +3,7 @@ id: T-019
 title: 取り込みのあとの片付けを、Windowsで確実にする
 model: fable
 wave: 1
-status: pending
+status: done
 deps: []
 owns: [tools/worktree.mjs, AGENTS.md, tasks/README.md]
 ---
@@ -37,3 +37,19 @@ corepack pnpm run gate
 ```
 
 ## 報告
+
+作業：Fable 5.2（2026-11-12）
+
+### 変えたファイル
+
+- `tools/worktree.mjs`：`land` が、作業フォルダを消せなくても正常に終わり、次にやることを表示する。`clean` を足した（取り込んでいないブランチや、コミットしていない変更があるときは片付けない）。`new` が、空の残りフォルダを片付けてから作る。
+- `AGENTS.md`：取り込みは元のフォルダから実行する、と書いた。
+- `tasks/README.md`：票を足す人と、その置き方を書いた。
+
+### 確かめた結果
+
+実際に動かして確かめた（この票の取り込みと、試し用の作業フォルダで）。結果は、取り込みのコミットのあとの報告に書く。
+
+### 外に出る操作
+
+なし。

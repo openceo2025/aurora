@@ -22,8 +22,9 @@
 6. `corepack pnpm run gate` が通るまで直す。
 7. 票の末尾の「報告」を埋める。`status` を `done` にする。コミットする。
    - `model: deepseek` の票と、票に「検査役が取り込む」と書いてある票は、`review` にして、ここで止まる。
-8. 取り込む。`corepack pnpm run worktree land T-xxx`
+8. 取り込む。**元のフォルダ（`aurora`）へ移ってから**、`corepack pnpm run worktree land T-xxx`
    - 検査を通してから main に取り込み、作業フォルダを片付ける。
+   - 作業フォルダの中から実行すると、Windowsでは自分のいるフォルダを消せない。取り込みは済むので、表示された `worktree clean T-xxx` を、元のフォルダで実行する。
 
 ### 検査役（Opus または GPT Sol）の手順
 
