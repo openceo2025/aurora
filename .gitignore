@@ -1,0 +1,22 @@
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+playwright-report/
+test-results/
+*.log
+*.tsbuildinfo
+
+# 鍵と設定の値。名前だけを .env.example に書く。
+.env
+.env.*
+!.env.example
+
+# 絵と音の元データ。配信用に軽くしたものだけを assets/ に入れる。
+art-src/
+
+# 手元のデータ
+.data/
+.DS_Store
+Thumbs.db

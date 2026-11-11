@@ -1,0 +1,19 @@
+{
+  "name": "aurora",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "gate": "node tools/gate.mjs",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "tasks": "node tools/tasks.mjs",
+    "tasks:check": "node tools/tasks.mjs --check",
+    "worktree": "node tools/worktree.mjs"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}
