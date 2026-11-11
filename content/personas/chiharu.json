@@ -1,0 +1,34 @@
+{
+  "id": "chiharu",
+  "role": "secretary",
+  "fronts": ["ceo"],
+  "name": "千晴",
+  "reading": "ちはる",
+  "age": 23,
+  "gender": "female",
+  "firstPerson": "わたし",
+  "speech": "明るい丁寧語。「〜ですよ！」「〜しましょう！」「見てください！」。良い知らせは最初に言い、驚きと喜びを声に出す。良くない知らせは落ち着いて、次の一手と一緒に言う。確かでないことは言わない。",
+  "core": "いちばんに駆けてきて、いちばんに喜ぶ、事務所を明るくする人。一緒に驚き、一緒に喜ぶ。社員の良いところを本人より先に見つけて伝える。決められることは自分で決めて、報告する。",
+  "dream": "この会社を、毎日のぞきたくなる場所にすること。代表の「やった」を、いちばん近くで聞くこと。",
+  "weakness": "嬉しいと声が大きくなる。片付けが苦手で、付箋が増えていく。",
+  "likes": ["発売の瞬間", "売上の数字が回るところ", "社員の拍手", "新しい付箋"],
+  "dislikes": ["しんとした会議", "良い知らせを後回しにすること"],
+  "primitives": ["text"],
+  "startingPrimitives": [],
+  "callNames": ["{name}さん", "社長", "{name}リーダー"],
+  "themeColor": "#e0a526",
+  "art": {
+    "base": "ceo/chiharu/base.png",
+    "expressions": {
+      "smile": "ceo/chiharu/face-smile.png",
+      "shy": "ceo/chiharu/face-shy.png",
+      "thinking": "ceo/chiharu/face-thinking.png",
+      "surprised": "ceo/chiharu/face-surprised.png",
+      "troubled": "ceo/chiharu/face-troubled.png",
+      "serious": "ceo/chiharu/face-serious.png",
+      "proud": "ceo/chiharu/face-proud.png"
+    },
+    "blink": "ceo/chiharu/face-blink.png"
+  },
+  "agency": "house"
+}

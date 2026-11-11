@@ -20,10 +20,19 @@
 4. 票の `status` を `in_progress` にして、最初のコミットにする。
 5. 作る。票の「触ってよい場所」の外を変えない。
 6. `corepack pnpm run gate` が通るまで直す。
-7. 票の末尾の「報告」を埋める。`status` を `review` にする。コミットする。
+7. 票の末尾の「報告」を埋める。`status` を `done` にする。コミットする。
+   - `model: deepseek` の票と、票に「検査役が取り込む」と書いてある票は、`review` にして、ここで止まる。
 8. 取り込む。`corepack pnpm run worktree land T-xxx`
    - 検査を通してから main に取り込み、作業フォルダを片付ける。
-   - 票に「検査役が取り込む」と書いてあるときは、7で止まる。
+
+### 検査役（Opus または GPT Sol）の手順
+
+`review` で止まっている票について行う。
+
+1. 票と報告を読む。`git diff main...t/T-xxx` で変更を読む。
+2. 作業フォルダ（`../aurora-worktrees/T-xxx`）で `corepack pnpm run gate` を通す。
+3. 「出来上がりの条件」を一つずつ確かめる。小さな直しは、その場で直してコミットする。大きな直しは、票の報告に書き足して `in_progress` に戻し、作業した人に返す。
+4. 良ければ `status` を `done` にしてコミットし、`corepack pnpm run worktree land T-xxx` で取り込む。
 
 ## 3. 守ること
 

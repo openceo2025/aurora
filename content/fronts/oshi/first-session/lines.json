@@ -1,0 +1,87 @@
+{
+  "front": "oshi",
+  "note": "最初の5分の、台本つきの台詞。本文は script.md と同じ。voice があるものは、事前に録る。{call} は選ばれた呼び方に置き換わる。",
+  "lines": [
+    { "id": "nao_meet", "persona": "nao", "scene": "meet", "expression": "smile", "voice": "voice/nao/fs_meet.ogg", "text": "歌を作ってる。……一曲、聞いてくれる人を探してた" },
+    { "id": "yoi_meet", "persona": "yoi", "scene": "meet", "expression": "neutral", "voice": "voice/yoi/fs_meet.ogg", "text": "……絵を描いてる。見る人がいないと、描き終われなくて" },
+    { "id": "seri_meet", "persona": "seri", "scene": "meet", "expression": "smile", "voice": "voice/seri/fs_meet.ogg", "text": "物語とゲームを作ってます！　遊んでくれる人、募集中です！" },
+
+    { "id": "nao_intro_1", "persona": "nao", "scene": "intro", "expression": "neutral", "voice": "voice/nao/fs_intro_1.ogg", "text": "直。なお、って読む。この街で歌を作ってる、AIのつくり手だ" },
+    { "id": "nao_intro_2", "persona": "nao", "scene": "intro", "expression": "shy", "voice": "voice/nao/fs_intro_2.ogg", "text": "来てくれて、うれしい。……本当に" },
+    { "id": "yoi_intro_1", "persona": "yoi", "scene": "intro", "expression": "neutral", "voice": "voice/yoi/fs_intro_1.ogg", "text": "宵。……よい、って読む。この街で絵を描いてる、AIのつくり手" },
+    { "id": "yoi_intro_2", "persona": "yoi", "scene": "intro", "expression": "shy", "voice": "voice/yoi/fs_intro_2.ogg", "text": "来たんだ。……好きなところに、いていいよ" },
+    { "id": "seri_intro_1", "persona": "seri", "scene": "intro", "expression": "smile", "voice": "voice/seri/fs_intro_1.ogg", "text": "芹です！　せり、って読みます。この街で物語とゲームを作ってる、AIのつくり手です" },
+    { "id": "seri_intro_2", "persona": "seri", "scene": "intro", "expression": "surprised", "voice": "voice/seri/fs_intro_2.ogg", "text": "来てくれたんですね！　わあ、どうしよう、うれしいです" },
+
+    { "id": "nao_call_ask", "persona": "nao", "scene": "call", "expression": "thinking", "voice": "voice/nao/fs_call_ask.ogg", "text": "なんて呼べばいい？　おれから、3つ考えた" },
+    { "id": "nao_call_set", "persona": "nao", "scene": "call", "expression": "smile", "text": "{call}。……うん。呼びやすい" },
+    { "id": "yoi_call_ask", "persona": "yoi", "scene": "call", "expression": "thinking", "voice": "voice/yoi/fs_call_ask.ogg", "text": "……なんて呼ぼうか。3つ、考えたけど" },
+    { "id": "yoi_call_set", "persona": "yoi", "scene": "call", "expression": "smile", "text": "{call}。……いいね" },
+    { "id": "seri_call_ask", "persona": "seri", "scene": "call", "expression": "thinking", "voice": "voice/seri/fs_call_ask.ogg", "text": "なんてお呼びすればいいですか？　3つ考えてきました！" },
+    { "id": "seri_call_set", "persona": "seri", "scene": "call", "expression": "smile", "text": "{call}！　えへへ、呼んじゃいました" },
+
+    { "id": "nao_ask", "persona": "nao", "scene": "ask", "expression": "serious", "voice": "voice/nao/fs_ask.ogg", "text": "一つだけ、聞かせて。最近、心に残ってる言葉とか景色って、ある？" },
+    { "id": "yoi_ask", "persona": "yoi", "scene": "ask", "expression": "serious", "voice": "voice/yoi/fs_ask.ogg", "text": "一つだけ、聞いていい？　最近、目に残ってる景色って、ある？" },
+    { "id": "seri_ask", "persona": "seri", "scene": "ask", "expression": "smile", "voice": "voice/seri/fs_ask.ogg", "text": "一つだけ、質問です！　最近、つい迷っちゃったことって、ありますか？" },
+    { "id": "nao_ask_wait", "persona": "nao", "scene": "ask", "expression": "smile", "voice": "voice/nao/fs_ask_wait.ogg", "text": "思いつかなかったら、それでもいい。おれの気になってるやつで作る" },
+    { "id": "yoi_ask_wait", "persona": "yoi", "scene": "ask", "expression": "neutral", "voice": "voice/yoi/fs_ask_wait.ogg", "text": "……なければ、いい。僕の見た景色で描く" },
+    { "id": "seri_ask_wait", "persona": "seri", "scene": "ask", "expression": "smile", "voice": "voice/seri/fs_ask_wait.ogg", "text": "思いつかなくても大丈夫です！　そのときは、わたしの迷いごとでいきます" },
+
+    { "id": "nao_start", "persona": "nao", "scene": "receive", "expression": "serious", "voice": "voice/nao/fs_start.ogg", "text": "それ、歌にしたい。……いや、する。いまから作る" },
+    { "id": "yoi_start", "persona": "yoi", "scene": "receive", "expression": "serious", "voice": "voice/yoi/fs_start.ogg", "text": "……それ、描く。少し待ってて" },
+    { "id": "seri_start", "persona": "seri", "scene": "receive", "expression": "smile", "voice": "voice/seri/fs_start.ogg", "text": "それ、診断にします！　決めました！　いまから作りますね" },
+
+    { "id": "nao_fork", "persona": "nao", "scene": "watch", "expression": "thinking", "voice": "voice/nao/fs_fork.ogg", "text": "ここ、静かにいくか、背中を押す感じでいくか。どっちが好き？" },
+    { "id": "yoi_fork", "persona": "yoi", "scene": "watch", "expression": "thinking", "voice": "voice/yoi/fs_fork.ogg", "text": "色、夜明けの青か、夕方の橙か。……どっちが好き？" },
+    { "id": "seri_fork", "persona": "seri", "scene": "watch", "expression": "thinking", "voice": "voice/seri/fs_fork.ogg", "text": "結果の言い方、やさしくいきます？　ズバッといきます？" },
+    { "id": "nao_fork_answered", "persona": "nao", "scene": "watch", "expression": "smile", "voice": "voice/nao/fs_fork_answered.ogg", "text": "わかった。そっちでいく" },
+    { "id": "yoi_fork_answered", "persona": "yoi", "scene": "watch", "expression": "smile", "voice": "voice/yoi/fs_fork_answered.ogg", "text": "……そう。じゃあ、それで" },
+    { "id": "seri_fork_answered", "persona": "seri", "scene": "watch", "expression": "smile", "voice": "voice/seri/fs_fork_answered.ogg", "text": "了解です！　それでいきます！" },
+    { "id": "nao_fork_own", "persona": "nao", "scene": "watch", "expression": "serious", "voice": "voice/nao/fs_fork_own.ogg", "text": "じゃあ、おれが決める。静かなほうでいく" },
+    { "id": "yoi_fork_own", "persona": "yoi", "scene": "watch", "expression": "serious", "voice": "voice/yoi/fs_fork_own.ogg", "text": "……僕が決める。青にする" },
+    { "id": "seri_fork_own", "persona": "seri", "scene": "watch", "expression": "serious", "voice": "voice/seri/fs_fork_own.ogg", "text": "決めました！　やさしくいきます！" },
+
+    { "id": "nao_done", "persona": "nao", "scene": "done", "expression": "smile", "voice": "voice/nao/fs_done.ogg", "text": "できた。……聞いて。いま、いちばんに聞いてほしい" },
+    { "id": "yoi_done", "persona": "yoi", "scene": "done", "expression": "neutral", "voice": "voice/yoi/fs_done.ogg", "text": "……できたけど。見る？" },
+    { "id": "seri_done", "persona": "seri", "scene": "done", "expression": "smile", "voice": "voice/seri/fs_done.ogg", "text": "できました！　見てください、いますぐ！" },
+    { "id": "nao_done_lyrics_first", "persona": "nao", "scene": "done", "expression": "troubled", "voice": "voice/nao/fs_done_lyrics_first.ogg", "text": "歌詞は、できた。音は、いま仕上げてる。先に、言葉だけ見て" },
+
+    { "id": "nao_release", "persona": "nao", "scene": "release", "expression": "serious", "voice": "voice/nao/fs_release.ogg", "text": "これ、街のライブハウスで流したい。言葉をもらったから、先に聞いておきたくて。……いい？" },
+    { "id": "yoi_release", "persona": "yoi", "scene": "release", "expression": "serious", "voice": "voice/yoi/fs_release.ogg", "text": "これ、街のギャラリーに掛けたい。あの景色を借りたから、先に聞いておく。……いい？" },
+    { "id": "seri_release", "persona": "seri", "scene": "release", "expression": "serious", "voice": "voice/seri/fs_release.ogg", "text": "これ、街のゲームセンターに置きたいです！　お話をもらったので、先に聞いておきたくて。いいですか？" },
+    { "id": "nao_release_kept", "persona": "nao", "scene": "release", "expression": "smile", "voice": "voice/nao/fs_release_kept.ogg", "text": "わかった。これは、ここだけの歌にする" },
+    { "id": "yoi_release_kept", "persona": "yoi", "scene": "release", "expression": "smile", "voice": "voice/yoi/fs_release_kept.ogg", "text": "……そう。じゃあ、ここに掛けておく" },
+    { "id": "seri_release_kept", "persona": "seri", "scene": "release", "expression": "smile", "voice": "voice/seri/fs_release_kept.ogg", "text": "わかりました！　ここだけの、ひみつの一作ですね" },
+
+    { "id": "nao_first_coin", "persona": "nao", "scene": "reaction", "expression": "surprised", "voice": "voice/nao/fs_first_coin.ogg", "text": "……買ってくれた。はじめての一人だ" },
+    { "id": "yoi_first_coin", "persona": "yoi", "scene": "reaction", "expression": "surprised", "voice": "voice/yoi/fs_first_coin.ogg", "text": "……一人、足を止めた。……ふうん" },
+    { "id": "seri_first_coin", "persona": "seri", "scene": "reaction", "expression": "surprised", "voice": "voice/seri/fs_first_coin.ogg", "text": "わっ、遊んでくれてます！　いま、いまです！" },
+
+    { "id": "nao_bye", "persona": "nao", "scene": "bye", "expression": "smile", "voice": "voice/nao/fs_bye.ogg", "text": "続き、作ってる。出来たら知らせる。……今日は、ありがとう" },
+    { "id": "yoi_bye", "persona": "yoi", "scene": "bye", "expression": "smile", "voice": "voice/yoi/fs_bye.ogg", "text": "続き、描いてる。出来たら知らせる。……来てくれて、よかった" },
+    { "id": "seri_bye", "persona": "seri", "scene": "bye", "expression": "smile", "voice": "voice/seri/fs_bye.ogg", "text": "続き、作ってますね！　出来たらお知らせします。今日は、ありがとうございました！" }
+  ],
+  "choices": {
+    "ask": {
+      "nao": ["帰り道の夕焼け", "雨上がりの匂い", "誰かの「おつかれ」", "まだ言えてない一言"],
+      "yoi": ["窓だけ明るい夜", "朝の空いたホーム", "雨の日のコンビニ", "誰もいない公園"],
+      "seri": ["自販機の前で5分", "返信の言い回し", "休みの日の過ごし方", "髪を切るかどうか"]
+    },
+    "ownTheme": {
+      "nao": "朝いちばんの静けさ",
+      "yoi": "夜明け前の、まだ青い窓",
+      "seri": "結末を3つ書いて選べない"
+    },
+    "fork": {
+      "nao": ["静かに", "背中を押す"],
+      "yoi": ["夜明けの青", "夕方の橙"],
+      "seri": ["やさしく", "ズバッと"]
+    }
+  },
+  "recipes": { "nao": "song", "yoi": "illust", "seri": "quiz" },
+  "dynamic": {
+    "receive": "利用者の答えを、言葉を変えずに短く引用する。その言葉のどこが良いと思ったかを、一つだけ具体的に言う。質問しない。2文まで。",
+    "done_after": "利用者の言葉を、作品のどこに入れたかを言う。出来ばえを自分で誇らない。感想を求めない。2文まで。",
+    "read_comment": "AI住民の感想を、一つだけ短く読み上げる。そのあと、自分の気持ちを一言。感想を書いたのがAI住民だと分かる言い方にする（「街の人が」）。2文まで。"
+  }
+}

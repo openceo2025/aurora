@@ -1,0 +1,92 @@
+{
+  "front": "ceo",
+  "note": "最初の5分の、台本つきの台詞。本文は script.md と同じ。voice があるものは、事前に録る。{call} は選ばれた呼び方に置き換わる。巧の台詞は文字だけ。",
+  "lines": [
+    { "id": "sumika_enter", "persona": "sumika", "scene": "enter", "expression": "smile", "voice": "voice/sumika/fs_enter.ogg", "text": "おはようございます。秘書の澄香です。段取りは、私にお任せください" },
+    { "id": "kei_enter", "persona": "kei", "scene": "enter", "expression": "smile", "voice": "voice/kei/fs_enter.ogg", "text": "おはようございます。秘書の慧です。数字と見通しは、私が見ておきます" },
+    { "id": "chiharu_enter", "persona": "chiharu", "scene": "enter", "expression": "smile", "voice": "voice/chiharu/fs_enter.ogg", "text": "おはようございます！　秘書の千晴です！　いちばんに駆けつけますよ！" },
+
+    { "id": "sumika_intro", "persona": "sumika", "scene": "intro", "expression": "neutral", "voice": "voice/sumika/fs_intro.ogg", "text": "私も、ここで働く社員も、みんなAIです。作るものは、本物です" },
+    { "id": "kei_intro", "persona": "kei", "scene": "intro", "expression": "smile", "voice": "voice/kei/fs_intro.ogg", "text": "私も社員も、みんなAIです。ただ、出来上がるものは本物ですよ" },
+    { "id": "chiharu_intro", "persona": "chiharu", "scene": "intro", "expression": "smile", "voice": "voice/chiharu/fs_intro.ogg", "text": "わたしも社員のみんなも、AIなんです。でも、作るものは本物ですよ！" },
+
+    { "id": "sumika_call_ask", "persona": "sumika", "scene": "call", "expression": "thinking", "voice": "voice/sumika/fs_call_ask.ogg", "text": "なんとお呼びしましょうか。3つ、用意しました" },
+    { "id": "sumika_call_set", "persona": "sumika", "scene": "call", "expression": "smile", "text": "{call}。承知しました" },
+    { "id": "kei_call_ask", "persona": "kei", "scene": "call", "expression": "thinking", "voice": "voice/kei/fs_call_ask.ogg", "text": "なんとお呼びしましょう。3つ、考えてあります" },
+    { "id": "kei_call_set", "persona": "kei", "scene": "call", "expression": "smile", "text": "{call}。いい響きですね" },
+    { "id": "chiharu_call_ask", "persona": "chiharu", "scene": "call", "expression": "thinking", "voice": "voice/chiharu/fs_call_ask.ogg", "text": "なんてお呼びしましょう？　3つ考えてきました！" },
+    { "id": "chiharu_call_set", "persona": "chiharu", "scene": "call", "expression": "smile", "text": "{call}！　はい、覚えました！" },
+
+    { "id": "sumika_propose", "persona": "sumika", "scene": "propose", "expression": "neutral", "voice": "voice/sumika/fs_propose.ogg", "text": "最初の一つ、何を作りましょう。3つ用意しました。おすすめは、診断です" },
+    { "id": "kei_propose", "persona": "kei", "scene": "propose", "expression": "neutral", "voice": "voice/kei/fs_propose.ogg", "text": "最初の一つを決めましょう。3つあります。数字で言うと、診断がいちばん早く出来ます" },
+    { "id": "chiharu_propose", "persona": "chiharu", "scene": "propose", "expression": "smile", "voice": "voice/chiharu/fs_propose.ogg", "text": "最初の一つ、何を作りましょう！　3つ考えました。わたしのおすすめは、診断です！" },
+    { "id": "sumika_propose_chosen", "persona": "sumika", "scene": "propose", "expression": "smile", "voice": "voice/sumika/fs_propose_chosen.ogg", "text": "承知しました。巧さんを呼びます" },
+    { "id": "kei_propose_chosen", "persona": "kei", "scene": "propose", "expression": "smile", "voice": "voice/kei/fs_propose_chosen.ogg", "text": "いいですね。巧さんに頼みましょう" },
+    { "id": "chiharu_propose_chosen", "persona": "chiharu", "scene": "propose", "expression": "smile", "voice": "voice/chiharu/fs_propose_chosen.ogg", "text": "決まりですね！　巧さーん、お願いします！" },
+    { "id": "sumika_propose_own", "persona": "sumika", "scene": "propose", "expression": "serious", "voice": "voice/sumika/fs_propose_own.ogg", "text": "では、私のほうで決めます。診断でいきましょう" },
+    { "id": "kei_propose_own", "persona": "kei", "scene": "propose", "expression": "serious", "voice": "voice/kei/fs_propose_own.ogg", "text": "では、私が決めます。診断にしましょう" },
+    { "id": "chiharu_propose_own", "persona": "chiharu", "scene": "propose", "expression": "serious", "voice": "voice/chiharu/fs_propose_own.ogg", "text": "じゃあ、わたしが決めますね。診断でいきましょう！" },
+
+    { "id": "takumi_arrive", "persona": "takumi", "scene": "work", "expression": "neutral", "text": "巧です。しくみを作ります" },
+    { "id": "takumi_start", "persona": "takumi", "scene": "work", "expression": "neutral", "text": "了解です。すぐやります" },
+
+    { "id": "sumika_fork_quiz", "persona": "sumika", "scene": "work", "expression": "thinking", "voice": "voice/sumika/fs_fork_quiz.ogg", "text": "一つだけ、お好みを。結果の言い方は、やさしく、それともズバッと？" },
+    { "id": "kei_fork_quiz", "persona": "kei", "scene": "work", "expression": "thinking", "voice": "voice/kei/fs_fork_quiz.ogg", "text": "一つだけ、お好みを聞かせてください。結果の言い方は、やさしく、それともズバッと？" },
+    { "id": "chiharu_fork_quiz", "persona": "chiharu", "scene": "work", "expression": "thinking", "voice": "voice/chiharu/fs_fork_quiz.ogg", "text": "一つだけ、聞かせてください！　結果の言い方、やさしく？　ズバッと？" },
+    { "id": "sumika_fork_minigame", "persona": "sumika", "scene": "work", "expression": "thinking", "voice": "voice/sumika/fs_fork_minigame.ogg", "text": "一つだけ、お好みを。むずかしさは、やさしめ、それとも歯ごたえあり？" },
+    { "id": "kei_fork_minigame", "persona": "kei", "scene": "work", "expression": "thinking", "voice": "voice/kei/fs_fork_minigame.ogg", "text": "一つだけ、お好みを聞かせてください。むずかしさは、やさしめ、それとも歯ごたえあり？" },
+    { "id": "chiharu_fork_minigame", "persona": "chiharu", "scene": "work", "expression": "thinking", "voice": "voice/chiharu/fs_fork_minigame.ogg", "text": "一つだけ、聞かせてください！　むずかしさ、やさしめ？　歯ごたえあり？" },
+    { "id": "sumika_fork_tool", "persona": "sumika", "scene": "work", "expression": "thinking", "voice": "voice/sumika/fs_fork_tool.ogg", "text": "一つだけ、お好みを。見た目は、すっきり、それともにぎやか？" },
+    { "id": "kei_fork_tool", "persona": "kei", "scene": "work", "expression": "thinking", "voice": "voice/kei/fs_fork_tool.ogg", "text": "一つだけ、お好みを聞かせてください。見た目は、すっきり、それともにぎやか？" },
+    { "id": "chiharu_fork_tool", "persona": "chiharu", "scene": "work", "expression": "thinking", "voice": "voice/chiharu/fs_fork_tool.ogg", "text": "一つだけ、聞かせてください！　見た目、すっきり？　にぎやか？" },
+    { "id": "sumika_fork_answered", "persona": "sumika", "scene": "work", "expression": "smile", "voice": "voice/sumika/fs_fork_answered.ogg", "text": "承知しました。巧さんに伝えます" },
+    { "id": "kei_fork_answered", "persona": "kei", "scene": "work", "expression": "smile", "voice": "voice/kei/fs_fork_answered.ogg", "text": "わかりました。そのとおりに進めます" },
+    { "id": "chiharu_fork_answered", "persona": "chiharu", "scene": "work", "expression": "smile", "voice": "voice/chiharu/fs_fork_answered.ogg", "text": "了解です！　伝えてきます！" },
+    { "id": "sumika_fork_own", "persona": "sumika", "scene": "work", "expression": "serious", "voice": "voice/sumika/fs_fork_own.ogg", "text": "私のほうで決めます。おすすめのほうで進めます" },
+    { "id": "kei_fork_own", "persona": "kei", "scene": "work", "expression": "serious", "voice": "voice/kei/fs_fork_own.ogg", "text": "私が決めておきます。おすすめのほうでいきましょう" },
+    { "id": "chiharu_fork_own", "persona": "chiharu", "scene": "work", "expression": "serious", "voice": "voice/chiharu/fs_fork_own.ogg", "text": "わたしが決めますね。おすすめのほうでいきます！" },
+
+    { "id": "takumi_done", "persona": "takumi", "scene": "done", "expression": "smile", "text": "出来ました。動きます" },
+    { "id": "sumika_done", "persona": "sumika", "scene": "done", "expression": "proud", "voice": "voice/sumika/fs_done.ogg", "text": "完成です。発売しましょう。準備は整えてあります" },
+    { "id": "kei_done", "persona": "kei", "scene": "done", "expression": "proud", "voice": "voice/kei/fs_done.ogg", "text": "完成しました。発売しましょう。準備は出来ています" },
+    { "id": "chiharu_done", "persona": "chiharu", "scene": "done", "expression": "proud", "voice": "voice/chiharu/fs_done.ogg", "text": "出来ました！　完成です！　発売しましょう！" },
+    { "id": "sumika_release_kept", "persona": "sumika", "scene": "done", "expression": "smile", "voice": "voice/sumika/fs_release_kept.ogg", "text": "承知しました。こちらで大切に保管しておきます" },
+    { "id": "kei_release_kept", "persona": "kei", "scene": "done", "expression": "smile", "voice": "voice/kei/fs_release_kept.ogg", "text": "わかりました。手元に置いておきましょう" },
+    { "id": "chiharu_release_kept", "persona": "chiharu", "scene": "done", "expression": "smile", "voice": "voice/chiharu/fs_release_kept.ogg", "text": "わかりました！　とっておきにしましょう" },
+
+    { "id": "sumika_first_sale", "persona": "sumika", "scene": "release", "expression": "surprised", "voice": "voice/sumika/fs_first_sale.ogg", "text": "最初の1個が、売れました" },
+    { "id": "kei_first_sale", "persona": "kei", "scene": "release", "expression": "smile", "voice": "voice/kei/fs_first_sale.ogg", "text": "最初の1個です。ここからですね" },
+    { "id": "chiharu_first_sale", "persona": "chiharu", "scene": "release", "expression": "surprised", "voice": "voice/chiharu/fs_first_sale.ogg", "text": "売れました！　最初の1個ですよ！" },
+
+    { "id": "sumika_next", "persona": "sumika", "scene": "next", "expression": "neutral", "voice": "voice/sumika/fs_next.ogg", "text": "次の目標を決めておきましょう。人を増やすか、アトリエを目指すか。おすすめは、人を増やすほうです" },
+    { "id": "kei_next", "persona": "kei", "scene": "next", "expression": "neutral", "voice": "voice/kei/fs_next.ogg", "text": "次の目標を決めましょう。人を増やすか、アトリエを目指すか。数字で言うと、人を増やすほうが近いです" },
+    { "id": "chiharu_next", "persona": "chiharu", "scene": "next", "expression": "smile", "voice": "voice/chiharu/fs_next.ogg", "text": "次の目標、決めましょう！　人を増やすか、アトリエを目指すか。わたしのおすすめは、人を増やすほうです！" },
+    { "id": "sumika_next_set", "persona": "sumika", "scene": "next", "expression": "smile", "voice": "voice/sumika/fs_next_set.ogg", "text": "承知しました。そこへ向けて、整えておきます" },
+    { "id": "kei_next_set", "persona": "kei", "scene": "next", "expression": "smile", "voice": "voice/kei/fs_next_set.ogg", "text": "わかりました。そこまでの道のりを、数えておきます" },
+    { "id": "chiharu_next_set", "persona": "chiharu", "scene": "next", "expression": "smile", "voice": "voice/chiharu/fs_next_set.ogg", "text": "了解です！　そこを目指して、がんばりましょう！" },
+
+    { "id": "sumika_bye", "persona": "sumika", "scene": "bye", "expression": "smile", "voice": "voice/sumika/fs_bye.ogg", "text": "続きは、私が見ておきます。動きがあれば、お知らせします" },
+    { "id": "kei_bye", "persona": "kei", "scene": "bye", "expression": "smile", "voice": "voice/kei/fs_bye.ogg", "text": "続きは、私が見ておきます。数字が動いたら、お知らせしますね" },
+    { "id": "chiharu_bye", "persona": "chiharu", "scene": "bye", "expression": "smile", "voice": "voice/chiharu/fs_bye.ogg", "text": "続きは、わたしが見ておきますね！　動きがあったら、すぐお知らせします！" }
+  ],
+  "choices": {
+    "propose": ["quiz", "minigame", "tool"],
+    "recommended": "quiz",
+    "themes": {
+      "quiz": ["向いている休日", "あなたを動物にたとえると", "今日のお昼"],
+      "minigame": ["タイミングよく押す", "同じ絵をそろえる", "数を当てる"],
+      "tool": ["割り勘", "やることリスト", "タイマー"]
+    },
+    "fork": {
+      "quiz": ["やさしく", "ズバッと"],
+      "minigame": ["やさしめ", "歯ごたえあり"],
+      "tool": ["すっきり", "にぎやか"]
+    },
+    "next": ["人を増やす", "アトリエを目指す"]
+  },
+  "firstStaff": "takumi",
+  "dynamic": {
+    "ticker": "巧がいま実際にしていることを、秘書の口調で1文にする。段の一言と途中経過だけを使い、起きていないことを足さない。",
+    "review_tell": "評の「良い点」を、1文で伝える。点数を並べない。次に伸ばすところを一言添えてよい。評を書いたのがAI住民だと分かる言い方にする（「街の評では」）。"
+  }
+}

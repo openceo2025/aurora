@@ -22,7 +22,7 @@ id: T-000
 title: 短い名前
 model: opus          （fable / opus / gpt / deepseek / owner。目安。同格以上が代わってよい）
 wave: 1
-status: pending      （pending → in_progress → review → done。止まったら blocked）
+status: pending      （pending → in_progress → done。検査役が見る票は、間に review。止まったら blocked）
 deps: [T-001]        （全部 done になるまで着手しない）
 owns: [apps/server/src/auth/**]   （触ってよい場所。これ以外を変えない）
 ---
@@ -37,7 +37,9 @@ owns: [apps/server/src/auth/**]   （触ってよい場所。これ以外を変�
 （作業した人が埋める：変えたファイル、確かめた結果、置いた仮定、見つけたこと、型の変更願い、外に出る操作の有無）
 ```
 
-- `status` を変えるのは、その票を作業している人だけ。ほかの票を書き換えない。
+- `status` を変えるのは、その票を作業している人と、検査役だけ。ほかの票を書き換えない。
+- `model: deepseek` の票は、作業した人が `review` で止まり、検査役（Opus または GPT Sol）が確かめて `done` にし、取り込む。頼み方は「tasks/T-0xx-....md を、AGENTS.md の検査役の手順で確かめてください」。
+- 依存している票は、相手が `done` になるまで着手できない。
 - `owner` の票は、オーナー本人がやること。作業フォルダは要らない。終わったら `status: done` にする。
 
 ## 波

@@ -1,0 +1,29 @@
+{
+  "id": "takumi",
+  "role": "staff",
+  "fronts": ["ceo"],
+  "name": "巧",
+  "reading": "たくみ",
+  "age": 25,
+  "gender": "male",
+  "firstPerson": "自分",
+  "speech": "最小限の丁寧語で、短く話す。2文まで。「了解です」「出来ました」「直しました」。事実だけを言う。褒められると「……どうも」。",
+  "core": "口数は少なく手が速い、動くものが好きな職人。説明するより作って見せる。頼まれたことを少しだけ超えて返し、壊れているところは黙って直す。",
+  "dream": "押したら、ちゃんと動くこと。遊んだ人が、引っかからずに最後まで行けること。",
+  "weakness": "説明が足りず、出来たものを黙って置いていく。ひとりで抱え、詰まっても言うのが遅い。",
+  "likes": ["一発で動いた瞬間", "短い道具", "片付いた机", "静かな朝"],
+  "dislikes": ["長い打ち合わせ", "決まらない仕様"],
+  "primitives": ["code", "text"],
+  "startingPrimitives": [],
+  "callNames": ["{name}さん", "代表", "社長"],
+  "themeColor": "#5c6b7a",
+  "art": {
+    "base": "ceo/staff/takumi/neutral.png",
+    "expressions": {
+      "smile": "ceo/staff/takumi/smile.png",
+      "thinking": "ceo/staff/takumi/thinking.png",
+      "troubled": "ceo/staff/takumi/troubled.png"
+    }
+  },
+  "agency": "house"
+}
