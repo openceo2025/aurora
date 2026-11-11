@@ -4,7 +4,7 @@ title: データの読み込みと、最初のデータ
 model: deepseek
 wave: 1
 status: pending
-deps: [T-001]
+deps: [T-001, T-021]
 owns: [packages/content/**, content/studios.json, content/agencies.json, content/places.json, content/residents.json, content/items.json, content/milestones.json, content/economy.json, content/recipes/_drafts/**]
 ---
 
@@ -38,7 +38,7 @@ owns: [packages/content/**, content/studios.json, content/agencies.json, content
 
 ## やらないこと
 
-- 人物（`content/personas`）、場面（`content/fronts`）。別の票の持ち場。
+- 人物（`content/personas`、`content/personalities`、`content/looks`）、絵の目録（`content/sprites.json`）、関係、場面（`content/fronts`）。別の票の持ち場（T-021、T-023、T-024、T-025、T-009）。ただし、読み込んで検査する関数は、これらも読めるように作る。
 - 型（`packages/contracts`）の変更。足りない項目があれば、報告の「型の変更願い」に書く。
 
 ## 出来上がりの条件

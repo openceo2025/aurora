@@ -37,3 +37,20 @@
 - Stripe：新しい商品を、今のアカウントに足せるか。審査に要る表示。
 - ホーム画面に追加したページへの通知：iPhone と Android の現在の条件。
 - 入れた技術の版は、ここではなく `docs/setup/versions.md` に書く（T-001）。
+
+## 立ち絵に使うモデルのライセンス（2026-11-12）
+
+| モデル | ライセンス | 確かめ方 | 判断 |
+|---|---|---|---|
+| FLUX.2 klein 4B | Apache 2.0（商用可と明記） | Hugging Face のモデルカードを読んだ | 主力に使う |
+| Qwen-Image-Edit-2511 | Apache 2.0 | Hugging Face のモデルカードを読んだ | 予備に使う |
+| Qwen-Image 2.1 | Qwen Research License Agreement | Hugging Face のモデルカードを読んだ | **使わない**（ステイルメイトで使っているもの） |
+| FLUX.2 klein 9B | 非商用 | Black Forest Labs の発表（二次情報経由） | 使わない |
+| Animagine XL 4.0 | CreativeML Open RAIL++-M | 二次情報 | T-022 でモデルカードを確認してから |
+| Z-Image Turbo | Apache 2.0 | 二次情報 | T-022 でモデルカードを確認してから |
+| BiRefNet | コードは MIT。重みは未確認 | GitHub のページを読んだ | 重みのライセンスを確認してから |
+| RMBG-2.0 | CC BY-NC 4.0 | Hugging Face のモデルカード（二次情報経由） | 使わない |
+| MOSS-Image | Apache 2.0 と報じられている | 二次情報 | 未確認。今回は選ばない |
+| Illustrious 系、NoobAI 系 | 出どころで食い違う | 二次情報 | 使わない |
+
+- 生成した絵そのものの権利の扱い（生成物に著作権が認められるか）は、ライセンスとは別の話。公開の前に、専門家への確認の項目に足す。

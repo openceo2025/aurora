@@ -4,7 +4,7 @@ title: 命令と出来事の通り道
 model: opus
 wave: 1
 status: pending
-deps: [T-001]
+deps: [T-001, T-021]
 owns: [apps/server/src/api/**, apps/server/src/events/**, apps/server/src/commands/**, apps/server/migrations/0040_events.sql, apps/web/src/net/**]
 ---
 

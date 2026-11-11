@@ -4,8 +4,8 @@ title: ふるまいの芯（場面の選び方、指示の組み立て、台詞�
 model: fable
 wave: 1
 status: pending
-deps: [T-001]
-owns: [packages/core/src/director/**, apps/server/src/director/**, content/fronts/oshi/beats/**, content/fronts/ceo/beats/**, docs/director.md]
+deps: [T-001, T-021]
+owns: [packages/core/src/director/**, packages/core/src/bond/**, packages/core/src/sprites/**, apps/server/src/director/**, content/fronts/oshi/beats/**, content/fronts/ceo/beats/**, content/situations.json, docs/director.md]
 ---
 
 ## 目的
@@ -15,6 +15,7 @@ owns: [packages/core/src/director/**, apps/server/src/director/**, content/front
 ## 読むもの
 
 - [docs/01-product.md](../docs/01-product.md)（5、6、7）
+- [docs/11-engagement.md](../docs/11-engagement.md)（全部。この票の仕様）
 - [docs/02-oshi.md](../docs/02-oshi.md)（5、6、9）、[docs/03-ceo.md](../docs/03-ceo.md)（4、6）
 - [docs/07-architecture.md](../docs/07-architecture.md)（7）
 - `packages/contracts/src/catalogue.ts`（Beat、Persona）、`events.ts`
@@ -32,6 +33,9 @@ owns: [packages/core/src/director/**, apps/server/src/director/**, content/front
 5. **場面のデータ**：両方の入口について、きっかけごとに最低1つ。台本つきのもの（出会い、挨拶、礼）と、AIモデルに任せるものを分ける。
 6. **試験**：決まった返事を返す偽の文章の部品で、上の決まりが破れないことを確かめる。場面の選び方は、時刻と履歴を固定して確かめる。
 7. `docs/director.md`：場面の足し方。DeepSeekが読んで場面を増やせる詳しさ。
+8. **絵を選ぶ（core、純粋）**：感情・強さ・しぐさ、いまの服、絆、状況、その人物が持っている絵の一覧、直近に出した絵から、1枚を選ぶ（[07](../docs/07-architecture.md) の12）。合う絵がないときの代わりの順、同じ絵が3回続かないこと、初めて出た絵の合図。
+9. **絆（core、純粋）**：点の付け方（会う、話す、質問に答える、一緒に発表する。1日の上限つき）と、10段の区切り。来なかった日に、点を減らさない。
+10. **親密の50枚の状況**（`content/situations.json`）：状況の名前ごとに、いつ成り立つかの条件を書く（[11](../docs/11-engagement.md) の4）。条件は、起きた出来事だけから判定できる形にする。図鑑に出す手がかりの一言も付ける。
 
 ## やらないこと
 
@@ -42,6 +46,8 @@ owns: [packages/core/src/director/**, apps/server/src/director/**, content/front
 
 - 100回の偽の会話で、決まり4の違反が0。
 - 同じ挨拶が2日続かない。
+- 絆の下限に届かない絵、状況が合わない親密の絵が、選ばれない（多数の入力で確かめる）。
+- 来なかったことを責める台詞と表情が出ない（[11](../docs/11-engagement.md) の4と9）。
 - 場面を1つ足すのに、コードを変えずに済む。
 
 ## 確かめ方

@@ -4,7 +4,7 @@ title: ADVの舞台（「支える」の見せ方の芯）
 model: gpt
 wave: 1
 status: pending
-deps: [T-001]
+deps: [T-001, T-021]
 owns: [apps/web/src/stage/**, apps/web/src/lab/stage/**]
 ---
 
@@ -16,8 +16,9 @@ owns: [apps/web/src/stage/**, apps/web/src/lab/stage/**]
 
 - [docs/02-oshi.md](../docs/02-oshi.md)（3、4、9、10）
 - [docs/08-quality-bar.md](../docs/08-quality-bar.md)（1、2、4、5、7）
-- [docs/10-art-brief.md](../docs/10-art-brief.md)（3：絵の大きさと表情の一覧）
-- `packages/contracts/src/events.ts`、`common.ts`（Expression）、`catalogue.ts`（Persona、ScriptedLine）
+- [docs/10-art-brief.md](../docs/10-art-brief.md)（1、6：立ち絵は1人150枚。大きさと置き場）
+- [docs/07-architecture.md](../docs/07-architecture.md)（12：絵の選び方）
+- `packages/contracts/src/events.ts`、`catalogue.ts`（T-021 のあとの `Look`、`Sprite`、`ScriptedLine`）
 
 ## やること
 
@@ -25,15 +26,16 @@ owns: [apps/web/src/stage/**, apps/web/src/lab/stage/**]
 2. **進行役**：出来事（`agent.line`、`agent.activity`、`question.asked`、`question.resolved`、`step.*`、`work.completed`、`market.reaction`）を受け取り、舞台の状態の列に直す。台詞は順に1つずつ。押すと次へ。
 3. **立ち絵が生きていること**：
    - 呼吸（4秒周期、足元を軸に、ごく小さく）。ゆっくりした揺れ。
-   - まばたき（3〜6秒おき。ときどき2回続けて）。目を閉じた絵に、短く切り替える。
-   - 表情の切り替えは0.12秒で混ぜる。絵は先に読み込み、切り替えで欠けない。
+   - まばたき（ふつうの表情のときだけ。3〜6秒おき、ときどき2回続けて）。目を閉じた絵（`neutral_blink`）に、短く切り替える。その絵を持たない人物では、まばたきをしない。
+   - 出す絵は、出来事が運ぶ絵の番号で決まる（舞台は選ばない）。切り替えは0.12秒で混ぜる。次に出そうな数枚を先に読み、切り替えで欠けない。持っていない番号が来たら、ふつうの絵を出して記録する。
+   - 150枚を一度に読まない。端末に合う大きさ（高さ1024か2048）を選ぶ。
    - 台詞の頭で、小さく動く（うなずく、身を乗り出す）。
    - 動かすのは transform と opacity だけ。
 4. **文字**：1字ずつ出る（句読点で一拍）。押すと全部出る。もう一度押すと次へ。自動送り。これまでの台詞の記録（押すと開く層）。
 5. **声**：台詞の頭で鳴る。次の台詞へ進んだら止める。音量と消音。事前に録った音声を先に読み込む。
 6. **選択肢**：2〜3個＋「おまかせ」。親指の届く位置。押した瞬間に、サーバーの返事を待たずに立ち絵が反応する。
 7. **見守る**：作品が形になる層。文字が書かれていく、絵が出てくる、音が鳴る。`step.progress` の preview をそのまま見せる。
-8. **仮の絵**：本物が来るまでの人物3人分（表情9種）と部屋の背景を、プログラムで描いた絵で用意する。本物の絵に差し替えるとき、コードを変えずに済むこと。
+8. **仮の絵**：本物が来るまでの人物2人分と部屋の背景を、プログラムで描いた絵で用意する。絵の番号は20個ほど（感情9つの強さ2、しぐさ数個、親密数個）。本物の絵（`assets/looks/<番号>/`）に差し替えるとき、コードを変えずに済むこと。
 9. **試しの部屋 `/lab/stage`**：偽の出来事の列で、「最初の5分」（docs/02 の4）を最初から最後まで通す。速さを変える、途中から始める、表情を一覧する、の操作を付ける。
 
 ## やらないこと
