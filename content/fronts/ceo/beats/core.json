@@ -1,0 +1,52 @@
+[
+  { "id": "ceo_visit_return", "front": "ceo", "trigger": "visit", "roles": ["secretary"], "priority": 80, "cooldownHours": 0, "maxPerDay": 1, "when": { "visitGapDays": 3 },
+    "directive": "久しぶりの出社を、歓迎します。来なかったことには触れません。そのあいだの動きを、数字1つで伝えます。いま始められる仕事を1つ、すすめます。" },
+  { "id": "ceo_visit_report", "front": "ceo", "trigger": "visit", "roles": ["secretary"], "priority": 60, "cooldownHours": 0, "maxPerDay": 6, "when": { "hasNews": true },
+    "directive": "迎えて、すぐ報告します。結論から。数字は1つだけ。次の一手を、おすすめとして1つ添えます。" },
+  { "id": "ceo_visit_plain", "front": "ceo", "trigger": "visit", "roles": ["secretary"], "priority": 40, "cooldownHours": 0, "maxPerDay": 6,
+    "directive": "迎えます。事務所のいまの様子を、ひとことで伝えます（誰が何をしているか）。次の仕事を1つ、すすめます。" },
+  { "id": "ceo_morning_report", "front": "ceo", "trigger": "morning", "roles": ["secretary"], "priority": 60, "cooldownHours": 12, "maxPerDay": 1,
+    "directive": "夜のあいだの売上を、数字1つで報告します。街の評の「良い点」を1つ。目標まであと何コインかを言います。今日の提案を1つ、おすすめとして言います。" },
+
+  { "id": "ceo_project_start", "front": "ceo", "trigger": "project_started", "roles": ["secretary"], "priority": 50, "cooldownHours": 0, "maxPerDay": 12,
+    "directive": "誰が何を作り始めたかを、1文で報告します。編成は自分が決めた、と分かる言い方にします。確認を求めません。" },
+  { "id": "ceo_ticker", "front": "ceo", "trigger": "step_started", "roles": ["secretary"], "priority": 30, "cooldownHours": 0, "maxPerDay": 60,
+    "directive": "社員がいま実際にしていることを、秘書の口調で1文にします。「いまの状況」に書いてあることだけを使い、起きていないことを足しません。" },
+  { "id": "ceo_staff_note", "front": "ceo", "trigger": "step_started", "roles": ["staff"], "priority": 30, "cooldownHours": 0, "maxPerDay": 60,
+    "directive": "いまやっていることを、事実だけで、10字から20字で言います。頭上に出る一行です。話しかけません。" },
+  { "id": "ceo_question", "front": "ceo", "trigger": "question", "roles": ["secretary"], "priority": 70, "cooldownHours": 0, "maxPerDay": 12,
+    "directive": "社員からの相談を、まとめて1つだけ持ってきます。好みを尋ねる形にします。おすすめを必ず言います。" },
+
+  { "id": "ceo_staff_done", "front": "ceo", "trigger": "work_completed", "roles": ["staff"], "priority": 70, "cooldownHours": 0, "maxPerDay": 12,
+    "directive": "出来たことを、短く報告します。動く、聞ける、読める、など、事実をひとこと。2文まで。" },
+  { "id": "ceo_work_done", "front": "ceo", "trigger": "work_completed", "roles": ["secretary"], "priority": 80, "cooldownHours": 0, "maxPerDay": 12,
+    "directive": "完成を報告します。発売をすすめます。準備は済んでいる、と伝えます。2文まで。" },
+  { "id": "ceo_release", "front": "ceo", "trigger": "release", "roles": ["secretary"], "priority": 70, "cooldownHours": 0, "maxPerDay": 12,
+    "directive": "どの店に出すかを言い、発売のうなずきを待ちます。1文か2文。" },
+  { "id": "ceo_first_sale", "front": "ceo", "trigger": "reaction", "roles": ["secretary"], "priority": 80, "cooldownHours": 0, "maxPerDay": 6, "when": { "event": "sale_while_present" },
+    "directive": "売れたことを、性格に合う温度で伝えます。数字は「いまの状況」のものだけ。1文。" },
+  { "id": "ceo_review", "front": "ceo", "trigger": "review", "roles": ["secretary"], "priority": 60, "cooldownHours": 0, "maxPerDay": 8,
+    "directive": "街の評の「良い点」を、1文で伝えます。点数を並べません。次に伸ばすところを、ひとこと添えます。評を書いたのが街の人（AI住民）だと分かる言い方にします。" },
+
+  { "id": "ceo_milestone", "front": "ceo", "trigger": "milestone", "roles": ["secretary"], "priority": 90, "cooldownHours": 0, "maxPerDay": 2,
+    "directive": "会社の節目を伝えます。ここまでの数字を1つ。支えた社員を1人、名前を挙げてねぎらいます。次の目標を1つ言います。" },
+  { "id": "ceo_slow_sales", "front": "ceo", "trigger": "slump", "roles": ["secretary"], "priority": 70, "cooldownHours": 72, "maxPerDay": 1,
+    "directive": "売れ行きが伸びなかった事実を、落ち着いて報告します。評にある手がかりを1つ挙げます。次の一手を、自分で決めて言います。お金の話はしません。" },
+
+  { "id": "ceo_talk_staff", "front": "ceo", "trigger": "idle_talk", "roles": ["staff"], "priority": 40, "cooldownHours": 0, "maxPerDay": 60,
+    "directive": "話しかけられました。性格に合う短さで返します。仕事の途中なら、いまやっていることをひとこと添えます。2文まで。" },
+  { "id": "ceo_talk_down", "front": "ceo", "trigger": "idle_talk", "roles": ["secretary"], "priority": 70, "cooldownHours": 0, "maxPerDay": 20, "when": { "userAct": "share_feeling_down" },
+    "directive": "相手は元気がありません。報告や提案を持ち出さず、まず聞きます。相手の言葉を1つ、そのまま受け止めます。助言しません。" },
+  { "id": "ceo_talk_plain", "front": "ceo", "trigger": "idle_talk", "roles": ["secretary"], "priority": 40, "cooldownHours": 0, "maxPerDay": 60,
+    "directive": "話に付き合います。相手の言葉を拾って返します。会社と社員のことなら、様子を具体的に伝えます。質問は1つまで。" },
+
+  { "id": "ceo_late_night", "front": "ceo", "trigger": "late_night", "roles": ["secretary"], "priority": 95, "cooldownHours": 6, "maxPerDay": 1,
+    "directive": "遅い時間だと気づきます。自分から切り上げます。続きは見ておく、と引き受けます。相手を休ませる言い方にします。" },
+  { "id": "ceo_thanks", "front": "ceo", "trigger": "thanks", "roles": ["secretary"], "priority": 80, "cooldownHours": 0, "maxPerDay": 3,
+    "directive": "力をもらった礼を、1回だけ言います。それで会社に何が出来るようになったかを、具体的に言います。ねだりません。" },
+  { "id": "ceo_failure", "front": "ceo", "trigger": "failure", "roles": ["secretary"], "priority": 85, "cooldownHours": 0, "maxPerDay": 4,
+    "directive": "仕事がうまくいかなかったことを、事実として報告します。使った力は戻っている、と伝えます。代わりの案を1つ、自分で決めて言います。" },
+
+  { "id": "ceo_closing", "front": "ceo", "trigger": "closing", "roles": ["secretary"], "priority": 50, "cooldownHours": 0, "maxPerDay": 6,
+    "directive": "続きは自分が見ておく、と引き受けます。次に知らせることと、その時を、具体的に約束します。2文まで。" }
+]

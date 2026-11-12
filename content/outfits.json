@@ -1,0 +1,27 @@
+{
+  "note": "服は、場面ごとに決まる。場面の途中では変えない。その服の絵を人物が持っていなければ、通常の服で通す。服ちがいの絵は1着につき4〜7枚しかないので、短い場面にだけ使う。docs/director.md の9。",
+  "default": "default",
+  "rules": [
+    {
+      "outfit": "formal",
+      "scene": "release",
+      "label": "発表・発売の場面（街の会場にいる間）と、催しの結果発表",
+      "when": {}
+    },
+    {
+      "outfit": "off",
+      "scene": "greeting",
+      "label": "土曜・日曜に訪ねたときの、迎える場面。作っている途中の作品がないときだけ",
+      "when": { "weekend": true, "agentWorking": false },
+      "maxLines": 4
+    },
+    {
+      "outfit": "sport",
+      "scene": "greeting",
+      "label": "平日の朝5時〜9時に訪ねたときの、迎える場面。3日に1回",
+      "when": { "weekend": false, "hourFrom": 5, "hourTo": 9, "everyNthDay": 3 },
+      "maxLines": 4
+    }
+  ],
+  "priority": ["formal", "off", "sport"]
+}

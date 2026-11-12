@@ -15,6 +15,7 @@ owns: [packages/contracts/**, content/personas/**, content/personalities/**, con
 ## 読むもの
 
 - [docs/07-architecture.md](../docs/07-architecture.md)（12。これが仕様）
+- [docs/director.md](../docs/director.md)（14。ふるまいの側からの変更願い。5と10も読む）
 - [docs/02-oshi.md](../docs/02-oshi.md)（2）、[docs/10-art-brief.md](../docs/10-art-brief.md)（1）、[docs/11-engagement.md](../docs/11-engagement.md)（4）
 - `packages/contracts/src/`（全部）、`content/personas/`、`content/fronts/*/first-session/`
 
@@ -39,7 +40,8 @@ owns: [packages/contracts/**, content/personas/**, content/personalities/**, con
 5. **今ある content を、新しい形へ移す**：
    - `content/personas/*.json` の7人を、性格の型7つ（`content/personalities/`：straight、languid、curious、orderly、numbers、cheerful、craftsman）と、名前つきの組み合わせ7つ（`content/personas/`。見た目は、T-023 が出来るまで空）に分ける。
    - `lines.json`：`persona` を性格の型の番号に、`expression` を感情に変える。一人称（おれ、僕、わたし、私、自分）は `{i}` に置き換える。本文のほかの部分は変えない。声のファイル名は、性格の型の番号に合わせて付け直す。
-6. 型の説明（コメント）は日本語で、何のための項目かを書く。
+6. **ふるまいの仕様からの変更**（[docs/director.md](../docs/director.md) の14）：場面に `when` を足す。きっかけに `closing` を足す。画面が届ける事実の命令（作品を見終えた、共有した、作りかけを押した、何もせず過ごした秒数）を足す。写しに、つくり手ごとの絆と図鑑を持たせる。`content/emotions.json`、`bond.json`、`situations.json`、`outfits.json`、`banned.json` の型を足し、今あるデータがそのまま通ることを確かめる。
+7. 型の説明（コメント）は日本語で、何のための項目かを書く。
 
 ## やらないこと
 

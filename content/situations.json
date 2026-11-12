@@ -1,0 +1,759 @@
+{
+  "note": "親密の50枚が、いつ出るか。絆の段（minBond）と、その場の状況（when）の両方がそろったときだけ出る。課金では開かない。番号は、絵の目録（sprites.json）の close の絵の番号と同じ。条件の言葉の意味は docs/director.md の10。hint は、図鑑の影の枠に出す手がかり（条件そのものは見せない）。",
+  "rules": {
+    "maxNewPerVisit": 1,
+    "candidatesShownToModel": 5,
+    "blameForAbsence": "never"
+  },
+  "userActs": [
+    {
+      "id": "none",
+      "label": "発言なし、またはどれにも当たらない"
+    },
+    {
+      "id": "greeting",
+      "label": "挨拶"
+    },
+    {
+      "id": "praise_general",
+      "label": "ばくぜんと褒める"
+    },
+    {
+      "id": "praise_specific",
+      "label": "どこが良いかを具体的に褒める"
+    },
+    {
+      "id": "thanks",
+      "label": "礼を言う"
+    },
+    {
+      "id": "encourage",
+      "label": "励ます"
+    },
+    {
+      "id": "tease",
+      "label": "からかう"
+    },
+    {
+      "id": "joke",
+      "label": "冗談を言う"
+    },
+    {
+      "id": "entrust",
+      "label": "任せる、と言う"
+    },
+    {
+      "id": "ask_about_agent",
+      "label": "つくり手自身のことを尋ねる"
+    },
+    {
+      "id": "share_personal",
+      "label": "自分の出来事や思い出を話す"
+    },
+    {
+      "id": "share_good_news",
+      "label": "自分のうれしい知らせを話す"
+    },
+    {
+      "id": "share_feeling_down",
+      "label": "元気がない、落ち込んでいると話す"
+    },
+    {
+      "id": "criticize_work",
+      "label": "作品を悪く言う"
+    },
+    {
+      "id": "apologize",
+      "label": "謝る"
+    },
+    {
+      "id": "crisis",
+      "label": "自分を傷つけることや、命に関わることを話す（このときは役を離れる）"
+    }
+  ],
+  "moments": [
+    {
+      "id": "close_relaxed_smile",
+      "tier": 1,
+      "minBond": 2,
+      "emotion": "smile",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "油断した笑顔",
+      "hint": "たわいない話を、少し長く",
+      "when": {
+        "chatStreak": 3
+      }
+    },
+    {
+      "id": "close_look_away_shy",
+      "tier": 1,
+      "minBond": 2,
+      "emotion": "shy",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "目をそらして照れる",
+      "hint": "どこが良かったかを、伝えると",
+      "when": {
+        "userAct": "praise_specific"
+      }
+    },
+    {
+      "id": "close_curious_lean",
+      "tier": 1,
+      "minBond": 2,
+      "emotion": "curious",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "身を乗り出して聞く",
+      "hint": "あなた自身の話をすると",
+      "when": {
+        "userAct": "share_personal"
+      }
+    },
+    {
+      "id": "close_soft_thanks",
+      "tier": 1,
+      "minBond": 2,
+      "emotion": "fond",
+      "intensity": 1,
+      "outfit": "default",
+      "label": "やわらかく礼を言う",
+      "hint": "励ますと",
+      "when": {
+        "userAct": "encourage"
+      }
+    },
+    {
+      "id": "close_small_fistpump",
+      "tier": 1,
+      "minBond": 2,
+      "emotion": "joy",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "小さくこぶしを握る",
+      "hint": "売れた瞬間に、そばにいると",
+      "when": {
+        "event": "sale_while_present"
+      }
+    },
+    {
+      "id": "close_wave_welcome",
+      "tier": 1,
+      "minBond": 2,
+      "emotion": "joy",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "手を振って迎える",
+      "hint": "少し間をあけて、また訪ねると",
+      "when": {
+        "visitGapDays": 2,
+        "scene": "greeting"
+      }
+    },
+    {
+      "id": "close_yawn",
+      "tier": 1,
+      "minBond": 3,
+      "emotion": "sleepy",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "あくびをかみ殺す",
+      "hint": "夜おそくに",
+      "when": {
+        "hourFrom": 23,
+        "hourTo": 4,
+        "chatStreak": 2
+      }
+    },
+    {
+      "id": "close_caught_humming",
+      "tier": 1,
+      "minBond": 3,
+      "emotion": "embarrassed",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "鼻歌を聞かれて固まる",
+      "hint": "作っている最中に、そっと訪ねると",
+      "when": {
+        "agentWorking": true,
+        "scene": "greeting"
+      }
+    },
+    {
+      "id": "close_proud_show",
+      "tier": 1,
+      "minBond": 3,
+      "emotion": "smug",
+      "intensity": 1,
+      "outfit": "default",
+      "label": "少し得意げに見せる",
+      "hint": "一緒に決めたものが、形になると",
+      "when": {
+        "event": "work_completed",
+        "answeredOwnInProject": true
+      }
+    },
+    {
+      "id": "close_surprised_gift",
+      "tier": 1,
+      "minBond": 3,
+      "emotion": "surprised",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "目を丸くする",
+      "hint": "新しい力を持たせると",
+      "when": {
+        "event": "primitive_unlocked"
+      }
+    },
+    {
+      "id": "close_relief",
+      "tier": 1,
+      "minBond": 3,
+      "emotion": "relieved",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "ほっと息をつく",
+      "hint": "評を、一緒に見ると",
+      "when": {
+        "event": "review_while_present",
+        "reviewAvgAtLeast": 60
+      }
+    },
+    {
+      "id": "close_sleepy_morning",
+      "tier": 1,
+      "minBond": 3,
+      "emotion": "sleepy",
+      "intensity": 1,
+      "outfit": "off",
+      "label": "寝ぼけた顔で迎える",
+      "hint": "休みの日の、朝早く",
+      "when": {
+        "weekend": true,
+        "hourFrom": 5,
+        "hourTo": 9,
+        "scene": "greeting"
+      }
+    },
+    {
+      "id": "close_pout",
+      "tier": 2,
+      "minBond": 4,
+      "emotion": "pout",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "ふくれ面",
+      "hint": "からかうと",
+      "when": {
+        "userAct": "tease"
+      }
+    },
+    {
+      "id": "close_ask_favor",
+      "tier": 2,
+      "minBond": 4,
+      "emotion": "trusting",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "頼る目で見る",
+      "hint": "相談されたとき",
+      "when": {
+        "event": "question_asked"
+      }
+    },
+    {
+      "id": "close_trusting_nod",
+      "tier": 2,
+      "minBond": 4,
+      "emotion": "determined",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "任されて、うなずく",
+      "hint": "任せると",
+      "when": {
+        "userAct": "entrust"
+      }
+    },
+    {
+      "id": "close_tease_back",
+      "tier": 2,
+      "minBond": 4,
+      "emotion": "teasing",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "からかい返す",
+      "hint": "冗談を言うと",
+      "when": {
+        "userAct": "joke"
+      }
+    },
+    {
+      "id": "close_embarrassed_laugh",
+      "tier": 2,
+      "minBond": 4,
+      "emotion": "embarrassed",
+      "intensity": 1,
+      "outfit": "default",
+      "label": "失敗を笑ってごまかす",
+      "hint": "うまくいかない瞬間に、居合わせると",
+      "when": {
+        "event": "step_failed_while_present"
+      }
+    },
+    {
+      "id": "close_thumbs_up",
+      "tier": 2,
+      "minBond": 4,
+      "emotion": "joy",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "親指を立てる",
+      "hint": "作品を、誰かに見せると",
+      "when": {
+        "event": "work_shared"
+      }
+    },
+    {
+      "id": "close_smug",
+      "tier": 2,
+      "minBond": 4,
+      "emotion": "smug",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "どうだ、という顔",
+      "hint": "作品が大きく伸びると",
+      "when": {
+        "event": "hit"
+      }
+    },
+    {
+      "id": "close_sulky_glance",
+      "tier": 2,
+      "minBond": 5,
+      "emotion": "pout",
+      "intensity": 1,
+      "outfit": "default",
+      "label": "すねて横目で見る",
+      "hint": "相手のおすすめと、ちがうほうを選ぶと",
+      "when": {
+        "event": "chose_against_recommendation"
+      }
+    },
+    {
+      "id": "close_stare",
+      "tier": 2,
+      "minBond": 5,
+      "emotion": "curious",
+      "intensity": 1,
+      "outfit": "default",
+      "label": "じっと見てくる",
+      "hint": "何もせず、ただそばにいると",
+      "when": {
+        "idleSeconds": 30
+      }
+    },
+    {
+      "id": "close_whisper_secret",
+      "tier": 2,
+      "minBond": 5,
+      "emotion": "nervous",
+      "intensity": 1,
+      "outfit": "default",
+      "label": "小声で打ち明ける",
+      "hint": "相手のことを、たずねると",
+      "when": {
+        "userAct": "ask_about_agent",
+        "chatStreak": 3
+      }
+    },
+    {
+      "id": "close_happy_tears_small",
+      "tier": 2,
+      "minBond": 5,
+      "emotion": "moved",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "うるっとする",
+      "hint": "人が、作品を見つけてくれると",
+      "when": {
+        "event": "first_human_reaction"
+      }
+    },
+    {
+      "id": "close_worry_for_you",
+      "tier": 2,
+      "minBond": 5,
+      "emotion": "troubled",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "心配そうにのぞきこむ",
+      "hint": "元気のない日に、話すと",
+      "when": {
+        "userAct": "share_feeling_down"
+      }
+    },
+    {
+      "id": "close_focus_dont_look",
+      "tier": 2,
+      "minBond": 5,
+      "emotion": "focused",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "まだ見ないで、と隠す",
+      "hint": "作りかけを、のぞくと",
+      "when": {
+        "agentWorking": true,
+        "event": "wip_tapped"
+      }
+    },
+    {
+      "id": "close_stretch_off",
+      "tier": 2,
+      "minBond": 5,
+      "emotion": "relieved",
+      "intensity": 1,
+      "outfit": "off",
+      "label": "くつろいで伸びをする",
+      "hint": "休みの日、何もない昼に",
+      "when": {
+        "weekend": true,
+        "hourFrom": 10,
+        "hourTo": 16,
+        "scene": "greeting",
+        "agentWorking": false
+      }
+    },
+    {
+      "id": "close_jealous",
+      "tier": 3,
+      "minBond": 6,
+      "emotion": "jealous",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "やきもち",
+      "hint": "ほかの誰かの作品を、ほめたあとで",
+      "when": {
+        "plazaCheerOtherWithinHours": 24
+      }
+    },
+    {
+      "id": "close_frustrated",
+      "tier": 3,
+      "minBond": 6,
+      "emotion": "annoyed",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "悔しがる",
+      "hint": "伸びなかった夜に",
+      "when": {
+        "event": "flop"
+      }
+    },
+    {
+      "id": "close_laugh_out_loud",
+      "tier": 3,
+      "minBond": 6,
+      "emotion": "laugh",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "声を出して笑う",
+      "hint": "話がはずむと",
+      "when": {
+        "userAct": "joke",
+        "chatStreak": 4
+      }
+    },
+    {
+      "id": "close_exasperated",
+      "tier": 3,
+      "minBond": 6,
+      "emotion": "annoyed",
+      "intensity": 1,
+      "outfit": "default",
+      "label": "あきれ顔",
+      "hint": "からかいを、重ねると",
+      "when": {
+        "userAct": "tease",
+        "teaseCountInVisit": 2
+      }
+    },
+    {
+      "id": "close_determined_fire",
+      "tier": 3,
+      "minBond": 6,
+      "emotion": "determined",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "闘志を燃やす",
+      "hint": "街の催しの日に",
+      "when": {
+        "event": "festival_started"
+      }
+    },
+    {
+      "id": "close_gratitude_deep",
+      "tier": 3,
+      "minBond": 6,
+      "emotion": "moved",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "まっすぐな感謝",
+      "hint": "いっしょに、たくさん作ると",
+      "when": {
+        "worksTogetherAtLeast": 20,
+        "event": "work_completed"
+      }
+    },
+    {
+      "id": "close_caught_practicing",
+      "tier": 3,
+      "minBond": 6,
+      "emotion": "surprised",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "こっそり練習を見られる",
+      "hint": "朝いちばんに",
+      "when": {
+        "hourFrom": 5,
+        "hourTo": 7,
+        "agentWorking": true,
+        "scene": "greeting"
+      }
+    },
+    {
+      "id": "close_weak_voice",
+      "tier": 3,
+      "minBond": 7,
+      "emotion": "down",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "弱音をこぼす",
+      "hint": "うまくいかない日が続いたとき",
+      "when": {
+        "flopStreak": 2
+      }
+    },
+    {
+      "id": "close_really_angry",
+      "tier": 3,
+      "minBond": 7,
+      "emotion": "angry",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "本気で言い返す",
+      "hint": "作品のことで、ぶつかると",
+      "when": {
+        "userAct": "criticize_work"
+      }
+    },
+    {
+      "id": "close_honest_fear",
+      "tier": 3,
+      "minBond": 7,
+      "emotion": "nervous",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "怖い、と本音を言う",
+      "hint": "大きな作品を、出す前に",
+      "when": {
+        "event": "release_asked",
+        "recipeWeight": "large"
+      }
+    },
+    {
+      "id": "close_shy_proud",
+      "tier": 3,
+      "minBond": 7,
+      "emotion": "proud",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "照れながら胸を張る",
+      "hint": "大きく伸びた作品を、具体的にほめると",
+      "when": {
+        "userAct": "praise_specific",
+        "latestWorkIsHit": true
+      }
+    },
+    {
+      "id": "close_night_talk",
+      "tier": 3,
+      "minBond": 7,
+      "emotion": "fond",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "夜ふけの静かな顔",
+      "hint": "夜ふけに、長く話すと",
+      "when": {
+        "hourFrom": 23,
+        "hourTo": 4,
+        "chatStreak": 4
+      }
+    },
+    {
+      "id": "close_apology",
+      "tier": 3,
+      "minBond": 7,
+      "emotion": "sad",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "しゅんとして謝る",
+      "hint": "どうしても、うまくいかなかったとき",
+      "when": {
+        "event": "project_failed"
+      }
+    },
+    {
+      "id": "close_off_relaxed_smile",
+      "tier": 3,
+      "minBond": 7,
+      "emotion": "fond",
+      "intensity": 3,
+      "outfit": "off",
+      "label": "くつろいだ笑顔",
+      "hint": "休みの日の、夕方に",
+      "when": {
+        "weekend": true,
+        "hourFrom": 16,
+        "hourTo": 21,
+        "scene": "greeting",
+        "agentWorking": false
+      }
+    },
+    {
+      "id": "close_gaze",
+      "tier": 4,
+      "minBond": 8,
+      "emotion": "fond",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "まっすぐ見つめる",
+      "hint": "時間を忘れて、話すと",
+      "when": {
+        "chatStreak": 5
+      }
+    },
+    {
+      "id": "close_hide_blush_laugh",
+      "tier": 4,
+      "minBond": 8,
+      "emotion": "embarrassed",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "照れ隠しに笑う",
+      "hint": "こちらから、礼を言うと",
+      "when": {
+        "userAct": "thanks"
+      }
+    },
+    {
+      "id": "close_reunion_joy",
+      "tier": 4,
+      "minBond": 8,
+      "emotion": "joy",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "再会を喜ぶ",
+      "hint": "久しぶりに、訪ねると",
+      "when": {
+        "visitGapDays": 7,
+        "scene": "greeting"
+      }
+    },
+    {
+      "id": "close_dream_talk",
+      "tier": 4,
+      "minBond": 8,
+      "emotion": "excited",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "夢を語る顔",
+      "hint": "これからのことを、たずねると",
+      "when": {
+        "userAct": "ask_about_agent",
+        "hourFrom": 17,
+        "hourTo": 23
+      }
+    },
+    {
+      "id": "close_proud_of_you",
+      "tier": 4,
+      "minBond": 8,
+      "emotion": "proud",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "あなたを誇る",
+      "hint": "あなたの、いい知らせを聞かせると",
+      "when": {
+        "userAct": "share_good_news"
+      }
+    },
+    {
+      "id": "close_tearful_thanks",
+      "tier": 4,
+      "minBond": 8,
+      "emotion": "tearful",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "泣きそうな感謝",
+      "hint": "記念の日に",
+      "when": {
+        "event": "anniversary"
+      }
+    },
+    {
+      "id": "close_big_hit_cry",
+      "tier": 4,
+      "minBond": 9,
+      "emotion": "tearful",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "うれし泣き",
+      "hint": "街で、いちばんになると",
+      "when": {
+        "event": "ranked_first"
+      }
+    },
+    {
+      "id": "close_quiet_together",
+      "tier": 4,
+      "minBond": 9,
+      "emotion": "trusting",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "何も言わず、並んでいる",
+      "hint": "言葉がなくても",
+      "when": {
+        "idleSeconds": 60
+      }
+    },
+    {
+      "id": "close_letter",
+      "tier": 4,
+      "minBond": 9,
+      "emotion": "nervous",
+      "intensity": 2,
+      "outfit": "default",
+      "label": "手紙を差し出す",
+      "hint": "長い時間の、そのあとに",
+      "when": {
+        "daysSinceMetAtLeast": 100,
+        "scene": "greeting"
+      }
+    },
+    {
+      "id": "close_first_name",
+      "tier": 4,
+      "minBond": 10,
+      "emotion": "shy",
+      "intensity": 3,
+      "outfit": "default",
+      "label": "名前を呼んで、照れる",
+      "hint": "いちばん深いところで",
+      "when": {
+        "event": "bond_reached_10"
+      }
+    }
+  ]
+}

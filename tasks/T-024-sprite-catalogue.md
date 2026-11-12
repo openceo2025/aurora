@@ -4,7 +4,7 @@ title: 絵の目録（1人150枚の中身）
 model: deepseek
 wave: 1
 status: pending
-deps: [T-021]
+deps: [T-021, T-009]
 owns: [content/sprites.json]
 ---
 
@@ -16,12 +16,14 @@ owns: [content/sprites.json]
 
 - [docs/10-art-brief.md](../docs/10-art-brief.md)（1、3、10）
 - [docs/11-engagement.md](../docs/11-engagement.md)（4。親密の50枚の段と中身）
+- `content/emotions.json`、`content/situations.json`（T-009 が書いた。感情の一覧と、親密の50枚）
+- [docs/director.md](../docs/director.md)（8。絵の選び方。どんな絵が要るかが分かる）
 - [docs/07-architecture.md](../docs/07-architecture.md)（12。絵の選び方）
 - `packages/contracts/src/catalogue.ts`（`Sprite`、`SpriteCatalogue`）
 
 ## やること
 
-1. **感情の名前**を決める（30前後）。次の9つは必ず入れる：neutral、smile、shy、thinking、surprised、troubled、serious、down、proud。ほかの例：joy、laugh、relieved、curious、excited、focused、sleepy、tired、sad、tearful、annoyed、angry、smug、embarrassed、nervous、determined、moved、teasing、pout、jealous、fond、trusting。
+1. **感情の名前**は、`content/emotions.json` の31個を使う（T-009 が決めた。足さない、変えない）。
 2. **150枚**を、次の内訳で書く。
 
    | 組 | 枚数 | 中身 | 絆の下限 |
@@ -29,9 +31,9 @@ owns: [content/sprites.json]
    | base | 70 | 感情ごとに強さ1〜3。よく使う感情は、しぐさ違いを足す。neutral の目を閉じた1枚（`neutral_blink`。まばたき用）を含める | 0 |
    | work | 18 | 手元を見る、ひらめく、伸びをする、差し出す、指さす、考え込む、うなずく、首をかしげる など | 0 |
    | outfit | 12 | フォーマル4、運動4、オフの日4。それぞれ neutral、smile、surprised、shy のうち4つ | 0 |
-   | close | 50 | 気を許す12（絆2〜3）、甘える・すねる14（絆4〜5）、やきもち・本音14（絆6〜7）、特別10（絆8〜10）。うち3枚はオフの日の服 | 段ごと |
+   | close | 50 | `content/situations.json` の50個と、1対1。番号、感情、強さ、服、絆の下限、説明は、そこから写す。ここで書くのは、描くときの指示文だけ | 写す |
 
-3. 1枚ごとに書くもの：番号（例 `joy_2`、`think_1_chin`、`close_pout_1`）、組、感情、強さ、しぐさ、服、絆の下限、状況（close だけ。docs/11 の4の例から、英小文字の名前を付ける。確かな条件は T-009 が決めるので、仮でよい）、説明（日本語で一言。図鑑に出る）、描くときの指示文（英語）。
+3. 1枚ごとに書くもの：番号（例 `joy_2`、`think_1_chin`、`close_pout_1`）、組、感情、強さ、しぐさ、服、絆の下限、状況（close だけ。番号と同じ名前を入れる。条件そのものは `content/situations.json` にある）、説明（日本語で一言。図鑑に出る）、描くときの指示文（英語）。
 4. **指示文の書き方**：表情としぐさだけを書く。人物の見た目、絵柄、背景は書かない（別の共通文が付く）。「同じ人物、同じ服、同じ構図（膝上）、同じ立つ位置と大きさ」は共通文に入るので、ここでは繰り返さない。顔の部品（眉、目、口、頬）と、頭・肩・手の位置を、具体的に書く。
 5. 強さ1は「ほかの人には分からないくらい」、2は「はっきり」、3は「大きく」。3つが見分けられるように書く。
 
@@ -46,7 +48,8 @@ owns: [content/sprites.json]
 ## 出来上がりの条件
 
 - 150枚が、型の検査を通る。内訳が上の表と合う。番号の重複がない。
-- 9つの感情のそれぞれに、強さ2の base の絵が必ずある（ほかの票が、これを前提にしている）。
+- 31個の感情のそれぞれに、強さ2の base の絵が必ずある（合う絵がないときの代わりの順が、これを前提にしている）。
+- close の50枚の番号・感情・強さ・服・絆の下限が、`content/situations.json` と一字一句同じ（機械で確かめる）。
 - 服ちがい（outfit と、close のうちオフの日の服）の合計が15枚。
 - 同じ感情の強さ1・2・3の指示文が、読んで見分けられる。
 - この票は、検査役が確かめて取り込む。検査役は、close の50枚を全部読み、決まりに触れるものがないかを見る。

@@ -1,0 +1,51 @@
+{
+  "note": "感情の名前。絵の目録（sprites.json）、台本、AIモデルの返事が、同じ一覧を使う。合う絵がないときは、同じ仲間（family）の絵で代える。docs/director.md の8。",
+  "families": {
+    "neutral": "ふつう",
+    "warm": "明るい・あたたかい",
+    "shy": "照れ・緊張",
+    "think": "考える・集中する",
+    "surprise": "驚く",
+    "low": "沈む・疲れる",
+    "sharp": "とがる・すねる"
+  },
+  "emotions": [
+    { "id": "neutral", "family": "neutral", "label": "ふつう" },
+
+    { "id": "smile", "family": "warm", "label": "ほほえむ" },
+    { "id": "joy", "family": "warm", "label": "喜ぶ" },
+    { "id": "laugh", "family": "warm", "label": "笑う" },
+    { "id": "relieved", "family": "warm", "label": "ほっとする" },
+    { "id": "fond", "family": "warm", "label": "いとおしむ" },
+    { "id": "trusting", "family": "warm", "label": "信頼する" },
+    { "id": "moved", "family": "warm", "label": "胸がいっぱいになる" },
+    { "id": "proud", "family": "warm", "label": "誇らしい" },
+    { "id": "smug", "family": "warm", "label": "得意になる" },
+    { "id": "excited", "family": "warm", "label": "わくわくする" },
+
+    { "id": "shy", "family": "shy", "label": "照れる" },
+    { "id": "embarrassed", "family": "shy", "label": "恥ずかしがる" },
+    { "id": "nervous", "family": "shy", "label": "緊張する" },
+
+    { "id": "thinking", "family": "think", "label": "考える" },
+    { "id": "curious", "family": "think", "label": "気になる" },
+    { "id": "focused", "family": "think", "label": "集中する" },
+    { "id": "serious", "family": "think", "label": "真剣になる" },
+    { "id": "determined", "family": "think", "label": "心を決める" },
+
+    { "id": "surprised", "family": "surprise", "label": "驚く" },
+
+    { "id": "troubled", "family": "low", "label": "困る" },
+    { "id": "down", "family": "low", "label": "しょんぼりする" },
+    { "id": "sad", "family": "low", "label": "悲しむ" },
+    { "id": "tearful", "family": "low", "label": "涙ぐむ" },
+    { "id": "tired", "family": "low", "label": "疲れる" },
+    { "id": "sleepy", "family": "low", "label": "眠い" },
+
+    { "id": "annoyed", "family": "sharp", "label": "むっとする" },
+    { "id": "angry", "family": "sharp", "label": "怒る" },
+    { "id": "pout", "family": "sharp", "label": "すねる" },
+    { "id": "jealous", "family": "sharp", "label": "やきもちをやく" },
+    { "id": "teasing", "family": "sharp", "label": "からかう" }
+  ]
+}

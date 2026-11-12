@@ -1,0 +1,26 @@
+{
+  "note": "絆の点と段。来なかった日に点は減らない。数字は仮の値で、試用で測って直す。docs/director.md の7。",
+  "dayStartHourJst": 4,
+  "decays": false,
+  "sources": [
+    { "id": "first_visit_of_day", "points": 4, "dailyCap": 4, "label": "その日、はじめて会う" },
+    { "id": "talk", "points": 1, "dailyCap": 6, "label": "話しかける" },
+    { "id": "answer_own", "points": 3, "dailyCap": 6, "label": "好みの質問に、自分で答える（おまかせ以外）" },
+    { "id": "view_work", "points": 2, "dailyCap": 4, "label": "出来た作品を、最後まで見る・聴く" },
+    { "id": "release_together", "points": 4, "dailyCap": 4, "label": "発表に、うなずく" },
+    { "id": "share", "points": 2, "dailyCap": 2, "label": "作品を、誰かに見せる" },
+    { "id": "milestone", "points": 10, "dailyCap": null, "label": "節目を迎える" }
+  ],
+  "levels": [0, 30, 60, 100, 160, 240, 340, 480, 660, 900],
+  "expected": {
+    "note": "毎日開く人（1日13点前後）が、その段に着く日の目安。数字を変えたら、ここも直す。",
+    "typicalPointsPerDay": 13,
+    "dayReached": { "2": 2, "3": 4, "4": 7, "5": 12, "6": 18, "7": 26, "8": 37, "9": 50, "10": 69 }
+  },
+  "unlocks": [
+    { "level": 2, "what": "親密の表情（気を許す）。声のおためし3日間が始まる。図鑑が開く" },
+    { "level": 4, "what": "親密の表情（甘える・すねる）。呼び方が、少しくだける" },
+    { "level": 6, "what": "親密の表情（やきもち・本音）" },
+    { "level": 8, "what": "親密の表情（特別）" }
+  ]
+}

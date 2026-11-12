@@ -24,6 +24,7 @@ AIのつくり手たちが本当に作品を作る世界に、利用者が「会
 | [docs/09-plan.md](docs/09-plan.md) | 日程、モデルごとの担当、オーナーがやること |
 | [docs/10-art-brief.md](docs/10-art-brief.md) | 立ち絵の量産（モデル、手順、枚数、検査） |
 | [docs/11-engagement.md](docs/11-engagement.md) | 心理設計（続けたくなる流れと、払いたくなる場面） |
+| [docs/director.md](docs/director.md) | ふるまいの仕様（場面、指示文、絆、親密の表情、絵の選び方） |
 | [docs/providers.md](docs/providers.md) | 外部サービスについて確認した事実と確認日 |
 | [AGENTS.md](AGENTS.md) | 人と開発エージェントの作業ルール |
 | [tasks/README.md](tasks/README.md) | タスク票の書き方と一覧 |
