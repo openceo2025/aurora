@@ -1,0 +1,46 @@
+{
+  "endpoint": "http://127.0.0.1:8190",
+  "outputRoot": "art-src/looks",
+  "python": "python",
+  "inspector": "tools/sprites/image_inspect.py",
+  "dinoModel": "art-src/models/dinov2-base",
+  "models": {
+    "flux": { "template": "tools/sprites/workflows/flux.api.json", "outputNode": "33" },
+    "flux-base": { "template": "tools/sprites/workflows/flux-base.api.json", "outputNode": "13" },
+    "qwen": { "template": "tools/sprites/workflows/qwen.api.json", "outputNode": "17" },
+    "animagine": { "template": "tools/sprites/workflows/animagine.api.json", "outputNode": "7" },
+    "zimage": { "template": "tools/sprites/workflows/zimage.api.json", "outputNode": "10" }
+  },
+  "thresholds": {
+    "calibrated": false,
+    "similarityMin": null,
+    "bboxDeltaMax": null,
+    "borderBackgroundMin": null,
+    "foregroundMin": null,
+    "foregroundMax": null,
+    "duplicateHammingMax": null
+  },
+  "fields": {
+    "catalogue": "sprites",
+    "lookId": "id",
+    "lookPrompt": "prompt",
+    "flavor": "flavor",
+    "spriteId": "id",
+    "spritePrompt": "prompt",
+    "outfit": "outfit"
+  },
+  "styles": {
+    "clean": "clean uniform anime linework with adult proportions",
+    "soft": "soft watercolor illustration with adult proportions",
+    "bold": "bold crisp outlined illustration with adult proportions",
+    "retro": "flat hand-painted cel illustration in muted colors, adult proportions",
+    "painted": "dimensional painted illustration with adult proportions",
+    "semi": "dimensional semi-realistic illustration of an adult",
+    "toon": "three-dimensional toon illustration with adult proportions",
+    "natural": "photorealistic portrait of an original fictional adult in soft natural light",
+    "studio": "photorealistic studio portrait of an original fictional adult",
+    "cinema": "photorealistic portrait of an original fictional adult with cinematic lighting"
+  },
+  "commonPrompt": "Same adult person, identical clothing to the references, knees-up standing portrait, identical camera distance, position and subject size, face toward viewer. One person, no text, no logo, no watermark, modest opaque clothes, no scenery.",
+  "looks": {}
+}

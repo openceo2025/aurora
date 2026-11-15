@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile, readFile, access } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { setTimeout as delay } from 'node:timers/promises';
+import { validateQueue, fillTemplate, localEndpoint, atomicJson, readJson, digest, run, retry, progress, acquireLock, hamming, Comfy, unlockStopped } from './pipeline.mjs';
+const here=dirname(fileURLToPath(import.meta.url));
+const job={ key:'m001/smile_2',look:'m001',sprite:'smile_2',model:'flux',prompt:'An adult smiling',seed:1,background:'#ff00ff',reference:'ref.png',references:['a.png','b.png','c.png','d.png'] };
+const queue={version:1,jobs:[job]};
+async function fixture(t) {
+  const dir=await mkdtemp(join(process.env.SPRITES_TEST_TMPDIR ?? tmpdir(),'aurora-sprites-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const template=join(dir,'template.json');await atomicJson(template,{one:{class_type:'Fake',inputs:{text:'{{prompt}}',seed:'{{seed}}'}}});
+  const config={outputRoot:join(dir,'out'),endpoint:'http://127.0.0.1:8190',models:{flux:{template,outputNode:'one'}}};
+  const state=join(dir,'state.json');
+  let submits=0;
+  const comfy={ upload:async()=> 'ref.png',submit:async()=>{submits++;return 'one';},poll:async()=>({history:{}}),image:async()=>Buffer.from('result'),recover:async()=> 'one' };
+  return {dir,config,state,comfy,count:()=>submits,inspect:async()=>({calibrated:true,passed:true}),gpuMemory:()=>10};
+}
+test('入力番号の重複とパス逸脱を拒む',()=>{
+  assert.throws(()=>validateQueue({...queue,jobs:[job,job]}));
+  assert.throws(()=>validateQueue({...queue,jobs:[{...job,look:'../escape'}]}));
+  assert.throws(()=>validateQueue({...queue,jobs:[{...job,references:['a']}]}));
+  assert.throws(()=>validateQueue({...queue,jobs:[{...job,seed:NaN}]}));
+});
+test('外部ホストと資格情報付き URL を拒む',()=>{
+  for(const u of ['https://example.com','http://localhost:8190','http://127.0.0.1.evil.invalid','http://user:pw@127.0.0.1:8190']) assert.throws(()=>localEndpoint(u));
+  assert.equal(localEndpoint('http://127.0.0.1:8190'),'http://127.0.0.1:8190');
+});
+test('テンプレートの seed は整数のまま、未設定は拒む',()=>{
+  assert.deepEqual(fillTemplate({a:'{{seed}}',b:'{{prompt}}'},{seed:3,prompt:'test'}),{a:3,b:'test'});
+  assert.throws(()=>fillTemplate({a:'{{missing}}'},{}));
+});
+test('同時起動を拒む',async t=>{
+  const f=await fixture(t);const release=await acquireLock(f.state+'.lock');
+  await assert.rejects(acquireLock(f.state+'.lock'),{code:'EEXIST'});await release();
+});
+test('完了済みは再投入しない',async t=>{
+  const f=await fixture(t);const opts={...f};
+  assert.equal((await run(queue,f.state,f.config,opts)).jobs[job.key].status,'done');
+  await run(queue,f.state,f.config,opts);assert.equal(f.count(),1);
+});
+test('明確な失敗は初回と再試行3回で終える',async t=>{
+  const f=await fixture(t);f.comfy.poll=async()=>({failed:true});
+  const s=await run(queue,f.state,f.config,{...f});
+  assert.equal(s.jobs[job.key].status,'failed');assert.equal(f.count(),4);
+});
+test('検査落ちは自動で戻し4回で印を付ける',async t=>{
+  const f=await fixture(t);const s=await run(queue,f.state,f.config,{...f,inspect:async()=>({calibrated:true,passed:false})});
+  assert.equal(s.jobs[job.key].status,'failed');assert.equal(f.count(),4);
+});
+test('未較正は合格に数えない',async t=>{
+  const f=await fixture(t);const s=await run(queue,f.state,f.config,{...f,inspect:async()=>({calibrated:false,passed:false})});
+  assert.equal(s.jobs[job.key].status,'review');assert.equal(progress(queue,s).remainingHours,null);
+});
+test('投入の通信切断を再開時に照合し、二重投入しない',async t=>{
+  const f=await fixture(t);f.comfy.submit=async()=>{throw new Error('network disconnected after accept');};
+  await assert.rejects(run(queue,f.state,f.config,{...f}));
+  assert.equal((await readJson(f.state)).jobs[job.key].status,'submitting');
+  f.comfy.submit=async()=>{throw new Error('must not submit twice');};
+  const s=await run(queue,f.state,f.config,{...f});assert.equal(s.jobs[job.key].status,'done');
+});
+test('履歴で見つからない投入は結果不明にし、黙って描き直さない',async t=>{
+  const f=await fixture(t);await atomicJson(f.state,{version:1,queueHash:digest(queue),jobs:{[job.key]:{status:'submitting',attempts:[{token:'x'}]}}});
+  f.comfy.recover=async()=>undefined;
+  const s=await run(queue,f.state,f.config,{...f});assert.equal(s.jobs[job.key].status,'uncertain');assert.equal(f.count(),0);
+  await assert.rejects(retry(f.state,[job.key]));
+  await retry(f.state,[job.key],true);assert.equal((await readJson(f.state)).jobs[job.key].status,'pending');
+});
+test('検査だけが失敗したときは、生成し直さず検査から再開',async t=>{
+  const f=await fixture(t);await assert.rejects(run(queue,f.state,f.config,{...f,inspect:async()=>{throw new Error('missing local model');}}));
+  assert.equal((await readJson(f.state)).jobs[job.key].status,'inspect');
+  await run(queue,f.state,f.config,{...f});assert.equal(f.count(),1);
+});
+test('待ち行列を差し替えて同じ状態を使えない',async t=>{
+  const f=await fixture(t);await run(queue,f.state,f.config,{...f});
+  await assert.rejects(run({version:1,jobs:[{...job,prompt:'changed'}]},f.state,f.config,{...f}));
+});
+test('過去の投入を照合する HTTP の形',async()=>{
+  const c=new Comfy('http://127.0.0.1:8190',async url=>Response.json(url.includes('/queue')?{queue_running:[[0,'id',{}, {auroraAttempt:'token'}]],queue_pending:[]} : {}));
+  assert.equal(await c.recover('token'),'id');
+});
+test('画像の近似重複を判定する距離',()=>{
+  assert.equal(hamming('0000000000000000','000000000000000f'),4);
+  assert.equal(hamming(undefined,'000000000000000f'),Infinity);
+});
+test('実際の別プロセスを止めて、投入済みの1枚から再開',async t=>{
+  const f=await fixture(t);await atomicJson(join(f.dir,'queue.json'),queue);await atomicJson(join(f.dir,'config.json'),f.config);
+  const worker=join(here,'test/worker.mjs');
+  const first=spawn(process.execPath,[worker,f.dir,'pause'],{windowsHide:true,stdio:'pipe'});
+  t.after(()=>{if(first.exitCode===null)first.kill();});
+  let ready=false;
+  for(let i=0;i<100;i++){try{await access(join(f.dir,'polling.json'));ready=true;break;}catch{await delay(25);}}
+  assert.ok(ready,'別プロセスが画像の完了待ちに入った');
+  const stopped=once(first,'exit');first.kill();await stopped;
+  assert.equal((await readJson(f.state)).jobs[job.key].status,'submitted');
+  await unlockStopped(f.state);
+  const acceptedBefore=await readFile(join(f.dir,'accepted.json'),'utf8');
+  const second=spawn(process.execPath,[worker,f.dir,'finish'],{windowsHide:true,stdio:'pipe'});
+  let errors='';second.stderr.on('data',x=>errors+=x);const [exitCode]=await once(second,'exit');assert.equal(exitCode,0,errors);
+  assert.equal((await readJson(f.state)).jobs[job.key].status,'done');
+  assert.equal(await readFile(join(f.dir,'accepted.json'),'utf8'),acceptedBefore);
+});

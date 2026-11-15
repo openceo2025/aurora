@@ -1,0 +1,152 @@
+# 立ち絵の試し描きとローカル作画
+
+確認日：2026-11-15。T-022 は **進行中**。道具のオフライン試験は済んでいます。モデルのダウンロード、専用 ComfyUI の導入・起動、実際の80枚の比較はまだです。主力・予備・基準絵のモデル、検査のしきい値、15,000枚の実測見積もりは決定していません。
+
+## 1. 今回確認した PC
+
+`nvidia-smi` と Windows の読み取りで、RTX 3080 Ti・VRAM 12,288MiB、RAM 64GiB を確認。調査開始時の C ドライブの空きは約146GB。ほかの作画を止めたり、既存の ComfyUI を変更したりしていません。
+
+タスク票の「モデルのダウンロードと ComfyUI の起動は、オーナーの了承を得てから」に従います。ダウンロード計画は `tools/sprites/downloads.json`。13ファイル、約68.20GB。リビジョン、容量、SHA-256、配布元 URL を固定しました。展開・一時ファイル・生成画像を含め100GB以上の空きが必要です。空きが少なくなったら量産前に置き場を見直します。
+
+## 2. ライセンス
+
+以下はすべて2026-11-15に公式のモデルカード・ライセンスを確認。商用利用可は利用条件への適合を前提とし、生成物の権利や第三者の権利の確認とは分けます。
+
+| 対象 | ライセンス・商用 | 公式の出どころ | 今回の扱い |
+|---|---|---|---|
+| FLUX.2 klein **4B** | Apache-2.0、商用可 | [BFL](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B)、[Comfy配布](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B) | 主力候補。通常の BF16 と CPU 退避を最初の測定条件にする。4ステップ |
+| klein 用 Qwen3-4B encoder・flux2 VAE | 同じ Apache-2.0 の配布に含まれる | [Comfyモデルカード](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B) | 一覧のファイルだけ。9B/dev の重みは入れない |
+| Qwen-Image-Edit-2511 | Apache-2.0、商用可 | [Qwen](https://huggingface.co/Qwen/Qwen-Image-Edit-2511)、[Comfy配布](https://huggingface.co/Comfy-Org/Qwen-Image-Edit) | 予備候補。FP8 mixed、40ステップ。CPU 退避を使う |
+| Qwen 用 encoder・VAE | Apache-2.0 の配布 | [Comfy配布](https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI) | この配布の encoder と VAE だけ。Qwen-Image 2.1 の重みは使わない |
+| Animagine XL 4.0 | CreativeML Open RAIL++-M、商用可。利用制限、再配布時の条件あり | [モデルカード](https://huggingface.co/cagliostrolab/animagine-xl-4.0)、[採用されている元ライセンス](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md) | 2次元の基準絵候補。作品名・人物名・作家名をタグに入れない |
+| Z-Image Turbo | Apache-2.0、商用可 | [開発元](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo)、[Comfy配布](https://huggingface.co/Comfy-Org/z_image_turbo) | 2.5次元・写実の基準絵候補 |
+| DINOv2 base | Apache-2.0、商用可 | [開発元コードと重みのライセンス](https://github.com/facebookresearch/dinov2/blob/main/LICENSE)、[重み](https://huggingface.co/facebook/dinov2-base) | 人物領域を切り出した画像特徴の近さ。CPU で検査。顔認証ではない |
+| ComfyUI | GPL-3.0。商用の内部利用可。ソフトの再配布には条件あり | [LICENSE](https://github.com/Comfy-Org/ComfyUI/blob/master/LICENSE)、[v0.45.0配布](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.45.0) | 別フォルダに portable cu126 を展開。サービスには組み込まず、元画像を作るためだけに使う |
+| 追加の拡張・LoRA | なし | [標準ノードの公式ソース](https://github.com/Comfy-Org/ComfyUI) | `--disable-all-custom-nodes`。未確認の拡張・重みを増やさない |
+
+公式には [4BのFP8版](https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8) もあります。今回は承認対象の一覧を増やさず、まず通常版の CPU 退避で測る計画です。動かない場合は、理由と新しい取得量を記録してから入れ替えます。モデルカードの約13GBという目安や他GPUの速度は、このPCの実測ではありません。
+
+Python 検査は、専用 portable に含まれる PyTorch・Transformers・Pillow・NumPy を使用する計画です。リポジトリの依存は追加しません。専用環境が出来てから実際の導入版とそのライセンスを確認・記録するまで、環境導入済みとはしません。システムの Python や既存の作画環境に追加インストールしません。
+
+## 3. 入れる（了承後）
+
+例の置き場は `C:\Users\satof\Documents\Codex\2026-11-15\gpt\work\aurora-comfy`。手元の元画像・状態はリポジトリの `art-src/`（Git対象外）。ダウンロード先と既存のステイルメイト用 ComfyUI を共有しません。
+
+```powershell
+# 一覧を表示するだけ。ネットワーク・取得なし
+python tools/sprites/download.py --root <専用の置き場>
+
+# オーナーの了承がある区分だけを指定する
+python tools/sprites/download.py --root <専用の置き場> --groups primary,backup,base --approved-download
+```
+
+中断した取得は `.part` から再開し、容量と SHA-256 を照合します。既存の完成ファイルがハッシュと違う場合は上書きしません。取得スクリプトは ComfyUI を起動しません。
+
+`downloads/ComfyUI_windows_portable_nvidia_cu126.7z` を専用の置き場に展開します。展開後の `ComfyUI_windows_portable/ComfyUI/models/` に、取得済みの `models/` の中身を種類ごとにコピーします。`dinov2-base/` はそのまま検査に使います。元の環境の `extra_model_paths.yaml` は読み込ませません。
+
+専用 portable の `python_embeded/python.exe` で `import torch, transformers, PIL, numpy` が通り、`torch.cuda.is_available()` が真であることを確認します。足りない場合はここで止めて記録します。別環境に依存を入れて補いません。
+
+## 4. 起動と準備（了承後）
+
+専用 portable 内で、ウィンドウを増やさず、次を専用ターミナルで実行します。
+
+```powershell
+.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --listen 127.0.0.1 --port 8190 --lowvram --cpu-vae --disable-all-custom-nodes --disable-auto-launch
+```
+
+8190 が使われていたら、既存プロセスを終了せず、空いている番号を選び、設定の `endpoint` も変えます。外部公開はしません。終了はこの専用ターミナルで Ctrl+C。生成器の起動・終了と、実行役の起動・終了は別です。
+
+`config.example.json` を `art-src/sprites/config.json` にコピーし、`python` を専用 portable の絶対パス、`dinoModel` を取得したローカルフォルダに変えます。`models` は生成済み `tools/sprites/workflows/models.json` と同じにします。
+
+API ワークフローは標準ノードだけで自作しました。参考は [FLUX公式例](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_flux2_klein_image_edit_4b_distilled.json) と [Qwen公式例](https://github.com/Comfy-Org/Subgraph-Blueprints/blob/main/Image%20Edit%20%28Qwen%202511%29.json)。ComfyUI に実際に受理されるかはまだ未検証です。最初は各モデル1枚だけを投入し、欠けたノード・パラメーター・対応版を確認します。
+
+FLUX は参照4枚を別々の潜在表現として渡します。Qwen Plus の入力は3枚なので、正面・斜めを別々に渡し、横顔と顔寄りを標準 `ImageStitch` で1枚に連結します。どちらも4つの視点を使います。Qwen の連結が人物の一貫性に与える影響も比較対象です。
+
+## 5. 試し描き
+
+直（男・2次元）と澄香（女・写実）。澄香の本番の見た目設計は T-023 では2.5次元ですが、この票では写実を試す指定なので、比較のために写実を使います。2.5次元の基準絵候補も別枠に作ります。通常の服・小物は各設定書、背景は青緑とぶつからないマゼンタにします。
+
+```powershell
+node tools/sprites/pilot.mjs bases art-src/sprites/pilot-bases.json
+node tools/sprites/cli.mjs run --config art-src/sprites/config.json --queue art-src/sprites/pilot-bases.json --live-local --limit 1
+# 最初の1枚を確かめてから --limit 1 を外す
+```
+
+基準絵は18候補（各候補3案）。オーナーが人物ごとに1枚を選び、`art-src/sprites/selection.json` を作ります。
+
+```json
+{
+  "pilot-nao": {"base":"art-src/looks/pilot-nao/base_flux_base_1.png","approvedBase":true},
+  "pilot-sumika": {"base":"art-src/looks/pilot-sumika/base_zimage_1.png","approvedBase":true}
+}
+```
+
+```powershell
+node tools/sprites/pilot.mjs references art-src/sprites/pilot-references.json art-src/sprites/selection.json
+node tools/sprites/cli.mjs run --config art-src/sprites/config.json --queue art-src/sprites/pilot-references.json --live-local
+```
+
+各モデル・各人物・服4種について、正面・斜め・横・顔寄りを作ります（64枚）。これは比較の80枚とは別の準備です。オーナーが参照を確認したら、選択JSONの各人物に `"approvedReferences":{"flux":true,"qwen":true}` を足します。設定だけで人物の同一性を判定したことにはしません。
+
+```powershell
+node tools/sprites/pilot.mjs variants art-src/sprites/pilot-80.json art-src/sprites/selection.json
+node tools/sprites/cli.mjs run --config art-src/sprites/config.json --queue art-src/sprites/pilot-80.json --live-local
+node tools/sprites/report.mjs art-src/sprites/pilot-80.json art-src/sprites/pilot-80.json.state.json art-src/sprites/pilot-report.md
+```
+
+20枚の内訳は感情10・仕事4・服3・親密3。2人×2モデルで80枚。基準絵・参照の束・80枚の原画像、seed、ワークフロー、重みの版、秒数、サンプル最大VRAM、失敗、DINOの近さ、外枠、背景の割合を残します。主力・予備、基準絵のモデル、大きさ・ステップ・参照の渡し方は、オーナーの一覧確認と数値の両方で決めます。
+
+## 6. 検査と判定
+
+検査は背景色との差から人物の外枠を求め、その領域を DINOv2 で比較します。背景色の一致で近さが高く出るのを軽減しますが、服・構図も近さに影響します。人の目の代わりではありません。端の背景割合・外枠の最大座標差・人物領域の割合を測り、完全重複と dHash の近似重複も見ます。背景の内側に描かれた小物や、手・顔の破綻は取り切れません。
+
+しきい値は空です。まず80枚を `review` とし、各絵柄についてオーナーが同じ人／違う人、構図・背景が可／不可を判定します。誤った採用・誤った不採用を確認してから `thresholds` を埋め、`calibrated:true` にします。1つのしきい値で絵柄をまたげるかも確認します。分ける必要があれば、この票の道具を直してから量産します。
+
+年齢・安全・既存の人物との類似・手と顔は一覧を人が確認します。これらを今回の検査が自動で保証するとは扱いません。
+
+## 7. 量産の準備、停止、再開
+
+T-023 の `content/looks` と T-024 の `content/sprites.json` はまだありません。存在を推測せず、`plan` は不足を明示します。T-021 の型が入ったら `fields` を実際の項目名に合わせ、`looks` に人物ごとの採用モデル・背景色・服ごとの基準絵と参照4枚を設定します。
+
+```powershell
+node tools/sprites/cli.mjs plan --config art-src/sprites/config.json --batch 1 --batch-size 10
+node tools/sprites/cli.mjs run --config art-src/sprites/config.json --live-local
+node tools/sprites/cli.mjs status
+```
+
+`art-src/looks/<人物>/<絵の番号>.png` が出力です。試行ごとの原画像と測定JSONも残ります。状態ファイルは待ち行列JSONの後ろに `.state.json`。1枚ずつ保存し、途中の状態を書いたあとで ComfyUI に投入します。同じ待ち行列を再作成して内容が変わった場合は別の状態ファイルを使います。
+
+- 実行役を止める：Ctrl+C。ComfyUI 内の投入済みの1枚はそのままです。
+- 再開：同じ `run` を実行。投入済みの1枚は履歴・待ち行列から確認し、重ねて送りません。
+- 強制終了でロックだけ残った：`node tools/sprites/cli.mjs unlock --state <状態JSON>`。記録された PID が動いていると解除しません。
+- 失敗・検査落ちは、初回＋描き直し3回。4回だめなら `failed` にして次へ進みます。
+- 特定の番号を描き直す：`node tools/sprites/cli.mjs retry --state <状態JSON> --keys m001/smile_2,m001/think_2`、そのあと `run`。過去の結果を履歴に残します。
+- 結果不明（`uncertain`）：自動で再投入しません。専用 ComfyUI の履歴と画像を照合し、必要なときだけ `retry ... --resolved-uncertain`。履歴が消えたことを、生成失敗の証拠にはしません。
+
+進捗は人物・枚数・失敗・要確認・結果不明を表示します。合格がまだない間は残り時間を出しません。合格が出たあとは記録された待ち時間・再試行込みの秒数から概算します。中断中の時間も壁時計の測定に入るので、15,000枚の正式な見積もりには連続した比較実行だけを使い、基準絵・参照作成・人の確認・検査にかかる時間を別に足します。
+
+## 8. オフラインの確認結果
+
+2026-11-15：Node の15試験、Pillow/NumPy を使う幾何の2試験が合格。別プロセスの強制停止→ロックの PID 確認→再開を実際に行い、偽の ComfyUI に同じ画像を再投入しないことを確認しました。通信切断、履歴消失、4回の失敗、検査落ち、未較正、検査だけの再開、同時起動も確認しています。
+
+```powershell
+node --test tools/sprites/pipeline.test.mjs
+python tools/sprites/test_inspect.py
+corepack pnpm run gate
+```
+
+通常の `gate` は ComfyUI・GPU・DINOv2 を要求しません。この票の道具はルートのワークスペース対象外なので、上の専用試験も明示して実行します。これらの合格は、本物のモデルの画像品質・速度・VRAM・ワークフロー互換性を証明しません。
+
+## 9. 未完了の記録
+
+| 条件 | 状態 |
+|---|---|
+| 専用環境の導入・起動 | オーナーの了承待ち。未実行 |
+| 基準絵・参照の人による選択 | 未実行 |
+| 80枚の画像・秒数・近さの数値 | 未測定 |
+| 主力・予備・基準絵の最終決定 | 未決定 |
+| 15,000枚の実測見積もり | 未計算。架空の実測値を入れない |
+| T-023/T-024 との実データ接続 | データと型の取り込み待ち |
+| 本物の ComfyUI での受理と停止・再開 | 未実行。偽の接続先での確認のみ済み |
+
+比較実行が終わったら、この表を実測値と採用理由で置き換え、票を完了にします。
