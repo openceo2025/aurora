@@ -3,7 +3,7 @@ id: T-022
 title: 立ち絵の量産：試し描きでモデルを決め、回す道具を作る
 model: gpt
 wave: 1
-status: pending
+status: in_progress
 deps: []
 owns: [tools/sprites/**, docs/setup/comfyui.md]
 ---
