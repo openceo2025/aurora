@@ -42,5 +42,6 @@
     "cinema": "photorealistic portrait of an original fictional adult with cinematic lighting"
   },
   "commonPrompt": "Same adult person, identical clothing to the references, knees-up standing portrait, identical camera distance, position and subject size, face toward viewer. One person, no text, no logo, no watermark, modest opaque clothes, no scenery.",
+  "lookOrder": [],
   "looks": {}
 }

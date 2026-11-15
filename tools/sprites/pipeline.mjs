@@ -49,6 +49,11 @@ export async function plan(root, config, batch = 1, batchSize = 10) {
   const data = await readJson(join(root, 'content', 'sprites.json'));
   const sprites = Array.isArray(data) ? data : field(data, config.fields.catalogue);
   if (!Array.isArray(sprites) || !sprites.length) throw new Error('絵の目録を読めません。fields.catalogue を確認してください。');
+  if (config.lookOrder?.length) {
+    const requested = config.lookOrder.map(identifier);
+    if (new Set(requested).size !== requested.length || requested.some(id => !names.includes(`${id}.json`))) throw new Error('lookOrder の番号が重複、または見た目のファイルにありません。');
+    names = [...requested.map(id => `${id}.json`), ...names.filter(name => !requested.includes(name.slice(0,-5)))];
+  }
   const jobs = [];
   for (const filename of names.slice((batch - 1) * batchSize, batch * batchSize)) {
     const look = await readJson(join(dir, filename));

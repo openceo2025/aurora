@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile, readFile, access } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile, readFile, access, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
-import { validateQueue, fillTemplate, localEndpoint, atomicJson, readJson, digest, run, retry, progress, acquireLock, hamming, Comfy, unlockStopped } from './pipeline.mjs';
+import { validateQueue, fillTemplate, localEndpoint, atomicJson, readJson, digest, run, retry, progress, acquireLock, hamming, Comfy, unlockStopped, plan } from './pipeline.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const job={ key:'m001/smile_2',look:'m001',sprite:'smile_2',model:'flux',prompt:'An adult smiling',seed:1,background:'#ff00ff',reference:'ref.png',references:['a.png','b.png','c.png','d.png'] };
 const queue={version:1,jobs:[job]};
@@ -87,6 +87,27 @@ test('過去の投入を照合する HTTP の形',async()=>{
 test('画像の近似重複を判定する距離',()=>{
   assert.equal(hamming('0000000000000000','000000000000000f'),4);
   assert.equal(hamming(undefined,'000000000000000f'),Infinity);
+});
+test('10人ずつの陣と服ごとの参照を作り、不足は拒む',async t=>{
+  const f=await fixture(t);await mkdir(join(f.dir,'content/looks'),{recursive:true});
+  const c={fields:{catalogue:'sprites',lookId:'id',lookPrompt:'prompt',flavor:'flavor',spriteId:'id',spritePrompt:'prompt',outfit:'outfit'},styles:{clean:'anime'},commonPrompt:'same adult',looks:{},lookOrder:['m011','m001']};
+  for(let i=1;i<=11;i++){
+    const id='m'+String(i).padStart(3,'0');await atomicJson(join(f.dir,'content/looks',id+'.json'),{id,prompt:'an original adult',flavor:'clean'});
+    c.looks[id]={model:'flux',background:'#ff00ff',outfits:{normal:{reference:'base.png',references:['a.png','b.png','c.png','d.png']}}};
+  }
+  await atomicJson(join(f.dir,'content/sprites.json'),{sprites:[{id:'smile_2',prompt:'smile',outfit:'normal'},{id:'think_2',prompt:'thinking',outfit:'normal'}]});
+  const first=await plan(f.dir,c,1,10),second=await plan(f.dir,c,2,10);
+  assert.equal(first.jobs.length,20);assert.equal(second.jobs.length,2);assert.equal(first.jobs[0].look,'m011');
+  assert.equal(new Set([...first.jobs,...second.jobs].map(x=>x.key)).size,22);
+  delete c.looks.m011.outfits.normal;await assert.rejects(plan(f.dir,c,1,10));
+});
+test('設定の保存先は全ワークフローの SaveImage と一致する',async()=>{
+  const config=await readJson(join(here,'config.example.json'));
+  const models=await readJson(join(here,'workflows/models.json'));
+  assert.deepEqual(config.models,models);
+  for(const m of Object.values(models)){
+    const g=await readJson(join(here,'../..',m.template));assert.equal(g[m.outputNode].class_type,'SaveImage');
+  }
 });
 test('実際の別プロセスを止めて、投入済みの1枚から再開',async t=>{
   const f=await fixture(t);await atomicJson(join(f.dir,'queue.json'),queue);await atomicJson(join(f.dir,'config.json'),f.config);

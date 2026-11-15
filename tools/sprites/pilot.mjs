@@ -40,7 +40,8 @@ try {
   if (!destination || !['bases','references','variants'].includes(stage)) throw new Error('使い方: node tools/sprites/pilot.mjs <bases|references|variants> <待ち行列JSON> [選択JSON]');
   const selection = stage === 'bases' ? {} : await readJson(resolve(selectionPath));
   const jobs = [];
-  const add = (p, model, sprite, phase, prompt, ref, refs = []) => jobs.push({ look: p.id, sprite, key: `${p.id}/${sprite}`, phase, model, seed: Number.parseInt(digest(`${p.id}/${sprite}`).slice(0,8),16), background: '#ff00ff', prompt: `${p.identity}. ${prompt}. ${framing}`, reference: ref, references: refs });
+  const referenceFraming = 'One original adult person only, preserve the reference identity and specified viewing angle, opaque modest clothes. Flat solid magenta #ff00ff background, no scenery, no text, no logo, no signature.';
+  const add = (p, model, sprite, phase, prompt, ref, refs = []) => jobs.push({ look: p.id, sprite, key: `${p.id}/${sprite}`, phase, model, seed: Number.parseInt(digest(`${p.id}/${sprite}`).slice(0,8),16), background: '#ff00ff', prompt: `${p.identity}. ${prompt}. ${phase === 'reference' ? referenceFraming : framing}`, reference: ref, references: refs });
   for (const person of people) {
     if (stage === 'bases') {
       const models = person.id === 'pilot-nao' ? ['flux-base','animagine'] : ['flux-base','zimage'];

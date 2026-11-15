@@ -106,7 +106,7 @@ node tools/sprites/report.mjs art-src/sprites/pilot-80.json art-src/sprites/pilo
 
 ## 7. 量産の準備、停止、再開
 
-T-023 の `content/looks` と T-024 の `content/sprites.json` はまだありません。存在を推測せず、`plan` は不足を明示します。T-021 の型が入ったら `fields` を実際の項目名に合わせ、`looks` に人物ごとの採用モデル・背景色・服ごとの基準絵と参照4枚を設定します。
+T-023 の `content/looks` と T-024 の `content/sprites.json` はまだありません。存在を推測せず、`plan` は不足を明示します。T-021 の型が入ったら `fields` を実際の項目名に合わせ、`looks` に人物ごとの採用モデル・背景色・服ごとの基準絵と参照4枚を設定します。第1陣は男5・女5、絵柄3種を含む10人を実データから選び、その順で `lookOrder` に番号を入れます。空の場合はファイル名順です。
 
 ```powershell
 node tools/sprites/cli.mjs plan --config art-src/sprites/config.json --batch 1 --batch-size 10
@@ -127,7 +127,7 @@ node tools/sprites/cli.mjs status
 
 ## 8. オフラインの確認結果
 
-2026-11-15：Node の15試験、Pillow/NumPy を使う幾何の2試験が合格。別プロセスの強制停止→ロックの PID 確認→再開を実際に行い、偽の ComfyUI に同じ画像を再投入しないことを確認しました。通信切断、履歴消失、4回の失敗、検査落ち、未較正、検査だけの再開、同時起動も確認しています。
+2026-11-15：Node の17試験、Pillow/NumPy を使う幾何の2試験が合格。別プロセスの強制停止→ロックの PID 確認→再開を実際に行い、偽の ComfyUI に同じ画像を再投入しないことを確認しました。通信切断、履歴消失、4回の失敗、検査落ち、未較正、検査だけの再開、同時起動も確認しています。
 
 ```powershell
 node --test tools/sprites/pipeline.test.mjs
