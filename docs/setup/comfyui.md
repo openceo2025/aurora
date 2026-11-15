@@ -42,7 +42,16 @@ python tools/sprites/download.py --root <専用の置き場> --groups primary,ba
 
 中断した取得は `.part` から再開し、容量と SHA-256 を照合します。既存の完成ファイルがハッシュと違う場合は上書きしません。取得スクリプトは ComfyUI を起動しません。
 
-`downloads/ComfyUI_windows_portable_nvidia_cu126.7z` を専用の置き場に展開します。展開後の `ComfyUI_windows_portable/ComfyUI/models/` に、取得済みの `models/` の中身を種類ごとにコピーします。`dinov2-base/` はそのまま検査に使います。元の環境の `extra_model_paths.yaml` は読み込ませません。
+`downloads/ComfyUI_windows_portable_nvidia_cu126.7z` を専用の置き場に展開します。重みを二重にコピーすると空きが足りなくなるため、専用の置き場に次の `aurora_models.yaml` を作り、取得済みの `models/` を直接参照します。`base_path` は実際の専用フォルダに合わせます。`dinov2-base/` はそのまま検査に使います。元の環境の設定は読み込ませません。
+
+```yaml
+aurora:
+  base_path: C:/Users/satof/Documents/Codex/2026-11-15/gpt/work/aurora-comfy
+  diffusion_models: models/diffusion_models
+  text_encoders: models/text_encoders
+  vae: models/vae
+  checkpoints: models/checkpoints
+```
 
 専用 portable の `python_embeded/python.exe` で `import torch, transformers, PIL, numpy` が通り、`torch.cuda.is_available()` が真であることを確認します。足りない場合はここで止めて記録します。別環境に依存を入れて補いません。
 
@@ -51,7 +60,7 @@ python tools/sprites/download.py --root <専用の置き場> --groups primary,ba
 専用 portable 内で、ウィンドウを増やさず、次を専用ターミナルで実行します。
 
 ```powershell
-.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --listen 127.0.0.1 --port 8190 --lowvram --cpu-vae --disable-all-custom-nodes --disable-auto-launch
+.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --listen 127.0.0.1 --port 8190 --lowvram --cpu-vae --disable-all-custom-nodes --disable-auto-launch --extra-model-paths-config ..\aurora_models.yaml
 ```
 
 8190 が使われていたら、既存プロセスを終了せず、空いている番号を選び、設定の `endpoint` も変えます。外部公開はしません。終了はこの専用ターミナルで Ctrl+C。生成器の起動・終了と、実行役の起動・終了は別です。
