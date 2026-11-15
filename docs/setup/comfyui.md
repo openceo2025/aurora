@@ -159,3 +159,19 @@ corepack pnpm run gate
 | 本物の ComfyUI での受理と停止・再開 | 未実行。偽の接続先での確認のみ済み |
 
 比較実行が終わったら、この表を実測値と採用理由で置き換え、票を完了にします。
+
+
+## 10. 既存 ComfyUI の追加確認（2026-11-15）
+
+オーナーから既存環境の確認を依頼され、Eドライブの2環境を読み取りで調べました。既存の設定・重み・ワークフローを変更せず、ComfyUIの起動・生成もしていません。
+
+- 古い環境：`E:\stablediffusion\comfyUI\ComfyUI_windows_portable`。Python 3.11.8、torch 2.3.1+cu121、Transformers 4.41.2。準備したワークフローの必要26ノードのうち7種類の定義がなく、土台に選ばない。
+- 新しい環境：`E:\stablediffusion\comfyUI\ComfyUI_windows_portable_qwen21\ComfyUI_windows_portable`。**ComfyUI 0.37.0、Python 3.13.14、torch 2.13.0+cu130、torchvision 0.28.0+cu130、Transformers 5.15.1、NumPy 2.5.2、Pillow 12.3.0**。必要26ノードすべての定義があった。
+- 新しい方で、必要ライブラリとAutoImageProcessor/AutoModelのimportが成功。CUDA利用可能判定は真、対応アーキテクチャにsm_86あり。モデルを読み込んだ検証ではない。
+- 本体とPythonは約4.18GB。これを別フォルダの土台にコピーする案に変更できる。モデル・作品・user・追加ノードを含む丸ごとコピーはしない。既存環境は更新しない。コピーは未実行。
+- **新規ComfyUIアーカイブ約1.96GBの取得を省ける**。上の3・4は新規導入時の控えの手順とし、既存を土台にする場合は同じ専用モデル置き場・入出力・ポートを使う。
+- 上記2環境のモデル置き場に、今回の予定の重み・encoder・VAEに一致する候補はなかった。まず主力と検査用のみなら**約16.48GB**、全モデルなら**約66.23GB**の取得。元の68.20GBはComfyUI本体を含む一覧だった。
+- 既存のQwen-Image 2.1 UC GGUFは、予定のEdit-2511とは別。既存READMEと[公式ライセンス2条](https://huggingface.co/Qwen/Qwen-Image-2.1/raw/main/LICENSE)は、商用利用に別ライセンスが必要としている。この確認では別契約の有無は未確認。Auroraにそのまま採用しない。
+- 8188/8189/8190のAPIは応答なし。調査用Pythonの終了後に既存Qwen用のComfyUIプロセスは確認できなかった。既存の起動・停止はしていない。GPUメモリは約11GB使用中のため、実行前に空きを確認する。
+
+既存ソースの定義があることと、実際にノードが登録されAPIが受理されることは別。専用環境での1枚の試験、モデルの取得・起動の了承、基準絵と参照の選択、80枚の比較は引き続き未完了。
