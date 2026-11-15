@@ -3,7 +3,7 @@ id: T-015
 title: 外部サービスの確認表（公式のページで確かめる）
 model: gpt
 wave: 1
-status: pending
+status: in_progress
 deps: []
 owns: [docs/providers.md, docs/providers/**]
 ---
