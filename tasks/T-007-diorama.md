@@ -3,9 +3,9 @@ id: T-007
 title: 箱庭（「率いる」の見せ方の芯）
 model: gpt
 wave: 1
-status: pending
+status: in_progress
 deps: [T-001]
-owns: [apps/web/src/diorama/**, apps/web/src/lab/office/**]
+owns: [apps/web/src/diorama/**, apps/web/src/lab/office/**, apps/web/src/app/AppRoutes.test.tsx, docs/setup/versions.md]
 ---
 
 ## 目的
@@ -56,3 +56,8 @@ corepack pnpm dev    # /lab/office を、手元のスマホで開く
 ```
 
 ## 報告
+
+
+### 着手時の範囲補足
+
+T-008の部品とPlaywrightを再利用。指定のPixiJSをwebに追加し、版とライセンスをdocs/setup/versions.mdへ追記する（T-008で入ったPlaywrightの記録も現状に合わせる）。AppRoutes.test.tsxのlab/officeの仮画面の期待だけは、実装した部屋の表示へ更新する。共通の型は変えない。中位Androidの実機は有無を照会中で、模擬画面・PCのCPU制限を実機の代用とは記録しない。
