@@ -33,11 +33,17 @@ describe("経路", () => {
   it.each([
     ["/lab/stage", "ADVの舞台の試しの部屋"],
     ["/lab/office", "箱庭の試しの部屋"],
-    ["/lab/ui", "見た目の部品の試しの部屋"],
   ])("%s は、「まだありません」を出す", async (path, title) => {
     at(path);
     expect(await screen.findByRole("heading", { name: title })).toBeTruthy();
     expect(screen.getByText(/まだありません/)).toBeTruthy();
+  });
+
+  it("/lab/ui は、部品と二つの配色を試せる", async () => {
+    at("/lab/ui");
+    expect(await screen.findByRole("heading", { name: "見た目の部品の試しの部屋" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "見る部品" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "「率いる」の配色" })).toBeTruthy();
   });
 
   it("全体の枠に包まれている", () => {

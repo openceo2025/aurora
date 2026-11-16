@@ -1,14 +1,214 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import {
+  Balance,
+  BottomSheet,
+  Button,
+  DialogueWindow,
+  FeedbackProvider,
+  Loading,
+  Notice,
+  ProposalPicker,
+  PurchaseConfirm,
+  Screen,
+  WorkCard,
+  createTapSound,
+  type Theme,
+} from "../../ui/index.ts";
+import "./lab.css";
 
-// 見た目の部品の試しの部屋。まだありません。T-008 が、この中身を作る（default export で、画面の部品を返す）。
+const examples = ["会話", "ボタン", "作品", "提案", "残高", "知らせ", "読み込み", "購入の確認"];
+const proposals = [
+  { id: "song", title: "短い歌", description: "心に残った言葉から。", recommended: true },
+  { id: "art", title: "一枚の絵", description: "あの日の景色を、色に。" },
+  { id: "story", title: "小さな物語", description: "まだ知らない続きを。" },
+];
+const portrait = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><rect width="100" height="120" fill="#d8d9cc"/><path d="M12 120Q8 72 50 73Q92 72 88 120" fill="#2e6757"/><rect x="42" y="64" width="16" height="22" rx="7" fill="#d6ad8b"/><ellipse cx="50" cy="47" rx="25" ry="31" fill="#e3bd9b"/><path d="M24 49Q15 10 48 9Q84 7 78 48L66 30L39 37L26 58" fill="#303342"/><path d="M35 50h7m16 0h7m-21 15q6 3 12 0" stroke="#303342" stroke-width="2" fill="none"/></svg>')}`;
+
 export default function Lab() {
+  const [theme, setTheme] = useState<Theme>("oshi");
+  const [example, setExample] = useState("会話");
+  const [selected, setSelected] = useState<string>();
+  const [sheet, setSheet] = useState<"settings" | "work" | null>(null);
+  const [purchase, setPurchase] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [coins, setCoins] = useState(1280);
+  const [sound, setSound] = useState(false);
+  const [vibration, setVibration] = useState(true);
+  const [tap] = useState(createTapSound);
+  useEffect(() => () => tap.dispose(), [tap]);
+  const tryAction = () => {
+    if (example === "購入の確認") setPurchase(true);
+    else {
+      setCoins((n) => n + 20);
+      setNotice("ひと押し、届きました。");
+    }
+  };
   return (
-    <main className="placeholder">
-      <h1>見た目の部品の試しの部屋</h1>
-      <p>まだありません（T-008 が作ります）。</p>
-      <p>
-        <Link to="/lab">試しの部屋へ戻る</Link>
-      </p>
-    </main>
+    <FeedbackProvider vibration={vibration} sound={sound} onSound={(kind) => tap.play(kind)}>
+      <Screen
+        theme={theme}
+        className="ui-lab"
+        header={
+          <>
+            <div className="ui-lab-heading">
+              <div className="ui-lab-brand">
+                aurora<span>DESIGN ROOM</span>
+              </div>
+              <div className="ui-lab-tools">
+                <Link to="/lab" aria-label="試しの部屋へ戻る">
+                  ↖ 戻る
+                </Link>
+                <Button variant="round" aria-label="表示と音の設定" onClick={() => setSheet("settings")}>
+                  ☷
+                </Button>
+              </div>
+            </div>
+            <h1 className="ui-sr-only">見た目の部品の試しの部屋</h1>
+            <div className="ui-lab-controls">
+              <select
+                aria-label="見る部品"
+                value={example}
+                onChange={(e) => {
+                  setExample(e.target.value);
+                  setNotice("");
+                }}
+              >
+                {examples.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+              <div className="ui-lab-theme">
+                <Button aria-label="「支える」の配色" aria-pressed={theme === "oshi"} onClick={() => setTheme("oshi")}>
+                  支える
+                </Button>
+                <Button aria-label="「率いる」の配色" aria-pressed={theme === "ceo"} onClick={() => setTheme("ceo")}>
+                  率いる
+                </Button>
+              </div>
+            </div>
+          </>
+        }
+        footer={
+          <div className="ui-lab-footer">
+            <p role="status">{notice || "小さな操作が、つぎの景色へ。"}</p>
+            <Button variant="primary" onClick={tryAction}>
+              {example === "購入の確認" ? "確認を開く" : "この操作を試す"} <span aria-hidden="true">↗</span>
+            </Button>
+          </div>
+        }
+      >
+        <div className="ui-lab-stage">
+          <div className="ui-lab-intro">
+            <h2>{example === "会話" ? "あなたのひと押しから。" : example}</h2>
+            <span>触れて、確かめる。</span>
+          </div>
+          <div className="ui-lab-example">
+            {example === "会話" && (
+              <>
+                <p className="ui-lab-quote">
+                  つくる時間を、
+                  <br />
+                  いっしょに。
+                </p>
+                <DialogueWindow
+                  name="直"
+                  text="さっきの「雨あがり」、いいね。その景色から、次の歌をつくってみたい。"
+                  portrait={{ src: portrait, alt: "直の仮の顔絵" }}
+                />
+              </>
+            )}
+            {example === "ボタン" && (
+              <>
+                <p className="ui-lab-quote">
+                  押した気持ちが、
+                  <br />
+                  すぐ届く。
+                </p>
+                <div className="ui-lab-buttons">
+                  <Button onClick={() => setNotice("下から開く層も、ここで確かめられます。")}>控えめなボタン</Button>
+                  <Button variant="round" aria-label="丸いボタンを試す" onClick={() => setSheet("work")}>
+                    ↗
+                  </Button>
+                  <Button disabled>準備中</Button>
+                </div>
+              </>
+            )}
+            {example === "作品" && (
+              <WorkCard title="雨あがりの、つづき" residents={12} human={3} onOpen={() => setSheet("work")} />
+            )}
+            {example === "提案" && (
+              <ProposalPicker
+                proposals={proposals}
+                selected={selected}
+                onSelect={(id) => {
+                  setSelected(id);
+                  setNotice(id === "auto" ? "おすすめに任せました。" : "その案を選びました。");
+                }}
+              />
+            )}
+            {example === "残高" && (
+              <>
+                <p className="ui-lab-quote">
+                  できたことが、
+                  <br />
+                  少しずつ積もる。
+                </p>
+                <Balance milliEnergy={12500} coins={coins} />
+                <p className="ui-lab-caption">下のボタンで、数字の増え方を試せます。</p>
+              </>
+            )}
+            {example === "知らせ" && (
+              <>
+                <Notice>接続が戻るのを待っています。画面はこのままで大丈夫。</Notice>
+                <Notice kind="warning">作り始めるには、エネルギーがあと2必要です。</Notice>
+              </>
+            )}
+            {example === "読み込み" && <Loading label="次の景色を準備しています" />}
+            {example === "購入の確認" && (
+              <>
+                <p className="ui-lab-quote">
+                  確かめてから、
+                  <br />
+                  次の一歩。
+                </p>
+                <p>購入前に、値段・個数・今回と今月の合計を見せます。この部屋では、請求は発生しません。</p>
+              </>
+            )}
+          </div>
+        </div>
+        <BottomSheet open={sheet === "settings"} title="表示と音" onClose={() => setSheet(null)}>
+          <label className="ui-lab-setting">
+            操作の音
+            <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} />
+          </label>
+          <label className="ui-lab-setting">
+            押したときの振動
+            <input type="checkbox" checked={vibration} onChange={(e) => setVibration(e.target.checked)} />
+          </label>
+          <p>動きを減らす設定は、端末の設定に合わせます。</p>
+        </BottomSheet>
+        <BottomSheet open={sheet === "work"} title="雨あがりの、つづき" onClose={() => setSheet(null)}>
+          <p className="ui-lab-quote">
+            雨がやんでも、
+            <br />
+            ことばは残る。
+          </p>
+          <p>見本の作品。あなたがくれた景色を、小さな歌に。</p>
+        </BottomSheet>
+        <PurchaseConfirm
+          open={purchase}
+          onClose={() => setPurchase(false)}
+          item="見本のポストカード"
+          unitPriceYen={120}
+          quantity={2}
+          monthlyTotalYen={480}
+          onConfirm={() => {
+            setPurchase(false);
+            setNotice("確認の操作を試しました。請求はありません。");
+          }}
+        />
+      </Screen>
+    </FeedbackProvider>
   );
 }

@@ -1,0 +1,203 @@
+.ui-lab-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-l);
+}
+.ui-lab-brand {
+  font-family: var(--ui-font-display);
+  font-size: var(--ui-title);
+  letter-spacing: var(--ui-tracking-brand);
+}
+.ui-lab-brand span {
+  color: var(--ui-muted);
+  font-family: var(--ui-font);
+  font-size: var(--ui-text);
+  letter-spacing: var(--ui-tracking-subtitle);
+  margin-left: var(--ui-space-l);
+}
+.ui-lab-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-s);
+}
+.ui-lab-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-m);
+  margin-top: var(--ui-space-l);
+}
+.ui-lab-controls select {
+  min-width: 0;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-round);
+  padding: var(--ui-space-s) var(--ui-space-l);
+  color: var(--ui-ink);
+  background: var(--ui-panel);
+  min-height: 44px;
+}
+.ui-lab-theme {
+  display: flex;
+  gap: var(--ui-space-s);
+}
+.ui-lab-theme .ui-button {
+  padding: var(--ui-space-s) var(--ui-space-l);
+  min-height: 44px;
+}
+.ui-lab-stage {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--ui-space-l) var(--ui-space-xl);
+}
+.ui-lab-intro {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ui-space-l);
+  align-items: baseline;
+  border-top: 1px solid var(--ui-line);
+  padding-top: var(--ui-space-l);
+}
+.ui-lab-intro h2 {
+  font-family: var(--ui-font-display);
+  font-size: var(--ui-title);
+  font-weight: var(--ui-weight-medium);
+}
+.ui-lab-intro > span {
+  color: var(--ui-muted);
+}
+.ui-lab-example {
+  width: min(100%, 760px);
+  margin: auto;
+  display: grid;
+  gap: var(--ui-space-xl);
+}
+.ui-lab-caption {
+  color: var(--ui-muted);
+  text-align: center;
+}
+.ui-lab-quote {
+  font: var(--ui-display)/var(--ui-leading-display) var(--ui-font-display);
+  letter-spacing: var(--ui-tracking-display);
+  text-wrap: balance;
+}
+.ui-lab-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ui-space-l);
+}
+.ui-lab-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-l);
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.ui-lab-footer .ui-button-primary {
+  min-width: 200px;
+}
+.ui-lab-footer p {
+  color: var(--ui-muted);
+}
+.ui-lab-setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ui-space-l);
+}
+.ui-lab-setting input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--ui-accent);
+}
+@media (max-width: 600px) {
+  .ui-lab-stage {
+    padding: 0 var(--ui-space-l);
+  }
+  .ui-lab-example {
+    gap: var(--ui-space-l);
+  }
+  .ui-lab-brand span,
+  .ui-lab-intro > span {
+    display: none;
+  }
+  .ui-lab-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--ui-space-s);
+  }
+  .ui-lab-footer p {
+    text-align: center;
+  }
+  .ui-lab-controls {
+    margin-top: var(--ui-space-s);
+  }
+}
+@media (max-height: 500px) and (min-width: 600px) {
+  .ui-lab-example:has(.ui-lab-quote) {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    align-items: center;
+  }
+  .ui-lab-quote {
+    font-size: var(--ui-title);
+  }
+  .ui-lab-caption {
+    display: none;
+  }
+  .ui-screen-header,
+  .ui-screen-footer {
+    padding-block: var(--ui-space-s);
+  }
+  .ui-lab-controls {
+    margin-top: var(--ui-space-xs);
+  }
+  .ui-lab-intro {
+    display: none;
+  }
+  .ui-lab-stage {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .ui-lab-example {
+    gap: var(--ui-space-s);
+  }
+  .ui-work-cover {
+    min-height: 140px;
+  }
+  .ui-work-info {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: center;
+    padding: var(--ui-space-m);
+    gap: var(--ui-space-s);
+  }
+  .ui-work-info h3 {
+    grid-column: 1 / -1;
+  }
+  .ui-work-info .ui-eyebrow {
+    display: none;
+  }
+  .ui-work-info .ui-button {
+    padding: var(--ui-space-s) var(--ui-space-m);
+  }
+  .ui-proposals {
+    grid-template-columns: minmax(0, 1fr) 110px;
+    align-items: stretch;
+  }
+  .ui-proposals > .ui-button {
+    padding: var(--ui-space-s);
+  }
+  .ui-proposal {
+    padding: var(--ui-space-m);
+  }
+  .ui-proposal-number {
+    display: none;
+  }
+  .ui-loading {
+    min-height: 100px;
+  }
+}

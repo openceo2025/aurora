@@ -1,0 +1,72 @@
+:root {
+  --ui-font: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+  --ui-font-display: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  --ui-text: 16px;
+  --ui-dialogue: 18px;
+  --ui-title: clamp(24px, 4vw, 36px);
+  --ui-display: clamp(32px, 7vw, 64px);
+  --ui-leading: 1.65;
+  --ui-leading-heading: 1.3;
+  --ui-leading-display: 1.25;
+  --ui-weight-medium: 500;
+  --ui-weight-strong: 600;
+  --ui-weight-bold: 700;
+  --ui-tracking-eyebrow: 0.16em;
+  --ui-tracking-brand: -0.04em;
+  --ui-tracking-subtitle: 0.1em;
+  --ui-tracking-display: -0.03em;
+  --ui-space-xs: 4px;
+  --ui-space-s: 8px;
+  --ui-space-m: 12px;
+  --ui-space-l: 16px;
+  --ui-space-xl: 24px;
+  --ui-space-2xl: 32px;
+  --ui-space-3xl: 48px;
+  --ui-radius-s: 8px;
+  --ui-radius-m: 16px;
+  --ui-radius-l: 28px;
+  --ui-radius-round: 999px;
+  --ui-shadow: 0 12px 40px #15151b18;
+  --ui-shadow-raised: 0 24px 80px #0a101040;
+  --ui-shadow-inset: inset 0 1px 0 #ffffff28;
+  --ui-duration-press: 100ms;
+  --ui-duration-cross: 120ms;
+  --ui-duration-normal: 240ms;
+  --ui-duration-scene: 360ms;
+  --ui-duration-breathe: 4s;
+  --ui-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ui-ease-soft: ease-in-out;
+  --ui-ease-linear: linear;
+}
+
+.ui-screen[data-theme="oshi"] {
+  color-scheme: light;
+  --ui-bg: #f7f1e8;
+  --ui-panel: #fffbf4;
+  --ui-ink: #302b36;
+  --ui-muted: #655d68;
+  --ui-accent: #74445a;
+  --ui-on-accent: #fffaf6;
+  --ui-wash: #ede1e3;
+  --ui-line: #d6c8be;
+  --ui-warning: #8d3c28;
+  --ui-warning-bg: #fff0e8;
+  --ui-success: #2e6757;
+  --ui-veil: #21172566;
+}
+
+.ui-screen[data-theme="ceo"] {
+  color-scheme: dark;
+  --ui-bg: #11272d;
+  --ui-panel: #1b353d;
+  --ui-ink: #f3eee3;
+  --ui-muted: #bcccd0;
+  --ui-accent: #ebbd8c;
+  --ui-on-accent: #292b29;
+  --ui-wash: #2b4650;
+  --ui-line: #49636b;
+  --ui-warning: #ffd1ae;
+  --ui-warning-bg: #46322f;
+  --ui-success: #b2e1c4;
+  --ui-veil: #050e14b8;
+}
