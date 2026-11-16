@@ -1,0 +1,41 @@
+{
+  "id": "m021",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "retro",
+  "themeColor": "#5279a8",
+  "sprites": [],
+  "design": {
+    "age": 36,
+    "hair": "灰茶の短い髪。",
+    "eyes": "灰色。",
+    "build": "中背で細身。",
+    "outfit": "灰のパーカー。黒いTシャツ。藍のジーンズ。白黒のスニーカー。",
+    "props": "肩にかけた小さな布のバッグ",
+    "stance": "片肩を下げて立つ。",
+    "habit": "笑うと首をすくめる。"
+  },
+  "prompt": "A 36-year-old man of medium height and slim build. Short gray-brown hair. Gray eyes. A gray hooded sweatshirt over a black T-shirt, indigo jeans, black and white sneakers. A small cloth bag over one shoulder. Standing with one shoulder lower than the other. An easy, amused expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "languid",
+      "secretary": "cheerful",
+      "staff": "chatty"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "亮",
+        "reading": "りょう"
+      },
+      {
+        "name": "俊",
+        "reading": "しゅん"
+      },
+      {
+        "name": "仁",
+        "reading": "じん"
+      }
+    ]
+  }
+}

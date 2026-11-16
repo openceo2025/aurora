@@ -1,0 +1,41 @@
+{
+  "id": "m010",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "soft",
+  "themeColor": "#c26a8a",
+  "sprites": [],
+  "design": {
+    "age": 20,
+    "hair": "白金のショート。毛先を遊ばせている。",
+    "eyes": "灰色。",
+    "build": "細身で小柄だが、大人の体つき。",
+    "outfit": "白いオーバーサイズのTシャツ。黒のワイドパンツ。厚底のスニーカー。細い銀のチェーン。",
+    "props": "首にかけた黒いヘッドホン",
+    "stance": "片手をポケットに、軽く首を傾ける。",
+    "habit": "笑うと片目を細める。"
+  },
+  "prompt": "A 20-year-old man with a lean adult build, slightly short in height. Platinum blond short hair with loosely textured ends. Gray eyes. An oversized white T-shirt, black wide trousers, thick-soled sneakers, a thin silver chain. Black headphones resting around his neck. One hand in his pocket, his head tilted slightly. A light, easy smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "playful",
+      "secretary": "cheerful",
+      "staff": "chatty"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "颯",
+        "reading": "そう"
+      },
+      {
+        "name": "湊斗",
+        "reading": "みなと"
+      },
+      {
+        "name": "虎",
+        "reading": "とら"
+      }
+    ]
+  }
+}

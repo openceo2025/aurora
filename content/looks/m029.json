@@ -1,0 +1,41 @@
+{
+  "id": "m029",
+  "gender": "male",
+  "style": "2_5d",
+  "flavor": "semi",
+  "themeColor": "#b86a3a",
+  "sprites": [],
+  "design": {
+    "age": 23,
+    "hair": "金の短い髪。",
+    "eyes": "茶色。",
+    "build": "細身。",
+    "outfit": "黒いTシャツ。白いオーバーシャツ。黒いワイドパンツ。厚底スニーカー。",
+    "props": "片耳の小さな銀のピアス",
+    "stance": "片手をポケットに入れて立つ。",
+    "habit": "よく首を動かす。"
+  },
+  "prompt": "A 23-year-old man with a lean build. Short blond hair. Brown eyes. A black T-shirt under an oversized white shirt, black wide trousers, thick-soled sneakers. A small silver earring in one ear. One hand in his pocket. A lively, curious expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "playful",
+      "secretary": "cheerful",
+      "staff": "chatty"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "光",
+        "reading": "ひかる"
+      },
+      {
+        "name": "大和",
+        "reading": "やまと"
+      },
+      {
+        "name": "颯太",
+        "reading": "そうた"
+      }
+    ]
+  }
+}

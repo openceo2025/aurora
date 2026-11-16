@@ -1,0 +1,41 @@
+{
+  "id": "m007",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "clean",
+  "themeColor": "#8a6d3b",
+  "sprites": [],
+  "design": {
+    "age": 41,
+    "hair": "黒のごく短い髪。",
+    "eyes": "焦げ茶。落ち着いたまなざし。",
+    "build": "がっしりした体つき。",
+    "outfit": "濃紺のジャケット。白いシャツ。えんじ色の細いネクタイ。黒いスラックス。黒い革靴。",
+    "props": "手にした小さな金の懐中時計",
+    "stance": "背筋を伸ばして立つ。",
+    "habit": "話す前に、一度うなずく。"
+  },
+  "prompt": "A 41-year-old man with a solid build. Very short black hair. Dark brown eyes with a steady gaze. A navy jacket over a white shirt with a thin burgundy tie, black slacks, black leather shoes. A small gold pocket watch held in one hand. Standing with a straight back. A calm, unhurried expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "veteran",
+      "staff": "mellow"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "昭夫",
+        "reading": "あきお"
+      },
+      {
+        "name": "隆司",
+        "reading": "りゅうじ"
+      },
+      {
+        "name": "一郎",
+        "reading": "いちろう"
+      }
+    ]
+  }
+}

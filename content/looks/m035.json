@@ -1,0 +1,41 @@
+{
+  "id": "m035",
+  "gender": "male",
+  "style": "2_5d",
+  "flavor": "toon",
+  "themeColor": "#a05f4f",
+  "sprites": [],
+  "design": {
+    "age": 30,
+    "hair": "焦げ茶の長めの髪を、後ろで結んでいる。",
+    "eyes": "黒。",
+    "build": "がっしりしている。",
+    "outfit": "濃紺の作業ジャケット。白いTシャツ。黒い作業パンツ。黒い作業靴。",
+    "props": "腰に下げた小さな工具袋",
+    "stance": "両足を広げて立つ。",
+    "habit": "黙って笑う。"
+  },
+  "prompt": "A 30-year-old man with a sturdy build. Long dark brown hair tied back. Black eyes. A dark indigo work jacket over a white T-shirt, black work trousers, black work shoes. A small tool pouch at his waist. Standing with feet apart. A quiet smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "orderly",
+      "staff": "craftsman"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "隼也",
+        "reading": "じゅんや"
+      },
+      {
+        "name": "大介",
+        "reading": "だいすけ"
+      },
+      {
+        "name": "武",
+        "reading": "たけし"
+      }
+    ]
+  }
+}

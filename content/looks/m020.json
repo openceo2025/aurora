@@ -1,0 +1,41 @@
+{
+  "id": "m020",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "retro",
+  "themeColor": "#b06a5a",
+  "sprites": [],
+  "design": {
+    "age": 21,
+    "hair": "黒に近い焦げ茶のショート。毛先が跳ねている。",
+    "eyes": "黒。",
+    "build": "細身だが、筋肉質。",
+    "outfit": "赤と白のスポーツジャケット。黒いTシャツ。黒いジャージのパンツ。赤いスニーカー。",
+    "props": "首から下げた小さな笛",
+    "stance": "つま先で軽くリズムを取る。",
+    "habit": "笑うと目がなくなる。"
+  },
+  "prompt": "A 21-year-old man with a lean, athletic build. Short dark brown hair with flicking ends. Black eyes. A red and white sports jacket over a black T-shirt, black track trousers, red sneakers. A small whistle on a cord around his neck. Standing with his toes tapping a rhythm. A wide, cheerful grin.",
+  "recommend": {
+    "personalities": {
+      "oshi": "playful",
+      "secretary": "cheerful",
+      "staff": "chatty"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "颯真",
+        "reading": "そうま"
+      },
+      {
+        "name": "陽斗",
+        "reading": "はると"
+      },
+      {
+        "name": "航太",
+        "reading": "こうた"
+      }
+    ]
+  }
+}

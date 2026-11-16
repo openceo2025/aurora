@@ -1,0 +1,41 @@
+{
+  "id": "m019",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "retro",
+  "themeColor": "#6d5a8c",
+  "sprites": [],
+  "design": {
+    "age": 43,
+    "hair": "茶色の肩にかかる髪を、後ろで結んでいる。",
+    "eyes": "茶色。",
+    "build": "ゆったりした体格。",
+    "outfit": "茶の作務衣。白いシャツ。黒いズボン。布の履物。",
+    "props": "手にした小さな扇子",
+    "stance": "ゆったりと立つ。",
+    "habit": "ゆっくり笑う。"
+  },
+  "prompt": "A 43-year-old man with a relaxed, ample build. Brown hair reaching the shoulders, tied at the back. Brown eyes. A brown work robe with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small folding fan held in one hand. Standing at ease. A slow, easy smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "veteran",
+      "staff": "mellow"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "茂",
+        "reading": "しげる"
+      },
+      {
+        "name": "繁",
+        "reading": "しげる"
+      },
+      {
+        "name": "功",
+        "reading": "いさお"
+      }
+    ]
+  }
+}

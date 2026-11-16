@@ -1,0 +1,41 @@
+{
+  "id": "m030",
+  "gender": "male",
+  "style": "2_5d",
+  "flavor": "semi",
+  "themeColor": "#6f8f6a",
+  "sprites": [],
+  "design": {
+    "age": 33,
+    "hair": "薄紫がかった灰の短い髪。",
+    "eyes": "紫。",
+    "build": "細身で、背が高い。",
+    "outfit": "黒いタートルネック。紫の細いジャケット。黒いパンツ。黒い革靴。",
+    "props": "細い銀の指輪",
+    "stance": "静かに立つ。",
+    "habit": "笑うと口の端だけ動かす。"
+  },
+  "prompt": "A 33-year-old man, tall and slim. Short gray hair with a pale purple tint. Purple eyes. A black turtleneck under a slim purple jacket, black trousers, black leather shoes. A thin silver ring on one hand. Standing quietly. A reserved half-smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "languid",
+      "secretary": "numbers",
+      "staff": "dreamer"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "怜",
+        "reading": "れい"
+      },
+      {
+        "name": "新",
+        "reading": "あらた"
+      },
+      {
+        "name": "創",
+        "reading": "そう"
+      }
+    ]
+  }
+}

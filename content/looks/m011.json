@@ -1,0 +1,41 @@
+{
+  "id": "m011",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "soft",
+  "themeColor": "#9a5b4f",
+  "sprites": [],
+  "design": {
+    "age": 28,
+    "hair": "黒のミディアムを、後ろで低く結んでいる。",
+    "eyes": "濃い茶。静かな目。",
+    "build": "中背で細身。",
+    "outfit": "濃紺の作務衣のような上着。白いシャツ。黒いパンツ。布の履物。",
+    "props": "手にした小さな団扇",
+    "stance": "静かに立つ。",
+    "habit": "笑うとき、口元だけ動かす。"
+  },
+  "prompt": "A 28-year-old man of medium height and slim build. Medium-length black hair tied low at the back. Deep brown, calm eyes. A dark indigo work jacket with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small round fan held in one hand. Standing still. A restrained, subtle smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "veteran",
+      "staff": "careful"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "悟",
+        "reading": "さとる"
+      },
+      {
+        "name": "亘",
+        "reading": "わたる"
+      },
+      {
+        "name": "忍",
+        "reading": "しのぶ"
+      }
+    ]
+  }
+}

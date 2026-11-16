@@ -1,0 +1,41 @@
+{
+  "id": "m003",
+  "gender": "male",
+  "style": "2_5d",
+  "flavor": "painted",
+  "themeColor": "#2e6b57",
+  "sprites": [],
+  "design": {
+    "age": 29,
+    "hair": "濃い茶の短髪。きちんと整えてある。",
+    "eyes": "深い緑。細めで、目尻に笑いじわ。",
+    "build": "29歳の男性。中背で、肩の力が抜けている。",
+    "outfit": "白いシャツの袖を、ひじまでまくっている。深緑のベスト。濃い灰色のパンツ。茶色の革靴。",
+    "props": "胸のポケットにペンが2本。片手に薄い帳面。",
+    "stance": "楽に立ち、帳面を開いて片手で持つ。もう片方の手は、ペンを軽く回す。",
+    "habit": "いつも少し笑っている。考えるとき、ペンの頭であごを軽く叩く。驚いても、眉が上がるだけ。"
+  },
+  "prompt": "A 29-year-old man of medium height with relaxed shoulders. Neatly combed short dark brown hair. Deep green eyes, narrow, with laugh lines at the outer corners. A white shirt with sleeves rolled to the elbows under a dark green vest, dark gray trousers, brown leather shoes. Two pens in his chest pocket, a thin notebook held open in one hand, a pen turning lightly in the other hand. Standing at ease. A constant slight smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "numbers",
+      "staff": "careful"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "慧",
+        "reading": "けい"
+      },
+      {
+        "name": "圭",
+        "reading": "けい"
+      },
+      {
+        "name": "康平",
+        "reading": "こうへい"
+      }
+    ]
+  }
+}

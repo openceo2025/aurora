@@ -1,0 +1,41 @@
+{
+  "id": "m025",
+  "gender": "male",
+  "style": "2_5d",
+  "flavor": "painted",
+  "themeColor": "#a8863f",
+  "sprites": [],
+  "design": {
+    "age": 20,
+    "hair": "明るい茶のミディアム。",
+    "eyes": "茶色。",
+    "build": "中背。",
+    "outfit": "白いシャツ。薄い緑のカーディガン。茶色のパンツ。白いスニーカー。",
+    "props": "手にした小さなノート",
+    "stance": "片手をあげて、挨拶するように立つ。",
+    "habit": "よく笑う。"
+  },
+  "prompt": "A 20-year-old man of medium height. Medium-length bright brown hair. Brown eyes. A white shirt under a light green cardigan, brown trousers, white sneakers. A small notebook held in one hand. Standing with the other hand half raised in greeting. A bright, friendly expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "cheerful",
+      "staff": "dreamer"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "碧斗",
+        "reading": "あおと"
+      },
+      {
+        "name": "陽向",
+        "reading": "ひなた"
+      },
+      {
+        "name": "智",
+        "reading": "さとし"
+      }
+    ]
+  }
+}

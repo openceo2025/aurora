@@ -1,0 +1,41 @@
+{
+  "id": "m038",
+  "gender": "male",
+  "style": "real",
+  "flavor": "natural",
+  "themeColor": "#9a6a8a",
+  "sprites": [],
+  "design": {
+    "age": 42,
+    "hair": "黒の短い髪。",
+    "eyes": "濃い茶。",
+    "build": "がっしりして、厚い胸。",
+    "outfit": "濃い緑のジャケット。生成りのシャツ。茶色のパンツ。編み上げのブーツ。",
+    "props": "手にした小さな折りたたみの地図",
+    "stance": "両足を広げて立つ。",
+    "habit": "遠くを見るように笑う。"
+  },
+  "prompt": "A 42-year-old man with a sturdy build and a broad chest. Short black hair. Deep brown eyes. A dark green jacket over a natural cotton shirt, brown trousers, lace-up boots. A small folded map held in one hand. Standing with feet apart. A steady, calm expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "veteran",
+      "staff": "craftsman"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "弘",
+        "reading": "ひろし"
+      },
+      {
+        "name": "隆",
+        "reading": "たかし"
+      },
+      {
+        "name": "昇",
+        "reading": "のぼる"
+      }
+    ]
+  }
+}

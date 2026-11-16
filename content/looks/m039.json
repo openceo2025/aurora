@@ -1,0 +1,41 @@
+{
+  "id": "m039",
+  "gender": "male",
+  "style": "real",
+  "flavor": "natural",
+  "themeColor": "#5f8f7a",
+  "sprites": [],
+  "design": {
+    "age": 24,
+    "hair": "明るい茶のミディアム。",
+    "eyes": "茶色。",
+    "build": "細身。",
+    "outfit": "白いパーカー。黒いTシャツ。灰のワイドパンツ。白黒のスニーカー。",
+    "props": "銀の腕輪",
+    "stance": "軽く首を傾けて立つ。",
+    "habit": "笑うと片目を閉じる。"
+  },
+  "prompt": "A 24-year-old man with a lean build. Medium-length bright brown hair. Brown eyes. A white hooded sweatshirt over a black T-shirt, gray wide trousers, black and white sneakers. A silver bracelet on one wrist. Standing with his head tilted slightly. A playful smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "playful",
+      "secretary": "cheerful",
+      "staff": "dreamer"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "航",
+        "reading": "わたる"
+      },
+      {
+        "name": "翼",
+        "reading": "つばさ"
+      },
+      {
+        "name": "燎",
+        "reading": "りょう"
+      }
+    ]
+  }
+}

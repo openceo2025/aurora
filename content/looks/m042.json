@@ -1,0 +1,41 @@
+{
+  "id": "m042",
+  "gender": "male",
+  "style": "real",
+  "flavor": "studio",
+  "themeColor": "#4f7a8f",
+  "sprites": [],
+  "design": {
+    "age": 31,
+    "hair": "茶色の短い髪を、きちんと整えている。",
+    "eyes": "茶色。",
+    "build": "中背。",
+    "outfit": "白いシャツ。薄い茶のジャケット。濃い茶のパンツ。茶色の革靴。",
+    "props": "手にした小さな手帳",
+    "stance": "静かに立つ。",
+    "habit": "話を聞くとき、うなずく。"
+  },
+  "prompt": "A 31-year-old man of medium height. Neatly trimmed short brown hair. Brown eyes. A white shirt under a light brown jacket, dark brown trousers, brown leather shoes. A small notebook held in one hand. Standing quietly. A mild, attentive expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "orderly",
+      "staff": "careful"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "泰",
+        "reading": "たい"
+      },
+      {
+        "name": "和也",
+        "reading": "かずや"
+      },
+      {
+        "name": "一成",
+        "reading": "かずなり"
+      }
+    ]
+  }
+}

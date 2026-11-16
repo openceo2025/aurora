@@ -1,0 +1,41 @@
+{
+  "id": "m002",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "soft",
+  "themeColor": "#7b5ea7",
+  "sprites": [],
+  "design": {
+    "age": 24,
+    "hair": "灰がかった薄紫。肩にかかる長さを、後ろでゆるく結んでいる。前髪は目にかかる。",
+    "eyes": "紫。眠たげな切れ長。見るときだけ、まっすぐ見る。",
+    "build": "24歳の男性。背が高く、少し猫背。手が大きく、指が長い。",
+    "outfit": "黒いタートルネック。その上に、紫がかった灰色の長いカーディガン。濃い灰色のパンツ。黒い革靴。",
+    "props": "耳にかけた細いペン。片耳に小さな輪の耳飾り。指先にインクの染み。",
+    "stance": "何かにもたれるように、体を少し傾ける。片手はポケット、片手にペン。",
+    "habit": "笑うときは口の端だけ。照れると黙って、前髪で目を隠す。集中すると、まばたきが減る。"
+  },
+  "prompt": "A 24-year-old man, tall and slightly stooped, with large hands and long fingers. Ash-tinged pale purple hair reaching his shoulders, loosely tied at the back, long bangs over his eyes. Purple, narrow, sleepy eyes. A black turtleneck under a long grayish-purple cardigan, dark gray trousers, black leather shoes. A thin pen behind one ear, a small hoop earring in one ear, ink stains on his fingertips, a pen in one hand. Standing with his weight tilted as if leaning on something, the other hand in his pocket. A faint half-smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "languid",
+      "secretary": "veteran",
+      "staff": "dreamer"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "宵",
+        "reading": "よい"
+      },
+      {
+        "name": "朔",
+        "reading": "さく"
+      },
+      {
+        "name": "玲",
+        "reading": "れい"
+      }
+    ]
+  }
+}

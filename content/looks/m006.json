@@ -1,0 +1,41 @@
+{
+  "id": "m006",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "clean",
+  "themeColor": "#6b5f9e",
+  "sprites": [],
+  "design": {
+    "age": 26,
+    "hair": "銀がかった灰色のミディアム。片側に流している。",
+    "eyes": "灰青。切れ長。",
+    "build": "背が高く、ほっそりしている。",
+    "outfit": "黒の細身のジャケット。白いシャツ。黒のパンツ。黒いブーツ。",
+    "props": "細い銀の指輪",
+    "stance": "壁に寄りかからず、まっすぐ立つ。",
+    "habit": "考えるとき、指先で髪を耳にかける。"
+  },
+  "prompt": "A 26-year-old man, tall and lean. Silver-gray hair of medium length, swept to one side. Gray-blue, narrow eyes. A slim black jacket over a white shirt, black trousers, black boots. A thin silver ring on one hand. Standing straight with his chin slightly raised. A sharp, composed expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "veteran",
+      "staff": "rival"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "玲二",
+        "reading": "れいじ"
+      },
+      {
+        "name": "迅",
+        "reading": "じん"
+      },
+      {
+        "name": "景",
+        "reading": "けい"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "m004",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "bold",
+  "themeColor": "#5c6b7a",
+  "sprites": [],
+  "design": {
+    "age": 25,
+    "hair": "黒の短髪。少し寝ぐせがある。",
+    "eyes": "灰色。伏し目がち。画面を見るときだけ、鋭い。",
+    "build": "25歳の男性。がっしりした肩。手が大きい。",
+    "outfit": "濃い灰色の、フードつきの作業着。中に白いTシャツ。黒いパンツ。底の厚い黒い靴。",
+    "props": "額に上げた透明のゴーグル。小脇に抱えた薄い鍵盤（文字を打つほう）。",
+    "stance": "少しうつむき、片手で鍵盤を抱える。空いた手は、作業着のポケット。",
+    "habit": "めったに笑わない。出来たとき、口の端が少し上がる。褒められると、ゴーグルを下ろして顔を隠す。"
+  },
+  "prompt": "A 25-year-old man with broad, sturdy shoulders and large hands. Short black hair with a touch of bedhead. Gray eyes, usually looking slightly downward, sharp only when he looks at a screen. A dark gray hooded work jacket over a white T-shirt, black trousers, thick-soled black shoes. Clear goggles pushed up on his forehead, a thin keyboard held under one arm. Standing slightly bowed, the other hand in his pocket. A reserved expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "orderly",
+      "staff": "craftsman"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "巧",
+        "reading": "たくみ"
+      },
+      {
+        "name": "拓真",
+        "reading": "たくま"
+      },
+      {
+        "name": "大輔",
+        "reading": "だいすけ"
+      }
+    ]
+  }
+}

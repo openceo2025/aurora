@@ -1,0 +1,41 @@
+{
+  "id": "m005",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "clean",
+  "themeColor": "#3d6fb4",
+  "sprites": [],
+  "design": {
+    "age": 29,
+    "hair": "栗色のショートを、丁寧に分けている。",
+    "eyes": "琥珀色で、やわらかい。",
+    "build": "中背で細身。肩の力が抜けている。",
+    "outfit": "白いシャツに薄い灰のカーディガン。濃い灰色のスラックス。茶色の革靴。",
+    "props": "革の表紙の小さな本",
+    "stance": "本を片手に持ち、静かに立つ。もう片方の手はポケット。",
+    "habit": "話を聞くとき、少し首をかしげる。"
+  },
+  "prompt": "A 29-year-old man of medium height with a slender, relaxed build. Short chestnut brown hair, neatly parted. Soft amber eyes. A white shirt under a light gray cardigan, dark gray slacks, brown leather shoes. A small leather-bound book held in one hand. Standing quietly, the other hand in his pocket. A gentle, listening expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "orderly",
+      "staff": "careful"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "靖",
+        "reading": "やすし"
+      },
+      {
+        "name": "誠",
+        "reading": "まこと"
+      },
+      {
+        "name": "康成",
+        "reading": "やすなり"
+      }
+    ]
+  }
+}

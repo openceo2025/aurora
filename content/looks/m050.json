@@ -1,0 +1,40 @@
+{
+  "id": "m050",
+  "gender": "male",
+  "style": "real",
+  "flavor": "cinema",
+  "themeColor": "#9f5f7f",
+  "sprites": [],
+  "design": {
+    "age": 38,
+    "hair": "濃い茶の短い髪。",
+    "eyes": "茶色。",
+    "build": "がっしりしている。",
+    "outfit": "濃い茶のジャケット。白いシャツ。茶のネクタイ。灰のスラックス。茶色の革靴。",
+    "stance": "両手を軽く組んで立つ。",
+    "habit": "目を細めて笑う。"
+  },
+  "prompt": "A 38-year-old man with a sturdy build. Short dark brown hair. Brown eyes. A dark brown jacket over a white shirt with a brown tie, gray slacks, brown leather shoes. Standing with his hands loosely folded. A calm, thoughtful expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "numbers",
+      "staff": "craftsman"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "勝",
+        "reading": "まさる"
+      },
+      {
+        "name": "克",
+        "reading": "かつ"
+      },
+      {
+        "name": "進",
+        "reading": "すすむ"
+      }
+    ]
+  }
+}
