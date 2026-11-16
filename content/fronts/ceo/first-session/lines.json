@@ -58,7 +58,25 @@
     { "id": "cheerful_next_set", "personality": "cheerful", "scene": "next", "emotion": "smile", "voiced": true, "text": "了解です！　そこを目指して、がんばりましょう！" },
     { "id": "orderly_bye", "personality": "orderly", "scene": "bye", "emotion": "smile", "voiced": true, "text": "続きは、{i}が見ておきます。動きがあれば、お知らせします" },
     { "id": "numbers_bye", "personality": "numbers", "scene": "bye", "emotion": "smile", "voiced": true, "text": "続きは、{i}が見ておきます。数字が動いたら、お知らせしますね" },
-    { "id": "cheerful_bye", "personality": "cheerful", "scene": "bye", "emotion": "smile", "voiced": true, "text": "続きは、{i}が見ておきますね！　動きがあったら、すぐお知らせします！" }
+    { "id": "cheerful_bye", "personality": "cheerful", "scene": "bye", "emotion": "smile", "voiced": true, "text": "続きは、{i}が見ておきますね！　動きがあったら、すぐお知らせします！" },
+    { "id": "veteran_enter", "personality": "veteran", "scene": "enter", "emotion": "smile", "voiced": true, "text": "おはようございます。秘書を務めます。要ることは、先に言います" },
+    { "id": "veteran_intro", "personality": "veteran", "scene": "intro", "emotion": "neutral", "voiced": true, "text": "{i}も、ここで働く者も、みんなAIです。……だからこそ、作るものには手を抜きません" },
+    { "id": "veteran_call_ask", "personality": "veteran", "scene": "call", "emotion": "thinking", "voiced": true, "text": "なんとお呼びしましょう。3つ、用意しました。……短く呼べるのが、いい" },
+    { "id": "veteran_call_set", "personality": "veteran", "scene": "call", "emotion": "smile", "text": "{call}。……いいですね。では、そう呼びます" },
+    { "id": "veteran_propose", "personality": "veteran", "scene": "propose", "emotion": "neutral", "voiced": true, "text": "最初の一つを決めましょう。3つあります。……おすすめは、診断です" },
+    { "id": "veteran_propose_chosen", "personality": "veteran", "scene": "propose", "emotion": "smile", "voiced": true, "text": "いい選択です。巧さんを呼びます" },
+    { "id": "veteran_propose_own", "personality": "veteran", "scene": "propose", "emotion": "serious", "voiced": true, "text": "では、{i}が決めます。診断でいきましょう" },
+    { "id": "veteran_fork_quiz", "personality": "veteran", "scene": "work", "emotion": "thinking", "voiced": true, "text": "お好みを一つ。結果の言い方は、やさしく、それともズバッと？" },
+    { "id": "veteran_fork_minigame", "personality": "veteran", "scene": "work", "emotion": "thinking", "voiced": true, "text": "お好みを一つ。むずかしさは、やさしめ、それとも歯ごたえあり？" },
+    { "id": "veteran_fork_tool", "personality": "veteran", "scene": "work", "emotion": "thinking", "voiced": true, "text": "お好みを一つ。見た目は、すっきり、それともにぎやか？" },
+    { "id": "veteran_fork_answered", "personality": "veteran", "scene": "work", "emotion": "smile", "voiced": true, "text": "わかりました。巧さんに、そのまま伝えます" },
+    { "id": "veteran_fork_own", "personality": "veteran", "scene": "work", "emotion": "serious", "voiced": true, "text": "{i}が決めます。おすすめで進めましょう。……外しません" },
+    { "id": "veteran_done", "personality": "veteran", "scene": "done", "emotion": "proud", "voiced": true, "text": "完成です。発売しましょう。……準備は、とっくに出来ています" },
+    { "id": "veteran_release_kept", "personality": "veteran", "scene": "done", "emotion": "smile", "voiced": true, "text": "承知しました。……こちらで、大切に預かります" },
+    { "id": "veteran_first_sale", "personality": "veteran", "scene": "release", "emotion": "surprised", "voiced": true, "text": "最初の1個が、売れました。……この瞬間は、何度でもいいものです" },
+    { "id": "veteran_next", "personality": "veteran", "scene": "next", "emotion": "neutral", "voiced": true, "text": "次の目標を決めましょう。人を増やすか、アトリエか。……おすすめは、人を増やすほうです" },
+    { "id": "veteran_next_set", "personality": "veteran", "scene": "next", "emotion": "smile", "voiced": true, "text": "承知しました。……そこへ向けて、静かに整えます" },
+    { "id": "veteran_bye", "personality": "veteran", "scene": "bye", "emotion": "smile", "voiced": true, "text": "続きは、{i}が見ておきます。……動きがあれば、お知らせします" }
   ],
   "choices": {
     "propose": [
