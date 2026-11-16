@@ -569,6 +569,168 @@
       "gesture": "wink",
       "description": "ウインクしてからかう",
       "prompt": "One brow lifted high. One eye closed in a wink, the other open and bright. Mouth open in a wide one-sided grin with a hint of teeth. One cheek raised. Head tilted with the chin lifted, shoulders loose, one hand lifted to shoulder height and open."
+    },
+    {
+      "id": "work_look_hands",
+      "group": "work",
+      "emotion": "focused",
+      "intensity": 2,
+      "gesture": "look_down",
+      "description": "手元を見つめる",
+      "prompt": "Brows slightly drawn together. Eyes lowered and focused downward. Mouth closed and level. Cheeks still. Head bowed toward the hands, shoulders rounded forward, both hands held low in front with the palms turned up."
+    },
+    {
+      "id": "work_idea",
+      "group": "work",
+      "emotion": "excited",
+      "intensity": 3,
+      "gesture": "finger_up",
+      "description": "ひらめいて、指を立てる",
+      "prompt": "Brows shot up. Eyes wide and bright. Mouth open in a delighted smile. Cheeks lifted. Head raised, shoulders lifted, one hand raised beside the shoulder with the index finger pointing straight up."
+    },
+    {
+      "id": "work_stretch",
+      "group": "work",
+      "emotion": "relieved",
+      "intensity": 2,
+      "gesture": "stretch",
+      "description": "伸びをする",
+      "prompt": "Brows lifted. Eyes closed gently. Mouth open in a soft sigh. Cheeks relaxed. Head tipped back, shoulders raised, both arms lifted high and spread apart."
+    },
+    {
+      "id": "work_present",
+      "group": "work",
+      "emotion": "proud",
+      "intensity": 2,
+      "gesture": "present_work",
+      "description": "作品を大事そうに差し出す",
+      "prompt": "Brows raised evenly. Eyes bright and steady. Mouth closed with a modest smile. Cheeks slightly lifted. Head level with a small nod forward, shoulders open, both hands held out at chest height with the palms up, offering a small flat work."
+    },
+    {
+      "id": "work_point",
+      "group": "work",
+      "emotion": "serious",
+      "intensity": 2,
+      "gesture": "point",
+      "description": "画面を指さす",
+      "prompt": "Brows level and slightly lowered. Eyes narrowed, looking to one side. Mouth closed and firm. Cheeks set. Head turned toward the same side, shoulders square, one arm extended out with the index finger pointing ahead, the other hand low."
+    },
+    {
+      "id": "work_deep_think",
+      "group": "work",
+      "emotion": "thinking",
+      "intensity": 2,
+      "gesture": "arms_crossed",
+      "description": "腕を組んで考える",
+      "prompt": "Brows drawn together. Eyes lowered and still. Mouth closed with one corner turned down. Cheeks still. Head slightly bowed, shoulders squared, both arms crossed over the chest."
+    },
+    {
+      "id": "work_nod",
+      "group": "work",
+      "emotion": "determined",
+      "intensity": 2,
+      "gesture": "nod",
+      "description": "うなずく",
+      "prompt": "Brows slightly lowered at the inner ends. Eyes steady and looking down a little. Mouth closed and firm. Cheeks set. Head nodded forward and down, shoulders square, both hands at the sides closed lightly."
+    },
+    {
+      "id": "work_tilt_head",
+      "group": "work",
+      "emotion": "curious",
+      "intensity": 1,
+      "gesture": "tilt_head",
+      "description": "首をかしげる",
+      "prompt": "Brows a little raised. Eyes steady and open. Mouth closed with no expression. Cheeks still. Head tilted to one side, shoulders normal, hands still."
+    },
+    {
+      "id": "work_write",
+      "group": "work",
+      "emotion": "focused",
+      "intensity": 2,
+      "gesture": "writing",
+      "description": "手を動かして書く",
+      "prompt": "Brows drawn together. Eyes lowered and fixed. Mouth closed and level. Cheeks still. Head bowed, shoulders forward, one hand held low and moving as if writing, the other resting just below it."
+    },
+    {
+      "id": "work_clap",
+      "group": "work",
+      "emotion": "laugh",
+      "intensity": 2,
+      "gesture": "clap",
+      "description": "小さく手をたたく",
+      "prompt": "Brows lifted. Eyes bright and curved. Mouth open in a warm smile. Cheeks lifted. Head level, shoulders raised, both hands brought together before the chest."
+    },
+    {
+      "id": "work_wipe_sweat",
+      "group": "work",
+      "emotion": "tired",
+      "intensity": 1,
+      "gesture": "wipe_brow",
+      "description": "額の汗をぬぐう",
+      "prompt": "Brows lifted at the inner ends. Eyes half closed. Mouth closed and loose. Cheeks slack. Head tilted back a little, shoulders dropped, the back of one hand drawn across the brow, the other hand hanging low."
+    },
+    {
+      "id": "work_hands_fold",
+      "group": "work",
+      "emotion": "nervous",
+      "intensity": 2,
+      "gesture": "hands_together",
+      "description": "両手をそろえて、落ち着かない",
+      "prompt": "Brows drawn together and up at the inner ends. Eyes a little wide and lowered. Mouth closed and pressed. Cheeks tense. Head slightly bowed, shoulders drawn in, both hands clasped together low in front."
+    },
+    {
+      "id": "work_wave",
+      "group": "work",
+      "emotion": "smile",
+      "intensity": 2,
+      "gesture": "wave",
+      "description": "手を振る",
+      "prompt": "Brows raised. Eyes bright and warm. Mouth open in a clear smile. Cheeks lifted. Head level with a small tilt, shoulders relaxed, one hand raised at shoulder height with the palm forward, the other hand low."
+    },
+    {
+      "id": "work_hand_chest",
+      "group": "work",
+      "emotion": "moved",
+      "intensity": 2,
+      "gesture": "hand_chest",
+      "description": "手を胸に当てる",
+      "prompt": "Brows lifted at the inner ends. Eyes soft and shining. Mouth closed with a gentle curve. Cheeks slightly flushed. Head a little bowed, shoulders drawn in, one hand pressed flat over the chest, the other low."
+    },
+    {
+      "id": "work_shrug",
+      "group": "work",
+      "emotion": "troubled",
+      "intensity": 1,
+      "gesture": "shrug",
+      "description": "肩をすくめる",
+      "prompt": "Brows raised at the inner ends. Eyes a little puzzled, looking aside. Mouth closed with one corner down. Cheeks slack. Head tilted, both shoulders lifted high, both hands turned palm up at waist height."
+    },
+    {
+      "id": "work_lean_in",
+      "group": "work",
+      "emotion": "curious",
+      "intensity": 2,
+      "gesture": "lean_in",
+      "description": "身を乗り出して聞く",
+      "prompt": "Brows raised. Eyes wide and fixed forward. Mouth slightly open in a small round shape. Cheeks lifted. Head thrust forward, shoulders leaning in, both hands resting open below the chest."
+    },
+    {
+      "id": "work_bow_small",
+      "group": "work",
+      "emotion": "shy",
+      "intensity": 1,
+      "gesture": "small_bow",
+      "description": "小さく頭を下げる",
+      "prompt": "Brows slightly lifted at the inner ends. Eyes lowered. Mouth closed in a small curve. Cheeks faintly warm. Head dipped forward briefly, shoulders rounded, both hands at the sides."
+    },
+    {
+      "id": "work_hand_hip",
+      "group": "work",
+      "emotion": "smug",
+      "intensity": 2,
+      "gesture": "hand_on_hip",
+      "description": "腰に手を当てて、得意げ",
+      "prompt": "One brow lifted higher than the other. Eyes half lidded with a bright look. Mouth closed in a one-sided smile. One cheek lifted. Head tilted back a little, shoulders open, one hand resting at the waist, the other hanging loose."
     }
   ]
 }
