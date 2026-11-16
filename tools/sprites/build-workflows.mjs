@@ -11,7 +11,7 @@ function graph() {
 function flux(edit) {
   const { nodes, add } = graph();
   const model = add('UNETLoader', { unet_name: 'flux-2-klein-4b.safetensors', weight_dtype: 'default' });
-  const clip = add('CLIPLoader', { clip_name: 'qwen_3_4b.safetensors', type: 'flux2', device: 'cpu' });
+  const clip = add('CLIPLoader', { clip_name: 'qwen_3_4b.safetensors', type: 'flux2', device: 'default' });
   const vae = add('VAELoader', { vae_name: 'flux2-vae.safetensors' });
   let positive = add('CLIPTextEncode', { clip, text: '{{prompt}}' });
   let negative = add('ConditioningZeroOut', { conditioning: positive });
@@ -35,7 +35,7 @@ function flux(edit) {
 function flux3(edit) {
   const { nodes, add } = graph();
   const model = add('UNETLoader', { unet_name: 'flux3-image-klein-int8-convrot.safetensors', weight_dtype: 'default' });
-  const clip = add('CLIPLoader', { clip_name: 'qwen3vl_4b_int8_convrot.safetensors', type: 'flux3', device: 'cpu' });
+  const clip = add('CLIPLoader', { clip_name: 'qwen3vl_4b_int8_convrot.safetensors', type: 'flux3', device: 'default' });
   const vae = add('VAELoader', { vae_name: 'flux2-vae.safetensors' });
   let positive = add('CLIPTextEncode', { clip, text: '{{prompt}}' });
   let negative = add('ConditioningZeroOut', { conditioning: positive });

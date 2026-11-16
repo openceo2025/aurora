@@ -1,12 +1,12 @@
 # 立ち絵の試し描きとローカル作画
 
-確認日：2026-11-16。T-022 は **進行中**。FLUX.2とDINOv2の6ファイル約16.48GBは取得・SHA-256照合済み。専用ComfyUI 0.45.0で4つのFLUX用ワークフローの登録を確認し、**FLUX.2の初期基準候補9枚を生成**した。実際の表情差分80枚はまだ。FLUX 3はHugging Faceのログイン確認後、配布条件への同意の了承待ち。待機中は専用ComfyUIを停止し、一時停止した2つのllama-serverを元の引数で復元、元のモデルのhealthとmodel_pathを確認した。最新の結果は12節。前の節には各確認時点の導入案・未完了事項を残す。
+確認日：2026-11-16。T-022 は **進行中**。比較用8ファイル約27.17GBを取得し、容量とSHA-256を照合済み。専用ComfyUI 0.45.0で両モデルの基準絵を生成し、指示を補った最新18候補を保存した。実際のCLI強制終了→同じ投入IDからの再開も成功。**基準絵のオーナー選択を待っており、参照64枚と表情差分80枚はまだ生成していない。** 最新の設定・結果は13節。10〜12節には以前の確認時点を残す。
 
 ## 1. 今回確認した PC
 
 `nvidia-smi` と Windows の読み取りで、RTX 3080 Ti・VRAM 12,288MiB、RAM 64GiB を確認。調査開始時の C ドライブの空きは約146GB。ほかの作画を止めたり、既存の ComfyUI を変更したりしていません。
 
-タスク票の「モデルのダウンロードと ComfyUI の起動は、オーナーの了承を得てから」に従います。ダウンロード計画は `tools/sprites/downloads.json`。13ファイル、約68.20GB。リビジョン、容量、SHA-256、配布元 URL を固定しました。展開・一時ファイル・生成画像を含め100GB以上の空きが必要です。空きが少なくなったら量産前に置き場を見直します。
+タスク票の「モデルのダウンロードと ComfyUI の起動は、オーナーの了承を得てから」に従います。現在の取得計画は `tools/sprites/downloads-flux-comparison.json`。8ファイル、約27.17GB。旧 `downloads.json` の13ファイルをまとめて取得しない。リビジョン、容量、SHA-256、配布元 URL を固定しました。展開・一時ファイル・生成画像を含め100GB以上の空きが必要です。空きが少なくなったら量産前に置き場を見直します。
 
 ## 2. ライセンス
 
@@ -60,14 +60,14 @@ aurora:
 専用 portable 内で、ウィンドウを増やさず、次を専用ターミナルで実行します。
 
 ```powershell
-.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --listen 127.0.0.1 --port 8190 --lowvram --cpu-vae --disable-all-custom-nodes --disable-auto-launch --extra-model-paths-config ..\aurora_models.yaml
+.\python_embeded\python.exe -s ComfyUI\main.py --listen 127.0.0.1 --port 8190 --lowvram --offline --disable-all-custom-nodes --disable-auto-launch --extra-model-paths-config .\aurora_models.yaml --user-directory .\user --input-directory .\input --output-directory .\output --temp-directory .\temp
 ```
 
 8190 が使われていたら、既存プロセスを終了せず、空いている番号を選び、設定の `endpoint` も変えます。外部公開はしません。終了はこの専用ターミナルで Ctrl+C。生成器の起動・終了と、実行役の起動・終了は別です。
 
 `config.example.json` を `art-src/sprites/config.json` にコピーし、`python` を専用 portable の絶対パス、`dinoModel` を取得したローカルフォルダに変えます。`models` は生成済み `tools/sprites/workflows/models.json` と同じにします。
 
-API ワークフローは標準ノードだけで自作しました。参考は [FLUX公式例](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_flux2_klein_image_edit_4b_distilled.json) と [Qwen公式例](https://github.com/Comfy-Org/Subgraph-Blueprints/blob/main/Image%20Edit%20%28Qwen%202511%29.json)。ComfyUI に実際に受理されるかはまだ未検証です。最初は各モデル1枚だけを投入し、欠けたノード・パラメーター・対応版を確認します。
+API ワークフローは標準ノードだけで自作しました。参考は [FLUX公式例](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_flux2_klein_image_edit_4b_distilled.json) と [Qwen公式例](https://github.com/Comfy-Org/Subgraph-Blueprints/blob/main/Image%20Edit%20%28Qwen%202511%29.json)。FLUX 2/3の基準絵ワークフローは専用0.45.0で実際に生成成功。参照つきの編集ワークフローは入力定義の照合済みだが、画像生成は基準絵の選択後に確かめます。
 
 FLUX は参照4枚を別々の潜在表現として渡します。Qwen Plus の入力は3枚なので、正面・斜めを別々に渡し、横顔と顔寄りを標準 `ImageStitch` で1枚に連結します。どちらも4つの視点を使います。Qwen の連結が人物の一貫性に与える影響も比較対象です。
 
@@ -86,7 +86,7 @@ node tools/sprites/cli.mjs run --config art-src/sprites/config.json --queue art-
 ```json
 {
   "pilot-nao": {"base":"art-src/looks/pilot-nao/base_flux_base_1.png","approvedBase":true},
-  "pilot-sumika": {"base":"art-src/looks/pilot-sumika/base_zimage_1.png","approvedBase":true}
+  "pilot-sumika": {"base":"art-src/looks/pilot-sumika/v3_base_flux3_base_2.png","approvedBase":true}
 }
 ```
 
@@ -150,13 +150,13 @@ corepack pnpm run gate
 
 | 条件 | 状態 |
 |---|---|
-| 専用環境の導入・起動 | 専用0.45.0でAPI確認とFLUX.2初期候補9枚を生成。現在は同意待ちのため停止 |
-| 基準絵・参照の人による選択 | 未実行 |
+| 専用環境の導入・起動 | 両モデルで生成済み。最新18候補を保存。選択待ちでは停止してGPUを返す |
+| 基準絵・参照の人による選択 | 最新候補を提示して基準絵の選択待ち。参照はその後 |
 | 80枚の画像・秒数・近さの数値 | 未測定 |
 | 主力・予備・基準絵の最終決定 | 未決定 |
 | 15,000枚の実測見積もり | 未計算。架空の実測値を入れない |
 | T-023/T-024 との実データ接続 | データと型の取り込み待ち |
-| 本物の ComfyUI での受理と停止・再開 | 未実行。偽の接続先での確認のみ済み |
+| 本物の ComfyUI での受理と停止・再開 | 両モデルの基準絵を生成成功。CLI強制終了後、同じprompt_id・試行数1のまま結果を回収。完了済みも不変 |
 
 比較実行が終わったら、この表を実測値と採用理由で置き換え、票を完了にします。
 
@@ -213,3 +213,40 @@ Node専用17試験と`corepack pnpm run gate`が合格。別プロセスの強�
 - Hugging Faceへのログインは確認済み。FLUX 3の「Agree and access repository」は、FLUX Kommunity Licenseへの同意と登録メール・ユーザー名の共有を伴うため、ブラウザ操作の規則に従って実行直前の了承を依頼中。FLUX 3の取得、参照64枚、差分比較80枚、基準絵の最終選択はまだ。
 
 - 復元確認：専用ComfyUIの待ち行列が空であることを確認して停止。元の2つのllama-serverは同じ引数で再起動し、8089/8092のhealth正常と元のmodel_pathの一致を確認した。次の比較時は現在のプロセスを新しく記録してから一時アンロードする。
+
+
+## 13. 取得完了と基準候補の実測（2026-11-16）
+
+オーナーがFLUX Kommunity Licenseへの同意とHF登録情報の共有を了承し、公式配布へのアクセス許可を確認した。ブラウザでencoderの保存が止まったため、公式Hugging Face CLIのdevice認可を使用。既定の広い権限は拒否し、`gated-repos`（同意済みの公開制限repoの読み取りのみ）に限定した実際の認可画面を確認して、オーナーの実行直前の了承後に認可した。access tokenは取得プロセス内だけに保持し、refresh tokenも保存せず、取得後にプロセスを終了した。通常のHFログイン情報は書き換えていない。
+
+FLUX 3本体5,827,874,779 bytesとencoder4,858,559,240 bytesが固定revisionとSHA-256に一致。これで一覧8ファイルすべての容量・SHA確認が完了した。取得成功はFLUX 3の本番商用利用条件への適合確認や、人物差分の品質合格を意味しない。
+
+### 現在の生成設定
+
+- `auto-gpu-v1`：ComfyUI 0.45.0、lowvram、text encoderのdeviceは`default`、VAEも自動。CLIPを常時CPUへ置く設定と`--cpu-vae`を外し、必要時に自動退避する。既存のEドライブ環境は変更しない。
+- 768×1024、1枚ずつ。FLUX.2は4ステップ、FLUX 3は16ステップ、euler、CFG1。拡張・LoRA・外部APIなし。
+- V2の18候補から、直のヘッドホンへ触れる姿勢、澄香の大きな無地の端末、背景の均一さ、2.5次元の筆触を指示に追加し、別のV3待ち行列で18候補を生成した。以前の原画像・指示・測定・状態は保持。
+- 最新の一覧はこのチャットの`outputs/aurora-gpt/pilot-preview-v3/`。原画像18枚、直・写実・2.5次元の一覧3枚、seed・SHA・秒数・VRAM・外枠・背景測定を含む`metrics.json`を保存。対応する元画像と状態は専用`project/art-src/`に残る。
+
+| モデル | 基準候補数 | 1枚の秒数の範囲 | 中央値（秒） | サンプル最大の端末VRAM（MiB） | 生成失敗 |
+|---|---|---|---|---|---|
+| FLUX.2 klein 4B BF16 | 9 | 2.226〜6.556 | 2.269 | 11,518 | 0 |
+| FLUX 3 Image Klein INT8 | 9 | 4.364〜6.554 | 4.391 | 11,543 | 0 |
+
+これは基準候補のAPI投入から回収までの壁時計時間。3seedで同じ指示文を使うためtext encodingのキャッシュが効く。GPU常駐済みの測定も含み、VRAMはデスクトップ等を含む端末全体のサンプル最大値。差分80枚の速度や15,000枚の見積もりへ流用しない。画像検査・参照uploadを含めた連続した差分実行を別に測る。
+
+### 画像と再開の確認
+
+- 直のFLUX.2は均一な線のアニメ絵が出やすい。FLUX 3は髪・服の陰影が増える。写実の澄香はFLUX 3の顔・端末・服の見え方がよい候補がある。これは基準絵の見た目の観察で、差分の人物維持を評価した結果ではない。
+- FLUX 3は「単色、gradientなし」の指示でも背景のむらが残る。機械の外枠・人物領域比率が背景まで含むことがあるため、それらの値を正しい人体の外枠として採用しない。切り抜きで救えるかはT-018の範囲。現時点で背景を合格にしていない。
+- おすすめの基準候補は直N3（FLUX.2）、澄香S5（FLUX 3）。背景優先なら澄香S3（FLUX.2）。**まだ選択・承認済みではない。** 仕様の「ここだけは人が選ぶ」に従い、選択後に`selection.json`を作る。
+- V2の直3番を作画中、prompt_id保存後に専用CLIだけを強制終了。ロックのPIDが停止済みであることを確認して解除し、同じprompt_id・試行数1のまま結果を回収した。既存の完了記録は不変。ComfyUI自体は停止していない。レシートをローカル作業ファイルに保存した。
+- 起動完了前の接続拒否は`uncertain`に保留された。元の試行IDがComfyUIの履歴・待ち行列にないことを照合し、明示的に戻した再試行だけが成功。以前の試行記録も`previousRuns`に残す。生成エラーと起動前の接続エラーを分ける。
+
+### 同梱ソフトの補足確認
+
+2026-11-16、実際のdist-infoと公式の版付きLICENSEを確認。comfy-kitchen 0.2.41は[Apache-2.0](https://raw.githubusercontent.com/Comfy-Org/comfy-kitchen/v0.2.41/LICENSE)、comfy-aimdo 0.6.0は[GPL-3.0](https://raw.githubusercontent.com/Comfy-Org/comfy-aimdo/v0.6.0/LICENSE)、frontend 1.58.5は[GPL-3.0](https://raw.githubusercontent.com/Comfy-Org/ComfyUI_frontend/v1.58.5/LICENSE)。作画用の内部利用とソフト自体の再配布条件を区別する。Python環境は成果物ZIPへ入れない。Torch/NumPyの同梱コードはdist-infoの複合License-Expression、PillowはMIT-CMU、TransformersはApache-2.0、torchvisionは同梱BSD表記を保持する。
+
+基準絵の選択待ちで専用ComfyUIの空の待ち行列を確認して停止し、元の2つのllama-serverを同一引数で復元した。8089/8092のhealth正常と元のmodel_pathの一致を確認済み。LM Studioは未ロードのまま変更なし。
+
+残りは、基準絵の選択、参照64枚の生成と確認、80差分の実測とDINO判定、しきい値・採用モデル・15,000枚見積もり。ここまで完了するまで票は`in_progress`のまま、mainへ取り込まない。
