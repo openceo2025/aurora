@@ -3,7 +3,7 @@ id: T-024
 title: 絵の目録（1人150枚の中身）
 model: deepseek
 wave: 1
-status: pending
+status: in_progress
 deps: [T-021, T-009]
 owns: [content/sprites.json]
 ---
