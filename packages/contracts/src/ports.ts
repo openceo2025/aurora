@@ -110,7 +110,8 @@ export interface VideoPort {
 
 // ── 検査 ───────────────────────────────────────
 
-export type ModerationReason = "real_person" | "existing_character" | "sexual" | "minor" | "violence" | "self_harm" | "personal_data" | "other";
+export type ModerationReason =
+  "real_person" | "existing_character" | "sexual" | "minor" | "violence" | "self_harm" | "personal_data" | "other";
 
 export interface ModerationRequest {
   text?: string;

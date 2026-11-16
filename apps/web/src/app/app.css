@@ -1,0 +1,70 @@
+/* 全体の枠だけ。色・文字・余白の「決めた値」は、T-008（src/ui）が作る。それまでは、端末の標準の色を使う。 */
+:root {
+  color-scheme: light dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: Canvas;
+  color: CanvasText;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Hiragino Sans",
+    "Yu Gothic UI",
+    "Noto Sans JP",
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 縦にも横にもスクロールしない。切り欠きとホームバーを避ける。 */
+.app-frame {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.placeholder {
+  box-sizing: border-box;
+  height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.placeholder h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.placeholder p,
+.placeholder ul {
+  margin: 0;
+}
+
+.placeholder ul {
+  padding: 0;
+  list-style: none;
+}
+
+.placeholder a {
+  display: inline-block;
+  padding: 0.5rem 0.75rem;
+}

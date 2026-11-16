@@ -3,7 +3,20 @@
 // 命令を足すときは、ここに1つ足し、apps/server/src/commands/ に処理を1ファイル足す。
 import { z } from "zod";
 import { FrontId, Quality, Yen } from "./common.ts";
-import { AgencyId, AgentId, CommandId, HomeId, ItemId, PersonaId, ProjectId, QuestionId, RecipeId, SkuId, StudioId, WorkId } from "./ids.ts";
+import {
+  AgencyId,
+  AgentId,
+  CommandId,
+  HomeId,
+  ItemId,
+  PersonaId,
+  ProjectId,
+  QuestionId,
+  RecipeId,
+  SkuId,
+  StudioId,
+  WorkId,
+} from "./ids.ts";
 
 const omakase = z.literal("omakase");
 
@@ -15,7 +28,11 @@ export const Command = z.discriminatedUnion("type", [
   z.object({ type: z.literal("home.activate"), homeId: HomeId }),
   z.object({ type: z.literal("home.set_daily_auto"), homeId: HomeId, on: z.boolean() }),
   /** 呼び方。agentId を省くと、全員に効く。 */
-  z.object({ type: z.literal("profile.set_call_name"), agentId: AgentId.optional(), callName: z.string().min(1).max(20) }),
+  z.object({
+    type: z.literal("profile.set_call_name"),
+    agentId: AgentId.optional(),
+    callName: z.string().min(1).max(20),
+  }),
 
   // ── 話す・答える ──
   z.object({ type: z.literal("talk"), agentId: AgentId, text: z.string().min(1).max(1000) }),

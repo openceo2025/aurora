@@ -1,14 +1,14 @@
 import { z } from "zod";
 
 /** content の中で人が付ける名前。英小文字で始まり、英小文字・数字・下線。 */
-const slug = <B extends string>(brand: B) =>
+const slug = <B extends string>(_brand: B) =>
   z
     .string()
     .regex(/^[a-z][a-z0-9_]{0,47}$/)
     .brand<B>();
 
 /** 実行時にサーバーが発行する番号（UUID）。 */
-const uid = <B extends string>(brand: B) => z.uuid().brand<B>();
+const uid = <B extends string>(_brand: B) => z.uuid().brand<B>();
 
 // ── 実行時に発行するもの ─────────────────────────────
 export const UserId = uid("UserId");

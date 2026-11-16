@@ -12,7 +12,7 @@ const STATUSES = new Set(["pending", "in_progress", "review", "done", "blocked"]
 const REQUIRED = ["id", "title", "model", "wave", "status", "deps", "owns"];
 
 function parse(file) {
-  const text = readFileSync(join(dir, file), "utf8").replace(/^﻿/, "");
+  const text = readFileSync(join(dir, file), "utf8").replace(/^\uFEFF/, "");
   const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
   if (!match) return { file, errors: ["先頭の項目（--- で囲んだ部分）がありません"], meta: {} };
   const meta = {};
@@ -93,5 +93,5 @@ for (const model of MODELS) {
   const mine = ready.filter((task) => task.meta.model === model);
   if (mine.length === 0) continue;
   console.log(`  ${model}`);
-  for (const { meta, file } of mine) console.log(`    tasks/${file}`);
+  for (const { file } of mine) console.log(`    tasks/${file}`);
 }

@@ -1,3 +1,13 @@
 packages:
   - "packages/*"
   - "apps/*"
+
+# 公開から7日たっていない版は入れない（公開直後の版に混ざる事故を避ける）。単位は分。
+minimumReleaseAge: 10080
+
+# 版をそろえるもの。各パッケージの package.json には "catalog:" と書く。
+catalog:
+  typescript: 6.0.3
+  vitest: ^5.1.0
+  zod: ^4.6.7
+  "@types/node": ^24.19.2

@@ -290,10 +290,18 @@ export const Economy = z.object({
   }),
   plans: z.array(Plan).min(1),
   topups: z.array(
-    z.object({ sku: SkuId, priceYen: Yen, milliEnergy: MilliEnergy.positive(), expiresInDays: z.number().int().max(180) }),
+    z.object({
+      sku: SkuId,
+      priceYen: Yen,
+      milliEnergy: MilliEnergy.positive(),
+      expiresInDays: z.number().int().max(180),
+    }),
   ),
   /** 品目ごとの値段。 */
-  recipePrices: z.record(z.string(), z.object({ standard: MilliEnergy.nonnegative(), high: MilliEnergy.nonnegative().optional() })),
+  recipePrices: z.record(
+    z.string(),
+    z.object({ standard: MilliEnergy.nonnegative(), high: MilliEnergy.nonnegative().optional() }),
+  ),
   voicedLineMilliEnergy: MilliEnergy.nonnegative(),
   stillMilliEnergy: MilliEnergy.nonnegative(),
   caps: z.object({

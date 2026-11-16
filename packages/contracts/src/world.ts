@@ -99,7 +99,10 @@ export const QuestionView = z.object({
   projectId: ProjectId,
   agentId: AgentId,
   prompt: z.string(),
-  options: z.array(z.object({ id: z.string(), label: z.string() })).min(2).max(3),
+  options: z
+    .array(z.object({ id: z.string(), label: z.string() }))
+    .min(2)
+    .max(3),
   /** おすすめ。「おまかせ」と期限切れのとき、これになる。 */
   recommended: z.string(),
   expiresAt: IsoTime,

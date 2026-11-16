@@ -15,6 +15,10 @@ function pnpm(args) {
   return spawnSync(`corepack pnpm ${args.join(" ")}`, { cwd: root, stdio: "inherit", shell: true });
 }
 
+function node(args) {
+  return spawnSync(process.execPath, args, { cwd: root, stdio: "inherit" });
+}
+
 // main から分かれたあとの変更（コミット済みも、まだのものも）に、行末の空白やぶつかりの印がないか。
 // main がまだない、または枝分かれの元が分からないときは、手元の変更だけを見る。
 function whitespace() {
@@ -26,9 +30,11 @@ function whitespace() {
 }
 
 const steps = [
-  ["タスク票の検査", () => spawnSync(process.execPath, [join(root, "tools", "tasks.mjs"), "--check"], { cwd: root, stdio: "inherit" })],
+  ["タスク票の検査", () => node([join("tools", "tasks.mjs"), "--check"])],
+  ["書式の検査", () => node([join("tools", "format.mjs"), "--check"])],
   ["型検査", () => pnpm(["-r", "--if-present", "run", "typecheck"])],
-  ["lint", () => pnpm(["-r", "--if-present", "run", "lint"])],
+  ["lint（依存の向きを含む）", () => pnpm(["run", "lint"])],
+  ["道具の試験（lint の規則）", () => node(["--test", "tools/**/*.test.mjs"])],
   ["試験", () => pnpm(["-r", "--if-present", "run", "test"])],
   ["データの検査", () => pnpm(["-r", "--if-present", "run", "content:check"])],
   ["ビルド", () => pnpm(["-r", "--if-present", "run", "build"])],

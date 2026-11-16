@@ -1,0 +1,47 @@
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { describe, expect, it } from "vitest";
+import { AppRoutes } from "./AppRoutes.tsx";
+
+function at(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppRoutes />
+    </MemoryRouter>,
+  );
+}
+
+describe("経路", () => {
+  it("/ は、入口（仮）を出す", () => {
+    at("/");
+    expect(screen.getByRole("heading", { name: "Aurora（仮）" })).toBeTruthy();
+  });
+
+  it("知らない経路も、入口を出す", () => {
+    at("/nothing/here");
+    expect(screen.getByRole("heading", { name: "Aurora（仮）" })).toBeTruthy();
+  });
+
+  it("/lab は、3つの試しの部屋へのリンクを並べる", () => {
+    at("/lab");
+    for (const href of ["/lab/stage", "/lab/office", "/lab/ui"]) {
+      const link = screen.getAllByRole("link").find((element) => element.getAttribute("href") === href);
+      expect(link, href).toBeTruthy();
+    }
+  });
+
+  it.each([
+    ["/lab/stage", "ADVの舞台の試しの部屋"],
+    ["/lab/office", "箱庭の試しの部屋"],
+    ["/lab/ui", "見た目の部品の試しの部屋"],
+  ])("%s は、「まだありません」を出す", async (path, title) => {
+    at(path);
+    expect(await screen.findByRole("heading", { name: title })).toBeTruthy();
+    expect(screen.getByText(/まだありません/)).toBeTruthy();
+  });
+
+  it("全体の枠に包まれている", () => {
+    const { container } = at("/");
+    expect(container.querySelector(".app-frame")).toBeTruthy();
+  });
+});

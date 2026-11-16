@@ -54,7 +54,11 @@ const branch = `t/${id}`;
 function registered() {
   const listed = git(["worktree", "list", "--porcelain"], main, { quiet: true }).stdout;
   const wanted = dir.replaceAll("\\", "/").toLowerCase();
-  return listed.split(/\r?\n/).some((line) => line.startsWith("worktree ") && line.slice(9).trim().replaceAll("\\", "/").toLowerCase() === wanted);
+  return listed
+    .split(/\r?\n/)
+    .some(
+      (line) => line.startsWith("worktree ") && line.slice(9).trim().replaceAll("\\", "/").toLowerCase() === wanted,
+    );
 }
 
 // 作業フォルダを片付ける。消せたら true。中で動いているプロセスがあると、Windows では消せない。
@@ -78,10 +82,12 @@ if (action === "new") {
     // 前の片付けで空のフォルダだけが残っていることがある。それは消して進む。
     const leftover = !registered() && readdirSync(dir).length === 0;
     if (!leftover) fail(`すでにあります: ${dir}`);
-    if (!removeFolder()) fail(`空のフォルダが残っていて、消せません。そのフォルダを開いているものを閉じてください: ${dir}`);
+    if (!removeFolder())
+      fail(`空のフォルダが残っていて、消せません。そのフォルダを開いているものを閉じてください: ${dir}`);
   }
   const added = git(["worktree", "add", dir, "-b", branch, "main"], main);
-  if (added.status !== 0) fail("作業フォルダを作れませんでした。.git に書けない環境では、ここで止まって報告してください。");
+  if (added.status !== 0)
+    fail("作業フォルダを作れませんでした。.git に書けない環境では、ここで止まって報告してください。");
   const installed = corepackPnpm(["install", "--frozen-lockfile", "--prefer-offline"], dir);
   if (installed.status !== 0) fail("依存の導入に失敗しました。");
   console.log(`\n作業フォルダ: ${dir}\nブランチ: ${branch}\nタスク票: tasks/${packet}`);
@@ -108,7 +114,9 @@ if (action === "land") {
   if (current !== "main") fail(`元の checkout が main ではありません（いま: ${current}）。`);
   const forwarded = git(["merge", "--ff-only", branch], main);
   if (forwarded.status !== 0) {
-    fail("main を進められませんでした。別の取り込みが先に入ったか、main に未コミットの変更があります。もう一度 land を実行してください。");
+    fail(
+      "main を進められませんでした。別の取り込みが先に入ったか、main に未コミットの変更があります。もう一度 land を実行してください。",
+    );
   }
   const removed = removeFolder();
   git(["branch", "-d", branch], main);
@@ -129,13 +137,15 @@ if (action === "land") {
 if (action === "clean") {
   // まだ取り込んでいないブランチが残っているなら、消さない。
   const unmerged = git(["branch", "--list", branch, "--no-merged", "main"], main, { quiet: true }).stdout.trim();
-  if (unmerged) fail(`${branch} は、まだ main に取り込まれていません。先に land するか、要らないなら自分で消してください。`);
+  if (unmerged)
+    fail(`${branch} は、まだ main に取り込まれていません。先に land するか、要らないなら自分で消してください。`);
   // 作業の途中のフォルダを、間違って消さない。
   if (registered()) {
     const dirty = git(["status", "--porcelain"], dir, { quiet: true });
     if (dirty.stdout.trim()) fail("コミットしていない変更があります。片付けません。");
   }
-  if (!removeFolder()) fail(`消せませんでした。そのフォルダを開いているものを閉じてから、もう一度実行してください: ${dir}`);
+  if (!removeFolder())
+    fail(`消せませんでした。そのフォルダを開いているものを閉じてから、もう一度実行してください: ${dir}`);
   git(["branch", "-d", branch], main, { quiet: true });
   console.log(`${id} の作業フォルダを片付けました。`);
   process.exit(0);
