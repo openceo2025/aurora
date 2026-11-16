@@ -3,7 +3,7 @@ id: T-021
 title: 共通の型の作り直し（見た目・性格・声・関係、絵の目録）
 model: opus
 wave: 1
-status: pending
+status: in_progress
 deps: []
 owns: [packages/contracts/**, content/personas/**, content/personalities/**, content/fronts/oshi/first-session/lines.json, content/fronts/ceo/first-session/lines.json]
 ---
