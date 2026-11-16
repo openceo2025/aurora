@@ -3,7 +3,7 @@ id: T-025
 title: 性格の型18と、型ごとの最初の5分の台詞、関係3つ
 model: deepseek
 wave: 1
-status: pending
+status: in_progress
 deps: [T-021, T-029]
 owns: [content/personalities/**, content/relations.json, content/fronts/oshi/first-session/lines.json, content/fronts/ceo/first-session/lines.json]
 ---
