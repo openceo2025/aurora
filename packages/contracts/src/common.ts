@@ -32,19 +32,47 @@ export type MicroUsd = z.infer<typeof MicroUsd>;
 export const Yen = z.number().int().nonnegative();
 export type Yen = z.infer<typeof Yen>;
 
-/** 立ち絵と顔絵の表情。docs/10-art-brief.md の3と対応する。 */
-export const Expression = z.enum([
-  "neutral",
-  "smile",
-  "shy",
-  "thinking",
-  "surprised",
-  "troubled",
-  "serious",
-  "down",
-  "proud",
-]);
-export type Expression = z.infer<typeof Expression>;
+/** 登場人物の役。推し（支える）、秘書と社員（率いる）、相棒。 */
+export const PersonaRole = z.enum(["oshi", "secretary", "staff", "companion"]);
+export type PersonaRole = z.infer<typeof PersonaRole>;
+
+/** 見た目と声の性別。一人称（{i}）と、声の選び方に使う。 */
+export const Gender = z.enum(["female", "male"]);
+export type Gender = z.infer<typeof Gender>;
+
+/**
+ * 感情の強さ。1（かすかに）、2（はっきり）、3（大きく）。
+ * 感情の名前そのものは、値の一覧を content/emotions.json が決める（Emotion。ids.ts）。
+ */
+export const Intensity = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+export type Intensity = z.infer<typeof Intensity>;
+
+/** 絵の組。base＝感情、work＝仕事のしぐさ、outfit＝服ちがい、close＝親密（関係が深まると出る）。 */
+export const SpriteGroup = z.enum(["base", "work", "outfit", "close"]);
+export type SpriteGroup = z.infer<typeof SpriteGroup>;
+
+/** 服。default 以外は、短い場面にだけ使う（docs/director.md の9）。 */
+export const Outfit = z.enum(["default", "formal", "sport", "off"]);
+export type Outfit = z.infer<typeof Outfit>;
+
+/** 見た目の絵柄。2次元、2.5次元、写実。 */
+export const LookStyle = z.enum(["2d", "2_5d", "real"]);
+export type LookStyle = z.infer<typeof LookStyle>;
+
+/** 推しの得意分野。最初に使える力が決まる（docs/02-oshi.md の2）。 */
+export const Field = z.enum(["song", "art", "story"]);
+export type Field = z.infer<typeof Field>;
+
+/** 得意分野ごとの、最初に使える力。 */
+export const FIELD_PRIMITIVES: Readonly<Record<Field, readonly Primitive[]>> = {
+  song: ["text", "music"],
+  art: ["text", "image"],
+  story: ["text", "code"],
+};
+
+/** 色。#rrggbb（小文字）。 */
+export const HexColor = z.string().regex(/^#[0-9a-f]{6}$/);
+export type HexColor = z.infer<typeof HexColor>;
 
 /**
  * つくり手がいま実際にしていること。画面の動きはここから作る。

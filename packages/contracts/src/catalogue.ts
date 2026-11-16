@@ -1,10 +1,10 @@
-// content/ に置くデータの形。人物、派遣元、スタジオ、品目、街、住民、品物、場面、数字。
+// content/ に置くデータの形。派遣元、スタジオ、品目、街、住民、品物、節目、数字。
+// 人物の部品は parts.ts、絵の目録は sprites.ts、ふるまい（場面、絆、服）は behaviour.ts にある。
 // データは人とモデルが書く。読み込むときに、必ずここの型で検査する。
 import { z } from "zod";
-import { Coins, Expression, FrontId, MicroUsd, MilliEnergy, Primitive, ViewerKind, Yen } from "./common.ts";
+import { Coins, FrontId, MicroUsd, MilliEnergy, Primitive, ViewerKind, Yen } from "./common.ts";
 import {
   AgencyId,
-  BeatId,
   ItemId,
   MilestoneId,
   PersonaId,
@@ -17,61 +17,6 @@ import {
   StudioId,
   VenueId,
 } from "./ids.ts";
-
-// ── 人物 ───────────────────────────────────────
-
-export const PersonaRole = z.enum(["oshi", "secretary", "staff", "companion"]);
-export type PersonaRole = z.infer<typeof PersonaRole>;
-
-export const PersonaArt = z.object({
-  /** 立ち絵（基準の絵）。assets/ からの相対パス。 */
-  base: z.string(),
-  /** 表情ごとの絵。ない表情は base を使う。 */
-  expressions: z.partialRecord(Expression, z.string()),
-  /** 目を閉じた絵。まばたきに使う。 */
-  blink: z.string().optional(),
-  /** 部屋の背景（推しだけ）。 */
-  room: z.string().optional(),
-  /** 箱庭で歩く絵の組（率いる）。 */
-  sprite: z.string().optional(),
-});
-export type PersonaArt = z.infer<typeof PersonaArt>;
-
-export const Persona = z.object({
-  id: PersonaId,
-  role: PersonaRole,
-  fronts: z.array(FrontId).min(1),
-  name: z.string().min(1),
-  reading: z.string().min(1),
-  /** 登場人物は全員18歳以上。 */
-  age: z.number().int().min(18),
-  gender: z.enum(["female", "male", "other"]),
-  /** 一人称。 */
-  firstPerson: z.string().min(1),
-  /** 口調の説明。AIモデルへの指示にそのまま入る。 */
-  speech: z.string().min(1),
-  /** 性格の芯。 */
-  core: z.string().min(1),
-  /** 作りたいもの、かなえたいこと（推し）。 */
-  dream: z.string().optional(),
-  /** 弱み。課金の理由に使わない。 */
-  weakness: z.string().optional(),
-  likes: z.array(z.string()),
-  dislikes: z.array(z.string()),
-  /** 得意な力。 */
-  primitives: z.array(Primitive),
-  /** この人物を最初に選んだとき、はじめから使える力。 */
-  startingPrimitives: z.array(Primitive).default([]),
-  /** 呼び方の提案。3つ以上。{name} が利用者の名前に置き換わる。 */
-  callNames: z.array(z.string()).min(3),
-  /** 主の色。#rrggbb。 */
-  themeColor: z.string().regex(/^#[0-9a-f]{6}$/),
-  art: PersonaArt,
-  voice: z.object({ provider: z.string(), ref: z.string() }).optional(),
-  /** 既定の派遣元。 */
-  agency: AgencyId.optional(),
-});
-export type Persona = z.infer<typeof Persona>;
 
 // ── 派遣元（AIモデルの提供元） ─────────────────────────
 
@@ -199,56 +144,7 @@ export const Item = z.object({
 });
 export type Item = z.infer<typeof Item>;
 
-// ── 場面（つくり手のふるまい） ───────────────────────────
-
-export const BeatTrigger = z.enum([
-  "first_meeting",
-  "visit",
-  "morning",
-  "project_started",
-  "step_started",
-  "question",
-  "work_completed",
-  "release",
-  "reaction",
-  "review",
-  "milestone",
-  "slump",
-  "idle_talk",
-  "late_night",
-  "thanks",
-  "failure",
-]);
-export type BeatTrigger = z.infer<typeof BeatTrigger>;
-
-export const ScriptedLine = z.object({
-  text: z.string().min(1),
-  expression: Expression,
-  /** 事前に録った音声。assets/ からの相対パス。 */
-  voice: z.string().optional(),
-});
-export type ScriptedLine = z.infer<typeof ScriptedLine>;
-
-/**
- * 場面。入口ごとの作り分けは、ここで行う。
- * 購入の入口を持つ項目は、わざと作っていない（docs/01-product.md 決まり4）。
- */
-export const Beat = z.object({
-  id: BeatId,
-  front: FrontId,
-  trigger: BeatTrigger,
-  roles: z.array(PersonaRole).min(1),
-  /** 同じきっかけに複数当てはまるとき、大きいほうを選ぶ。 */
-  priority: z.number().int(),
-  /** 同じ場面を次に出せるまでの時間。 */
-  cooldownHours: z.number().int().nonnegative(),
-  maxPerDay: z.number().int().positive(),
-  /** AIモデルへの指示。人物と記憶は別に付く。 */
-  directive: z.string().min(1),
-  /** 台本つきの台詞。あれば、AIモデルを呼ばずにこれを出す。 */
-  scripted: z.array(ScriptedLine).default([]),
-});
-export type Beat = z.infer<typeof Beat>;
+// ── 節目 ──────────────────────────────────────
 
 export const Milestone = z.object({
   id: MilestoneId,

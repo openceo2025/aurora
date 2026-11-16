@@ -18,7 +18,7 @@ owns: [apps/web/src/stage/**, apps/web/src/lab/stage/**]
 - [docs/08-quality-bar.md](../docs/08-quality-bar.md)（1、2、4、5、7）
 - [docs/10-art-brief.md](../docs/10-art-brief.md)（1、6：立ち絵は1人150枚。大きさと置き場）
 - [docs/07-architecture.md](../docs/07-architecture.md)（12：絵の選び方）
-- `packages/contracts/src/events.ts`、`catalogue.ts`（T-021 のあとの `Look`、`Sprite`、`ScriptedLine`）
+- `packages/contracts/src/events.ts`、`parts.ts`（`Look`）、`sprites.ts`（`Sprite`）、`behaviour.ts`（`ScriptedLine`）
 
 ## やること
 

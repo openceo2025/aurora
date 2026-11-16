@@ -17,7 +17,7 @@ owns: [content/looks/**]
 - [docs/10-art-brief.md](../docs/10-art-brief.md)（1、3、10）
 - [docs/characters/README.md](../docs/characters/README.md) と、7人の設定書の「見た目」（書き方の手本）
 - [docs/07-architecture.md](../docs/07-architecture.md)（12）
-- `packages/contracts/src/catalogue.ts`（`Look`）
+- `packages/contracts/src/parts.ts`（`Look`、`LookDesign`、`LookRecommendation`）
 
 ## やること
 

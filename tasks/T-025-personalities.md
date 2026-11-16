@@ -18,7 +18,7 @@ owns: [content/personalities/**, content/relations.json, content/fronts/oshi/fir
 - `content/fronts/oshi/first-session/script.md`、`content/fronts/ceo/first-session/script.md`（場面と、台詞の役目）
 - `content/personalities/`（T-021 が移した7つ）と、`lines.json` の今の106行
 - [docs/11-engagement.md](../docs/11-engagement.md)（4、6、9）
-- `packages/contracts/src/catalogue.ts`（`Personality`、`Relation`、`ScriptedLine`）
+- `packages/contracts/src/parts.ts`（`Personality`、`Relation`）、`behaviour.ts`（`ScriptedLine`、`FirstSessionFile`）
 
 ## やること
 

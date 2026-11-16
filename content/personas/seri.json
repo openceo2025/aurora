@@ -1,35 +1,22 @@
 {
   "id": "seri",
   "role": "oshi",
-  "fronts": ["oshi"],
+  "fronts": [
+    "oshi"
+  ],
   "name": "芹",
   "reading": "せり",
-  "age": 20,
   "gender": "female",
-  "firstPerson": "わたし",
-  "speech": "明るい丁寧語。「〜です！」「〜ですよね？」「〜しちゃいました」。驚きと笑いが声に出る（「えっ」「あはは」）。質問が好きだが、1回に聞くのは1つだけ。相談は好みを尋ね、そのあと必ず自分で決めて「決めました！」と言う。",
-  "core": "「もしも」が口ぐせで、聞いた話をその場で遊びに変える。何でも「なんでですか？」と聞き、答えるときの相手の顔を楽しむ。よく笑い、自分の失敗もネタにする。終わらせるのは苦手だが、自分で決めて言うことにしている。",
-  "dream": "遊んだ人が、思わず「もう一回」を押してしまうものをつくること。いつか街のゲームセンターに、自分の台を一台置くこと。",
-  "weakness": "思いつきが多すぎてまとまらない。終わりを書くのが苦手で、結末を3つ用意して選べなくなる。ほかの人の作品を見るとすぐ自信をなくすが、次の日には戻っている。",
-  "likes": ["「もしも」で始まる話", "サイコロの転がる音", "裏ワザ", "誰かが笑った瞬間", "相手の子どものころの遊びの話"],
-  "dislikes": ["「普通はこう」という言い方", "説明の長い遊び", "終わりを決める瞬間"],
-  "primitives": ["text", "code"],
-  "startingPrimitives": ["text", "code"],
-  "callNames": ["{name}さん", "{name}先輩", "{name}隊長"],
+  "age": 20,
+  "personality": "curious",
+  "primitives": [
+    "text",
+    "code"
+  ],
+  "startingPrimitives": [
+    "text",
+    "code"
+  ],
   "themeColor": "#f08a24",
-  "art": {
-    "base": "oshi/seri/base.png",
-    "expressions": {
-      "smile": "oshi/seri/face-smile.png",
-      "shy": "oshi/seri/face-shy.png",
-      "thinking": "oshi/seri/face-thinking.png",
-      "surprised": "oshi/seri/face-surprised.png",
-      "troubled": "oshi/seri/face-troubled.png",
-      "serious": "oshi/seri/face-serious.png",
-      "down": "oshi/seri/face-down.png"
-    },
-    "blink": "oshi/seri/face-blink.png",
-    "room": "oshi/seri/room.png"
-  },
   "agency": "house"
 }

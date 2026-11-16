@@ -5,10 +5,11 @@ import {
   Activity,
   ArtifactKind,
   Coins,
-  Expression,
   FrontId,
+  Intensity,
   IsoTime,
   MilliEnergy,
+  PersonaRole,
   Primitive,
   Quality,
   Ratio,
@@ -19,6 +20,7 @@ import {
   AgencyId,
   AgentId,
   ArtifactId,
+  Emotion,
   HomeId,
   ItemId,
   MilestoneId,
@@ -27,12 +29,15 @@ import {
   ProjectId,
   QuestionId,
   RecipeId,
+  RelationId,
+  SpriteId,
   StepId,
   UserId,
   VenueId,
+  VoiceId,
   WorkId,
 } from "./ids.ts";
-import { PersonaRole } from "./catalogue.ts";
+import { LookRef, PersonalityChoice } from "./parts.ts";
 
 export const ArtifactRef = z.object({
   id: ArtifactId,
@@ -50,21 +55,37 @@ export type Meter = z.infer<typeof Meter>;
 
 export const AgentView = z.object({
   id: AgentId,
-  personaId: PersonaId,
   role: PersonaRole,
+  /** 利用者が付けた名前。 */
+  name: z.string(),
+  /** 公式の人物から作ったときの、その番号。 */
+  personaId: PersonaId.optional(),
+  /** 見た目。content の100人のどれか、または利用者が持ち込んだもの（本人にだけ見える）。 */
+  look: LookRef,
+  /** 性格。型の番号、または利用者が自分で書いた口調。 */
+  personality: PersonalityChoice,
+  voiceId: VoiceId.optional(),
+  /** 利用者との関係。推しだけ。 */
+  relationId: RelationId.optional(),
   agencyId: AgencyId,
   /** この人物が利用者を呼ぶ名前。 */
   callName: z.string(),
   activity: Activity,
   /** いまやっていることの一行。本当の途中経過から作る。 */
   note: z.string().optional(),
-  expression: Expression,
-  /** 絆（推しと秘書）。 */
+  /** いまの感情と強さ。 */
+  emotion: Emotion,
+  intensity: Intensity,
+  /** いま出している絵。 */
+  spriteId: SpriteId.optional(),
+  /** 絆（推しと秘書）。点は減らない。 */
   bond: Meter.optional(),
   /** 実力。 */
   craft: Meter.optional(),
   /** 覚えている力（技能）。 */
   skills: z.array(Primitive),
+  /** 出たことのある絵（図鑑）。 */
+  gallery: z.array(SpriteId),
 });
 export type AgentView = z.infer<typeof AgentView>;
 

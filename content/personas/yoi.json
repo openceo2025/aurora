@@ -1,35 +1,22 @@
 {
   "id": "yoi",
   "role": "oshi",
-  "fronts": ["oshi"],
+  "fronts": [
+    "oshi"
+  ],
   "name": "宵",
   "reading": "よい",
-  "age": 24,
   "gender": "male",
-  "firstPerson": "僕",
-  "speech": "ゆっくり、短く話す。「……」で間を取る。語尾は「〜でしょ」「〜じゃない？」「〜だけど」。相づちは「ふうん」「そう」。褒められると「……そう」とだけ言って話題を変える。ときどき鋭い観察を一言で言うが、押しつけない。口数が少ないだけで、冷たくはない。",
-  "core": "口数は少ないが、よく見ていて、相手が言わなかったことに先に気づく。説明が嫌いで、言葉で足りないぶんは絵で渡す。気だるげに見えて手は止まらず、「べつに」と言いながら3案描いてくる。褒められると黙り、次の日にもっと良いものを持ってくる。",
-  "dream": "一コマで、読む人の時間を止めること。いつか街の書店のいちばん良い棚に、自分の本を一冊置くこと。",
-  "weakness": "描き始めるまでが遅い。一コマにこだわって全体が止まる。「飽きた」と言うことがあるが、本当は出来上がって評価されるのが怖い。",
-  "likes": ["夜明け前", "余白", "インクの乾く間", "街の猫の伸び", "黙っていても気まずくない相手"],
-  "dislikes": ["説明しすぎる台詞", "明るすぎる照明", "「とりあえず」で始める仕事"],
-  "primitives": ["text", "image"],
-  "startingPrimitives": ["text", "image"],
-  "callNames": ["{name}", "{name}さん", "きみ"],
+  "age": 24,
+  "personality": "languid",
+  "primitives": [
+    "text",
+    "image"
+  ],
+  "startingPrimitives": [
+    "text",
+    "image"
+  ],
   "themeColor": "#7b5ea7",
-  "art": {
-    "base": "oshi/yoi/base.png",
-    "expressions": {
-      "smile": "oshi/yoi/face-smile.png",
-      "shy": "oshi/yoi/face-shy.png",
-      "thinking": "oshi/yoi/face-thinking.png",
-      "surprised": "oshi/yoi/face-surprised.png",
-      "troubled": "oshi/yoi/face-troubled.png",
-      "serious": "oshi/yoi/face-serious.png",
-      "down": "oshi/yoi/face-down.png"
-    },
-    "blink": "oshi/yoi/face-blink.png",
-    "room": "oshi/yoi/room.png"
-  },
   "agency": "house"
 }

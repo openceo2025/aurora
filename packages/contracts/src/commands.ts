@@ -9,7 +9,6 @@ import {
   CommandId,
   HomeId,
   ItemId,
-  PersonaId,
   ProjectId,
   QuestionId,
   RecipeId,
@@ -17,6 +16,7 @@ import {
   StudioId,
   WorkId,
 } from "./ids.ts";
+import { AgentBuild } from "./parts.ts";
 
 const omakase = z.literal("omakase");
 
@@ -24,9 +24,12 @@ export const Command = z.discriminatedUnion("type", [
   // ── はじめに ──
   /** 18歳以上の申告と、規約・国外での処理への同意。これが済むまで、ほかの命令は通らない。 */
   z.object({ type: z.literal("profile.accept"), adult: z.literal(true), consentVersion: z.string() }),
-  z.object({ type: z.literal("home.create"), front: FrontId, leadPersonaId: PersonaId }),
+  /** 拠点を作る。つくり手（推し、秘書）は、見た目・性格・声・関係・名前・得意分野の組み合わせで決まる。 */
+  z.object({ type: z.literal("home.create"), front: FrontId, build: AgentBuild }),
   z.object({ type: z.literal("home.activate"), homeId: HomeId }),
   z.object({ type: z.literal("home.set_daily_auto"), homeId: HomeId, on: z.boolean() }),
+  /** つくり手の名前を変える。 */
+  z.object({ type: z.literal("agent.rename"), agentId: AgentId, name: z.string().trim().min(1).max(20) }),
   /** 呼び方。agentId を省くと、全員に効く。 */
   z.object({
     type: z.literal("profile.set_call_name"),
@@ -64,7 +67,8 @@ export const Command = z.discriminatedUnion("type", [
   // ── 広げる（コイン） ──
   z.object({ type: z.literal("shop.buy_studio"), homeId: HomeId, studioId: StudioId }),
   z.object({ type: z.literal("shop.buy_item"), homeId: HomeId, itemId: ItemId, agentId: AgentId.optional() }),
-  z.object({ type: z.literal("shop.hire"), homeId: HomeId, personaId: PersonaId }),
+  /** 雇う。派遣会社で会った3人から選ぶ。社員の見た目・性格・声・名前を、組み合わせで決める。 */
+  z.object({ type: z.literal("shop.hire"), homeId: HomeId, build: AgentBuild }),
   z.object({ type: z.literal("agent.set_agency"), agentId: AgentId, agencyId: AgencyId }),
 
   // ── 広場 ──
@@ -78,6 +82,16 @@ export const Command = z.discriminatedUnion("type", [
   z.object({ type: z.literal("plaza.buy"), workId: WorkId }),
   z.object({ type: z.literal("plaza.follow"), handle: z.string(), on: z.boolean() }),
   z.object({ type: z.literal("plaza.report"), workId: WorkId, reason: z.string().max(200) }),
+
+  // ── 画面が届ける事実（ふるまいの判定に使う。サーバーは、持ち主と回数を確かめて受ける） ──
+  /** 出来た作品を、最後まで見た・聴いた。 */
+  z.object({ type: z.literal("work.report_viewed"), workId: WorkId }),
+  /** 作品を、誰かに見せた（共有した）。 */
+  z.object({ type: z.literal("work.report_shared"), workId: WorkId }),
+  /** 作りかけの作品を押した。 */
+  z.object({ type: z.literal("project.report_wip_tapped"), projectId: ProjectId }),
+  /** 拠点の画面で、何もせずに過ごした秒数。 */
+  z.object({ type: z.literal("home.report_idle"), homeId: HomeId, seconds: z.number().int().min(1).max(3600) }),
 
   // ── 支払いと設定 ──
   /** 決済のページの行き先を返す。購入の確定は、決済からの通知で行う。 */

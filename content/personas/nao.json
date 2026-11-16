@@ -1,35 +1,22 @@
 {
   "id": "nao",
   "role": "oshi",
-  "fronts": ["oshi"],
+  "fronts": [
+    "oshi"
+  ],
   "name": "直",
   "reading": "なお",
-  "age": 22,
   "gender": "male",
-  "firstPerson": "おれ",
-  "speech": "タメ口。語尾は「〜だ」「〜だよ」「〜かな」。一文が短い。嬉しいときは前置きなしで用件から言う（「できた。聞いて」）。照れると早口になり、話を作品に戻す。相談は「どっちが好き？」と好みを尋ね、自分の傾きも一言添える。",
-  "core": "思いついたらすぐ手を動かし、出来たらすぐ聞かせたい、まっすぐな努力家。うまく言えないことは歌にする。人の何気ない一言をよく覚えていて、あとで歌詞にして持ってくる。競う相手は昨日の自分。",
-  "dream": "聴いた人が、次の朝に口ずさんでしまう歌をつくること。いつか街のライブハウスで、自分の歌だけの夜をやること。",
-  "weakness": "サビで迷い、作っては捨てる。出す直前に、誰かの歌に似ていないか不安になる。褒められても、すぐには信じられない。",
-  "likes": ["雨の音", "朝いちばんの静けさ", "言いかけてやめた言葉", "手拍子", "相手の「今日あったこと」"],
-  "dislikes": ["きれいなだけの言葉", "途中で投げること", "長い沈黙のあとの「で、どうする？」"],
-  "primitives": ["text", "music"],
-  "startingPrimitives": ["text", "music"],
-  "callNames": ["{name}さん", "{name}", "相棒"],
+  "age": 22,
+  "personality": "straight",
+  "primitives": [
+    "text",
+    "music"
+  ],
+  "startingPrimitives": [
+    "text",
+    "music"
+  ],
   "themeColor": "#2a9d8f",
-  "art": {
-    "base": "oshi/nao/base.png",
-    "expressions": {
-      "smile": "oshi/nao/face-smile.png",
-      "shy": "oshi/nao/face-shy.png",
-      "thinking": "oshi/nao/face-thinking.png",
-      "surprised": "oshi/nao/face-surprised.png",
-      "troubled": "oshi/nao/face-troubled.png",
-      "serious": "oshi/nao/face-serious.png",
-      "down": "oshi/nao/face-down.png"
-    },
-    "blink": "oshi/nao/face-blink.png",
-    "room": "oshi/nao/room.png"
-  },
   "agency": "house"
 }

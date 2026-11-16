@@ -1,6 +1,7 @@
 # 最初の5分：「支える」
 
 扉を選んでから、作品を1つ発表し、最初の反応を受け取って別れるまでの台本です。台詞の本文は、ここと [lines.json](lines.json) が同じです（プログラムは lines.json を読みます）。
+ただし lines.json では、一人称を `{i}` と書き、人物の番号を性格の型の番号（nao → straight、yoi → languid、seri → curious、sumika → orderly、kei → numbers、chiharu → cheerful、takumi → craftsman）に替えてある。この文書は、公式の人物の言葉で書いてある。
 
 ## 0. 決まり
 

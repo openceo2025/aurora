@@ -6,11 +6,13 @@
 // - 台詞を1字ずつ流す分（SSE の "delta"）は、ここに入れない。保存せず、通し番号も付けない。
 //   確定した台詞が agent.line で届く。
 import { z } from "zod";
-import { Activity, Coins, Expression, IsoTime, MilliEnergy, Primitive, Ratio } from "./common.ts";
+import { Activity, Coins, Intensity, IsoTime, MilliEnergy, Primitive, Ratio } from "./common.ts";
 import {
   AgentId,
   BeatId,
+  Emotion,
   EventId,
+  Gesture,
   HomeId,
   ItemId,
   LineId,
@@ -19,6 +21,7 @@ import {
   QuestionId,
   RecipeId,
   ResidentId,
+  SpriteId,
   StepId,
   VenueId,
   WorkId,
@@ -29,15 +32,26 @@ const stepRef = { projectId: ProjectId, stepId: StepId, index: z.number().int().
 
 export const Event = z.discriminatedUnion("type", [
   // ── つくり手 ──
+  /**
+   * つくり手の台詞が確定した。台詞に合う絵は、サーバーが、その人物が持っている絵から選んで、番号で運ぶ。
+   * 画面は、絵を選ばず、この番号の絵を出すだけ（docs/07-architecture.md の12）。
+   */
   z.object({
     type: z.literal("agent.line"),
     agentId: AgentId,
     lineId: LineId,
     text: z.string(),
-    expression: Expression,
+    emotion: Emotion,
+    intensity: Intensity,
+    gesture: Gesture.optional(),
+    spriteId: SpriteId,
     voice: ArtifactRef.optional(),
     beatId: BeatId.optional(),
   }),
+  /** この人物で、初めて出た絵（「初めて見る顔」）。図鑑に入る。 */
+  z.object({ type: z.literal("sprite.first_seen"), agentId: AgentId, spriteId: SpriteId }),
+  /** 利用者が、つくり手の名前を変えた。 */
+  z.object({ type: z.literal("agent.renamed"), agentId: AgentId, name: z.string() }),
   z.object({
     type: z.literal("agent.activity"),
     agentId: AgentId,

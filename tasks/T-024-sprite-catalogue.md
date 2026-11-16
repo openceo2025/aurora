@@ -19,7 +19,7 @@ owns: [content/sprites.json]
 - `content/emotions.json`、`content/situations.json`（T-009 が書いた。感情の一覧と、親密の50枚）
 - [docs/director.md](../docs/director.md)（8。絵の選び方。どんな絵が要るかが分かる）
 - [docs/07-architecture.md](../docs/07-architecture.md)（12。絵の選び方）
-- `packages/contracts/src/catalogue.ts`（`Sprite`、`SpriteCatalogue`）
+- `packages/contracts/src/sprites.ts`（`Sprite`、`SpritesFile`、`SpriteCatalogue`、`EmotionsFile`）
 
 ## やること
 
