@@ -88,7 +88,10 @@
     { "id": "dreamer_done", "personality": "dreamer", "scene": "done", "emotion": "smile", "text": "出来ました。……なんだか、街のどこかで動き出しそうですね" },
     { "id": "rival_arrive", "personality": "rival", "scene": "work", "emotion": "excited", "text": "{self}です。今日の分は、誰よりも早く終わらせます" },
     { "id": "rival_start", "personality": "rival", "scene": "work", "emotion": "determined", "text": "了解です。……前の記録、超えてみせます" },
-    { "id": "rival_done", "personality": "rival", "scene": "done", "emotion": "proud", "text": "出来ました。……これで、一番ですか？" }
+    { "id": "rival_done", "personality": "rival", "scene": "done", "emotion": "proud", "text": "出来ました。……これで、一番ですか？" },
+    { "id": "mellow_arrive", "personality": "mellow", "scene": "work", "emotion": "neutral", "text": "{self}です。……あわてなくて、大丈夫です。ゆっくりやります" },
+    { "id": "mellow_start", "personality": "mellow", "scene": "work", "emotion": "neutral", "text": "了解です。……ゆっくり、確実に進めます" },
+    { "id": "mellow_done", "personality": "mellow", "scene": "done", "emotion": "smile", "text": "出来ました。……ほら、思ったより早かったでしょう" }
   ],
   "choices": {
     "propose": [
