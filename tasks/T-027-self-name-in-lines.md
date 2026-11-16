@@ -3,7 +3,7 @@ id: T-027
 title: 台詞の中のつくり手自身の名前（{self}）と、台詞の記号の検査
 model: opus
 wave: 1
-status: pending
+status: in_progress
 deps: []
 owns: [packages/contracts/src/behaviour.ts, packages/contracts/src/behaviour.test.ts, packages/contracts/src/content.test.ts, content/fronts/oshi/first-session/**, content/fronts/ceo/first-session/**, docs/director.md, docs/characters/README.md, docs/07-architecture.md, tasks/T-025-personalities.md, tasks/T-026-director-implementation.md]
 ---
