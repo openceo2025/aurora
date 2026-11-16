@@ -3,7 +3,7 @@ id: T-022
 title: 立ち絵の量産：試し描きでモデルを決め、回す道具を作る
 model: gpt
 wave: 1
-status: done
+status: in_progress
 deps: []
 owns: [tools/sprites/**, docs/setup/comfyui.md]
 ---
@@ -121,3 +121,8 @@ corepack pnpm run gate
 
 
 最終検査：Nodeの専用25試験、画像幾何9試験、根のgate（型・タスク票・空白等）が合格。専用の埋め込みPythonは隣のモジュールを自動で探索しないため、幾何試験はsys.pathへ試験のフォルダを明示して実行した。ネットワーク・GPUを使わない検査。
+
+
+### 2026-11-16 到着した実データとの接続確認
+
+mainへの取り込み時にT-023/T-024の人物100人・表情150種も到着した。通常服のoutfit省略を契約型と同じdefaultへ補う接続修正と、実データのオフライン組み立て検査を追加する。モデル生成・参照の自動承認・量産開始は行わない。
