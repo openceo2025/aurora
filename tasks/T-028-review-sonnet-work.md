@@ -3,7 +3,7 @@ id: T-028
 title: 検査と直し（Sonnet が行った T-001・T-021・T-027）
 model: opus
 wave: 1
-status: pending
+status: in_progress
 deps: [T-001, T-021, T-027]
 owns: [apps/server/src/**, packages/contracts/src/content.test.ts, content/prompts/director/banned.json, docs/setup/local.md, tasks/T-023-looks.md, tasks/T-024-sprite-catalogue.md, tasks/T-025-personalities.md]
 ---
