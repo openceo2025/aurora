@@ -731,6 +731,114 @@
       "gesture": "hand_on_hip",
       "description": "腰に手を当てて、得意げ",
       "prompt": "One brow lifted higher than the other. Eyes half lidded with a bright look. Mouth closed in a one-sided smile. One cheek lifted. Head tilted back a little, shoulders open, one hand resting at the waist, the other hanging loose."
+    },
+    {
+      "id": "outfit_formal_neutral",
+      "group": "outfit",
+      "emotion": "neutral",
+      "intensity": 2,
+      "outfit": "formal",
+      "description": "あらたまった服で、ふつうの顔",
+      "prompt": "Brows level and calm. Eyes open at a normal width, looking straight ahead. Mouth closed with the corners relaxed. Cheeks still. Head upright, shoulders square, hands resting at ease below the chest."
+    },
+    {
+      "id": "outfit_formal_smile",
+      "group": "outfit",
+      "emotion": "smile",
+      "intensity": 2,
+      "outfit": "formal",
+      "description": "あらたまった服で、ほほえむ",
+      "prompt": "Brows lift a little. Eyes narrow at the outer corners. Mouth curves up at both corners, lips together. Cheeks raised. Head upright, shoulders relaxed, hands loosely at rest."
+    },
+    {
+      "id": "outfit_formal_surprised",
+      "group": "outfit",
+      "emotion": "surprised",
+      "intensity": 2,
+      "outfit": "formal",
+      "description": "あらたまった服で、目を見開く",
+      "prompt": "Brows raised high and curved. Eyes wide open, the whites showing all round. Mouth open in a small oval. Cheeks lifted. Head lifted back a little, shoulders raised, both hands lifted open before the chest."
+    },
+    {
+      "id": "outfit_formal_shy",
+      "group": "outfit",
+      "emotion": "shy",
+      "intensity": 2,
+      "outfit": "formal",
+      "description": "あらたまった服で、照れる",
+      "prompt": "Brows lifted at the inner ends. Eyes lowered and glancing away. Mouth closed with a small uncertain curve. Cheeks clearly flushed. Head lowered and turned slightly aside, shoulders drawn in, hands held together low."
+    },
+    {
+      "id": "outfit_sport_neutral",
+      "group": "outfit",
+      "emotion": "neutral",
+      "intensity": 2,
+      "outfit": "sport",
+      "description": "運動の服で、ふつうの顔",
+      "prompt": "Brows level and easy. Eyes open at a normal width, looking straight ahead. Mouth closed and relaxed. Cheeks still. Head upright, shoulders loose, hands resting below the chest."
+    },
+    {
+      "id": "outfit_sport_smile",
+      "group": "outfit",
+      "emotion": "smile",
+      "intensity": 2,
+      "outfit": "sport",
+      "description": "運動の服で、ほほえむ",
+      "prompt": "Brows lift slightly. Eyes narrow a little at the outer corners. Mouth curves up at both corners, lips together. Cheeks raised. Head upright with a small tilt forward, shoulders relaxed, hands loosely at rest."
+    },
+    {
+      "id": "outfit_sport_surprised",
+      "group": "outfit",
+      "emotion": "surprised",
+      "intensity": 2,
+      "outfit": "sport",
+      "description": "運動の服で、驚く",
+      "prompt": "Brows raised high. Eyes wide and round. Mouth open in a small oval. Cheeks lifted. Head back a little, shoulders up, both hands raised open at chest height."
+    },
+    {
+      "id": "outfit_sport_shy",
+      "group": "outfit",
+      "emotion": "shy",
+      "intensity": 2,
+      "outfit": "sport",
+      "description": "運動の服で、照れる",
+      "prompt": "Brows lifted at the inner ends. Eyes turned down and aside. Mouth closed in a small smile that keeps slipping. Cheeks pink. Head lowered and tilted away, shoulders drawn in, both hands held together low."
+    },
+    {
+      "id": "outfit_off_neutral",
+      "group": "outfit",
+      "emotion": "neutral",
+      "intensity": 2,
+      "outfit": "off",
+      "description": "オフの日の服で、ふつうの顔",
+      "prompt": "Brows level and soft. Eyes open at a normal width, looking straight ahead. Mouth closed with the corners easy. Cheeks still. Head upright, shoulders dropped and loose, hands resting low."
+    },
+    {
+      "id": "outfit_off_smile",
+      "group": "outfit",
+      "emotion": "smile",
+      "intensity": 2,
+      "outfit": "off",
+      "description": "オフの日の服で、ほほえむ",
+      "prompt": "Brows soft and slightly raised. Eyes warm and narrowed at the outer corners. Mouth closed in a gentle curve. Cheeks lifted a little. Head tilted slightly, shoulders relaxed and low, hands loose."
+    },
+    {
+      "id": "outfit_off_surprised",
+      "group": "outfit",
+      "emotion": "surprised",
+      "intensity": 2,
+      "outfit": "off",
+      "description": "オフの日の服で、驚く",
+      "prompt": "Brows raised and curved. Eyes wide open, the whites showing. Mouth open in a small oval. Cheeks lifted. Head lifted back a little, shoulders raised, both hands lifted open before the chest."
+    },
+    {
+      "id": "outfit_off_shy",
+      "group": "outfit",
+      "emotion": "shy",
+      "intensity": 2,
+      "outfit": "off",
+      "description": "オフの日の服で、照れる",
+      "prompt": "Brows lifted at the inner ends. Eyes lowered and glancing away. Mouth closed with a soft uncertain curve. Cheeks clearly flushed. Head lowered and turned aside, shoulders drawn in, hands held together low."
     }
   ]
 }
