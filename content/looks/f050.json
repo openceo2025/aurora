@@ -1,0 +1,41 @@
+{
+  "id": "f050",
+  "gender": "female",
+  "style": "real",
+  "flavor": "cinema",
+  "themeColor": "#9f5f7a",
+  "sprites": [],
+  "design": {
+    "age": 42,
+    "hair": "濃い茶の肩までの髪。",
+    "eyes": "茶色。",
+    "build": "がっしりしている。",
+    "outfit": "濃い茶のジャケット。白いブラウス。灰のスラックス。茶色の革靴。",
+    "props": "胸ポケットからのぞく小さな革の手帳",
+    "stance": "両手を軽く組んで立つ。",
+    "habit": "目を細めて笑う。"
+  },
+  "prompt": "A 42-year-old woman with a sturdy build. Shoulder-length dark brown hair. Brown eyes. A dark brown jacket over a white blouse, gray slacks, brown leather shoes. A small leather notebook peeking out of a front pocket.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "numbers",
+      "staff": "craftsman"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "千津子",
+        "reading": "ちづこ"
+      },
+      {
+        "name": "真知子",
+        "reading": "まちこ"
+      },
+      {
+        "name": "幸恵",
+        "reading": "さちえ"
+      }
+    ]
+  }
+}

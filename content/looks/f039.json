@@ -1,0 +1,41 @@
+{
+  "id": "f039",
+  "gender": "female",
+  "style": "real",
+  "flavor": "natural",
+  "themeColor": "#4f9f8f",
+  "sprites": [],
+  "design": {
+    "age": 22,
+    "hair": "栗色のショート。",
+    "eyes": "茶色。",
+    "build": "細身。",
+    "outfit": "白いパーカー。黒いTシャツ。灰のワイドパンツ。白黒のスニーカー。",
+    "props": "銀の腕輪",
+    "stance": "軽く首を傾けて立つ。",
+    "habit": "笑うと片目を閉じる。"
+  },
+  "prompt": "A 22-year-old woman with a lean build. Short chestnut brown hair. Brown eyes. A white hooded sweatshirt over a black T-shirt, gray wide trousers, black and white sneakers. A silver bracelet on one wrist.",
+  "recommend": {
+    "personalities": {
+      "oshi": "playful",
+      "secretary": "cheerful",
+      "staff": "dreamer"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "心",
+        "reading": "こころ"
+      },
+      {
+        "name": "萌",
+        "reading": "もえ"
+      },
+      {
+        "name": "水紀",
+        "reading": "みずき"
+      }
+    ]
+  }
+}

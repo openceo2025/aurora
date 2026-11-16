@@ -1,0 +1,41 @@
+{
+  "id": "f007",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "clean",
+  "themeColor": "#3f7f6f",
+  "sprites": [],
+  "design": {
+    "age": 42,
+    "hair": "銀がかった黒のボブ。",
+    "eyes": "灰。",
+    "build": "中背で、落ち着いた体つき。",
+    "outfit": "濃い灰のジャケット。白いシャツ。黒いパンツ。黒い革靴。",
+    "props": "胸ポケットに差した細い銀のペン",
+    "stance": "背筋を伸ばして立つ。",
+    "habit": "目を細めて笑う。"
+  },
+  "prompt": "A 42-year-old woman of medium height with a settled build. Black bob mixed with silver. Gray eyes. A dark gray jacket over a white shirt, black trousers, black leather shoes. A thin silver pen clipped to a front pocket.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "veteran",
+      "staff": "mellow"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "和子",
+        "reading": "かずこ"
+      },
+      {
+        "name": "朋子",
+        "reading": "ともこ"
+      },
+      {
+        "name": "典子",
+        "reading": "のりこ"
+      }
+    ]
+  }
+}

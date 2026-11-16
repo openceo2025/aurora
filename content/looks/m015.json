@@ -1,0 +1,41 @@
+{
+  "id": "m015",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "bold",
+  "themeColor": "#3f8f7f",
+  "sprites": [],
+  "design": {
+    "age": 22,
+    "hair": "金茶のミディアムを、無造作に分けている。",
+    "eyes": "琥珀色。",
+    "build": "背が高く、細い。",
+    "outfit": "白いシャツに黒のベスト。黒のワイドパンツ。黒い靴。",
+    "props": "細い黒縁の眼鏡",
+    "stance": "少し斜めに立つ。",
+    "habit": "口元だけで笑う。"
+  },
+  "prompt": "A 22-year-old man, tall and slim. Medium-length golden brown hair, parted in a careless way. Amber eyes. A white shirt under a black vest, black wide trousers, black shoes. Thin black-rimmed glasses.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "numbers",
+      "staff": "rival"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "礼",
+        "reading": "れい"
+      },
+      {
+        "name": "俊介",
+        "reading": "しゅんすけ"
+      },
+      {
+        "name": "駿",
+        "reading": "しゅん"
+      }
+    ]
+  }
+}

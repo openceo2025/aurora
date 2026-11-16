@@ -1,0 +1,41 @@
+{
+  "id": "m012",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "soft",
+  "themeColor": "#5f7fbf",
+  "sprites": [],
+  "design": {
+    "age": 28,
+    "hair": "赤みのある茶色の、やわらかなショート。",
+    "eyes": "茶色。",
+    "build": "がっしりした肩と、厚い胸。",
+    "outfit": "生成りの厚手のシャツ。深緑のベスト。茶色のパンツ。編み上げのブーツ。",
+    "props": "腰に下げた小さな水筒",
+    "stance": "両足を広げて立つ。",
+    "habit": "話すとき、頬をかく。"
+  },
+  "prompt": "A 28-year-old man with sturdy shoulders and a broad chest. Soft reddish-brown short hair. Brown eyes. A thick natural cotton shirt under a dark green vest, brown trousers, lace-up boots. A small water bottle hanging at the hip from a strap.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "cheerful",
+      "staff": "craftsman"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "岳",
+        "reading": "がく"
+      },
+      {
+        "name": "大地",
+        "reading": "だいち"
+      },
+      {
+        "name": "岳人",
+        "reading": "がくと"
+      }
+    ]
+  }
+}

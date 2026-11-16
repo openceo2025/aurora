@@ -1,0 +1,40 @@
+{
+  "id": "f046",
+  "gender": "female",
+  "style": "real",
+  "flavor": "cinema",
+  "themeColor": "#a05f7f",
+  "sprites": [],
+  "design": {
+    "age": 24,
+    "hair": "濃い茶のボブ。",
+    "eyes": "茶色。",
+    "build": "細身。",
+    "outfit": "黒いジャケット。黒いTシャツ。黒い細身のパンツ。黒いブーツ。",
+    "stance": "壁にもたれて立つ。",
+    "habit": "目を細める。"
+  },
+  "prompt": "A 24-year-old woman with a lean build. Dark brown bob. Brown eyes. A black jacket over a black T-shirt, slim black trousers, black boots.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "numbers",
+      "staff": "rival"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "美沙",
+        "reading": "みさ"
+      },
+      {
+        "name": "玲華",
+        "reading": "れいか"
+      },
+      {
+        "name": "冬香",
+        "reading": "ふゆか"
+      }
+    ]
+  }
+}

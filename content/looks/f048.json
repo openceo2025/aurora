@@ -1,0 +1,40 @@
+{
+  "id": "f048",
+  "gender": "female",
+  "style": "real",
+  "flavor": "cinema",
+  "themeColor": "#7f4f4f",
+  "sprites": [],
+  "design": {
+    "age": 37,
+    "hair": "栗色のロング。",
+    "eyes": "灰。",
+    "build": "中背。",
+    "outfit": "濃い灰のジャケット。白いブラウス。黒いスカート。黒い革靴。",
+    "stance": "背筋を伸ばして立つ。",
+    "habit": "目を細めて笑う。"
+  },
+  "prompt": "A 37-year-old woman of medium height. Long chestnut brown hair. Gray eyes. A dark gray jacket over a white blouse, a black skirt, black leather shoes.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "orderly",
+      "staff": "careful"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "麻由美",
+        "reading": "まゆみ"
+      },
+      {
+        "name": "久子",
+        "reading": "ひさこ"
+      },
+      {
+        "name": "佳代",
+        "reading": "かよ"
+      }
+    ]
+  }
+}

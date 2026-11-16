@@ -1,0 +1,41 @@
+{
+  "id": "m008",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "clean",
+  "themeColor": "#4f7d8c",
+  "sprites": [],
+  "design": {
+    "age": 23,
+    "hair": "明るい茶の、やわらかいショート。",
+    "eyes": "茶色で明るい。",
+    "build": "中背。細身だが、肩幅はある。",
+    "outfit": "生成りのTシャツ。薄い藍のシャツ。茶色のチノパン。白いスニーカー。",
+    "props": "首から下げた小さなカメラ",
+    "stance": "片足を軽く前に出して立つ。",
+    "habit": "笑うと歯が見える。話すとき、手を動かす。"
+  },
+  "prompt": "A 23-year-old man of medium height, slim with slightly broad shoulders. Soft, bright brown short hair. Bright brown eyes. A natural cotton T-shirt under a light indigo shirt, brown chinos, white sneakers. A small camera hanging from a strap around his neck.",
+  "recommend": {
+    "personalities": {
+      "oshi": "playful",
+      "secretary": "cheerful",
+      "staff": "chatty"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "陽太",
+        "reading": "ようた"
+      },
+      {
+        "name": "海斗",
+        "reading": "かいと"
+      },
+      {
+        "name": "快",
+        "reading": "かい"
+      }
+    ]
+  }
+}

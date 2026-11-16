@@ -1,0 +1,41 @@
+{
+  "id": "m017",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "retro",
+  "themeColor": "#b5523b",
+  "sprites": [],
+  "design": {
+    "age": 24,
+    "hair": "茶色の短い髪。",
+    "eyes": "黒に近い茶。",
+    "build": "がっしりした体格。",
+    "outfit": "濃い茶の作業ジャケット。灰のTシャツ。黒い作業パンツ。底の厚い作業靴。",
+    "props": "腰に下げた小さな工具袋",
+    "stance": "両足を広げて立つ。",
+    "habit": "考えるとき、腕を組む。"
+  },
+  "prompt": "A 24-year-old man with a sturdy, broad build. Short brown hair. Dark brown eyes. A dark brown work jacket over a gray T-shirt, black work trousers, thick-soled work boots. A small tool pouch at his waist.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "orderly",
+      "staff": "craftsman"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "健吾",
+        "reading": "けんご"
+      },
+      {
+        "name": "達也",
+        "reading": "たつや"
+      },
+      {
+        "name": "力也",
+        "reading": "りきや"
+      }
+    ]
+  }
+}

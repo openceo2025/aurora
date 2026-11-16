@@ -1,0 +1,41 @@
+{
+  "id": "f012",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "soft",
+  "themeColor": "#5f8fa5",
+  "sprites": [],
+  "design": {
+    "age": 26,
+    "hair": "黒のロング。まっすぐ。",
+    "eyes": "黒。",
+    "build": "細身。",
+    "outfit": "白いTシャツ。水色のシャツ。藍のジーンズ。白いスニーカー。",
+    "props": "首から下げた小さなカメラ",
+    "stance": "片手をポケットに。",
+    "habit": "笑うと目が細くなる。"
+  },
+  "prompt": "A 26-year-old woman with a slim build. Long straight black hair. Black eyes. A white T-shirt under a light blue shirt, indigo jeans, white sneakers. A small camera hanging from a strap around her neck.",
+  "recommend": {
+    "personalities": {
+      "oshi": "playful",
+      "secretary": "cheerful",
+      "staff": "chatty"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "彩花",
+        "reading": "あやか"
+      },
+      {
+        "name": "詩織",
+        "reading": "しおり"
+      },
+      {
+        "name": "美琴",
+        "reading": "みこと"
+      }
+    ]
+  }
+}

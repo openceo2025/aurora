@@ -1,0 +1,41 @@
+{
+  "id": "m014",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "bold",
+  "themeColor": "#a45c9c",
+  "sprites": [],
+  "design": {
+    "age": 27,
+    "hair": "濃い茶の短い髪を、後ろへ流している。",
+    "eyes": "灰色。",
+    "build": "細身だが、肩が張っている。",
+    "outfit": "黒い革のジャケット。黒いTシャツ。黒い細身のパンツ。重いブーツ。",
+    "props": "片耳の小さな銀のピアス",
+    "stance": "片手をポケットに、あごを上げる。",
+    "habit": "人を見るとき、まばたきが少ない。"
+  },
+  "prompt": "A 27-year-old man with a lean build and square shoulders. Short dark brown hair swept back. Gray eyes. A black leather jacket over a black T-shirt, slim black trousers, heavy boots. A small silver earring in one ear.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "veteran",
+      "staff": "rival"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "良",
+        "reading": "りょう"
+      },
+      {
+        "name": "剛志",
+        "reading": "つよし"
+      },
+      {
+        "name": "勝也",
+        "reading": "かつや"
+      }
+    ]
+  }
+}

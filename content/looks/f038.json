@@ -1,0 +1,40 @@
+{
+  "id": "f038",
+  "gender": "female",
+  "style": "real",
+  "flavor": "natural",
+  "themeColor": "#7f5f5f",
+  "sprites": [],
+  "design": {
+    "age": 43,
+    "hair": "黒のミディアム。",
+    "eyes": "濃い茶。",
+    "build": "がっしりして、肩が厚い。",
+    "outfit": "濃い緑のジャケット。生成りのシャツ。茶色のパンツ。編み上げのブーツ。",
+    "stance": "両足を広げて立つ。",
+    "habit": "遠くを見るように笑う。"
+  },
+  "prompt": "A 43-year-old woman with a sturdy build and broad shoulders. Medium-length black hair. Deep brown eyes. A dark green jacket over a natural cotton shirt, brown trousers, lace-up boots.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "veteran",
+      "staff": "craftsman"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "千恵",
+        "reading": "ちえ"
+      },
+      {
+        "name": "悦子",
+        "reading": "えつこ"
+      },
+      {
+        "name": "道子",
+        "reading": "みちこ"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "m023",
+  "gender": "male",
+  "style": "2_5d",
+  "flavor": "painted",
+  "themeColor": "#4c8a6d",
+  "sprites": [],
+  "design": {
+    "age": 31,
+    "hair": "濃い茶の肩までの髪。",
+    "eyes": "緑がかった茶。",
+    "build": "中背で、ゆったりした体つき。",
+    "outfit": "生成りのシャツ。茶色のベスト。濃い茶のパンツ。革の靴。",
+    "stance": "静かに立つ。",
+    "habit": "笑うと目尻が下がる。"
+  },
+  "prompt": "A 31-year-old man of medium height with a relaxed build. Dark brown hair reaching his shoulders. Green-brown eyes. A natural cotton shirt under a brown vest, dark brown trousers, leather shoes.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "orderly",
+      "staff": "dreamer"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "悠真",
+        "reading": "ゆうま"
+      },
+      {
+        "name": "蒼真",
+        "reading": "そうま"
+      },
+      {
+        "name": "湊",
+        "reading": "みなと"
+      }
+    ]
+  }
+}

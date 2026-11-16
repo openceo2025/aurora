@@ -1,0 +1,41 @@
+{
+  "id": "m041",
+  "gender": "male",
+  "style": "real",
+  "flavor": "studio",
+  "themeColor": "#6a5f7f",
+  "sprites": [],
+  "design": {
+    "age": 27,
+    "hair": "黒の短い髪を、鋭く分けている。",
+    "eyes": "黒。",
+    "build": "細身で、背が高い。",
+    "outfit": "黒いスーツ。白いシャツ。黒い細いネクタイ。黒い革靴。",
+    "props": "胸ポケットに差した細い銀のペン",
+    "stance": "まっすぐ立つ。",
+    "habit": "目を細めて笑う。"
+  },
+  "prompt": "A 27-year-old man, tall and lean. Short black hair with a sharp part. Black eyes. A black suit over a white shirt with a slim black tie, black leather shoes. A thin silver pen clipped to a front pocket.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "numbers",
+      "staff": "craftsman"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "聖",
+        "reading": "せい"
+      },
+      {
+        "name": "圭介",
+        "reading": "けいすけ"
+      },
+      {
+        "name": "秀",
+        "reading": "しゅう"
+      }
+    ]
+  }
+}

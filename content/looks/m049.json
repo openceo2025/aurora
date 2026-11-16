@@ -1,0 +1,41 @@
+{
+  "id": "m049",
+  "gender": "male",
+  "style": "real",
+  "flavor": "cinema",
+  "themeColor": "#4f8f8a",
+  "sprites": [],
+  "design": {
+    "age": 22,
+    "hair": "青みがかった黒の短い髪。",
+    "eyes": "黒。",
+    "build": "筋肉質。",
+    "outfit": "白いスポーツシャツ。紺のジャケット。黒いジャージのパンツ。白いスニーカー。",
+    "props": "白いリストバンド",
+    "stance": "片足に重心をかけて立つ。",
+    "habit": "笑うと目がきらきらする。"
+  },
+  "prompt": "A 22-year-old man with an athletic, muscular build. Short blue-black hair. Black eyes. A white sports shirt under a navy jacket, black track trousers, white sneakers. White wristbands.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "cheerful",
+      "staff": "rival"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "凌",
+        "reading": "りょう"
+      },
+      {
+        "name": "遼",
+        "reading": "りょう"
+      },
+      {
+        "name": "隼",
+        "reading": "しゅん"
+      }
+    ]
+  }
+}

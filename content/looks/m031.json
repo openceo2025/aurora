@@ -1,0 +1,41 @@
+{
+  "id": "m031",
+  "gender": "male",
+  "style": "2_5d",
+  "flavor": "toon",
+  "themeColor": "#7a4f6a",
+  "sprites": [],
+  "design": {
+    "age": 22,
+    "hair": "黒の短い髪。",
+    "eyes": "黒。",
+    "build": "中背で、がっしりしている。",
+    "outfit": "白いTシャツ。青のシャツ。黒いパンツ。白いスニーカー。",
+    "props": "首から下げた小さなカメラ",
+    "stance": "両足に体重をかけて立つ。",
+    "habit": "笑うと口が大きく開く。"
+  },
+  "prompt": "A 22-year-old man of medium height with a solid build. Short black hair. Black eyes. A white T-shirt under a blue shirt, black trousers, white sneakers. A small camera hanging from a strap around the neck.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "cheerful",
+      "staff": "rival"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "翔",
+        "reading": "しょう"
+      },
+      {
+        "name": "諒",
+        "reading": "りょう"
+      },
+      {
+        "name": "航平",
+        "reading": "こうへい"
+      }
+    ]
+  }
+}

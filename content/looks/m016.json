@@ -1,0 +1,41 @@
+{
+  "id": "m016",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "bold",
+  "themeColor": "#cf8c3a",
+  "sprites": [],
+  "design": {
+    "age": 45,
+    "hair": "白髪の交じる黒の短髪。",
+    "eyes": "濃い茶。",
+    "build": "がっしりして、背が高い。",
+    "outfit": "濃い灰色のジャケット。白いシャツ。黒のネクタイ。黒いスラックス。黒い革靴。",
+    "props": "胸ポケットからのぞく小さな革の手帳",
+    "stance": "両手を軽く組んで立つ。",
+    "habit": "目を細めて笑う。"
+  },
+  "prompt": "A 45-year-old man, tall with a sturdy build. Short black hair mixed with gray. Deep brown eyes. A dark gray jacket over a white shirt with a black tie, black slacks, black leather shoes. A small leather notebook peeking out of a front pocket.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "veteran",
+      "staff": "mellow"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "秀夫",
+        "reading": "ひでお"
+      },
+      {
+        "name": "正夫",
+        "reading": "まさお"
+      },
+      {
+        "name": "敏夫",
+        "reading": "としお"
+      }
+    ]
+  }
+}

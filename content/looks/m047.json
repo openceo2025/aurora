@@ -1,0 +1,41 @@
+{
+  "id": "m047",
+  "gender": "male",
+  "style": "real",
+  "flavor": "cinema",
+  "themeColor": "#5a6f9f",
+  "sprites": [],
+  "design": {
+    "age": 32,
+    "hair": "白髪の交じる黒のミディアム。",
+    "eyes": "濃い茶。",
+    "build": "中背で細身。",
+    "outfit": "濃紺の羽織のような上着。白いシャツ。黒いパンツ。布の履物。",
+    "props": "腰に下げた小さな巾着",
+    "stance": "静かに立つ。",
+    "habit": "目を伏せて笑う。"
+  },
+  "prompt": "A 32-year-old man of medium height and slim build. Medium-length black hair mixed with gray. Deep brown eyes. A dark indigo jacket with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small drawstring pouch hanging at the hip.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "veteran",
+      "staff": "mellow"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "衛",
+        "reading": "まもる"
+      },
+      {
+        "name": "勲",
+        "reading": "いさお"
+      },
+      {
+        "name": "尚",
+        "reading": "ひさし"
+      }
+    ]
+  }
+}

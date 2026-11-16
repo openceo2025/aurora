@@ -1,0 +1,41 @@
+{
+  "id": "m026",
+  "gender": "male",
+  "style": "2_5d",
+  "flavor": "semi",
+  "themeColor": "#5a7a4f",
+  "sprites": [],
+  "design": {
+    "age": 29,
+    "hair": "黒の短髪を、清潔に整えている。",
+    "eyes": "黒。",
+    "build": "中背で細身。",
+    "outfit": "白いシャツに灰の細いジャケット。黒のパンツ。黒い革靴。",
+    "props": "胸ポケットからのぞく小さな手帳",
+    "stance": "まっすぐ立つ。",
+    "habit": "話す前に、小さく息を吸う。"
+  },
+  "prompt": "A 29-year-old man of medium height and slim build. Neatly trimmed short black hair. Black eyes. A white shirt under a slim gray jacket, black trousers, black leather shoes. A small notebook peeking out of a front pocket.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "numbers",
+      "staff": "careful"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "圭一",
+        "reading": "けいいち"
+      },
+      {
+        "name": "浩",
+        "reading": "ひろし"
+      },
+      {
+        "name": "誠司",
+        "reading": "せいじ"
+      }
+    ]
+  }
+}

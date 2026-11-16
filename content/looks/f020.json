@@ -1,0 +1,40 @@
+{
+  "id": "f020",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "retro",
+  "themeColor": "#b08a3f",
+  "sprites": [],
+  "design": {
+    "age": 40,
+    "hair": "栗色のロング。",
+    "eyes": "茶色。",
+    "build": "ゆったりした体つき。",
+    "outfit": "生成りのシャツ。茶色のロングスカート。革のサンダル。",
+    "stance": "ゆったり立つ。",
+    "habit": "ゆっくり笑う。"
+  },
+  "prompt": "A 40-year-old woman with a relaxed build. Long chestnut brown hair. Brown eyes. A natural cotton shirt, a long brown skirt, leather sandals.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "veteran",
+      "staff": "mellow"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "千鶴",
+        "reading": "ちづる"
+      },
+      {
+        "name": "素子",
+        "reading": "もとこ"
+      },
+      {
+        "name": "郁子",
+        "reading": "いくこ"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "m037",
+  "gender": "male",
+  "style": "real",
+  "flavor": "natural",
+  "themeColor": "#7f8f4f",
+  "sprites": [],
+  "design": {
+    "age": 33,
+    "hair": "栗色の短い髪。",
+    "eyes": "茶色。",
+    "build": "中背で、幅のある肩。",
+    "outfit": "白いTシャツ。藍のシャツ。茶色のチノパン。白いスニーカー。",
+    "props": "胸ポケットからのぞく小さな手帳",
+    "stance": "片手をポケットに入れて立つ。",
+    "habit": "よく笑う。"
+  },
+  "prompt": "A 33-year-old man of medium height with broad shoulders. Short chestnut brown hair. Brown eyes. A white T-shirt under an indigo shirt, brown chinos, white sneakers. A small notebook peeking out of a front pocket.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "cheerful",
+      "staff": "chatty"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "聡",
+        "reading": "さとし"
+      },
+      {
+        "name": "健司",
+        "reading": "けんじ"
+      },
+      {
+        "name": "亮太",
+        "reading": "りょうた"
+      }
+    ]
+  }
+}

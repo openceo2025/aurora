@@ -1,0 +1,41 @@
+{
+  "id": "m040",
+  "gender": "male",
+  "style": "real",
+  "flavor": "natural",
+  "themeColor": "#c0705a",
+  "sprites": [],
+  "design": {
+    "age": 46,
+    "hair": "灰の短い髪。",
+    "eyes": "灰青。",
+    "build": "中背で、落ち着いた体つき。",
+    "outfit": "濃い灰のジャケット。白いシャツ。紺のネクタイ。黒いスラックス。黒い革靴。",
+    "props": "胸ポケットからのぞく小さな革の手帳",
+    "stance": "背筋を伸ばして立つ。",
+    "habit": "静かに笑う。"
+  },
+  "prompt": "A 46-year-old man of medium height with a settled build. Short gray hair. Gray-blue eyes. A dark gray jacket over a white shirt with a navy tie, black slacks, black leather shoes. A small leather notebook peeking out of a front pocket.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "veteran",
+      "staff": "mellow"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "実",
+        "reading": "みのる"
+      },
+      {
+        "name": "潔",
+        "reading": "きよし"
+      },
+      {
+        "name": "隆一",
+        "reading": "りゅういち"
+      }
+    ]
+  }
+}

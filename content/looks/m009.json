@@ -1,0 +1,41 @@
+{
+  "id": "m009",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "soft",
+  "themeColor": "#6d8f4e",
+  "sprites": [],
+  "design": {
+    "age": 26,
+    "hair": "茶色の肩までの髪を、耳にかけている。",
+    "eyes": "緑がかった茶。",
+    "build": "細身で、手足が長い。",
+    "outfit": "生成りのリネンのシャツ。薄茶のワイドパンツ。革のサンダル。",
+    "props": "耳にかけた鉛筆",
+    "stance": "ゆったりと立つ。",
+    "habit": "話を聞くとき、目を細める。"
+  },
+  "prompt": "A 26-year-old man with a slim frame and long limbs. Brown hair reaching the shoulders, tucked behind the ears. Green-brown eyes. A natural linen shirt, light brown wide trousers, leather sandals. A pencil tucked behind one ear.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "orderly",
+      "staff": "mellow"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "悠",
+        "reading": "ゆう"
+      },
+      {
+        "name": "環",
+        "reading": "めぐる"
+      },
+      {
+        "name": "薫",
+        "reading": "かおる"
+      }
+    ]
+  }
+}
