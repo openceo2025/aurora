@@ -3,7 +3,7 @@ id: T-001
 title: 骨組み（サーバー、画面、検査の道具）
 model: opus
 wave: 1
-status: pending
+status: in_progress
 deps: []
 owns: [apps/server/**, apps/web/**, packages/core/**, package.json, pnpm-workspace.yaml, tsconfig.base.json, eslint.config.js, .prettierrc.json, .prettierignore, vitest.workspace.ts, tools/gate.mjs, docs/setup/**]
 ---
