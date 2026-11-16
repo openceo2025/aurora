@@ -76,7 +76,10 @@
     { "id": "veteran_first_sale", "personality": "veteran", "scene": "release", "emotion": "surprised", "voiced": true, "text": "最初の1個が、売れました。……この瞬間は、何度でもいいものです" },
     { "id": "veteran_next", "personality": "veteran", "scene": "next", "emotion": "neutral", "voiced": true, "text": "次の目標を決めましょう。人を増やすか、アトリエか。……おすすめは、人を増やすほうです" },
     { "id": "veteran_next_set", "personality": "veteran", "scene": "next", "emotion": "smile", "voiced": true, "text": "承知しました。……そこへ向けて、静かに整えます" },
-    { "id": "veteran_bye", "personality": "veteran", "scene": "bye", "emotion": "smile", "voiced": true, "text": "続きは、{i}が見ておきます。……動きがあれば、お知らせします" }
+    { "id": "veteran_bye", "personality": "veteran", "scene": "bye", "emotion": "smile", "voiced": true, "text": "続きは、{i}が見ておきます。……動きがあれば、お知らせします" },
+    { "id": "chatty_arrive", "personality": "chatty", "scene": "work", "emotion": "smile", "text": "{self}です。今日あったこと、あとで聞いてくださいね" },
+    { "id": "chatty_start", "personality": "chatty", "scene": "work", "emotion": "smile", "text": "了解です！　進み具合も、こまめに話しますね" },
+    { "id": "chatty_done", "personality": "chatty", "scene": "done", "emotion": "smile", "text": "出来ました！　……報告は、三つにまとめますね" }
   ],
   "choices": {
     "propose": [
