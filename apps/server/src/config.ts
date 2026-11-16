@@ -134,7 +134,11 @@ export function loadConfig(env: EnvSource, options: { readonly randomSecret?: ()
   let publicOrigin = DEFAULT_PUBLIC_ORIGIN;
   if (cleaned.PUBLIC_ORIGIN !== undefined && !problems.some((problem) => problem.name === "PUBLIC_ORIGIN")) {
     const url = new URL(cleaned.PUBLIC_ORIGIN);
-    if (url.pathname !== "/" || url.search !== "" || url.hash !== "") {
+    if (url.protocol !== "https:" && url.protocol !== "http:") {
+      problems.push({ name: "PUBLIC_ORIGIN", reason: "https:// か http:// で始めてください" });
+    } else if (cleaned.NODE_ENV === "production" && url.protocol !== "https:") {
+      problems.push({ name: "PUBLIC_ORIGIN", reason: "本番の設定では、https:// で始めてください" });
+    } else if (url.pathname !== "/" || url.search !== "" || url.hash !== "") {
       problems.push({
         name: "PUBLIC_ORIGIN",
         reason: "https://example.test のように、道筋や問い合わせを付けない形にしてください",

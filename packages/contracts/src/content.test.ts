@@ -1,9 +1,10 @@
 // リポジトリの content/ にある、いまのデータが、この型の検査を通ることを確かめる。
 // データを足す票（T-023、T-024、T-025 など）も、ここで検査される。いまのデータの形に、決めつけすぎない。
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import {
   BannedFile,
   BeatsFile,
@@ -14,8 +15,8 @@ import {
   SCRIPT_TOKENS,
   SituationsFile,
 } from "./behaviour.ts";
-import { Persona, Personality } from "./parts.ts";
-import { EmotionsFile } from "./sprites.ts";
+import { Look, Persona, Personality, Relation } from "./parts.ts";
+import { EmotionsFile, SpriteCatalogue, SpritesFile } from "./sprites.ts";
 
 const contentDir = fileURLToPath(new URL("../../../content/", import.meta.url));
 const readText = (relative: string) => readFileSync(path.join(contentDir, relative), "utf8");
@@ -26,6 +27,31 @@ const jsonFiles = (relative: string) =>
     .sort();
 
 const FRONTS = ["oshi", "ceo"] as const;
+const has = (relative: string) => existsSync(path.join(contentDir, relative));
+
+/**
+ * 文の中で、公式の人物の名前を言っているか。名前のあとに続きやすい言葉（です、さん、。、など）を目印にする。
+ * 1字の名前は、前が漢字なら名前とみなさない（「正直、」「素直。」「技巧です」「今宵、」は、ふつうの言葉の一部）。
+ */
+const mentionsName = (text: string, name: string) =>
+  new RegExp(
+    `${[...name].length === 1 ? "(?<!\\p{Script=Han})" : ""}${name}(です|さん|ちゃん|くん|。|、|！|？|…|$)`,
+    "u",
+  ).test(text);
+
+/** 文の数。。！？!? で区切る（続けて書いたものは1つと数える）。最後に区切りがない文も1つと数える。 */
+const sentences = (text: string) => text.split(/[。！？!?]+/).filter((part) => part.trim().length > 0).length;
+
+/** 性格の型の、予定の番号と役（T-023 と T-025 の票、docs/07-architecture.md の12）。 */
+const PLANNED_TYPES: Readonly<Record<string, readonly string[]>> = {
+  oshi: ["straight", "languid", "curious", "gentle", "proud", "playful", "shy", "cool"],
+  secretary: ["orderly", "numbers", "cheerful", "veteran"],
+  staff: ["craftsman", "chatty", "careful", "dreamer", "rival", "mellow"],
+};
+const PLANNED_ROLE = new Map(
+  Object.entries(PLANNED_TYPES).flatMap(([role, ids]) => ids.map((id) => [id, role] as const)),
+);
+
 const LEGACY_EMOTIONS = ["neutral", "smile", "shy", "thinking", "surprised", "troubled", "serious", "down", "proud"];
 
 const emotions = () => EmotionsFile.parse(readJson("emotions.json"));
@@ -59,6 +85,45 @@ describe("感情・絆・状況・服・出してはいけない言い方", () =
 
   it("banned.json：型の検査を通る", () => {
     expect(() => banned()).not.toThrow();
+  });
+
+  it("banned.json：当たるべき言い方に当たり、ふつうの言い方（歓迎や報告）には当たらない", () => {
+    const file = banned();
+    const hits = (patterns: readonly string[], text: string) =>
+      patterns.some((source) => new RegExp(source).test(text));
+    const expectHits = (patterns: readonly string[], texts: readonly string[], expected: boolean) => {
+      for (const text of texts) expect(hits(patterns, text), text).toBe(expected);
+    };
+    expectHits(file.money, ["これ、買ってほしい", "応援してください", "500円あれば"], true);
+    expectHits(file.money, ["3人が買ってくれました", "コインが300たまりました"], false);
+    expectHits(
+      file.blame,
+      [
+        "待ってたのに",
+        "どうして来なかったの",
+        "また来てね",
+        "また来てください",
+        "また来て。",
+        "また来てほしいな",
+        "また来てくれる？",
+        "また来てくれたら、うれしい",
+      ],
+      true,
+    );
+    expectHits(
+      file.blame,
+      [
+        "また来てくれたんですね！",
+        "また来てくれて、うれしい",
+        "久しぶり、また来てくれた",
+        "また来てる。ふふ",
+        "うまくいかないで終わった",
+        "明日の朝、忘れないで見て",
+      ],
+      false,
+    );
+    expectHits(file.humanClaims, ["子どものころ、よく歌った", "学校で習った"], true);
+    expectHits(file.humanClaims, ["子どもの絵本を作ろう"], false);
   });
 });
 
@@ -106,18 +171,18 @@ describe("人物", () => {
         for (const [, token] of sample.matchAll(/{([^{}]*)}/g)) {
           expect(known, `${data.id}：${sample}`).toContain(token);
         }
-        for (const name of names) {
-          const pattern = new RegExp(`${name}(です|さん|ちゃん|くん|。|、|！|？|…|$)`);
-          expect(pattern.test(sample), `${data.id}：${name}：${sample}`).toBe(false);
-        }
+        for (const name of names) expect(mentionsName(sample, name), `${data.id}：${name}：${sample}`).toBe(false);
       }
     }
   });
 
-  it("性格の型：ファイル名と番号が同じ。役ごとに1つ以上ある", () => {
+  it("性格の型：ファイル名と番号が同じ。番号と役が、予定の一覧（推し8、秘書4、社員6）にある。役ごとに1つ以上ある", () => {
     const all = personalities();
     expect(all.length).toBeGreaterThanOrEqual(7);
-    for (const { file, data } of all) expect(`${data.id}.json`, file).toBe(file);
+    for (const { file, data } of all) {
+      expect(`${data.id}.json`, file).toBe(file);
+      expect(PLANNED_ROLE.get(data.id), `${data.id}：予定の一覧の役`).toBe(data.role);
+    }
     for (const role of ["oshi", "secretary", "staff"]) {
       expect(
         all.some(({ data }) => data.role === role),
@@ -190,6 +255,11 @@ describe("最初の5分の台詞（first-session/lines.json）", () => {
         }
       });
 
+      it("1つの台詞は3文まで", () => {
+        for (const line of file().lines)
+          expect(sentences(line.text), `${line.id}：${line.text}`).toBeLessThanOrEqual(3);
+      });
+
       it("お金・購入・来訪を責める言葉・人間としての過去が、1つもない", () => {
         const patterns = [...banned().money, ...banned().blame, ...banned().humanClaims].map(
           (source) => new RegExp(source),
@@ -205,11 +275,7 @@ describe("最初の5分の台詞（first-session/lines.json）", () => {
           .filter(({ data }) => data.id !== parsed.firstStaff)
           .map(({ data }) => data.name);
         for (const line of parsed.lines) {
-          for (const name of names) {
-            // 名前のあとに続きやすい言葉。「直す」「直接」のような、ふつうの言葉と取り違えないため。
-            const pattern = new RegExp(`${name}(です|さん|ちゃん|くん|。|、|！|？|…|$)`);
-            expect(pattern.test(line.text), `${line.id}：${name}`).toBe(false);
-          }
+          for (const name of names) expect(mentionsName(line.text, name), `${line.id}：${name}`).toBe(false);
           expect(/って読(む|みます)/.test(line.text), `${line.id}：名前の読み方`).toBe(false);
         }
       });
@@ -241,5 +307,159 @@ describe("置き場", () => {
         expect(Object.keys(raw), `${file}：${key}`).not.toContain(key);
       }
     }
+  });
+});
+
+describe("試験の道具", () => {
+  it("名前の言い方を見つける", () => {
+    for (const [text, name] of [
+      ["直。なお、って読む", "直"],
+      ["巧さんを呼びます", "巧"],
+      ["宵、ありがとう", "宵"],
+      ["秘書の澄香です", "澄香"],
+      ["新人澄香です", "澄香"],
+    ] as const) {
+      expect(mentionsName(text, name), text).toBe(true);
+    }
+  });
+
+  it("ふつうの言葉の一部は、名前とみなさない", () => {
+    for (const [text, name] of [
+      ["正直、すごい", "直"],
+      ["素直。いいね", "直"],
+      ["直したよ", "直"],
+      ["技巧です", "巧"],
+      ["今宵、歌おう", "宵"],
+    ] as const) {
+      expect(mentionsName(text, name), text).toBe(false);
+    }
+  });
+
+  it("文の数を数える", () => {
+    expect(sentences("はい。")).toBe(1);
+    expect(sentences("はい！！ そうです。次は？")).toBe(3);
+    expect(sentences("……そう。じゃあ、作ろう")).toBe(2);
+  });
+});
+
+// T-023（見た目）、T-024（絵の目録）、T-025（関係）が出すデータ。まだなければ飛ばす。
+// 出来たら、それぞれの票の「機械で確かめる」条件を、ここで確かめる。
+describe("データを足す票の出すもの（あれば検査する）", () => {
+  /** 見た目の味と絵柄（T-023 の票の2）。どの味も、男5人・女5人。 */
+  const FLAVORS: Readonly<Record<string, string>> = {
+    clean: "2d",
+    soft: "2d",
+    bold: "2d",
+    retro: "2d",
+    painted: "2_5d",
+    semi: "2_5d",
+    toon: "2_5d",
+    natural: "real",
+    studio: "real",
+    cinema: "real",
+  };
+  /** 描くときの指示文に、書いてはいけない言葉（幼く見せる言葉）。 */
+  const CHILDLIKE =
+    /\b(child|children|childlike|childish|kids?|teens?|teenage|teenager|loli|lolita|schoolgirl|schoolboy|school uniform|sailor uniform|underage|young (girl|boy)|little (girl|boy)|baby[- ]?face)\b/i;
+  const JAPANESE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+
+  const looks = () => jsonFiles("looks").map((file) => ({ file, data: Look.parse(readJson(`looks/${file}`)) }));
+
+  it.skipIf(!has("looks"))("見た目（T-023）：100人の番号、ファイル名、性別、絵柄と味の割り当て", () => {
+    const all = looks();
+    const expected = ["f", "m"].flatMap((head) =>
+      Array.from({ length: 50 }, (_, index) => `${head}${String(index + 1).padStart(3, "0")}.json`),
+    );
+    expect(all.map(({ file }) => file)).toEqual(expected);
+    const perFlavor = new Map<string, number>();
+    for (const { file, data } of all) {
+      expect(`${data.id}.json`, file).toBe(file);
+      expect(data.gender, `${file}：番号の頭文字と性別`).toBe(data.id.startsWith("m") ? "male" : "female");
+      expect(FLAVORS[data.flavor], `${file}：味 ${data.flavor} の絵柄`).toBe(data.style);
+      const key = `${data.flavor}/${data.gender}`;
+      perFlavor.set(key, (perFlavor.get(key) ?? 0) + 1);
+    }
+    for (const flavor of Object.keys(FLAVORS)) {
+      for (const gender of ["male", "female"])
+        expect(perFlavor.get(`${flavor}/${gender}`), `${flavor}/${gender}`).toBe(5);
+    }
+  });
+
+  it.skipIf(!has("looks"))("見た目（T-023）：おすすめの性格の型が、予定の一覧の、その役の型", () => {
+    for (const { file, data } of looks()) {
+      for (const [role, id] of Object.entries(data.recommend.personalities)) {
+        expect(PLANNED_ROLE.get(id), `${file}：${role} のおすすめ ${id}`).toBe(role);
+      }
+    }
+  });
+
+  it.skipIf(!has("looks"))(
+    "見た目（T-023）：描くときの指示文は英語だけ。名前（日本語）や、幼く見せる言葉がない",
+    () => {
+      for (const { file, data } of looks()) {
+        expect(JAPANESE.test(data.prompt), `${file}：日本語`).toBe(false);
+        expect(data.prompt.match(CHILDLIKE)?.[0], `${file}：幼く見せる言葉`).toBeUndefined();
+      }
+    },
+  );
+
+  it.skipIf(!has("sprites.json"))(
+    "絵の目録（T-024）：組ごとの枚数、感情ごとの強さ2の絵、まばたき、服ちがい、親密の50枚と状況の一致",
+    () => {
+      const catalogue = SpriteCatalogue.parse({
+        emotions: emotions().emotions,
+        sprites: SpritesFile.parse(readJson("sprites.json")).sprites,
+      });
+      const count = (group: string) => catalogue.sprites.filter((sprite) => sprite.group === group).length;
+      expect({ base: count("base"), work: count("work"), outfit: count("outfit"), close: count("close") }).toEqual({
+        base: 70,
+        work: 18,
+        outfit: 12,
+        close: 50,
+      });
+      for (const emotion of catalogue.emotions) {
+        const found = catalogue.sprites.some(
+          (sprite) => sprite.group === "base" && sprite.emotion === emotion.id && sprite.intensity === 2,
+        );
+        expect(found, `強さ2の base の絵：${emotion.id}`).toBe(true);
+      }
+      expect(catalogue.sprites.some((sprite) => sprite.id === "neutral_blink" && sprite.group === "base")).toBe(true);
+      expect(catalogue.sprites.filter((sprite) => sprite.outfit !== "default")).toHaveLength(15);
+      const close = new Map(
+        catalogue.sprites.filter((sprite) => sprite.group === "close").map((sprite) => [sprite.id as string, sprite]),
+      );
+      for (const moment of situations().moments) {
+        const sprite = close.get(moment.id);
+        const copied = sprite && {
+          emotion: sprite.emotion,
+          intensity: sprite.intensity,
+          outfit: sprite.outfit,
+          minBond: sprite.minBond,
+          situation: sprite.situation,
+        };
+        expect(copied, moment.id).toEqual({
+          emotion: moment.emotion,
+          intensity: moment.intensity,
+          outfit: moment.outfit,
+          minBond: moment.minBond,
+          situation: moment.id,
+        });
+      }
+    },
+  );
+
+  it.skipIf(!has("looks") || !has("sprites.json"))("見た目が持っている絵は、目録にある", () => {
+    const ids = new Set(SpritesFile.parse(readJson("sprites.json")).sprites.map((sprite) => sprite.id as string));
+    for (const { file, data } of looks()) {
+      for (const id of data.sprites) expect(ids.has(id), `${file}：${id}`).toBe(true);
+    }
+  });
+
+  it.skipIf(!has("relations.json"))("関係（T-025）：manager、partner、first_fan の3つ。指示は3文まで", () => {
+    const file = z
+      .strictObject({ note: z.string().optional(), relations: z.array(Relation) })
+      .parse(readJson("relations.json"));
+    expect(file.relations.map((relation) => relation.id as string).sort()).toEqual(["first_fan", "manager", "partner"]);
+    for (const relation of file.relations) expect(sentences(relation.directive), relation.id).toBeLessThanOrEqual(3);
   });
 });

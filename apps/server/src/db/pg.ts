@@ -14,8 +14,13 @@ export function createPgDb(connectionString: string, options: PgOptions = {}): D
     connectionString,
     max: options.max ?? 10,
     types: {
-      getTypeParser: ((oid: number, format?: "text" | "binary") =>
-        oid === INT8_OID ? parseInt8 : pg.types.getTypeParser(oid, format as "text")) as typeof pg.types.getTypeParser,
+      // 差し替えるのは、文字の形（text）の int8 だけ。バイナリの形は、pg の標準のまま。
+      getTypeParser: ((oid: number, format: "text" | "binary" = "text") =>
+        oid === INT8_OID && format === "text"
+          ? parseInt8
+          : format === "binary"
+            ? pg.types.getTypeParser(oid, "binary")
+            : pg.types.getTypeParser(oid, "text")) as typeof pg.types.getTypeParser,
     },
   });
   pool.on("error", (error) => {
@@ -37,6 +42,8 @@ export function createPgDb(connectionString: string, options: PgOptions = {}): D
     ...queryable(pool),
     async transaction<T>(fn: (tx: Queryable) => Promise<T>): Promise<T> {
       const client = await pool.connect();
+      // 取り消しに失敗した接続は、状態が分からないので、プールに戻さずに捨てる。
+      let broken: Error | undefined;
       try {
         await client.query("begin");
         const result = await fn(queryable(client));
@@ -45,12 +52,13 @@ export function createPgDb(connectionString: string, options: PgOptions = {}): D
       } catch (error) {
         try {
           await client.query("rollback");
-        } catch {
+        } catch (rollbackError) {
           // 取り消しに失敗しても、元のエラーを返す。
+          broken = rollbackError instanceof Error ? rollbackError : new Error("取り消しに失敗しました");
         }
         throw error;
       } finally {
-        client.release();
+        client.release(broken);
       }
     },
     async close() {

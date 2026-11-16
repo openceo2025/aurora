@@ -10,6 +10,7 @@ import {
 } from "./auth/index.ts";
 import { loadConfig } from "./config.ts";
 import type { Db, Queryable } from "./db/types.ts";
+import { serializeError } from "./logging.ts";
 
 // この試験は、データベースに触れない。使われたら失敗する部品を渡しておく。
 const unusedTx: Queryable = {
@@ -162,5 +163,40 @@ describe("@aurora/contracts", () => {
       command: { type: "talk", agentId: "00000000-0000-4000-8000-000000000021", text: "" },
     });
     expect(empty.success).toBe(false);
+  });
+});
+
+describe("エラーの記録に、利用者の値を残さない（T-028）", () => {
+  it("データベースのエラーの detail（メールアドレスなど）を記録しない。種類と番号は残す", async () => {
+    const lines: string[] = [];
+    const config = loadConfig({ NODE_ENV: "test", LOG_LEVEL: "info" });
+    const app = await buildApp({
+      config,
+      db: unusedDb,
+      auth: createAuthProvider(config),
+      logStream: { write: (message) => void lines.push(message) },
+    });
+    app.get("/api/test-boom", async () => {
+      throw Object.assign(new Error('duplicate key value violates unique constraint "users_email_key"'), {
+        code: "23505",
+        detail: "Key (email)=(someone@example.test) already exists.",
+        parameters: ["someone@example.test"],
+      });
+    });
+    const response = await app.inject({ method: "GET", url: "/api/test-boom" });
+    await app.close();
+
+    expect(response.statusCode).toBe(500);
+    expect(response.json()).toMatchObject({ ok: false, code: "internal" });
+    expect(response.body).not.toContain("someone@example.test");
+    const logged = lines.join("");
+    expect(logged).toContain("23505");
+    expect(logged).toContain("users_email_key");
+    expect(logged).not.toContain("someone@example.test");
+  });
+
+  it("Error でないものは、種類だけを記録する", () => {
+    expect(serializeError("secret-string")).toEqual({ type: "string", message: "", stack: "" });
+    expect(serializeError({ password: "x" })).toEqual({ type: "object", message: "", stack: "" });
   });
 });

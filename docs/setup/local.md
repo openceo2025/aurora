@@ -73,7 +73,7 @@ corepack pnpm run gate
 | `AUTH_MODE` | fake | **必須。`google`** | `fake` は、開発と試験だけの偽の認証。本番の設定では、起動しない |
 | `DATABASE_URL` | なし（PGlite） | **必須** | `postgres://…`。本番は、必ず設定する |
 | `SESSION_SECRET` | 起動ごとに自動 | **必須（32文字以上）** | |
-| `PUBLIC_ORIGIN` | http://localhost:5273 | **必須** | 道筋を付けない（`https://example.test`） |
+| `PUBLIC_ORIGIN` | http://localhost:5273 | **必須** | 道筋を付けない（`https://example.test`）。`https://` か `http://` だけ。本番では `https://` だけ |
 | `LOG_LEVEL` | info（試験は silent） | | |
 | `MIGRATE_ON_START` | true（本番は false） | | 起動時に、移行を適用するか |
 | `PGLITE_DIR` | `apps/server/.data/pglite` | | 開発用のデータの置き場 |

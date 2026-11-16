@@ -107,3 +107,19 @@ describe("loadConfig", () => {
     expect(loadConfig({ PORT: "8080" }).port).toBe(8080);
   });
 });
+
+describe("PUBLIC_ORIGIN の形（T-028）", () => {
+  it("http か https だけ", () => {
+    const error = failure({ PUBLIC_ORIGIN: "ftp://files.example.test" });
+    expect(error.problems).toEqual([{ name: "PUBLIC_ORIGIN", reason: expect.stringContaining("https://") }]);
+  });
+
+  it("本番は https だけ", () => {
+    const error = failure({ ...production, PUBLIC_ORIGIN: "http://aurora.example.test" });
+    expect(error.problems).toEqual([{ name: "PUBLIC_ORIGIN", reason: expect.stringContaining("本番") }]);
+  });
+
+  it("開発は http でよい", () => {
+    expect(loadConfig({ PUBLIC_ORIGIN: "http://192.168.0.12:5273" }).publicOrigin).toBe("http://192.168.0.12:5273");
+  });
+});

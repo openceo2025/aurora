@@ -53,6 +53,7 @@ owns: [content/sprites.json]
 - 服ちがい（outfit と、close のうちオフの日の服）の合計が15枚。
 - 同じ感情の強さ1・2・3の指示文が、読んで見分けられる。
 - この票は、検査役が確かめて取り込む。検査役は、close の50枚を全部読み、決まりに触れるものがないかを見る。
+- 組ごとの枚数、感情ごとの強さ2の base の絵、`neutral_blink`、服ちがいの15枚、close の50枚と `content/situations.json` の一致（番号・感情・強さ・服・絆の下限・状況）は、`packages/contracts/src/content.test.ts` が、`content/sprites.json` が出来たときから確かめる（T-028）。強さ1・2・3の見分けと、手が顔にかかる絵の割合は、検査役が読む。
 
 ## 確かめ方
 
