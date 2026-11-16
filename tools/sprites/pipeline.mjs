@@ -1,4 +1,5 @@
 // ローカル作画専用。画像・状態・測定値は art-src に置く。
+import { InspectorClient } from './inspector-client.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, writeFile, mkdir, rename, open, unlink, readdir, stat } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
@@ -7,13 +8,24 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 export const digest = value => createHash('sha256').update(typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value)).digest('hex');
 export const readJson = async path => JSON.parse(await readFile(path, 'utf8'));
+export async function replaceAtomicFile(temp, path, renameFile = rename) {
+  for (let attempt = 0; ; attempt++) {
+    try { await renameFile(temp, path); return attempt + 1; }
+    catch (error) {
+      // Windows readers/AV may briefly deny replacement. Keep the destination
+      // intact and retry the same atomic rename; never delete it first.
+      if (!['EPERM', 'EACCES', 'EBUSY'].includes(error.code) || attempt >= 9) throw error;
+      await delay(Math.min(20 * 2 ** attempt, 250));
+    }
+  }
+}
 export async function atomicJson(path, value) {
   await mkdir(dirname(path), { recursive: true });
   const temp = `${path}.${randomUUID()}.tmp`;
   const handle = await open(temp, 'wx');
   try { await handle.writeFile(JSON.stringify(value, null, 2) + '\n'); await handle.sync(); }
   finally { await handle.close(); }
-  await rename(temp, path);
+  await replaceAtomicFile(temp, path);
 }
 export function identifier(value) {
   if (typeof value !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,79}$/i.test(value)) throw new Error(`不正な番号: ${String(value)}`);
@@ -158,10 +170,11 @@ export async function unlockStopped(statePath) {
   catch (e) { if (e.code === 'ESRCH') { await unlink(path); return; } throw e; }
   throw new Error(`PID ${pid} は動いています。ロックは外しません。`);
 }
+export const attemptsOf = record => [...(record.previousRuns ?? []).flatMap(run => run.attempts ?? []), ...record.attempts];
 export function progress(queue, state) {
   const records = queue.jobs.map(j => state.jobs[j.key]).filter(Boolean);
   const done = records.filter(x => x.status === 'done').length;
-  const elapsed = records.reduce((s, x) => s + x.attempts.reduce((t, a) => t + (a.wallSeconds ?? 0), 0), 0);
+  const elapsed = records.reduce((s, x) => s + attemptsOf(x).reduce((t, a) => t + (a.totalSeconds ?? a.wallSeconds ?? 0), 0), 0);
   const looks = [...new Set(queue.jobs.map(j => j.look))];
   return { total: queue.jobs.length, done, reviewed: records.filter(x => x.status === 'review').length,
     failed: records.filter(x => x.status === 'failed').length, uncertain: records.filter(x => x.status === 'uncertain').length,
@@ -187,12 +200,14 @@ export async function inspectImage(image, job, config) {
     env: { ...process.env, HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1' }
   });
   if (result.status !== 0) throw new Error(`画像検査に失敗しました。画像は保存済みです。${result.stderr?.slice(-1000) ?? ''}`);
-  const m = JSON.parse(result.stdout);
+  return judgeMetrics(JSON.parse(result.stdout), config);
+}
+export function judgeMetrics(m, config) {
   const t = config.thresholds;
-  const metrics = ['similarity', 'bboxDelta', 'borderBackgroundRatio', 'foregroundRatio'];
+  const metrics = ['similarity', 'bboxDelta', 'borderBackgroundRatio', 'foregroundRatio', 'backgroundSpread'];
   if (metrics.some(k => !Number.isFinite(m[k]))) throw new Error('画像検査の数値が不正です。');
-  const calibrated = t?.calibrated === true && ['similarityMin', 'bboxDeltaMax', 'borderBackgroundMin', 'foregroundMin', 'foregroundMax', 'duplicateHammingMax'].every(k => Number.isFinite(t[k]));
-  const passed = calibrated && m.similarity >= t.similarityMin && m.bboxDelta <= t.bboxDeltaMax && m.borderBackgroundRatio >= t.borderBackgroundMin && m.foregroundRatio >= t.foregroundMin && m.foregroundRatio <= t.foregroundMax;
+  const calibrated = t?.calibrated === true && ['similarityMin', 'bboxDeltaMax', 'borderBackgroundMin', 'foregroundMin', 'foregroundMax', 'duplicateHammingMax', 'backgroundSpreadMax'].every(k => Number.isFinite(t[k]));
+  const passed = calibrated && m.geometryValid === true && m.referenceGeometryValid === true && m.backgroundSpread <= t.backgroundSpreadMax && m.similarity >= t.similarityMin && m.bboxDelta <= t.bboxDeltaMax && m.borderBackgroundRatio >= t.borderBackgroundMin && m.foregroundRatio >= t.foregroundMin && m.foregroundRatio <= t.foregroundMax;
   return { ...m, calibrated, passed };
 }
 export async function run(queue, statePath, config, options = {}) {
@@ -201,11 +216,12 @@ export async function run(queue, statePath, config, options = {}) {
   const hash = digest(queue);
   const abort = options.signal;
   let state;
+  let inspectionService;
   try {
     try { state = await readJson(statePath); } catch (e) { if (e.code !== 'ENOENT') throw e; state = { version: 1, queueHash: hash, jobs: {} }; }
     if (state.queueHash !== hash || state.version !== 1) throw new Error('待ち行列が前回から変わっています。別の状態ファイルを使ってください。');
     const comfy = options.comfy ?? new Comfy(config.endpoint);
-    const inspect = options.inspect ?? ((path, job) => inspectImage(path, job, config));
+    const inspect = options.inspect ?? (config.inspectionMode === 'persistent' ? async (path, job) => { inspectionService ??= new InspectorClient(config); return judgeMetrics(await inspectionService.inspect(path, job), config); } : (path, job) => inspectImage(path, job, config));
     const measure = options.gpuMemory ?? gpuMemory;
     const save = () => atomicJson(statePath, state);
     let processed = 0;
@@ -217,6 +233,7 @@ export async function run(queue, statePath, config, options = {}) {
       if (!model) throw new Error(`モデルの設定がありません: ${job.model}`);
       const target = join(config.outputRoot, job.look, `${job.sprite}.png`);
       let attempt = record.attempts.at(-1);
+      if (['submitting', 'submitted', 'inspect'].includes(record.status) && attempt) { attempt.resumedAt = new Date().toISOString(); attempt.excludeFromThroughput = true; }
       try {
         if (record.status === 'submitting') {
           const recovered = await comfy.recover(attempt.token);
@@ -226,11 +243,12 @@ export async function run(queue, statePath, config, options = {}) {
         while (!abort?.aborted && !['done', 'failed', 'uncertain', 'review'].includes(record.status)) {
           if (record.status === 'pending') {
             if (record.attempts.length >= 4) { record.status = 'failed'; await save(); break; }
+            const preparationStarted = Date.now();
             const references = [];
             for (const ref of job.references ?? []) references.push(await comfy.upload(ref));
             const template = await readJson(model.template);
-            const prompt = fillTemplate(template, { prompt: job.prompt, seed: (job.seed + record.attempts.length) >>> 0, ref0: references[0], ref1: references[1], ref2: references[2], ref3: references[3], prefix: `aurora/${job.look}/${job.sprite}` });
-            attempt = { token: randomUUID(), startedAt: new Date().toISOString(), payloadHash: digest(prompt), peakDeviceMiB: measure() };
+            const prompt = fillTemplate(template, { prompt: job.prompt, seed: (job.seed + (record.seedOffset ?? 0) + record.attempts.length) >>> 0, ref0: references[0], ref1: references[1], ref2: references[2], ref3: references[3], prefix: `aurora/${job.look}/${job.sprite}` });
+            attempt = { prepareSeconds: (Date.now() - preparationStarted) / 1000, token: randomUUID(), startedAt: new Date().toISOString(), payloadHash: digest(prompt), peakDeviceMiB: measure() };
             record.attempts.push(attempt); record.status = 'submitting'; await save();
             try { attempt.promptId = await comfy.submit(prompt, attempt.token); record.status = 'submitted'; await save(); }
             catch (e) {
@@ -256,7 +274,10 @@ export async function run(queue, statePath, config, options = {}) {
             attempt.imageHash = digest(bytes); record.status = 'inspect'; await save();
           }
           if (record.status === 'inspect') {
+            const inspectionStarted = Date.now();
             const qc = ['base', 'reference'].includes(job.phase) ? { calibrated: false, passed: false, needsOwnerReview: true } : await inspect(target, job);
+            attempt.inspectionSeconds = (Date.now() - inspectionStarted) / 1000;
+            attempt.totalSeconds = (attempt.prepareSeconds ?? 0) + (attempt.wallSeconds ?? 0) + attempt.inspectionSeconds;
             const duplicate = Object.entries(state.jobs).some(([key, r]) => key !== job.key && r.status === 'done' && (r.attempts.at(-1)?.imageHash === attempt.imageHash || (key.split('/')[0] === job.look && hamming(r.attempts.at(-1)?.qc?.dhash, qc.dhash) <= (config.thresholds?.duplicateHammingMax ?? -1))));
             attempt.qc = { ...qc, duplicate }; await atomicJson(`${target}.json`, { job, attempt });
             record.status = !qc.calibrated ? 'review' : qc.passed && !duplicate ? 'done' : 'pending';
@@ -273,7 +294,7 @@ export async function run(queue, statePath, config, options = {}) {
       options.onProgress?.(progress(queue, state));
     }
     return state;
-  } finally { await release(); }
+  } finally { try { await inspectionService?.close(); } finally { await release(); } }
 }
 export async function retry(statePath, keys, resolveUncertain = false) {
   const release = await acquireLock(`${statePath}.lock`);
@@ -284,7 +305,8 @@ export async function retry(statePath, keys, resolveUncertain = false) {
       if (!r) throw new Error(`状態にない番号: ${key}`);
       if (['submitted', 'submitting', 'inspect'].includes(r.status)) throw new Error('実行中の番号は戻せません。まず run を再開してください。');
       if (r.status === 'uncertain' && !resolveUncertain) throw new Error('結果不明です。ComfyUI を手で照合し、--resolved-uncertain を付けてください。');
-      r.previousRuns ??= []; r.previousRuns.push({ status: r.status, attempts: r.attempts });
+      r.previousRuns ??= []; r.previousRuns.push({ status: r.status, attempts: r.attempts, seedOffset: r.seedOffset ?? 0 });
+      r.seedOffset = ((r.seedOffset ?? 0) + r.attempts.length) >>> 0;
       r.status = 'pending'; r.attempts = []; delete r.error;
     }
     await atomicJson(statePath, state);

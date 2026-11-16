@@ -8,14 +8,14 @@ function graph() {
   const add = (class_type, inputs) => { const key = String(Object.keys(nodes).length + 1); nodes[key] = { class_type, inputs }; return [key, 0]; };
   return { nodes, add };
 }
-function flux(edit) {
+function flux(edit, referenceCount = 4) {
   const { nodes, add } = graph();
   const model = add('UNETLoader', { unet_name: 'flux-2-klein-4b.safetensors', weight_dtype: 'default' });
   const clip = add('CLIPLoader', { clip_name: 'qwen_3_4b.safetensors', type: 'flux2', device: 'default' });
   const vae = add('VAELoader', { vae_name: 'flux2-vae.safetensors' });
   let positive = add('CLIPTextEncode', { clip, text: '{{prompt}}' });
   let negative = add('ConditioningZeroOut', { conditioning: positive });
-  if (edit) for (let i = 0; i < 4; i++) {
+  if (edit) for (let i = 0; i < referenceCount; i++) {
     const image = add('LoadImage', { image: `{{ref${i}}}` });
     const sized = add('ImageScaleToTotalPixels', { image, upscale_method: 'lanczos', megapixels: 0.25, resolution_steps: 1 });
     const latent = add('VAEEncode', { pixels: sized, vae });
@@ -32,14 +32,14 @@ function flux(edit) {
   const output = add('SaveImage', { images: image, filename_prefix: '{{prefix}}' });
   return { nodes, outputNode: output[0] };
 }
-function flux3(edit) {
+function flux3(edit, referenceCount = 4) {
   const { nodes, add } = graph();
   const model = add('UNETLoader', { unet_name: 'flux3-image-klein-int8-convrot.safetensors', weight_dtype: 'default' });
   const clip = add('CLIPLoader', { clip_name: 'qwen3vl_4b_int8_convrot.safetensors', type: 'flux3', device: 'default' });
   const vae = add('VAELoader', { vae_name: 'flux2-vae.safetensors' });
   let positive = add('CLIPTextEncode', { clip, text: '{{prompt}}' });
   let negative = add('ConditioningZeroOut', { conditioning: positive });
-  if (edit) for (let i = 0; i < 4; i++) {
+  if (edit) for (let i = 0; i < referenceCount; i++) {
     const image = add('LoadImage', { image: `{{ref${i}}}` });
     const sized = add('ImageScaleToTotalPixels', { image, upscale_method: 'lanczos', megapixels: 0.25, resolution_steps: 1 });
     const latent = add('VAEEncode', { pixels: sized, vae });
@@ -97,9 +97,9 @@ function zimage() {
   return { nodes, outputNode: output[0] };
 }
 const models = {};
-for (const [name, built] of Object.entries({ flux: flux(true), 'flux-base': flux(false), flux3: flux3(true), 'flux3-base': flux3(false), qwen: qwen(), animagine: sdxl(), zimage: zimage() })) {
+for (const [name, built] of Object.entries({ flux: flux(true), 'flux-base': flux(false), 'flux-reference': flux(true, 1), flux3: flux3(true), 'flux3-base': flux3(false), 'flux3-reference': flux3(true, 1), qwen: qwen(), animagine: sdxl(), zimage: zimage() })) {
   await atomicJson(join(dir, `${name}.api.json`), built.nodes);
   models[name] = { template: `tools/sprites/workflows/${name}.api.json`, outputNode: built.outputNode };
 }
 await atomicJson(join(dir, 'models.json'), models);
-console.log('API 形式のワークフロー7つを書きました。本物の ComfyUI での検証は別です。');
+console.log('API 形式のワークフロー9つを書きました。本物の ComfyUI での検証は別です。');

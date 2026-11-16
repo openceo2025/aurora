@@ -52,15 +52,30 @@ try {
       const chosen = selection[person.id];
       if (!chosen?.base || chosen.approvedBase !== true) throw new Error(`${person.id}: オーナーが選んだ基準絵と approvedBase:true が必要です。`);
       const base = resolve(root, chosen.base);
+      const referencePrefix = chosen.referencePrefix ?? '';
+      if (referencePrefix && !/^[a-z0-9][a-z0-9_-]{0,20}_$/i.test(referencePrefix)) throw new Error('参照の版のprefixが不正です。');
       for (const model of comparisonModels) {
         if (stage === 'references') {
-          for (const [outfit, clothes] of Object.entries(person.outfits)) for (const [view, instruction] of Object.entries({ front:'Front view, knees-up, neutral face', angle:'Three-quarter view, knees-up, neutral face', side:'Side profile, knees-up, neutral face', face:'Front-facing close-up of head and shoulders, neutral face' })) {
-            add(person,model,`${model}_${outfit}_ref_${view}`,'reference',`${person.style}. Same identity as all reference images. Wear only: ${clothes}. ${instruction}`,base,[base,base,base,base]);
+          const views = {
+            front: 'Strict straight-on front view, head and shoulders square to the camera, both eyes visible, knees-up framing',
+            angle: 'Clear three-quarter view: turn the head AND torso 45 degrees to the right, both eyes remain visible, knees-up framing',
+            side: 'Strict 90-degree side profile: head AND torso face to the right, only one eye visible, the nose and lips form a side silhouette, knees-up framing; do not face the viewer',
+            face: 'Tight front-facing head-and-shoulders close-up: the face and hair fill most of the image; frame from just above the hair to the upper chest, with no waist or legs visible'
+          };
+          for (const [outfit, clothes] of Object.entries(person.outfits)) for (const [view, instruction] of Object.entries(views)) {
+            add(person,`${model}-reference`,`${referencePrefix}${model}_${outfit}_ref_${view}`,'reference',`${person.style}. Same identity as the reference image. Wear only: ${clothes}`,base,[base,base,base,base]);
+            jobs.at(-1).referenceOutfit = outfit;
+            jobs.at(-1).referenceView = view;
+            jobs.at(-1).seed = Number.parseInt(digest(`${person.id}/${outfit}_ref_${view}`).slice(0,8),16);
+            const hands = person.id === 'pilot-sumika' ? 'Keep the plain tablet tucked under the left arm, with both fully formed hands below the chest.' : 'Both hands are empty, relaxed below the chest, fully formed and visible; no handheld objects.';
+            jobs.at(-1).prompt += ` Required camera and pose change: ${instruction}. ${view === 'face' ? 'Keep the entire head and hair visible with a small margin; hands remain outside this close-up.' : hands} Preserve the same face, hair, adult age and illustration or photographic style while changing the camera framing.`;
           }
         } else {
           if (chosen.approvedReferences?.[model] !== true) throw new Error(`${person.id}/${model}: 参照の束を見て approvedReferences を設定してください。`);
           for (const [id,group,outfit,instruction] of variants) {
-            const refs = ['front','angle','side','face'].map(view => join(root, 'art-src/looks', person.id, `${model}_${outfit}_ref_${view}.png`));
+            const selected = chosen.referenceBundles?.[model]?.[outfit];
+            if (selected && (!Array.isArray(selected) || selected.length !== 4 || selected.some(path => typeof path !== 'string' || !path))) throw new Error('選択した参照の束には4枚のパスが必要です。');
+            const refs = selected ? selected.map(path => resolve(root, path)) : ['front','angle','side','face'].map(view => join(root, 'art-src/looks', person.id, `${referencePrefix}${model}_${outfit}_ref_${view}.png`));
             add(person,model,`${model}_${id}`,'variant',`${person.style}. ${person.outfits[outfit]}. Preserve the exact same identity and clothing as the references. ${instruction}`,refs[0],refs);
             jobs.at(-1).group = group;
           }

@@ -32,6 +32,14 @@
     "flux3-base": {
       "template": "tools/sprites/workflows/flux3-base.api.json",
       "outputNode": "9"
+    },
+    "flux-reference": {
+      "template": "tools/sprites/workflows/flux-reference.api.json",
+      "outputNode": "18"
+    },
+    "flux3-reference": {
+      "template": "tools/sprites/workflows/flux3-reference.api.json",
+      "outputNode": "14"
     }
   },
   "thresholds": {
@@ -41,7 +49,8 @@
     "borderBackgroundMin": null,
     "foregroundMin": null,
     "foregroundMax": null,
-    "duplicateHammingMax": null
+    "duplicateHammingMax": null,
+    "backgroundSpreadMax": null
   },
   "fields": {
     "catalogue": "sprites",
@@ -66,5 +75,6 @@
   },
   "commonPrompt": "Same adult person, identical clothing to the references, knees-up standing portrait, identical camera distance, position and subject size, face toward viewer. One person, no text, no logo, no watermark, modest opaque clothes, no scenery.",
   "lookOrder": [],
-  "looks": {}
+  "looks": {},
+  "inspectionMode": "persistent"
 }

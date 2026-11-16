@@ -1,3 +1,4 @@
+import { InspectorClient } from './inspector-client.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile, readFile, access, mkdir } from 'node:fs/promises';
@@ -7,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
-import { validateQueue, fillTemplate, localEndpoint, atomicJson, readJson, digest, run, retry, progress, acquireLock, hamming, Comfy, unlockStopped, plan } from './pipeline.mjs';
+import { validateQueue, fillTemplate, localEndpoint, atomicJson, readJson, digest, run, retry, progress, acquireLock, hamming, Comfy, unlockStopped, plan, replaceAtomicFile, judgeMetrics } from './pipeline.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const job={ key:'m001/smile_2',look:'m001',sprite:'smile_2',model:'flux',prompt:'An adult smiling',seed:1,background:'#ff00ff',reference:'ref.png',references:['a.png','b.png','c.png','d.png'] };
 const queue={version:1,jobs:[job]};
@@ -125,4 +126,82 @@ test('実際の別プロセスを止めて、投入済みの1枚から再開',as
   let errors='';second.stderr.on('data',x=>errors+=x);const [exitCode]=await once(second,'exit');assert.equal(exitCode,0,errors);
   assert.equal((await readJson(f.state)).jobs[job.key].status,'done');
   assert.equal(await readFile(join(f.dir,'accepted.json'),'utf8'),acceptedBefore);
+});
+
+test('参照の束は基準絵1枚を使い、差分は異なる4視点を使う', async()=>{
+  const models=await readJson(join(here,'workflows/models.json'));
+  for(const family of ['flux','flux3']){
+    const reference=await readJson(join(here,'../..',models[family+'-reference'].template));
+    const variants=await readJson(join(here,'../..',models[family].template));
+    const loaded=g=>Object.values(g).filter(n=>n.class_type==='LoadImage').map(n=>n.inputs.image);
+    assert.deepEqual(loaded(reference),['{{ref0}}']);
+    assert.deepEqual(loaded(variants),['{{ref0}}','{{ref1}}','{{ref2}}','{{ref3}}']);
+    const encodeCount=g=>Object.values(g).filter(n=>n.class_type==='VAEEncode').length;
+    assert.equal(encodeCount(reference),1);assert.equal(encodeCount(variants),4);
+  }
+});
+
+test('検査の待ち時間を合計と見積もりに含め、生成待ちと分ける',async t=>{
+  const f=await fixture(t);
+  const state=await run(queue,f.state,f.config,{...f,inspect:async()=>{await delay(30);return {calibrated:true,passed:true,dhash:'0011001100110011'};}});
+  const attempt=state.jobs[job.key].attempts.at(-1);
+  assert.ok(attempt.inspectionSeconds>=0.02);
+  assert.ok(attempt.prepareSeconds>=0);
+  assert.ok(attempt.totalSeconds>=attempt.wallSeconds+0.02);
+  assert.equal(progress(queue,state).measuredWallSeconds,attempt.totalSeconds);
+});
+
+test('指定した描き直しは新しいseedを使い、古い試行も保持する',async t=>{
+  const f=await fixture(t);const seeds=[];
+  f.comfy.submit=async prompt=>{seeds.push(prompt.one.inputs.seed);return 'one';};
+  await run(queue,f.state,f.config,{...f});
+  await retry(f.state,[job.key]);
+  const state=await run(queue,f.state,f.config,{...f});
+  assert.deepEqual(seeds,[1,2]);
+  assert.equal(state.jobs[job.key].previousRuns[0].attempts.length,1);
+  const record=state.jobs[job.key];
+  assert.equal(progress(queue,state).measuredWallSeconds,record.attempts[0].totalSeconds+record.previousRuns[0].attempts[0].totalSeconds);
+});
+test('連続検査は同じ子プロセスを使い、終了できる',async t=>{
+  const f=await fixture(t);const worker=join(f.dir,'inspector.mjs');
+  await writeFile(worker,`import{createInterface}from'node:readline';let n=0;createInterface({input:process.stdin}).on('line',line=>{const r=JSON.parse(line);console.log(JSON.stringify({id:r.id,ok:true,metrics:{n:++n,pid:process.pid}}));});`);
+  const client=new InspectorClient({python:process.execPath,inspector:worker});t.after(()=>client.close());
+  const a=await client.inspect('a',job),b=await client.inspect('b',job);
+  assert.equal(a.pid,b.pid);assert.equal(a.n,1);assert.equal(b.n,2);
+  await client.close();assert.equal(client.finished,true);
+});
+test('検査プロセスの異常終了を失敗として返す',async t=>{
+  const f=await fixture(t);const worker=join(f.dir,'inspector.mjs');
+  await writeFile(worker,`process.stdin.once('data',()=>process.exit(3));`);
+  const client=new InspectorClient({python:process.execPath,inspector:worker});t.after(()=>client.close());
+  await assert.rejects(client.inspect('a',job),/画像検査/);
+});
+
+test('比較に選んだ同じ参照4枚を両モデルへ渡す',async t=>{
+  const f=await fixture(t);const refs=['front','angle','side','face'].map(view=>join(f.dir,view+'.png'));
+  const outfits=Object.fromEntries(['normal','formal','sport','off'].map(outfit=>[outfit,refs]));
+  const choice={base:join(f.dir,'base.png'),approvedBase:true,approvedReferences:{flux:true,flux3:true},referenceBundles:{flux:outfits,flux3:outfits}};
+  const selection=join(f.dir,'selection.json'),target=join(f.dir,'pilot.json');
+  await atomicJson(selection,{'pilot-nao':choice,'pilot-sumika':choice});
+  const child=spawn(process.execPath,[join(here,'pilot.mjs'),'variants',target,selection],{windowsHide:true,stdio:'pipe'});
+  let errors='';child.stderr.on('data',x=>errors+=x);const [code]=await once(child,'exit');assert.equal(code,0,errors);
+  const actual=await readJson(target);assert.equal(actual.jobs.length,80);
+  for(const j of actual.jobs)assert.deepEqual(j.references,refs);
+});
+
+test('一時的なWindowsの置換ロックは同じrenameで再試行する',async()=>{
+  let calls=0;
+  const count=await replaceAtomicFile('temp','target',async(from,to)=>{assert.equal(from,'temp');assert.equal(to,'target');if(++calls<3)throw Object.assign(new Error('locked'),{code:'EPERM'});});
+  assert.equal(count,3);
+  let fatal=0;await assert.rejects(replaceAtomicFile('temp','target',async()=>{fatal++;throw Object.assign(new Error('I/O failure'),{code:'EIO'});}),/I\/O failure/);
+  assert.equal(fatal,1);
+});
+
+test('人物を測れても背景が不均一なら自動合格にしない',()=>{
+  const config={thresholds:{calibrated:true,similarityMin:.7,bboxDeltaMax:.2,borderBackgroundMin:.88,foregroundMin:.2,foregroundMax:.65,duplicateHammingMax:-1,backgroundSpreadMax:30}};
+  const metrics={similarity:.9,bboxDelta:.04,borderBackgroundRatio:.95,foregroundRatio:.4,backgroundSpread:15,geometryValid:true,referenceGeometryValid:true};
+  assert.equal(judgeMetrics(metrics,config).passed,true);
+  assert.equal(judgeMetrics({...metrics,geometryValid:false},config).passed,false);
+  assert.equal(judgeMetrics({...metrics,backgroundSpread:60},config).passed,false);
+  assert.throws(()=>judgeMetrics({...metrics,backgroundSpread:NaN},config));
 });

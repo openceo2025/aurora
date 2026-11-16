@@ -7,6 +7,10 @@
     "template": "tools/sprites/workflows/flux-base.api.json",
     "outputNode": "13"
   },
+  "flux-reference": {
+    "template": "tools/sprites/workflows/flux-reference.api.json",
+    "outputNode": "18"
+  },
   "flux3": {
     "template": "tools/sprites/workflows/flux3.api.json",
     "outputNode": "29"
@@ -14,6 +18,10 @@
   "flux3-base": {
     "template": "tools/sprites/workflows/flux3-base.api.json",
     "outputNode": "9"
+  },
+  "flux3-reference": {
+    "template": "tools/sprites/workflows/flux3-reference.api.json",
+    "outputNode": "14"
   },
   "qwen": {
     "template": "tools/sprites/workflows/qwen.api.json",
