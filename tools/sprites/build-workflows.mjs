@@ -32,6 +32,26 @@ function flux(edit) {
   const output = add('SaveImage', { images: image, filename_prefix: '{{prefix}}' });
   return { nodes, outputNode: output[0] };
 }
+function flux3(edit) {
+  const { nodes, add } = graph();
+  const model = add('UNETLoader', { unet_name: 'flux3-image-klein-int8-convrot.safetensors', weight_dtype: 'default' });
+  const clip = add('CLIPLoader', { clip_name: 'qwen3vl_4b_int8_convrot.safetensors', type: 'flux3', device: 'cpu' });
+  const vae = add('VAELoader', { vae_name: 'flux2-vae.safetensors' });
+  let positive = add('CLIPTextEncode', { clip, text: '{{prompt}}' });
+  let negative = add('ConditioningZeroOut', { conditioning: positive });
+  if (edit) for (let i = 0; i < 4; i++) {
+    const image = add('LoadImage', { image: `{{ref${i}}}` });
+    const sized = add('ImageScaleToTotalPixels', { image, upscale_method: 'lanczos', megapixels: 0.25, resolution_steps: 1 });
+    const latent = add('VAEEncode', { pixels: sized, vae });
+    positive = add('ReferenceLatent', { conditioning: positive, latent });
+    negative = add('ReferenceLatent', { conditioning: negative, latent });
+  }
+  const latent_image = add('EmptyFlux2LatentImage', { width: 768, height: 1024, batch_size: 1 });
+  const samples = add('KSampler', { model, positive, negative, latent_image, seed: '{{seed}}', steps: 16, cfg: 1, sampler_name: 'euler', scheduler: 'simple', denoise: 1 });
+  const image = add('VAEDecode', { samples, vae });
+  const output = add('SaveImage', { images: image, filename_prefix: '{{prefix}}' });
+  return { nodes, outputNode: output[0] };
+}
 function qwen() {
   const { nodes, add } = graph();
   const unet = add('UNETLoader', { unet_name: 'qwen_image_edit_2511_fp8mixed.safetensors', weight_dtype: 'default' });
@@ -77,9 +97,9 @@ function zimage() {
   return { nodes, outputNode: output[0] };
 }
 const models = {};
-for (const [name, built] of Object.entries({ flux: flux(true), 'flux-base': flux(false), qwen: qwen(), animagine: sdxl(), zimage: zimage() })) {
+for (const [name, built] of Object.entries({ flux: flux(true), 'flux-base': flux(false), flux3: flux3(true), 'flux3-base': flux3(false), qwen: qwen(), animagine: sdxl(), zimage: zimage() })) {
   await atomicJson(join(dir, `${name}.api.json`), built.nodes);
   models[name] = { template: `tools/sprites/workflows/${name}.api.json`, outputNode: built.outputNode };
 }
 await atomicJson(join(dir, 'models.json'), models);
-console.log('API 形式のワークフロー5つを書きました。本物の ComfyUI での検証は別です。');
+console.log('API 形式のワークフロー7つを書きました。本物の ComfyUI での検証は別です。');

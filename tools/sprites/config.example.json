@@ -5,11 +5,34 @@
   "inspector": "tools/sprites/image_inspect.py",
   "dinoModel": "art-src/models/dinov2-base",
   "models": {
-    "flux": { "template": "tools/sprites/workflows/flux.api.json", "outputNode": "33" },
-    "flux-base": { "template": "tools/sprites/workflows/flux-base.api.json", "outputNode": "13" },
-    "qwen": { "template": "tools/sprites/workflows/qwen.api.json", "outputNode": "17" },
-    "animagine": { "template": "tools/sprites/workflows/animagine.api.json", "outputNode": "7" },
-    "zimage": { "template": "tools/sprites/workflows/zimage.api.json", "outputNode": "10" }
+    "flux": {
+      "template": "tools/sprites/workflows/flux.api.json",
+      "outputNode": "33"
+    },
+    "flux-base": {
+      "template": "tools/sprites/workflows/flux-base.api.json",
+      "outputNode": "13"
+    },
+    "qwen": {
+      "template": "tools/sprites/workflows/qwen.api.json",
+      "outputNode": "17"
+    },
+    "animagine": {
+      "template": "tools/sprites/workflows/animagine.api.json",
+      "outputNode": "7"
+    },
+    "zimage": {
+      "template": "tools/sprites/workflows/zimage.api.json",
+      "outputNode": "10"
+    },
+    "flux3": {
+      "template": "tools/sprites/workflows/flux3.api.json",
+      "outputNode": "29"
+    },
+    "flux3-base": {
+      "template": "tools/sprites/workflows/flux3-base.api.json",
+      "outputNode": "9"
+    }
   },
   "thresholds": {
     "calibrated": false,

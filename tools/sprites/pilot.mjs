@@ -3,6 +3,7 @@ import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicJson, readJson, validateQueue, digest } from './pipeline.mjs';
 const [stage, destination, selectionPath] = process.argv.slice(2);
+const comparisonModels = ['flux', 'flux3'];
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const people = [
@@ -41,17 +42,17 @@ try {
   const selection = stage === 'bases' ? {} : await readJson(resolve(selectionPath));
   const jobs = [];
   const referenceFraming = 'One original adult person only, preserve the reference identity and specified viewing angle, opaque modest clothes. Flat solid magenta #ff00ff background, no scenery, no text, no logo, no signature.';
-  const add = (p, model, sprite, phase, prompt, ref, refs = []) => jobs.push({ look: p.id, sprite, key: `${p.id}/${sprite}`, phase, model, seed: Number.parseInt(digest(`${p.id}/${sprite}`).slice(0,8),16), background: '#ff00ff', prompt: `${p.identity}. ${prompt}. ${phase === 'reference' ? referenceFraming : framing}`, reference: ref, references: refs });
+  const add = (p, model, sprite, phase, prompt, ref, refs = []) => jobs.push({ look: p.id, sprite, key: `${p.id}/${sprite}`, phase, model, seed: Number.parseInt(digest(`${p.id}/${sprite.replace(/^(flux3?|qwen)_/, '').replace(/(flux3?|qwen)_base_/, 'base_')}`).slice(0,8),16), background: '#ff00ff', prompt: `${prompt}. Centered in the frame is ${p.identity}. Even diffuse lighting leaves the facial features clearly visible. ${phase === 'reference' ? referenceFraming : framing}`, reference: ref, references: refs });
   for (const person of people) {
     if (stage === 'bases') {
-      const models = person.id === 'pilot-nao' ? ['flux-base','animagine'] : ['flux-base','zimage'];
+      const models = ['flux-base','flux3-base'];
       for (const model of models) for (let i=1;i<=3;i++) add(person,model,`base_${model.replace('-','_')}_${i}`,'base',`${person.style}. ${person.outfits.normal}. Neutral expression`);
-      if (person.id === 'pilot-sumika') for (const model of ['flux-base','zimage']) for (let i=1;i<=3;i++) add(person,model,`painted_${model.replace('-','_')}_${i}`,'base',`Dimensional painted semi-realistic illustration, adult proportions. ${person.outfits.normal}. Neutral expression`);
+      if (person.id === 'pilot-sumika') for (const model of ['flux-base','flux3-base']) for (let i=1;i<=3;i++) add(person,model,`painted_${model.replace('-','_')}_${i}`,'base',`Dimensional painted semi-realistic illustration, adult proportions. ${person.outfits.normal}. Neutral expression`);
     } else {
       const chosen = selection[person.id];
       if (!chosen?.base || chosen.approvedBase !== true) throw new Error(`${person.id}: オーナーが選んだ基準絵と approvedBase:true が必要です。`);
       const base = resolve(root, chosen.base);
-      for (const model of ['flux','qwen']) {
+      for (const model of comparisonModels) {
         if (stage === 'references') {
           for (const [outfit, clothes] of Object.entries(person.outfits)) for (const [view, instruction] of Object.entries({ front:'Front view, knees-up, neutral face', angle:'Three-quarter view, knees-up, neutral face', side:'Side profile, knees-up, neutral face', face:'Front-facing close-up of head and shoulders, neutral face' })) {
             add(person,model,`${model}_${outfit}_ref_${view}`,'reference',`${person.style}. Same identity as all reference images. Wear only: ${clothes}. ${instruction}`,base,[base,base,base,base]);

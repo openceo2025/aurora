@@ -25,6 +25,8 @@ def target(entry, root):
         return root / 'dinov2-base' / filename
     if 'split_files/' in entry['file']:
         group = entry['file'].split('split_files/')[1].split('/')[0]
+    elif entry['file'].split('/')[0] in ['diffusion_models','text_encoders','vae','checkpoints']:
+        group = entry['file'].split('/')[0]
     elif filename.startswith('animagine'):
         group = 'checkpoints'
     else:
