@@ -161,6 +161,12 @@ describe("Persona（公式の人物。決まった組み合わせに名前を付
   it("入口は1つ以上", () => {
     expect(Persona.safeParse({ ...persona, fronts: [] }).success).toBe(false);
   });
+
+  it("得意分野は、song、art、story のどれか。省ける", () => {
+    expect(Persona.parse({ ...persona, field: "song" }).field).toBe("song");
+    expect(Persona.parse(persona).field).toBeUndefined();
+    expect(Persona.safeParse({ ...persona, field: "dance" }).success).toBe(false);
+  });
 });
 
 describe("Voice と Relation", () => {

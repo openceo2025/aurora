@@ -136,6 +136,8 @@ export const Persona = z.object({
   /** 全員18歳以上。 */
   age: z.number().int().min(18).optional(),
   personality: PersonalityId,
+  /** 得意分野。公式の推し（街に住む、公式のつくり手）が持つ。最初の5分の台本（script.md）は、この得意分野の台詞で書く。 */
+  field: Field.optional(),
   /** 見た目。決まるまでは省く。 */
   look: LookId.optional(),
   voice: VoiceId.optional(),

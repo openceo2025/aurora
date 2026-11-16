@@ -64,9 +64,21 @@ describe("ScriptedLine（台本つきの台詞）", () => {
       emotion: "shy",
       intensity: 3,
       gesture: "look_away",
-      voice: "voice/straight/x.ogg",
+      voiced: true,
     });
-    expect(line).toMatchObject({ emotion: "shy", intensity: 3, gesture: "look_away" });
+    expect(line).toMatchObject({ emotion: "shy", intensity: 3, gesture: "look_away", voiced: true });
+  });
+
+  it("声を録るかどうかは、省くと false", () => {
+    expect(ScriptedLine.parse({ text: "できた", emotion: "smile" }).voiced).toBe(false);
+  });
+
+  it("前の形の voice（音声の道筋）は通らない。声は部品で、性格の型ごとに決まらないため", () => {
+    const result = ScriptedLine.safeParse({ text: "できた", emotion: "smile", voice: "voice/straight/x.ogg" });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      "voice は使えません。声を録る台詞は voiced: true と書きます",
+    ]);
   });
 
   it("前の形（expression）は通らない", () => {
@@ -80,7 +92,7 @@ describe("ScriptedLine（台本つきの台詞）", () => {
 });
 
 describe("ScriptedLine の記号（{i}、{call}、{self}）", () => {
-  const line = (text: string, voice?: string) => ({ text, emotion: "smile", ...(voice ? { voice } : {}) });
+  const line = (text: string, voiced = false) => ({ text, emotion: "smile", ...(voiced ? { voiced } : {}) });
   const messages = (input: unknown) => {
     const result = ScriptedLine.safeParse(input);
     return result.success ? [] : result.error.issues.map((issue) => issue.message);
@@ -91,7 +103,7 @@ describe("ScriptedLine の記号（{i}、{call}、{self}）", () => {
   });
 
   it("{i} は、声のある台詞に使える（声は男女で別に録る）", () => {
-    expect(ScriptedLine.safeParse(line("{i}、ここにいる", "voice/straight/x.ogg")).success).toBe(true);
+    expect(ScriptedLine.safeParse(line("{i}、ここにいる", true)).success).toBe(true);
   });
 
   it("{self} は、声のない台詞で使える", () => {
@@ -99,10 +111,10 @@ describe("ScriptedLine の記号（{i}、{call}、{self}）", () => {
   });
 
   it("{call} と {self} を含む台詞に、声を付けられない", () => {
-    expect(messages(line("{call}。いいね", "voice/straight/x.ogg"))).toEqual([
+    expect(messages(line("{call}。いいね", true))).toEqual([
       "{call} を含む台詞には、声を付けられません（事前に録れないため）",
     ]);
-    expect(messages(line("{self}です", "voice/straight/x.ogg"))).toEqual([
+    expect(messages(line("{self}です", true))).toEqual([
       "{self} を含む台詞には、声を付けられません（事前に録れないため）",
     ]);
   });
@@ -118,18 +130,18 @@ describe("ScriptedLine の記号（{i}、{call}、{self}）", () => {
   });
 
   it("最初の5分の台詞（FirstSessionLine）にも、同じ決まりが掛かる", () => {
-    const first = (text: string, voice?: string) => ({
-      id: "straight_x",
-      personality: "straight",
-      scene: "meet",
+    const first = (text: string, voiced = false) => ({
+      id: "craftsman_x",
+      personality: "craftsman",
+      scene: "arrive",
       emotion: "smile",
       text,
-      ...(voice ? { voice } : {}),
+      ...(voiced ? { voiced } : {}),
     });
-    const file = (lines: unknown[]) => ({ front: "oshi", lines, choices: {}, dynamic: {} });
+    const file = (lines: unknown[]) => ({ front: "ceo", lines, choices: {}, dynamic: {} });
     expect(FirstSessionFile.safeParse(file([first("{self}です")])).success).toBe(true);
     expect(FirstSessionFile.safeParse(file([first("{name}です")])).success).toBe(false);
-    expect(FirstSessionFile.safeParse(file([first("{self}です", "voice/straight/x.ogg")])).success).toBe(false);
+    expect(FirstSessionFile.safeParse(file([first("{self}です", true)])).success).toBe(false);
   });
 });
 
@@ -281,25 +293,96 @@ describe("BannedFile（出してはいけない言い方）", () => {
 });
 
 describe("FirstSessionFile（最初の5分の台詞）", () => {
+  const fieldChoices = (word: string) => ({
+    ask: [word, "b", "c", "d"],
+    ownTheme: "朝の静けさ",
+    fork: ["静かに", "背中を押す"],
+  });
   const file = {
     front: "oshi",
     lines: [
       {
-        id: "straight_meet",
+        id: "straight_meet_song",
         personality: "straight",
         scene: "meet",
+        field: "song",
         emotion: "smile",
         text: "歌を作ってる",
-        voice: "voice/straight/fs_meet.ogg",
+        voiced: true,
+      },
+      {
+        id: "straight_call_ask",
+        personality: "straight",
+        scene: "call",
+        emotion: "thinking",
+        text: "なんて呼べばいい？",
       },
     ],
-    choices: { ask: { straight: ["帰り道の夕焼け"] } },
+    choices: {
+      song: fieldChoices("帰り道の夕焼け"),
+      art: fieldChoices("窓だけ明るい夜"),
+      story: fieldChoices("返信の言い回し"),
+    },
+    recipes: { song: "song", art: "illust", story: "quiz" },
     dynamic: { receive: "利用者の答えを引用する。" },
   };
+  const messages = (input: unknown) => {
+    const result = FirstSessionFile.safeParse(input);
+    return result.success ? [] : result.error.issues.map((issue) => `${issue.path.join(".")}：${issue.message}`);
+  };
 
-  it("正しいものは通る。強さは省くと 2", () => {
+  it("正しいものは通る。強さは省くと 2。得意分野を省いた台詞は、どの得意分野でも使う", () => {
     const parsed = FirstSessionFile.parse(file);
     expect(parsed.lines[0]?.intensity).toBe(2);
+    expect(parsed.lines.map((line) => line.field)).toEqual(["song", undefined]);
+  });
+
+  it("得意分野つきの台詞は、番号が _<得意分野> で終わる。番号が得意分野で終わる台詞は、field が要る", () => {
+    const [meet, call] = file.lines;
+    expect(messages({ ...file, lines: [{ ...meet, field: "art" }] })).toEqual([
+      "lines.0.id：得意分野つきの台詞の番号は、_art で終わります",
+    ]);
+    expect(messages({ ...file, lines: [{ ...call, id: "straight_call_ask_story" }] })).toEqual([
+      "lines.0.field：番号が得意分野で終わる台詞には、field を書きます",
+    ]);
+  });
+
+  it("推しの choices は、得意分野の3つとも要る。形は OshiFieldChoices", () => {
+    const { story: _story, ...twoFields } = file.choices;
+    expect(messages({ ...file, choices: twoFields })).toHaveLength(1);
+    expect(
+      messages({ ...file, choices: { ...file.choices, art: { ...fieldChoices("x"), fork: ["青"] } } }),
+    ).toHaveLength(1);
+    expect(messages({ ...file, choices: { ask: { straight: ["帰り道の夕焼け"] } } }).length).toBeGreaterThan(0);
+  });
+
+  it("推しの recipes は、得意分野ごとに要る", () => {
+    const { recipes: _recipes, ...noRecipes } = file;
+    expect(messages(noRecipes)).toEqual(["recipes：推しの最初の5分には、得意分野ごとの品目が要ります"]);
+    expect(messages({ ...file, recipes: { song: "song", art: "illust" } })).toHaveLength(1);
+  });
+
+  it("率いる入口の台詞は、得意分野を持たない。choices の中身は検査しない", () => {
+    const line = {
+      id: "orderly_enter_song",
+      personality: "orderly",
+      scene: "enter",
+      field: "song",
+      emotion: "smile",
+      text: "おはようございます",
+    };
+    expect(messages({ front: "ceo", lines: [line], choices: { propose: ["quiz"] }, dynamic: {} })).toEqual([
+      "lines.0.field：得意分野つきの台詞は、推しの入口だけです",
+    ]);
+    const { field: _field, ...plain } = line;
+    expect(
+      messages({
+        front: "ceo",
+        lines: [{ ...plain, id: "orderly_enter" }],
+        choices: { propose: ["quiz"] },
+        dynamic: {},
+      }),
+    ).toEqual([]);
   });
 
   it("前の形（persona と expression）の台詞は通らない", () => {

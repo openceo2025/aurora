@@ -11,10 +11,12 @@ import {
   BeatTrigger,
   BondFile,
   FirstSessionFile,
+  OshiFirstSessionChoices,
   OutfitsFile,
   SCRIPT_TOKENS,
   SituationsFile,
 } from "./behaviour.ts";
+import { Field } from "./common.ts";
 import { Look, Persona, Personality, Relation } from "./parts.ts";
 import { EmotionsFile, SpriteCatalogue, SpritesFile } from "./sprites.ts";
 
@@ -212,7 +214,7 @@ describe("最初の5分の台詞（first-session/lines.json）", () => {
     describe(front, () => {
       const rel = `fronts/${front}/first-session/lines.json`;
       const file = () => FirstSessionFile.parse(readJson(rel));
-      const minimum = front === "oshi" ? 49 : 57;
+      const minimum = front === "oshi" ? 123 : 57;
 
       it("型の検査を通る。入口が合っている。前の形のキー（persona、expression）が残っていない", () => {
         const parsed = file();
@@ -244,14 +246,12 @@ describe("最初の5分の台詞（first-session/lines.json）", () => {
         }
       });
 
-      it("声：{call} と {self} を含む台詞には付けない。ファイルは性格の型ごとの置き場にあり、重ならない", () => {
-        const voices = new Set<string>();
+      it("声：{call} と {self} を含む台詞は、録らない。それ以外の台詞は、録る", () => {
         for (const line of file().lines) {
-          if (line.text.includes("{call}") || line.text.includes("{self}")) expect(line.voice, line.id).toBeUndefined();
-          if (line.voice === undefined) continue;
-          expect(line.voice.startsWith(`voice/${line.personality}/`), line.id).toBe(true);
-          expect(voices.has(line.voice), `声のファイルの重複：${line.voice}`).toBe(false);
-          voices.add(line.voice);
+          const variable = line.text.includes("{call}") || line.text.includes("{self}");
+          // 巧（最初の社員）の台詞は、文字だけ（lines.json の note）。
+          const textOnly = variable || (front === "ceo" && line.personality === "craftsman");
+          expect(line.voiced, line.id).toBe(!textOnly);
         }
       });
 
@@ -286,6 +286,8 @@ describe("最初の5分の台詞（first-session/lines.json）", () => {
         for (const line of file().lines) {
           const persona = named.find(({ data }) => data.personality === line.personality)?.data;
           if (!persona) continue;
+          // 台本は、公式の人物の得意分野の台詞で書いてある。ほかの得意分野の台詞は、lines.json にだけある。
+          if (line.field !== undefined && line.field !== persona.field) continue;
           const firstPerson = types().get(line.personality)?.firstPerson[persona.gender];
           const spoken = line.text
             .split("{i}")
@@ -297,6 +299,90 @@ describe("最初の5分の台詞（first-session/lines.json）", () => {
       });
     });
   }
+});
+
+describe("推しの台詞は、性格の型×得意分野（T-029）", () => {
+  const file = () => FirstSessionFile.parse(readJson("fronts/oshi/first-session/lines.json"));
+  /** 台本の場面。どの得意分野でも、すべての場面に台詞がある。 */
+  const SCENES = ["meet", "intro", "call", "ask", "receive", "watch", "done", "release", "reaction", "bye"];
+  interface Slots {
+    neutral: Set<string>;
+    fields: Map<string, Set<string>>;
+  }
+  /** 性格の型ごとに、得意分野なしの台詞の名前と、得意分野 → 台詞の名前（番号から、性格の型と得意分野を除いたもの）。 */
+  const slots = () => {
+    const byType = new Map<string, Slots>();
+    for (const line of file().lines) {
+      const entry = byType.get(line.personality) ?? {
+        neutral: new Set<string>(),
+        fields: new Map<string, Set<string>>(),
+      };
+      byType.set(line.personality, entry);
+      const rest = line.id.slice(line.personality.length + 1);
+      if (line.field === undefined) entry.neutral.add(rest);
+      else {
+        const set = entry.fields.get(line.field) ?? new Set<string>();
+        set.add(rest.slice(0, -(line.field.length + 1)));
+        entry.fields.set(line.field, set);
+      }
+    }
+    return byType;
+  };
+  const names = (entry: Slots, field: string) => [...entry.neutral, ...(entry.fields.get(field) ?? [])].sort();
+
+  it("どの性格の型にも、3つの得意分野それぞれの台詞がある。同じ得意分野なら、型が違っても、台詞の名前の並びが同じ", () => {
+    const all = [...slots()];
+    expect(all.length).toBeGreaterThanOrEqual(3);
+    const first = all[0]?.[1];
+    for (const field of Field.options) {
+      for (const [type, entry] of all) {
+        expect(entry.fields.has(field), `${type}：${field}`).toBe(true);
+        if (first) expect(names(entry, field), `${type}：${field}`).toEqual(names(first, field));
+      }
+    }
+  });
+
+  it("同じ台詞を、得意分野つきと、得意分野なしの両方で書かない", () => {
+    for (const [type, entry] of slots()) {
+      for (const [field, set] of entry.fields) {
+        for (const name of set) expect(entry.neutral.has(name), `${type}：${name}（${field}）`).toBe(false);
+      }
+    }
+  });
+
+  it("どの得意分野でも、台本のすべての場面に台詞がある", () => {
+    const lines = file().lines;
+    for (const field of Field.options) {
+      const scenes = new Set(
+        lines.filter((line) => line.field === undefined || line.field === field).map((line) => line.scene),
+      );
+      for (const scene of SCENES) expect(scenes.has(scene), `${field}：${scene}`).toBe(true);
+    }
+  });
+
+  it("好みを聞く台詞（fork）は、その得意分野の選択肢を2つとも口にする。自分で決める台詞（fork_own）は、1つ目を口にする", () => {
+    const parsed = file();
+    const choices = OshiFirstSessionChoices.parse(parsed.choices);
+    // 選択肢の、言い方が変わらない部分（「静かに」→「静か」、「やさしく」→「やさし」、「夜明けの青」→「青」）。
+    const core = (word: string) => word.replace(/^夜明けの|^夕方の/, "").replace(/(に|く)$/, "");
+    for (const line of parsed.lines) {
+      if (line.field === undefined) continue;
+      const [first = "", second = ""] = choices[line.field].fork.map(core);
+      if (line.id === `${line.personality}_fork_${line.field}`) {
+        expect(line.text, line.id).toContain(first);
+        expect(line.text, line.id).toContain(second);
+      }
+      if (line.id === `${line.personality}_fork_own_${line.field}`) expect(line.text, line.id).toContain(first);
+    }
+  });
+
+  it("公式の推しは、得意分野を持ち、その性格の型の台詞が、その得意分野にある", () => {
+    const all = slots();
+    for (const { data } of personas().filter(({ data }) => data.role === "oshi")) {
+      expect(data.field, data.id).toBeDefined();
+      expect(all.get(data.personality)?.fields.has(data.field ?? ""), data.id).toBe(true);
+    }
+  });
 });
 
 describe("置き場", () => {

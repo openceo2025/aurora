@@ -9,6 +9,7 @@
   "gender": "female",
   "age": 20,
   "personality": "curious",
+  "field": "story",
   "primitives": [
     "text",
     "code"

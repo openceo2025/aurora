@@ -2,8 +2,8 @@
 //   場面（content/fronts/<入口>/beats）、台本つきの台詞、最初の5分の台詞（first-session/lines.json）、
 //   絆（bond.json）、親密の絵が出る状況（situations.json）、服（outfits.json）、出してはいけない言い方（banned.json）
 import { z } from "zod";
-import { FrontId, Intensity, Outfit, PersonaRole } from "./common.ts";
-import { BeatId, Emotion, Gesture, PersonalityId, SpriteId, UserActId } from "./ids.ts";
+import { Field, FrontId, Intensity, Outfit, PersonaRole } from "./common.ts";
+import { BeatId, Emotion, Gesture, PersonalityId, RecipeId, SpriteId, UserActId } from "./ids.ts";
 
 // ── 状況の条件（when） ─────────────────────────────
 
@@ -117,12 +117,17 @@ const ScriptedLineShape = z.object({
   /** 省くと 2（はっきり）。 */
   intensity: Intensity.default(2),
   gesture: Gesture.optional(),
-  /** 事前に録った音声。assets/ からの相対パス。{call} か {self} を含む台詞には、付けられない。 */
-  voice: z.string().optional(),
+  /**
+   * 事前に声を録る台詞か。省くと false。{call} か {self} を含む台詞は、録れない。
+   * 声は部品（Voice）で、性格の型と別に選ぶので、音声は声ごとにある：assets/voice/<声の番号>/<入口>/<台詞の番号>.ogg（docs/director.md の1）。
+   */
+  voiced: z.boolean().default(false),
+  /** 前の形（音声の道筋。性格の型ごとに声が1つだと決めつけていた）。いまは voiced を使う。 */
+  voice: z.never({ error: "voice は使えません。声を録る台詞は voiced: true と書きます" }).optional(),
 });
 
 /** 本文の記号と、声の組み合わせを検査する。落ちる理由を、（場所、文）の並びで返す。 */
-function scriptProblems(line: { text: string; voice?: string | undefined }): { path: string; message: string }[] {
+function scriptProblems(line: { text: string; voiced: boolean }): { path: string; message: string }[] {
   const problems: { path: string; message: string }[] = [];
   const used = new Set<string>();
   for (const match of line.text.matchAll(/\{([^{}]*)\}/g)) used.add(match[1] ?? "");
@@ -136,11 +141,11 @@ function scriptProblems(line: { text: string; voice?: string | undefined }): { p
   if (/[{}]/.test(line.text.replace(/\{[^{}]*\}/g, ""))) {
     problems.push({ path: "text", message: "記号の { か } が、閉じていません" });
   }
-  if (line.voice !== undefined) {
+  if (line.voiced) {
     for (const token of VOICELESS_TOKENS) {
       if (used.has(token)) {
         problems.push({
-          path: "voice",
+          path: "voiced",
           message: `{${token}} を含む台詞には、声を付けられません（事前に録れないため）`,
         });
       }
@@ -190,33 +195,104 @@ export type BeatsFile = z.infer<typeof BeatsFile>;
 
 // ── 最初の5分の台詞（content/fronts/<入口>/first-session/lines.json） ──────────
 
+const FIELD_SUFFIX = new RegExp(`_(${Field.options.join("|")})$`);
+
 export const FirstSessionLine = ScriptedLineShape.extend({
-  /** 台詞の番号。「<性格の型>_<名前>」。 */
+  /** 台詞の番号。「<性格の型>_<名前>」。得意分野つきの台詞は「<性格の型>_<名前>_<得意分野>」。 */
   id: z.string().regex(/^[a-z][a-z0-9_]*$/),
   /** 言うのは、この性格の型。 */
   personality: PersonalityId,
   /** 台本の場面（meet、intro、call、ask …）。 */
   scene: z.string().regex(/^[a-z][a-z0-9_]*$/),
+  /**
+   * 推しの台詞で、得意分野（何を作るか）に触れるもの。省くと、どの得意分野でも使う。
+   * 推しの台詞は、性格の型×得意分野で書く（口調は性格、何を作るかは得意分野。T-029）。
+   */
+  field: Field.optional(),
 }).superRefine((line, ctx) => {
   for (const problem of scriptProblems(line)) {
     ctx.addIssue({ code: "custom", path: [problem.path], message: problem.message });
   }
+  if (line.field !== undefined && !line.id.endsWith(`_${line.field}`)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["id"],
+      message: `得意分野つきの台詞の番号は、_${line.field} で終わります`,
+    });
+  }
+  if (line.field === undefined && FIELD_SUFFIX.test(line.id)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["field"],
+      message: "番号が得意分野で終わる台詞には、field を書きます",
+    });
+  }
 });
 export type FirstSessionLine = z.infer<typeof FirstSessionLine>;
 
-export const FirstSessionFile = z.object({
-  front: FrontId,
-  note: z.string().optional(),
-  lines: z.array(FirstSessionLine).min(1),
-  /** 質問の選択肢など。入口ごとに形が違うので、ここでは中身を検査しない。 */
-  choices: z.record(z.string(), z.unknown()),
-  /** 最初に作る品目。 */
-  recipes: z.record(z.string(), z.string()).optional(),
-  /** 最初に出社する社員（公式の人物の番号）。率いる入口だけ。 */
-  firstStaff: z.string().optional(),
-  /** その場で作る台詞への指示。 */
-  dynamic: z.record(z.string(), z.string()),
+/** 推しの最初の5分で、得意分野ごとに決まるもの。性格の型では変えない（好みの答えが、品目の作りに実際に効くため）。 */
+export const OshiFieldChoices = z.strictObject({
+  /** 場面4「あなたのこと」で選べる言葉。 */
+  ask: z.array(z.string().min(1)).length(4),
+  /** 答えがないときに使う、推しの題。 */
+  ownTheme: z.string().min(1),
+  /** 場面6の好みの選択肢。1つ目が、推しが自分で決めるときの答え。「おまかせ」は画面が足す。 */
+  fork: z.array(z.string().min(1)).length(2),
 });
+export type OshiFieldChoices = z.infer<typeof OshiFieldChoices>;
+
+/** 推しの choices。得意分野（song、art、story）の3つとも要る。 */
+export const OshiFirstSessionChoices = z.record(Field, OshiFieldChoices);
+export type OshiFirstSessionChoices = z.infer<typeof OshiFirstSessionChoices>;
+
+/** 推しの recipes。得意分野ごとの、最初に作る品目。 */
+export const OshiFirstSessionRecipes = z.record(Field, RecipeId);
+export type OshiFirstSessionRecipes = z.infer<typeof OshiFirstSessionRecipes>;
+
+export const FirstSessionFile = z
+  .object({
+    front: FrontId,
+    note: z.string().optional(),
+    lines: z.array(FirstSessionLine).min(1),
+    /** 質問の選択肢など。推しは OshiFirstSessionChoices。率いるは、入口の台本が決める形（ここでは中身を検査しない）。 */
+    choices: z.record(z.string(), z.unknown()),
+    /** 最初に作る品目。推しは OshiFirstSessionRecipes（得意分野ごと）。 */
+    recipes: z.record(z.string(), z.string()).optional(),
+    /** 最初に出社する社員（公式の人物の番号）。率いる入口だけ。 */
+    firstStaff: z.string().optional(),
+    /** その場で作る台詞への指示。 */
+    dynamic: z.record(z.string(), z.string()),
+  })
+  .superRefine((file, ctx) => {
+    const nested = (path: (string | number)[], result: z.ZodSafeParseResult<unknown>) => {
+      if (result.success) return;
+      for (const issue of result.error.issues) {
+        ctx.addIssue({ code: "custom", path: [...path, ...issue.path], message: issue.message });
+      }
+    };
+    if (file.front === "oshi") {
+      nested(["choices"], OshiFirstSessionChoices.safeParse(file.choices));
+      if (file.recipes === undefined) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["recipes"],
+          message: "推しの最初の5分には、得意分野ごとの品目が要ります",
+        });
+      } else {
+        nested(["recipes"], OshiFirstSessionRecipes.safeParse(file.recipes));
+      }
+    } else {
+      file.lines.forEach((line, index) => {
+        if (line.field !== undefined) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["lines", index, "field"],
+            message: "得意分野つきの台詞は、推しの入口だけです",
+          });
+        }
+      });
+    }
+  });
 export type FirstSessionFile = z.infer<typeof FirstSessionFile>;
 
 // ── 絆（content/bond.json） ──────────────────────

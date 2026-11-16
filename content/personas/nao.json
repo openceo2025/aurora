@@ -9,6 +9,7 @@
   "gender": "male",
   "age": 22,
   "personality": "straight",
+  "field": "song",
   "primitives": [
     "text",
     "music"
