@@ -3,7 +3,7 @@ id: T-025
 title: 性格の型18と、型ごとの最初の5分の台詞、関係3つ
 model: deepseek
 wave: 1
-status: in_progress
+status: review
 deps: [T-021, T-029]
 owns: [content/personalities/**, content/relations.json, content/fronts/oshi/first-session/lines.json, content/fronts/ceo/first-session/lines.json]
 ---
@@ -71,3 +71,55 @@ corepack pnpm run gate
 ```
 
 ## 報告
+
+### 変えたファイル
+
+- `content/personalities/` に11の型を追加（gentle、proud、playful、shy、cool、veteran、chatty、careful、dreamer、rival、mellow）。設定書の7人と同じ項目と深さ（例文10、呼び方3、やらないこと4〜5）。
+- `content/relations.json` を追加（manager、partner、first_fan。指示は各3文）。
+- `content/fronts/oshi/first-session/lines.json` に205行を追記（推し5型×41行）。既存の123行は変えていない。
+- `content/fronts/ceo/first-session/lines.json` に33行を追記（veteran 18行、社員5型×3行）。既存の57行は変えていない。
+- `tasks/T-025-personalities.md`（status と、この報告）。
+- `packages/contracts`、`*.test.ts`、`script.md` は変えていない。
+
+### 確かめ方
+
+- 型を1つ仕上げるごとに `corepack pnpm --filter @aurora/contracts exec vitest run src/content.test.ts` を実行し、すべて通った（途中は40 passed・6 skipped、relations.json 追加後は41 passed・5 skipped）。
+- 最後に `corepack pnpm run gate` を通した。最後の出力は「検査はすべて通りました。」（contracts 139 passed、core 2、web 8、server 40）。
+- 最初の5分の主な道筋を12行（meet、intro_1、intro_2、call_ask、call_set、ask、start、fork、done、release、first_coin、bye。得意分野は歌）と置き、1秒6字で数えた。最長は shy の348字・58.0秒、ほかは cool 51.8秒、playful 57.2秒、gentle 55.0秒、proud 50.2秒。1分以内に収まっている。
+- 台詞の数は、推し8型×41行、秘書4型×18行、社員6型×3行。
+
+### 残ったこと
+
+- 検査役による、新しい型の例文と台詞の通読、および主な道筋の1分の数え直し。
+- 既存7型の台詞と例文は、決まりに照らして読んだが、直していない（下の「見つけたこと」）。直すのは検査役の了承のあと。
+- 新しい型には Persona がないため、script.md との一致試験は対象外。script.md は変えていない。
+
+### 置いた仮定
+
+- 「主な道筋」は、場面1〜10で実際に声が流れる12行（上の確かめ方）とし、場面6の80秒の見守りと、答えがあったときだけ言う ask_wait・fork_answered は数えない。
+- 社員の3行は craftsman と同じ場面（`work`、`work`、`done`）にし、表情だけ型に合わせて変えた（voiced は書かない）。
+- 呼び方の提案は、既存の型と同じく、`{name}` を含む3つを基本にした（cool の3つ目「{name}君」、rival の「先輩」、mellow の「客人」など、相手が選ぶ前提）。
+- relations.json には短い note を付けた（スキーマでは任意）。
+
+### 見つけたこと
+
+- `curious_ask_wait_song`（歌の得意分野）が「{i}の好きな景色でいきます」と言っている。歌なら言葉に寄せたほうがよいかもしれない。既存の台詞なので、変えずにここに書く。
+- `straight_ask_song` は「言葉とか景色」と両方を聞いている。歌の得意分野では言葉に寄せてもよいかもしれない。
+- 既存7型の台詞は、男女どちらの声でも不自然でない語尾だった。straight の male「おれ」、craftsman の「自分」は、見た目の性別で切り替わる前提どおり。
+- `cheerful` の callNames は `{name}` を含むものが2つ（「{name}さん」「{name}リーダー」）で、3つ目は「社長」。依頼文の「{name} を含むものを3つ以上」に照らすと足りないが、既存の型で試験は通っている。変えずに報告する。
+- `Relation` スキーマ自体には文数の制限がなく、3文までの検査は content.test.ts 側にある。型で縛るかは、型の変更願いとして上げていない（今回は指示が足りたため）。
+
+### 型の変更願い
+
+- なし。
+
+### 外に出る操作
+
+- なし。push、land（取り込み）、公開、送信、支払いはしていない。実行したのは vitest と gate だけ。
+
+### コミット
+
+- e374ade 開始（status を in_progress）
+- d6f59e5 gentle / 97d02e4 proud / 36b2d65 playful / 84a4f87 shy / 2a3dde9 cool
+- 995facc veteran / 9e3472e chatty / 9a038b3 careful / 84837c2 dreamer / 626e1fa rival / c2bc082 mellow
+- 4949b9b relations（このあと、この報告と status を review にするコミット）
