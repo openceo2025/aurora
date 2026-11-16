@@ -1,0 +1,56 @@
+{
+  "status": "adopted_for_pilot_and_next_batch",
+  "primaryByStyle": {
+    "2d": "flux3",
+    "photoreal": "flux",
+    "paintedBase": "flux3"
+  },
+  "backupByStyle": {
+    "2d": "flux",
+    "photoreal": "flux3"
+  },
+  "paintedVariantsMeasured": false,
+  "chosenBases": {
+    "pilot-nao": "N3 from V3 base sheet",
+    "pilot-sumika": "S5 from V3 base sheet"
+  },
+  "reasons": [
+    "FLUX3 avoids the6 clear extra-arm failures seen in20 FLUX2 anime trials.",
+    "FLUX2 photo trials show stronger expression/pose changes; FLUX3 repeatedly retains the neutral reference pose.",
+    "Generation and QC settings matter; this is a 2-person pilot, not a global quality ranking."
+  ],
+  "thresholds": {
+    "calibrated": true,
+    "similarityMin": 0.7,
+    "bboxDeltaMax": 0.2,
+    "borderBackgroundMin": 0.88,
+    "foregroundMin": 0.2,
+    "foregroundMax": 0.65,
+    "backgroundSpreadMax": 30,
+    "duplicateHammingMax": -1
+  },
+  "thresholdNote": "Operational numerical filters adopted from the two-person pilot. Same-style different-person rejection is not validated; passing numerical filters never replaces final image review. Whole-image dHash remains advisory; byte-identical duplicates are rejected.",
+  "commercialUse": {
+    "license": "FLUX Kommunity License",
+    "revenueCondition": "owner_confirmed_qualifies",
+    "confirmedOn": "2026-11-16",
+    "finalTechnicalReview": "completed_by_owner_delegation",
+    "actualRevenueAmountRecorded": false
+  },
+  "finalReview": {
+    "ownerDelegatedFinalReview": true,
+    "ownerStatement": "残りも全部任せる",
+    "recordedOn": "2026-11-16",
+    "reviewer": "GPT-6",
+    "ownerPersonallyReviewed": false
+  },
+  "estimate": {
+    "raw15000Hours": 42.9867192982456,
+    "firstPassYieldAdjusted15000Hours": 90.96483076377812,
+    "weights": {
+      "flux3_2d_and_assumed_painted": 0.7,
+      "flux2_photo": 0.3
+    },
+    "basis": "Measured time divided by conservatively accepted first-pass yield in each selected style. This is an extrapolation, not a validated reroll success rate. Painted variants use anime time/yield as an explicit unmeasured assumption. Base/reference generation, cutout and human/agent review time are additional."
+  }
+}

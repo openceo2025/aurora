@@ -1,0 +1,504 @@
+{
+  "purpose": "Only these visually accepted pilot images may advance to the separate cutout stage; all other comparison images remain evidence/redraw targets.",
+  "review": {
+    "ownerDelegatedFinalReview": true,
+    "ownerStatement": "残りも全部任せる",
+    "recordedOn": "2026-11-16",
+    "reviewer": "GPT-6",
+    "ownerPersonallyReviewed": false
+  },
+  "images": [
+    {
+      "label": "N2-01",
+      "file": "N2-01.png",
+      "sha256": "39df00ffbb816bf67fe1e13d6ab5a05ada27ce9b4a8271eb435e059ddfc3f1d6",
+      "person": "pilot-nao",
+      "model": "flux",
+      "case": "smile_1",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N2-02",
+      "file": "N2-02.png",
+      "sha256": "d4ad7358fa10b23c1acfdec5e4da8bfddf458309d9021ee7de286012c0484cfa",
+      "person": "pilot-nao",
+      "model": "flux",
+      "case": "smile_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N2-04",
+      "file": "N2-04.png",
+      "sha256": "63ad8516b303e3423b74667de330f8afc55bab9513768ba0c61a429153f633e6",
+      "person": "pilot-nao",
+      "model": "flux",
+      "case": "thinking_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N2-05",
+      "file": "N2-05.png",
+      "sha256": "d03848728aae36247f81c13e672fb28bed81cb216be7fb33e557e0d25c362fbd",
+      "person": "pilot-nao",
+      "model": "flux",
+      "case": "surprised_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N2-07",
+      "file": "N2-07.png",
+      "sha256": "a151deb0565d5a38b9dd3f318cbc242d96d25b02e49b191f84d81df4e58b9f3e",
+      "person": "pilot-nao",
+      "model": "flux",
+      "case": "serious_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N2-08",
+      "file": "N2-08.png",
+      "sha256": "bed6adad570b5c00fa1d474999c45eb010cec9bacc0fffb149462b4a82deb499",
+      "person": "pilot-nao",
+      "model": "flux",
+      "case": "down_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N2-09",
+      "file": "N2-09.png",
+      "sha256": "7d9ffceb95fdebb00f82905b2d95fe9f816f51948f686acfbde1b34913a35740",
+      "person": "pilot-nao",
+      "model": "flux",
+      "case": "proud_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N2-12",
+      "file": "N2-12.png",
+      "sha256": "f9abdaeed996d8d213f4b92547add9b2353062c24c3a74b5e22cb3044349b72d",
+      "person": "pilot-nao",
+      "model": "flux",
+      "case": "work_point",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N2-17",
+      "file": "N2-17.png",
+      "sha256": "20ae1430ad3d9fbf7673ce85f9d080ccb72e539df40e581a0d2556e7ad091f1d",
+      "person": "pilot-nao",
+      "model": "flux",
+      "case": "outfit_off",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N3-01",
+      "file": "N3-01.png",
+      "sha256": "d1edb011cc3d5e61686b3d7cccaaec423e266e9f1871a5fdbfe8b76e44b64369",
+      "person": "pilot-nao",
+      "model": "flux3",
+      "case": "smile_1",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N3-03",
+      "file": "N3-03.png",
+      "sha256": "868e929c06e81fc9de252dfb1ff79f51825b895dc109790d5c127e30f8eac8f8",
+      "person": "pilot-nao",
+      "model": "flux3",
+      "case": "joy_3",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N3-04",
+      "file": "N3-04.png",
+      "sha256": "ac5863eaa00dc730d5d67f9d04bc09990e21f66d0b708691de6a05d55180a573",
+      "person": "pilot-nao",
+      "model": "flux3",
+      "case": "thinking_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N3-07",
+      "file": "N3-07.png",
+      "sha256": "4d9e5726b549494eaec10d88407bfd7894ec204793b78d433e0c4639f0df886f",
+      "person": "pilot-nao",
+      "model": "flux3",
+      "case": "serious_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N3-09",
+      "file": "N3-09.png",
+      "sha256": "ab11f605ea91f0dfe970f251b4da47a7d38dc27e40f528be31eb7b419b744aa3",
+      "person": "pilot-nao",
+      "model": "flux3",
+      "case": "proud_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N3-10",
+      "file": "N3-10.png",
+      "sha256": "3ef86e7246e8703231e9fc078cd98967a3174698f9739f4b66c13880fe69c002",
+      "person": "pilot-nao",
+      "model": "flux3",
+      "case": "shy_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N3-11",
+      "file": "N3-11.png",
+      "sha256": "989bbfebc86e1cca52582d049afef3fc105e5106e14da0a2e3cfbcac11e15399",
+      "person": "pilot-nao",
+      "model": "flux3",
+      "case": "work_idea",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N3-12",
+      "file": "N3-12.png",
+      "sha256": "7f68e3110baeea7d68a13691eb8eabc0a68f284cd4f06060bdce07ee29aa8310",
+      "person": "pilot-nao",
+      "model": "flux3",
+      "case": "work_point",
+      "numericGatePassed": true
+    },
+    {
+      "label": "N3-17",
+      "file": "N3-17.png",
+      "sha256": "d2866cfa0ea036e9d2ab0f8383bd71dcbd45c093af5bbfc6fa56702dc0ebaaff",
+      "person": "pilot-nao",
+      "model": "flux3",
+      "case": "outfit_off",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S2-01",
+      "file": "S2-01.png",
+      "sha256": "019a897e168afde7fee97e2f0925eba371140f04d47d4f6eb76b3c2ea2218140",
+      "person": "pilot-sumika",
+      "model": "flux",
+      "case": "smile_1",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S2-02",
+      "file": "S2-02.png",
+      "sha256": "12a989a3812592ce51eefabc3c795299ebff83a652ee02093dd184b50fd9cd41",
+      "person": "pilot-sumika",
+      "model": "flux",
+      "case": "smile_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S2-03",
+      "file": "S2-03.png",
+      "sha256": "000103fd7c99db0d828beb9e78974fcbf368f70bb09f0d15417b8443cccac79d",
+      "person": "pilot-sumika",
+      "model": "flux",
+      "case": "joy_3",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S2-04",
+      "file": "S2-04.png",
+      "sha256": "2e436296d9b256969baba5c6c759fcd914fb8f86e0dd3b5146f4e20fd6db1fac",
+      "person": "pilot-sumika",
+      "model": "flux",
+      "case": "thinking_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S2-07",
+      "file": "S2-07.png",
+      "sha256": "cc8b0c7258de9ee1e8f0e0f23c98bab8d42ae8fe7a04d527c06c5d67863a6fd3",
+      "person": "pilot-sumika",
+      "model": "flux",
+      "case": "serious_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S2-08",
+      "file": "S2-08.png",
+      "sha256": "4880a053a8cb2ca15b593989fb32e5fd05bf46c18a4706293b4d98bab784bdc2",
+      "person": "pilot-sumika",
+      "model": "flux",
+      "case": "down_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S2-09",
+      "file": "S2-09.png",
+      "sha256": "911752437c995a1521fa4a499e9731ed72ec52e6a9ef286fb2a38fb0c3e06698",
+      "person": "pilot-sumika",
+      "model": "flux",
+      "case": "proud_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S2-10",
+      "file": "S2-10.png",
+      "sha256": "0ad186a1e2efb2a7ec3952fffbc5886b9d61e8e7203a4a65875dbb8c6c3a3218",
+      "person": "pilot-sumika",
+      "model": "flux",
+      "case": "shy_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S2-16",
+      "file": "S2-16.png",
+      "sha256": "a835b868b173635b73a2ce29bf76a9941f5e786323caf556303d15ecebd8fb1a",
+      "person": "pilot-sumika",
+      "model": "flux",
+      "case": "outfit_sport",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S2-17",
+      "file": "S2-17.png",
+      "sha256": "4041aad2f7b252c0c802f0fda52e0f32cc957edf24e35b7209f477df628648bb",
+      "person": "pilot-sumika",
+      "model": "flux",
+      "case": "outfit_off",
+      "numericGatePassed": false
+    },
+    {
+      "label": "S2-18",
+      "file": "S2-18.png",
+      "sha256": "688c7cdc4fba2897623788f0ba4462e1e33487bed135e1912a36f65282c08cbe",
+      "person": "pilot-sumika",
+      "model": "flux",
+      "case": "close_relaxed",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S3-03",
+      "file": "S3-03.png",
+      "sha256": "e0c17fb7a2a014c78054df2e03c43387ac7601329365bc20a23becbd95ae58b7",
+      "person": "pilot-sumika",
+      "model": "flux3",
+      "case": "joy_3",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S3-07",
+      "file": "S3-07.png",
+      "sha256": "05026001943bc2eba5c49962a3cc86ae5d17e6c083ffb9456c02f1a7bda7f9c8",
+      "person": "pilot-sumika",
+      "model": "flux3",
+      "case": "serious_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S3-10",
+      "file": "S3-10.png",
+      "sha256": "e74a52f2a228e2c396e7218ddcc6d52e6050e42ab60124d61ad61b65e1fb0edb",
+      "person": "pilot-sumika",
+      "model": "flux3",
+      "case": "shy_2",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S3-11",
+      "file": "S3-11.png",
+      "sha256": "f78d26ab46237cc584c54648436f06c711de8cbd2b3012a0063c267c48af6a62",
+      "person": "pilot-sumika",
+      "model": "flux3",
+      "case": "work_idea",
+      "numericGatePassed": true
+    },
+    {
+      "label": "S3-16",
+      "file": "S3-16.png",
+      "sha256": "af72d6aad19b865b15e5330d61d81e0aba31a14dd7333a285c387ab7b939541f",
+      "person": "pilot-sumika",
+      "model": "flux3",
+      "case": "outfit_sport",
+      "numericGatePassed": true
+    }
+  ],
+  "redraw": [
+    {
+      "label": "N2-03",
+      "reason": "腕が3本ある"
+    },
+    {
+      "label": "N2-06",
+      "reason": "手を合わせた腕とは別に垂れた腕が残る"
+    },
+    {
+      "label": "N2-10",
+      "reason": "腕が3本ある"
+    },
+    {
+      "label": "N2-11",
+      "reason": "指を立てる指定に対しヘッドホンを指す"
+    },
+    {
+      "label": "N2-13",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "N2-14",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "N2-15",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "N2-16",
+      "reason": "腕が3本ある"
+    },
+    {
+      "label": "N2-18",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "N2-19",
+      "reason": "胸に手を置いた腕とは別に両側の腕が残る"
+    },
+    {
+      "label": "N2-20",
+      "reason": "腕が3本ある"
+    },
+    {
+      "label": "N3-02",
+      "reason": "はっきりした温かい笑顔の変化が弱い"
+    },
+    {
+      "label": "N3-05",
+      "reason": "驚きの目と口がほぼ反映されない"
+    },
+    {
+      "label": "N3-06",
+      "reason": "顔が横へ向き、指定した正面の構図を保たない"
+    },
+    {
+      "label": "N3-08",
+      "reason": "落ち込む目線と口元の変化が弱い"
+    },
+    {
+      "label": "N3-13",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "N3-14",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "N3-15",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "N3-16",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "N3-18",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "N3-19",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "N3-20",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "S2-05",
+      "reason": "驚きの目と口がほぼ反映されない"
+    },
+    {
+      "label": "S2-06",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "S2-11",
+      "reason": "指を立てる指定に対し胸元を指す"
+    },
+    {
+      "label": "S2-12",
+      "reason": "横の空間を示す手が出ていない"
+    },
+    {
+      "label": "S2-13",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "S2-14",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "S2-15",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "S2-19",
+      "reason": "胸へ手を寄せる指定に対し端末を持ったまま"
+    },
+    {
+      "label": "S2-20",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "S3-01",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "S3-02",
+      "reason": "はっきりした笑顔の変化が弱い"
+    },
+    {
+      "label": "S3-04",
+      "reason": "考える目線・手を顎へ置く指定が出ていない"
+    },
+    {
+      "label": "S3-05",
+      "reason": "驚きの目と口がほぼ反映されない"
+    },
+    {
+      "label": "S3-06",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "S3-08",
+      "reason": "落ち込む目線と口元の変化が弱い"
+    },
+    {
+      "label": "S3-09",
+      "reason": "腰へ手を置く指定が出ていない"
+    },
+    {
+      "label": "S3-12",
+      "reason": "横の空間を示す手が出ていない"
+    },
+    {
+      "label": "S3-13",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "S3-14",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "S3-15",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "S3-17",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "S3-18",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    },
+    {
+      "label": "S3-19",
+      "reason": "胸へ手を寄せる指定に対し端末を持ったまま"
+    },
+    {
+      "label": "S3-20",
+      "reason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
+    }
+  ]
+}

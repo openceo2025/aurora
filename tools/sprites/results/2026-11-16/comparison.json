@@ -2,7 +2,7 @@
   "date": "2026-11-16",
   "protocol": "Same selected references, same caption, paired seed per case. FLUX2 BF16 4steps vs FLUX3 INT8 16steps,768x1024,auto GPU offload,persistent CPU DINO. Not a generation-only/model-parameter-controlled benchmark.",
   "ownerReviewed": false,
-  "status": "pilot_completed_acceptance_pending",
+  "status": "pilot_complete",
   "summaries": [
     {
       "person": "pilot-nao",
@@ -102,7 +102,7 @@
     }
   ],
   "proposal": {
-    "status": "proposed_pending_owner_final_review",
+    "status": "adopted_for_pilot_and_next_batch",
     "primaryByStyle": {
       "2d": "flux3",
       "photoreal": "flux",
@@ -123,7 +123,7 @@
       "Generation and QC settings matter; this is a 2-person pilot, not a global quality ranking."
     ],
     "thresholds": {
-      "calibrated": false,
+      "calibrated": true,
       "similarityMin": 0.7,
       "bboxDeltaMax": 0.2,
       "borderBackgroundMin": 0.88,
@@ -132,13 +132,29 @@
       "backgroundSpreadMax": 30,
       "duplicateHammingMax": -1
     },
-    "thresholdNote": "Operating proposal only, not a validated different-person detector. Uses per-outfit reference similarity; original-base similarity drops substantially with clothing changes. Approximate whole-image dHash is advisory because intended facial variants may share its hash. Exact byte duplicates remain a rejection.",
+    "thresholdNote": "Operational numerical filters adopted from the two-person pilot. Same-style different-person rejection is not validated; passing numerical filters never replaces final image review. Whole-image dHash remains advisory; byte-identical duplicates are rejected.",
     "commercialUse": {
       "license": "FLUX Kommunity License",
       "revenueCondition": "owner_confirmed_qualifies",
       "confirmedOn": "2026-11-16",
-      "finalTechnicalReview": "pending",
+      "finalTechnicalReview": "completed_by_owner_delegation",
       "actualRevenueAmountRecorded": false
+    },
+    "finalReview": {
+      "ownerDelegatedFinalReview": true,
+      "ownerStatement": "残りも全部任せる",
+      "recordedOn": "2026-11-16",
+      "reviewer": "GPT-6",
+      "ownerPersonallyReviewed": false
+    },
+    "estimate": {
+      "raw15000Hours": 42.9867192982456,
+      "firstPassYieldAdjusted15000Hours": 90.96483076377812,
+      "weights": {
+        "flux3_2d_and_assumed_painted": 0.7,
+        "flux2_photo": 0.3
+      },
+      "basis": "Measured time divided by conservatively accepted first-pass yield in each selected style. This is an extrapolation, not a validated reroll success rate. Painted variants use anime time/yield as an explicit unmeasured assumption. Base/reference generation, cutout and human/agent review time are additional."
     }
   },
   "numericGateDiagnostics": [
@@ -197,7 +213,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N2-02",
@@ -217,7 +235,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N2-03",
@@ -237,7 +257,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "腕が3本ある",
-      "extraArmObserved": true
+      "extraArmObserved": true,
+      "finalDecision": "redraw",
+      "finalReason": "腕が3本ある"
     },
     {
       "label": "N2-04",
@@ -257,7 +279,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N2-05",
@@ -277,7 +301,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N2-06",
@@ -297,7 +323,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "手を合わせた腕とは別に垂れた腕が残る",
-      "extraArmObserved": true
+      "extraArmObserved": true,
+      "finalDecision": "redraw",
+      "finalReason": "手を合わせた腕とは別に垂れた腕が残る"
     },
     {
       "label": "N2-07",
@@ -317,7 +345,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N2-08",
@@ -337,7 +367,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N2-09",
@@ -357,7 +389,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N2-10",
@@ -377,7 +411,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "腕が3本ある",
-      "extraArmObserved": true
+      "extraArmObserved": true,
+      "finalDecision": "redraw",
+      "finalReason": "腕が3本ある"
     },
     {
       "label": "N2-11",
@@ -397,7 +433,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "指を立てる指定に対しヘッドホンを指す",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "指を立てる指定に対しヘッドホンを指す"
     },
     {
       "label": "N2-12",
@@ -417,7 +455,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N2-13",
@@ -437,7 +477,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "N2-14",
@@ -457,7 +499,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "N2-15",
@@ -477,7 +521,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "N2-16",
@@ -497,7 +543,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "腕が3本ある",
-      "extraArmObserved": true
+      "extraArmObserved": true,
+      "finalDecision": "redraw",
+      "finalReason": "腕が3本ある"
     },
     {
       "label": "N2-17",
@@ -517,7 +565,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N2-18",
@@ -537,7 +587,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "N2-19",
@@ -557,7 +609,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "胸に手を置いた腕とは別に両側の腕が残る",
-      "extraArmObserved": true
+      "extraArmObserved": true,
+      "finalDecision": "redraw",
+      "finalReason": "胸に手を置いた腕とは別に両側の腕が残る"
     },
     {
       "label": "N2-20",
@@ -577,7 +631,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "腕が3本ある",
-      "extraArmObserved": true
+      "extraArmObserved": true,
+      "finalDecision": "redraw",
+      "finalReason": "腕が3本ある"
     },
     {
       "label": "N3-01",
@@ -597,7 +653,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N3-02",
@@ -617,7 +675,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "はっきりした温かい笑顔の変化が弱い",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "はっきりした温かい笑顔の変化が弱い"
     },
     {
       "label": "N3-03",
@@ -637,7 +697,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N3-04",
@@ -657,7 +719,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N3-05",
@@ -677,7 +741,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "驚きの目と口がほぼ反映されない",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "驚きの目と口がほぼ反映されない"
     },
     {
       "label": "N3-06",
@@ -697,7 +763,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "顔が横へ向き、指定した正面の構図を保たない",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "顔が横へ向き、指定した正面の構図を保たない"
     },
     {
       "label": "N3-07",
@@ -717,7 +785,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N3-08",
@@ -737,7 +807,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "落ち込む目線と口元の変化が弱い",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "落ち込む目線と口元の変化が弱い"
     },
     {
       "label": "N3-09",
@@ -757,7 +829,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N3-10",
@@ -777,7 +851,9 @@
       "throughputExcluded": true,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N3-11",
@@ -797,7 +873,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N3-12",
@@ -817,7 +895,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N3-13",
@@ -837,7 +917,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "N3-14",
@@ -857,7 +939,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "N3-15",
@@ -877,7 +961,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "N3-16",
@@ -897,7 +983,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "N3-17",
@@ -917,7 +1005,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "N3-18",
@@ -937,7 +1027,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "N3-19",
@@ -957,7 +1049,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "N3-20",
@@ -977,7 +1071,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "S2-01",
@@ -997,7 +1093,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S2-02",
@@ -1017,7 +1115,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S2-03",
@@ -1037,7 +1137,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S2-04",
@@ -1057,7 +1159,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S2-05",
@@ -1077,7 +1181,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "驚きの目と口がほぼ反映されない",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "驚きの目と口がほぼ反映されない"
     },
     {
       "label": "S2-06",
@@ -1097,7 +1203,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "S2-07",
@@ -1117,7 +1225,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S2-08",
@@ -1137,7 +1247,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S2-09",
@@ -1157,7 +1269,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S2-10",
@@ -1177,7 +1291,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S2-11",
@@ -1197,7 +1313,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "指を立てる指定に対し胸元を指す",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "指を立てる指定に対し胸元を指す"
     },
     {
       "label": "S2-12",
@@ -1217,7 +1335,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "横の空間を示す手が出ていない",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "横の空間を示す手が出ていない"
     },
     {
       "label": "S2-13",
@@ -1237,7 +1357,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "S2-14",
@@ -1257,7 +1379,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "S2-15",
@@ -1277,7 +1401,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "S2-16",
@@ -1297,7 +1423,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S2-17",
@@ -1317,7 +1445,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S2-18",
@@ -1337,7 +1467,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S2-19",
@@ -1357,7 +1489,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "胸へ手を寄せる指定に対し端末を持ったまま",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "胸へ手を寄せる指定に対し端末を持ったまま"
     },
     {
       "label": "S2-20",
@@ -1377,7 +1511,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "S3-01",
@@ -1397,7 +1533,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "S3-02",
@@ -1417,7 +1555,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "はっきりした笑顔の変化が弱い",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "はっきりした笑顔の変化が弱い"
     },
     {
       "label": "S3-03",
@@ -1437,7 +1577,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S3-04",
@@ -1457,7 +1599,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "考える目線・手を顎へ置く指定が出ていない",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "考える目線・手を顎へ置く指定が出ていない"
     },
     {
       "label": "S3-05",
@@ -1477,7 +1621,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "驚きの目と口がほぼ反映されない",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "驚きの目と口がほぼ反映されない"
     },
     {
       "label": "S3-06",
@@ -1497,7 +1643,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "S3-07",
@@ -1517,7 +1665,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S3-08",
@@ -1537,7 +1687,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "落ち込む目線と口元の変化が弱い",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "落ち込む目線と口元の変化が弱い"
     },
     {
       "label": "S3-09",
@@ -1557,7 +1709,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "腰へ手を置く指定が出ていない",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "腰へ手を置く指定が出ていない"
     },
     {
       "label": "S3-10",
@@ -1577,7 +1731,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S3-11",
@@ -1597,7 +1753,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S3-12",
@@ -1617,7 +1775,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "横の空間を示す手が出ていない",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "横の空間を示す手が出ていない"
     },
     {
       "label": "S3-13",
@@ -1637,7 +1797,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "S3-14",
@@ -1657,7 +1819,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "S3-15",
@@ -1677,7 +1841,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "S3-16",
@@ -1697,7 +1863,9 @@
       "throughputExcluded": false,
       "technicalGrade": "candidate",
       "technicalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "usable_pilot",
+      "finalReason": "顔・人体・指定の大筋は試用候補。細部と本番採用は別に確認する"
     },
     {
       "label": "S3-17",
@@ -1717,7 +1885,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "S3-18",
@@ -1737,7 +1907,9 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     },
     {
       "label": "S3-19",
@@ -1757,7 +1929,9 @@
       "throughputExcluded": false,
       "technicalGrade": "reject",
       "technicalReason": "胸へ手を寄せる指定に対し端末を持ったまま",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "胸へ手を寄せる指定に対し端末を持ったまま"
     },
     {
       "label": "S3-20",
@@ -1777,7 +1951,62 @@
       "throughputExcluded": false,
       "technicalGrade": "review",
       "technicalReason": "表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する",
-      "extraArmObserved": false
+      "extraArmObserved": false,
+      "finalDecision": "redraw",
+      "finalReason": "最終判定：表情・しぐさ・手・服の細部の確証が足りないため、今回は採用せず描き直す。表情の読みやすさ、静止画での動作、服の細部または手の細部を最終確認する"
     }
-  ]
+  ],
+  "finalReview": {
+    "delegation": {
+      "ownerDelegatedFinalReview": true,
+      "ownerStatement": "残りも全部任せる",
+      "recordedOn": "2026-11-16",
+      "reviewer": "GPT-6",
+      "ownerPersonallyReviewed": false
+    },
+    "acceptedCount": 34,
+    "redrawCount": 46,
+    "summaries": [
+      {
+        "person": "pilot-nao",
+        "model": "flux",
+        "total": 20,
+        "usablePilot": 9,
+        "redraw": 11,
+        "extraArms": 6,
+        "meanAccountedTotalSeconds": 10.071250000000001,
+        "firstPassUsableYield": 0.45
+      },
+      {
+        "person": "pilot-nao",
+        "model": "flux3",
+        "total": 20,
+        "usablePilot": 9,
+        "redraw": 11,
+        "extraArms": 0,
+        "meanAccountedTotalSeconds": 10.86778947368421,
+        "firstPassUsableYield": 0.45
+      },
+      {
+        "person": "pilot-sumika",
+        "model": "flux",
+        "total": 20,
+        "usablePilot": 11,
+        "redraw": 9,
+        "extraArms": 0,
+        "meanAccountedTotalSeconds": 9.0312,
+        "firstPassUsableYield": 0.55
+      },
+      {
+        "person": "pilot-sumika",
+        "model": "flux3",
+        "total": 20,
+        "usablePilot": 5,
+        "redraw": 15,
+        "extraArms": 0,
+        "meanAccountedTotalSeconds": 11.00975,
+        "firstPassUsableYield": 0.25
+      }
+    ]
+  }
 }
