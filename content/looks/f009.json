@@ -1,0 +1,41 @@
+{
+  "id": "f009",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "soft",
+  "themeColor": "#a58fc0",
+  "sprites": [],
+  "design": {
+    "age": 23,
+    "hair": "薄紫がかった黒のミディアム。",
+    "eyes": "紫。",
+    "build": "細身。",
+    "outfit": "黒いタートルネック。灰のジャケット。黒いパンツ。黒い靴。",
+    "props": "細い銀の指輪",
+    "stance": "静かに立つ。",
+    "habit": "笑うと口の端だけ動かす。"
+  },
+  "prompt": "A 23-year-old woman with a slim build. Medium-length black hair with a pale purple tint. Purple eyes. A black turtleneck under a gray jacket, black trousers, black shoes. A thin silver ring on one hand. Standing quietly. A reserved half-smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "languid",
+      "secretary": "numbers",
+      "staff": "dreamer"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "紫苑",
+        "reading": "しおん"
+      },
+      {
+        "name": "玲奈",
+        "reading": "れな"
+      },
+      {
+        "name": "美月",
+        "reading": "みつき"
+      }
+    ]
+  }
+}

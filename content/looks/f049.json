@@ -1,0 +1,41 @@
+{
+  "id": "f049",
+  "gender": "female",
+  "style": "real",
+  "flavor": "cinema",
+  "themeColor": "#4f7f7a",
+  "sprites": [],
+  "design": {
+    "age": 26,
+    "hair": "黒のミディアム。",
+    "eyes": "黒。",
+    "build": "筋肉質。",
+    "outfit": "白いスポーツシャツ。青のジャケット。黒いジャージのパンツ。白いスニーカー。",
+    "props": "白いリストバンド",
+    "stance": "片足に重心をかけて立つ。",
+    "habit": "笑うと目がきらきらする。"
+  },
+  "prompt": "A 26-year-old woman with an athletic build. Medium-length black hair. Black eyes. A white sports shirt under a blue jacket, black track trousers, white sneakers. White wristbands. Standing with her weight on one leg. A bright, eager expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "cheerful",
+      "staff": "rival"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "亜紀",
+        "reading": "あき"
+      },
+      {
+        "name": "未来",
+        "reading": "みらい"
+      },
+      {
+        "name": "美佳",
+        "reading": "みか"
+      }
+    ]
+  }
+}

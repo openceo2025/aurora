@@ -1,0 +1,41 @@
+{
+  "id": "f022",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "retro",
+  "themeColor": "#8a5f7a",
+  "sprites": [],
+  "design": {
+    "age": 44,
+    "hair": "灰のロング。",
+    "eyes": "灰青。",
+    "build": "中背。",
+    "outfit": "濃い灰のジャケット。白いブラウス。黒いスカート。黒い革靴。",
+    "props": "手にした小さな革の名刺入れ",
+    "stance": "静かに立つ。",
+    "habit": "目を細めて笑う。"
+  },
+  "prompt": "A 44-year-old woman of medium height. Long gray hair. Gray-blue eyes. A dark gray jacket over a white blouse, a black skirt, black leather shoes. A small leather card case held in one hand. Standing quietly. A calm, faintly smiling expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "veteran",
+      "staff": "careful"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "恵美子",
+        "reading": "えみこ"
+      },
+      {
+        "name": "洋子",
+        "reading": "ようこ"
+      },
+      {
+        "name": "順子",
+        "reading": "じゅんこ"
+      }
+    ]
+  }
+}

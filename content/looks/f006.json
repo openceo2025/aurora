@@ -1,0 +1,41 @@
+{
+  "id": "f006",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "clean",
+  "themeColor": "#7f6a8f",
+  "sprites": [],
+  "design": {
+    "age": 28,
+    "hair": "栗色のミディアム。片側に流している。",
+    "eyes": "茶色。",
+    "build": "中背で、ゆったりした体つき。",
+    "outfit": "生成りのニット。茶色のロングスカート。革の靴。",
+    "props": "手にした小さな陶器のカップ",
+    "stance": "静かに立つ。",
+    "habit": "笑うと目尻が下がる。"
+  },
+  "prompt": "A 28-year-old woman of medium height with a relaxed build. Medium-length chestnut brown hair swept to one side. Brown eyes. A natural cotton knit top, a long brown skirt, leather shoes. A small ceramic cup held in one hand. Standing quietly. A warm, soft expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "veteran",
+      "staff": "mellow"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "恵",
+        "reading": "めぐみ"
+      },
+      {
+        "name": "由佳",
+        "reading": "ゆか"
+      },
+      {
+        "name": "真澄",
+        "reading": "ますみ"
+      }
+    ]
+  }
+}

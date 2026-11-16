@@ -1,0 +1,41 @@
+{
+  "id": "f035",
+  "gender": "female",
+  "style": "2_5d",
+  "flavor": "toon",
+  "themeColor": "#8f6a8f",
+  "sprites": [],
+  "design": {
+    "age": 31,
+    "hair": "白金のミディアム。",
+    "eyes": "青。",
+    "build": "細身で、背が高い。",
+    "outfit": "白いブラウス。灰のジャケット。黒いパンツ。黒い靴。",
+    "props": "手にした細い銀のペン",
+    "stance": "静かに立つ。",
+    "habit": "笑うと目を細める。"
+  },
+  "prompt": "A 31-year-old woman, tall and slim. Medium-length platinum blond hair. Blue eyes. A white blouse under a gray jacket, black trousers, black shoes. A thin silver pen held in one hand. Standing quietly. A narrow, soft smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "numbers",
+      "staff": "careful"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "有紗",
+        "reading": "ありさ"
+      },
+      {
+        "name": "雫",
+        "reading": "しずく"
+      },
+      {
+        "name": "円",
+        "reading": "まどか"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "f013",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "bold",
+  "themeColor": "#b04a5f",
+  "sprites": [],
+  "design": {
+    "age": 25,
+    "hair": "黒のショート。",
+    "eyes": "黒。",
+    "build": "細身で、肩が張っている。",
+    "outfit": "黒い革のジャケット。黒いTシャツ。黒い細身のパンツ。重いブーツ。",
+    "props": "片耳の小さな銀のピアス",
+    "stance": "片手をポケットに、あごを上げる。",
+    "habit": "人を見るとき、まばたきが少ない。"
+  },
+  "prompt": "A 25-year-old woman with a lean build and square shoulders. Short black hair. Black eyes. A black leather jacket over a black T-shirt, slim black trousers, heavy boots. A small silver earring in one ear. One hand in her pocket, chin slightly raised. A sharp, steady look.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "veteran",
+      "staff": "rival"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "凛",
+        "reading": "りん"
+      },
+      {
+        "name": "楓",
+        "reading": "かえで"
+      },
+      {
+        "name": "蛍",
+        "reading": "ほたる"
+      }
+    ]
+  }
+}

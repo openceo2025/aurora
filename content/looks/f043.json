@@ -1,0 +1,41 @@
+{
+  "id": "f043",
+  "gender": "female",
+  "style": "real",
+  "flavor": "studio",
+  "themeColor": "#8a6a4f",
+  "sprites": [],
+  "design": {
+    "age": 39,
+    "hair": "茶色のミディアム。",
+    "eyes": "濃い茶。",
+    "build": "がっしりしている。",
+    "outfit": "紺のジャケット。白いブラウス。灰のスカート。黒い革靴。",
+    "props": "銀の腕時計",
+    "stance": "背筋を伸ばして立つ。",
+    "habit": "笑うと目尻にしわが寄る。"
+  },
+  "prompt": "A 39-year-old woman with a sturdy build. Medium-length brown hair. Deep brown eyes. A navy jacket over a white blouse, a gray skirt, black leather shoes. A silver watch on one wrist. Standing with a straight back. A warm, settled expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "veteran",
+      "staff": "mellow"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "冴子",
+        "reading": "さえこ"
+      },
+      {
+        "name": "理恵",
+        "reading": "りえ"
+      },
+      {
+        "name": "恵理子",
+        "reading": "えりこ"
+      }
+    ]
+  }
+}

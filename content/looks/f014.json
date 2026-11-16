@@ -1,0 +1,41 @@
+{
+  "id": "f014",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "bold",
+  "themeColor": "#d08a3a",
+  "sprites": [],
+  "design": {
+    "age": 29,
+    "hair": "明るい茶のロング。ポニーテールにしている。",
+    "eyes": "茶色。",
+    "build": "筋肉質。",
+    "outfit": "白いスポーツシャツ。紺のジャケット。黒いジャージのパンツ。白いスニーカー。",
+    "props": "白いリストバンド",
+    "stance": "片足に重心。",
+    "habit": "声を出して笑う。"
+  },
+  "prompt": "A 29-year-old woman with an athletic build. Long bright brown hair in a ponytail. Brown eyes. A white sports shirt under a navy jacket, black track trousers, white sneakers. White wristbands. Standing with her weight on one leg. A loud, cheerful laugh.",
+  "recommend": {
+    "personalities": {
+      "oshi": "playful",
+      "secretary": "cheerful",
+      "staff": "rival"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "千秋",
+        "reading": "ちあき"
+      },
+      {
+        "name": "美紀",
+        "reading": "みき"
+      },
+      {
+        "name": "由真",
+        "reading": "ゆま"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "f041",
+  "gender": "female",
+  "style": "real",
+  "flavor": "studio",
+  "themeColor": "#6a5f8f",
+  "sprites": [],
+  "design": {
+    "age": 27,
+    "hair": "黒のロング。まっすぐ。",
+    "eyes": "黒。",
+    "build": "細身で、背が高い。",
+    "outfit": "黒いスーツ。白いブラウス。黒い革靴。",
+    "props": "手にした細い銀のペン",
+    "stance": "まっすぐ立つ。",
+    "habit": "目を細めて笑う。"
+  },
+  "prompt": "A 27-year-old woman, tall and slim. Long black hair. Black eyes. A black suit over a white blouse, black leather shoes. A thin silver pen held in one hand. Standing straight. A narrow, confident smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "numbers",
+      "staff": "craftsman"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "真紀",
+        "reading": "まき"
+      },
+      {
+        "name": "亜美",
+        "reading": "あみ"
+      },
+      {
+        "name": "琴葉",
+        "reading": "ことは"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "f040",
+  "gender": "female",
+  "style": "real",
+  "flavor": "natural",
+  "themeColor": "#9f7a3f",
+  "sprites": [],
+  "design": {
+    "age": 44,
+    "hair": "灰茶のミディアム。",
+    "eyes": "灰。",
+    "build": "中背で、落ち着いた体つき。",
+    "outfit": "濃い灰のジャケット。白いシャツ。黒いスラックス。黒い革靴。",
+    "props": "手にした小さな革の手帳",
+    "stance": "背筋を伸ばして立つ。",
+    "habit": "静かに笑う。"
+  },
+  "prompt": "A 44-year-old woman of medium height with a settled build. Medium-length gray-brown hair. Gray eyes. A dark gray jacket over a white shirt, black slacks, black leather shoes. A leather notebook held in one hand. Standing with a straight back. A quiet, gentle smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "veteran",
+      "staff": "mellow"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "孝子",
+        "reading": "たかこ"
+      },
+      {
+        "name": "章子",
+        "reading": "あきこ"
+      },
+      {
+        "name": "道代",
+        "reading": "みちよ"
+      }
+    ]
+  }
+}

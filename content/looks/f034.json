@@ -1,0 +1,41 @@
+{
+  "id": "f034",
+  "gender": "female",
+  "style": "2_5d",
+  "flavor": "toon",
+  "themeColor": "#7fa05f",
+  "sprites": [],
+  "design": {
+    "age": 20,
+    "hair": "茶色のミディアム。",
+    "eyes": "茶色。",
+    "build": "中背。",
+    "outfit": "生成りのシャツ。緑のベスト。濃い茶のパンツ。革の靴。",
+    "props": "手にした小さなノート",
+    "stance": "ゆったり立つ。",
+    "habit": "笑うと目が細くなる。"
+  },
+  "prompt": "A 20-year-old woman of medium height. Medium-length brown hair. Brown eyes. A natural cotton shirt under a green vest, dark brown trousers, leather shoes. A small notebook held in one hand. Standing at ease. A soft, easy smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "cheerful",
+      "staff": "craftsman"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "小春",
+        "reading": "こはる"
+      },
+      {
+        "name": "実花",
+        "reading": "みか"
+      },
+      {
+        "name": "野乃",
+        "reading": "のの"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "f023",
+  "gender": "female",
+  "style": "2_5d",
+  "flavor": "painted",
+  "themeColor": "#9a4f6a",
+  "sprites": [],
+  "design": {
+    "age": 26,
+    "hair": "黒のロング。まっすぐ。",
+    "eyes": "黒。",
+    "build": "細身で、背が高い。",
+    "outfit": "黒いロングコート。黒いシャツ。黒い細身のパンツ。黒いブーツ。",
+    "props": "銀のチェーンのネックレス",
+    "stance": "まっすぐ立つ。",
+    "habit": "人を見るとき、目を細める。"
+  },
+  "prompt": "A 26-year-old woman, tall and lean. Long straight black hair. Black eyes. A long black coat over a black shirt, slim black trousers, black boots. A silver chain necklace. Standing straight. A narrow, intense gaze.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "numbers",
+      "staff": "rival"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "椿",
+        "reading": "つばき"
+      },
+      {
+        "name": "美冬",
+        "reading": "みふゆ"
+      },
+      {
+        "name": "菫",
+        "reading": "すみれ"
+      }
+    ]
+  }
+}

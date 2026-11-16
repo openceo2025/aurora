@@ -1,0 +1,41 @@
+{
+  "id": "f011",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "soft",
+  "themeColor": "#b06a7a",
+  "sprites": [],
+  "design": {
+    "age": 28,
+    "hair": "赤茶のボブ。",
+    "eyes": "茶色。",
+    "build": "中背。",
+    "outfit": "白いシャツ。茶色のベスト。生成りのパンツ。編み上げのブーツ。",
+    "props": "手にした小さな水筒",
+    "stance": "両足を広げて立つ。",
+    "habit": "話すとき、頬をかく。"
+  },
+  "prompt": "A 28-year-old woman of medium height. Reddish-brown bob. Brown eyes. A white shirt under a brown vest, natural cotton trousers, lace-up boots. A small water bottle held in one hand. Standing with her feet apart. A plain, friendly expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "cheerful",
+      "staff": "craftsman"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "沙織",
+        "reading": "さおり"
+      },
+      {
+        "name": "里美",
+        "reading": "さとみ"
+      },
+      {
+        "name": "由紀",
+        "reading": "ゆき"
+      }
+    ]
+  }
+}

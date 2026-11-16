@@ -1,0 +1,41 @@
+{
+  "id": "f027",
+  "gender": "female",
+  "style": "2_5d",
+  "flavor": "painted",
+  "themeColor": "#7f6a5f",
+  "sprites": [],
+  "design": {
+    "age": 35,
+    "hair": "焦げ茶のミディアム。",
+    "eyes": "黒。",
+    "build": "がっしりしている。",
+    "outfit": "生成りのシャツ。茶色のベスト。濃い茶のパンツ。革の靴。",
+    "props": "手にした小さな地図",
+    "stance": "両足を広げて立つ。",
+    "habit": "笑うと歯を見せる。"
+  },
+  "prompt": "A 35-year-old woman with a sturdy build. Medium-length dark brown hair. Black eyes. A natural cotton shirt under a brown vest, dark brown trousers, leather shoes. A small folded map held in one hand. Standing with her feet apart. A straightforward expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "orderly",
+      "staff": "craftsman"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "幸",
+        "reading": "さち"
+      },
+      {
+        "name": "冬美",
+        "reading": "ふゆみ"
+      },
+      {
+        "name": "綾",
+        "reading": "あや"
+      }
+    ]
+  }
+}

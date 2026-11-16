@@ -1,0 +1,41 @@
+{
+  "id": "f024",
+  "gender": "female",
+  "style": "2_5d",
+  "flavor": "painted",
+  "themeColor": "#4c7a5f",
+  "sprites": [],
+  "design": {
+    "age": 31,
+    "hair": "濃い茶の肩までの髪。",
+    "eyes": "緑がかった茶。",
+    "build": "中背で、ゆったりした体つき。",
+    "outfit": "白いブラウス。深緑のジャケット。黒いパンツ。黒い革靴。",
+    "props": "手にした小さな布のポーチ",
+    "stance": "静かに立つ。",
+    "habit": "笑うと目尻が下がる。"
+  },
+  "prompt": "A 31-year-old woman of medium height with a relaxed build. Dark brown hair reaching her shoulders. Green-brown eyes. A white blouse under a dark green jacket, black trousers, black leather shoes. A small cloth pouch held in one hand. Standing quietly. A gentle expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "orderly",
+      "staff": "dreamer"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "千景",
+        "reading": "ちかげ"
+      },
+      {
+        "name": "美波",
+        "reading": "みなみ"
+      },
+      {
+        "name": "七海",
+        "reading": "ななみ"
+      }
+    ]
+  }
+}

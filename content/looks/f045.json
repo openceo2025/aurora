@@ -1,0 +1,41 @@
+{
+  "id": "f045",
+  "gender": "female",
+  "style": "real",
+  "flavor": "studio",
+  "themeColor": "#3f6f6f",
+  "sprites": [],
+  "design": {
+    "age": 45,
+    "hair": "黒のボブ。",
+    "eyes": "黒。",
+    "build": "中背で、しっかりした体つき。",
+    "outfit": "濃い灰の作業ジャケット。白いTシャツ。黒い作業パンツ。黒い作業靴。",
+    "props": "手にした小さな工具",
+    "stance": "両足を広げて立つ。",
+    "habit": "黙ってうなずく。"
+  },
+  "prompt": "A 45-year-old woman of medium height with a solid build. Black bob. Black eyes. A dark gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool held in one hand. Standing with her feet apart. A calm, experienced expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "veteran",
+      "staff": "craftsman"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "静江",
+        "reading": "しずえ"
+      },
+      {
+        "name": "和江",
+        "reading": "かずえ"
+      },
+      {
+        "name": "照美",
+        "reading": "てるみ"
+      }
+    ]
+  }
+}

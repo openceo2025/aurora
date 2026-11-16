@@ -1,0 +1,41 @@
+{
+  "id": "f030",
+  "gender": "female",
+  "style": "2_5d",
+  "flavor": "semi",
+  "themeColor": "#8f4f5f",
+  "sprites": [],
+  "design": {
+    "age": 38,
+    "hair": "茶色のロング。",
+    "eyes": "茶色。",
+    "build": "ゆったりした体つき。",
+    "outfit": "生成りのシャツ。茶の羽織のような上着。黒いパンツ。布の履物。",
+    "props": "手にした小さな扇子",
+    "stance": "静かに立つ。",
+    "habit": "目を伏せて笑う。"
+  },
+  "prompt": "A 38-year-old woman with a relaxed build. Long brown hair. Brown eyes. A natural cotton shirt under a brown jacket with a quiet traditional cut, black trousers, cloth shoes. A small folding fan held in one hand. Standing quietly. A soft, downcast smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "veteran",
+      "staff": "mellow"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "佐和子",
+        "reading": "さわこ"
+      },
+      {
+        "name": "美穂子",
+        "reading": "みほこ"
+      },
+      {
+        "name": "文",
+        "reading": "ふみ"
+      }
+    ]
+  }
+}

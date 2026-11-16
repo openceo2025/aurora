@@ -1,0 +1,41 @@
+{
+  "id": "f010",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "soft",
+  "themeColor": "#8a9a5f",
+  "sprites": [],
+  "design": {
+    "age": 41,
+    "hair": "茶色のロング。後ろでゆるくまとめている。",
+    "eyes": "緑がかった茶。",
+    "build": "ゆったりした体つき。",
+    "outfit": "生成りのリネンのワンピース。革のサンダル。",
+    "props": "手にした小さな編みかご",
+    "stance": "ゆったり立つ。",
+    "habit": "話を聞くとき、目を細める。"
+  },
+  "prompt": "A 41-year-old woman with a relaxed, ample build. Long brown hair loosely gathered at the back. Green-brown eyes. A natural linen dress, leather sandals. A small woven basket held in one hand. Standing at ease. A gentle, listening expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "veteran",
+      "staff": "mellow"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "恵子",
+        "reading": "けいこ"
+      },
+      {
+        "name": "節子",
+        "reading": "せつこ"
+      },
+      {
+        "name": "絹子",
+        "reading": "きぬこ"
+      }
+    ]
+  }
+}

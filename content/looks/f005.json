@@ -1,0 +1,41 @@
+{
+  "id": "f005",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "clean",
+  "themeColor": "#4a6fa5",
+  "sprites": [],
+  "design": {
+    "age": 29,
+    "hair": "濃い茶のボブ。きちんと整えている。",
+    "eyes": "黒。落ち着いた目元。",
+    "build": "中背。背筋が伸びている。",
+    "outfit": "白いブラウス。紺のジャケット。紺のスカート。黒い低い靴。",
+    "props": "胸元の小さな銀のブローチ",
+    "stance": "両手を軽く前に組んで立つ。",
+    "habit": "話す前に一度うなずく。笑うと口元だけ。"
+  },
+  "prompt": "A 29-year-old woman of medium height with a straight posture. Neatly trimmed dark brown bob. Black eyes with a calm gaze. A white blouse under a navy jacket, a navy skirt, low black shoes. A small silver brooch at her collar. Standing with her hands lightly folded in front. A precise, reserved expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "orderly",
+      "staff": "careful"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "美咲",
+        "reading": "みさき"
+      },
+      {
+        "name": "彩",
+        "reading": "あや"
+      },
+      {
+        "name": "香織",
+        "reading": "かおり"
+      }
+    ]
+  }
+}

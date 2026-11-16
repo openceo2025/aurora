@@ -1,0 +1,41 @@
+{
+  "id": "f044",
+  "gender": "female",
+  "style": "real",
+  "flavor": "studio",
+  "themeColor": "#5f8f6f",
+  "sprites": [],
+  "design": {
+    "age": 20,
+    "hair": "青みがかった黒の肩までの髪。",
+    "eyes": "黒。",
+    "build": "細身。",
+    "outfit": "白いシャツ。水色のカーディガン。生成りのパンツ。白いスニーカー。",
+    "props": "首から下げた小さなイヤホン",
+    "stance": "軽く首を傾けて立つ。",
+    "habit": "よく笑う。"
+  },
+  "prompt": "A 20-year-old woman with a lean build. Shoulder-length blue-black hair. Black eyes. A white shirt under a light blue cardigan, natural cotton trousers, white sneakers. Small earphones hanging around her neck. Standing with her head tilted slightly. A bright, open expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "cheerful",
+      "staff": "chatty"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "結菜",
+        "reading": "ゆいな"
+      },
+      {
+        "name": "紗英",
+        "reading": "さえ"
+      },
+      {
+        "name": "美空",
+        "reading": "みそら"
+      }
+    ]
+  }
+}

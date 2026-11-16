@@ -1,0 +1,41 @@
+{
+  "id": "f008",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "soft",
+  "themeColor": "#e08f6a",
+  "sprites": [],
+  "design": {
+    "age": 23,
+    "hair": "明るい茶のボブ。",
+    "eyes": "茶色。",
+    "build": "中背で細身。",
+    "outfit": "白いシャツ。桃色のカーディガン。生成りのパンツ。白いスニーカー。",
+    "props": "手にした小さなノート",
+    "stance": "片足に重心をかけて立つ。",
+    "habit": "よく笑う。"
+  },
+  "prompt": "A 23-year-old woman of medium height and slim build. Bright brown bob. Brown eyes. A white shirt under a peach cardigan, natural cotton trousers, white sneakers. A small notebook held in one hand. Standing with her weight on one leg. A bright, open smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "playful",
+      "secretary": "cheerful",
+      "staff": "chatty"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "春香",
+        "reading": "はるか"
+      },
+      {
+        "name": "美穂",
+        "reading": "みほ"
+      },
+      {
+        "name": "千夏",
+        "reading": "ちなつ"
+      }
+    ]
+  }
+}

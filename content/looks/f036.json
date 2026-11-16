@@ -1,0 +1,41 @@
+{
+  "id": "f036",
+  "gender": "female",
+  "style": "real",
+  "flavor": "natural",
+  "themeColor": "#6a8f5f",
+  "sprites": [],
+  "design": {
+    "age": 25,
+    "hair": "黒の肩までの髪。",
+    "eyes": "黒。",
+    "build": "中背で細身。",
+    "outfit": "白いシャツ。生成りのパンツ。革のサンダル。",
+    "props": "手にした小さな本",
+    "stance": "ゆったり立つ。",
+    "habit": "笑うと目尻が下がる。"
+  },
+  "prompt": "A 25-year-old woman of medium height and slim build. Shoulder-length black hair. Black eyes. A white shirt, natural cotton trousers, leather sandals. A small book held in one hand. Standing at ease. A calm, soft expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "orderly",
+      "staff": "dreamer"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "理沙",
+        "reading": "りさ"
+      },
+      {
+        "name": "千晶",
+        "reading": "ちあき"
+      },
+      {
+        "name": "真琴",
+        "reading": "まこと"
+      }
+    ]
+  }
+}

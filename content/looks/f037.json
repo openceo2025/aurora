@@ -1,0 +1,41 @@
+{
+  "id": "f037",
+  "gender": "female",
+  "style": "real",
+  "flavor": "natural",
+  "themeColor": "#a07a5f",
+  "sprites": [],
+  "design": {
+    "age": 32,
+    "hair": "栗色のロング。",
+    "eyes": "茶色。",
+    "build": "中背で、幅のある肩。",
+    "outfit": "白いTシャツ。藍のシャツ。茶色のチノパン。白いスニーカー。",
+    "props": "手にした小さな手帳",
+    "stance": "片手をポケットに。",
+    "habit": "よく笑う。"
+  },
+  "prompt": "A 32-year-old woman of medium height with broad shoulders. Long chestnut brown hair. Brown eyes. A white T-shirt under an indigo shirt, brown chinos, white sneakers. A small notebook held in one hand. One hand in her pocket. A friendly smile.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "cheerful",
+      "staff": "chatty"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "花奈",
+        "reading": "はな"
+      },
+      {
+        "name": "美和子",
+        "reading": "みわこ"
+      },
+      {
+        "name": "優花",
+        "reading": "ゆうか"
+      }
+    ]
+  }
+}

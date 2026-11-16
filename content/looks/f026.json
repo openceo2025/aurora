@@ -1,0 +1,41 @@
+{
+  "id": "f026",
+  "gender": "female",
+  "style": "2_5d",
+  "flavor": "painted",
+  "themeColor": "#c08a4f",
+  "sprites": [],
+  "design": {
+    "age": 20,
+    "hair": "明るい茶のショート。",
+    "eyes": "茶色。",
+    "build": "細身で、動きが軽い。",
+    "outfit": "白いTシャツ。黄のジャケット。紺のジャージのパンツ。白いスニーカー。",
+    "props": "首から下げた小さなイヤホン",
+    "stance": "片足に重心をかけて立つ。",
+    "habit": "笑うと目がきらきらする。"
+  },
+  "prompt": "A 20-year-old woman with a lean build and light movement. Short bright brown hair. Brown eyes. A white T-shirt under a yellow jacket, navy track trousers, white sneakers. Small earphones hanging around her neck. Standing with her weight on one leg. A bright, eager expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "playful",
+      "secretary": "cheerful",
+      "staff": "chatty"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "夏帆",
+        "reading": "かほ"
+      },
+      {
+        "name": "彩葉",
+        "reading": "いろは"
+      },
+      {
+        "name": "都",
+        "reading": "みやこ"
+      }
+    ]
+  }
+}

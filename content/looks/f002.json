@@ -1,0 +1,41 @@
+{
+  "id": "f002",
+  "gender": "female",
+  "style": "2_5d",
+  "flavor": "semi",
+  "themeColor": "#2f4b7c",
+  "sprites": [],
+  "design": {
+    "age": 27,
+    "hair": "黒のロング。低い位置で一つにまとめている。",
+    "eyes": "濃い紺。落ち着いた目元。細い銀縁の眼鏡。",
+    "build": "27歳の女性。すらりとして、背筋が伸びている。",
+    "outfit": "紺のジャケット。白いブラウス。同じ紺の細いパンツ。低いかかとの黒い靴。",
+    "props": "薄い板状の端末を片腕に抱える。胸元に小さな銀のピン。",
+    "stance": "まっすぐ。片手で端末を抱え、もう片方の手を軽く添える。",
+    "habit": "笑うときは、目元だけがやわらぐ。考えるとき、眼鏡の位置を指で直す。驚くと、一瞬だけ目を見開いて、すぐ戻る。"
+  },
+  "prompt": "A 27-year-old woman, slender and straight-backed. Long black hair gathered in a low bun. Deep navy eyes with a calm gaze, thin silver-rimmed glasses. A navy jacket over a white blouse, slim navy trousers, low-heeled black shoes. A thin tablet held against one arm, a small silver pin at her collar. Standing straight, one hand supporting the tablet. A composed, quietly attentive expression.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "orderly",
+      "staff": "careful"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "澄香",
+        "reading": "すみか"
+      },
+      {
+        "name": "文香",
+        "reading": "ふみか"
+      },
+      {
+        "name": "涼香",
+        "reading": "すずか"
+      }
+    ]
+  }
+}
