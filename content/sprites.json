@@ -1,0 +1,574 @@
+{
+  "note": "1人の人物について描く150枚の目録。全員が同じ目録を使い、台詞ごとにこの中から1枚を選ぶ（docs/07-architecture.md の12、docs/director.md の8）。感情は content/emotions.json の31個だけ。描くときの指示文には、表情（眉・目・口・頬）と、頭・肩・手の位置だけを書き、人物の見た目・絵柄・服・背景・構図は書かない（描くときの共通の文が付く）。強さは1が「ほかの人には分からないくらい」、2が「はっきり」、3が「大きく」。",
+  "sprites": [
+    {
+      "id": "neutral_2",
+      "group": "base",
+      "emotion": "neutral",
+      "intensity": 2,
+      "description": "ふつうの顔。力が抜けている",
+      "prompt": "Brows level and relaxed. Eyes open at a normal width, looking straight ahead. Mouth closed, corners neutral. Cheeks still. Head upright, shoulders square and loose, hands resting at ease below the chest."
+    },
+    {
+      "id": "neutral_blink",
+      "group": "base",
+      "emotion": "neutral",
+      "intensity": 1,
+      "gesture": "blink",
+      "description": "まばたきで目を閉じた顔",
+      "prompt": "Both eyes gently closed as in a blink, the lids meeting without pressure. Brows level, mouth closed and relaxed, cheeks still. Head upright, shoulders at rest, hands lowered and still."
+    },
+    {
+      "id": "smile_2",
+      "group": "base",
+      "emotion": "smile",
+      "intensity": 2,
+      "description": "口もとをほころばせる",
+      "prompt": "Brows lift slightly. Eyes narrow a little at the outer corners. Mouth curves up at both corners, lips together. Cheeks raise. Head upright with a small tilt forward, shoulders relaxed, hands loosely at rest."
+    },
+    {
+      "id": "smile_1",
+      "group": "base",
+      "emotion": "smile",
+      "intensity": 1,
+      "description": "口もとに、かすかな笑み",
+      "prompt": "Barely any change: brows flat, eyes staying wide and calm. Only the very corners of the closed mouth lift by a hair. Cheeks move almost none. Head and shoulders still, hands at rest."
+    },
+    {
+      "id": "smile_3",
+      "group": "base",
+      "emotion": "smile",
+      "intensity": 3,
+      "description": "顔いっぱいに笑みを広げる",
+      "prompt": "Brows raised. Eyes curve into clear crescents with a shine. Mouth open in a broad smile, the upper teeth showing. Cheeks push up high. Head tilted slightly back, shoulders lifted, hands open loosely at chest height."
+    },
+    {
+      "id": "smile_2_tilt",
+      "group": "base",
+      "emotion": "smile",
+      "intensity": 2,
+      "gesture": "tilt_head",
+      "description": "首をかしげてほほえむ",
+      "prompt": "Mouth curves up softly, lips together. Brows lift a little, eyes warm and narrowed. Head tilted to one side. One shoulder rises slightly, hands staying low and relaxed."
+    },
+    {
+      "id": "joy_2",
+      "group": "base",
+      "emotion": "joy",
+      "intensity": 2,
+      "description": "うれしそうに顔を明るくする",
+      "prompt": "Brows raised high. Eyes wide and bright. Mouth open in a clear smile. Cheeks lifted. Head slightly up, shoulders raised, both hands lifted a little before the chest."
+    },
+    {
+      "id": "joy_1",
+      "group": "base",
+      "emotion": "joy",
+      "intensity": 1,
+      "description": "うれしさを、そっと顔ににじませる",
+      "prompt": "Brows lift only a little. Eyes a touch brighter than neutral. Mouth closed with the faintest upward curve. Cheeks move just slightly. Head and shoulders steady, hands still."
+    },
+    {
+      "id": "joy_3",
+      "group": "base",
+      "emotion": "joy",
+      "intensity": 3,
+      "description": "体ごとうれしがる",
+      "prompt": "Brows arched high. Eyes squeezed with delight. Mouth wide open in a big smile. Cheeks lifted strongly, a slight crease at the nose. Head tipped back, shoulders up, both hands raised near the shoulders."
+    },
+    {
+      "id": "joy_2_fist",
+      "group": "base",
+      "emotion": "joy",
+      "intensity": 2,
+      "gesture": "fist_pump",
+      "description": "こぶしを握って喜ぶ",
+      "prompt": "Brows up, eyes bright and narrowed. Mouth closed in a firm happy smile. Cheeks lifted. Head level, shoulders drawn back a little, one hand closed into a small fist at chest height, the other low at the side."
+    },
+    {
+      "id": "laugh_2",
+      "group": "base",
+      "emotion": "laugh",
+      "intensity": 2,
+      "description": "声を出して笑う",
+      "prompt": "Brows raised. Eyes curved shut by the smile. Mouth open with the upper teeth showing. Cheeks high, small creases beside the nose. Head tilted back a little, shoulders shaking slightly, hands loose near the waist."
+    },
+    {
+      "id": "laugh_1",
+      "group": "base",
+      "emotion": "laugh",
+      "intensity": 1,
+      "description": "笑いをこらえる",
+      "prompt": "Brows slightly raised. Eyes narrow with a glint, lips pressed together and twitching at the corners. Cheeks raised a little. Head level, shoulders held still as if keeping a laugh in, hands closed loosely."
+    },
+    {
+      "id": "laugh_3",
+      "group": "base",
+      "emotion": "laugh",
+      "intensity": 3,
+      "description": "大きな声で笑い転げる",
+      "prompt": "Brows high. Eyes shut tight in laughter with creases at the corners. Mouth wide open, teeth showing. Cheeks strongly lifted. Head thrown back, shoulders up, one hand lifted flat before the chest."
+    },
+    {
+      "id": "relieved_2",
+      "group": "base",
+      "emotion": "relieved",
+      "intensity": 2,
+      "description": "ほっと息をつく",
+      "prompt": "Brows slope gently down at the outer ends. Eyes soften and half close. Mouth opens a little and exhales. Cheeks relaxed. Head dips slightly, shoulders drop, hands unclench below the chest."
+    },
+    {
+      "id": "fond_2",
+      "group": "base",
+      "emotion": "fond",
+      "intensity": 2,
+      "description": "やさしい目で見つめる",
+      "prompt": "Brows soft and slightly raised at the inner ends. Eyes calm and half lidded, gaze steady. Mouth closed with a gentle curve. Cheeks smooth and slightly lifted. Head tilted a little, shoulders relaxed, hands still."
+    },
+    {
+      "id": "trusting_2",
+      "group": "base",
+      "emotion": "trusting",
+      "intensity": 2,
+      "description": "安心しきった顔",
+      "prompt": "Brows level and open. Eyes wide and clear, gaze direct. Mouth closed and relaxed with no tension. Cheeks calm. Head upright with the chin slightly lowered, shoulders loose and lowered, hands open at rest."
+    },
+    {
+      "id": "moved_2",
+      "group": "base",
+      "emotion": "moved",
+      "intensity": 2,
+      "description": "胸がいっぱいで、目がうるむ",
+      "prompt": "Brows drawn up at the inner ends. Eyes wet and shining, the lower lids full. Mouth slightly open and trembling at the corners. Cheeks flushed. Head tipped down a little, shoulders drawn in, one hand pressed lightly to the chest."
+    },
+    {
+      "id": "proud_2",
+      "group": "base",
+      "emotion": "proud",
+      "intensity": 2,
+      "description": "胸を張って、いい顔をする",
+      "prompt": "Brows level and lifted at the ends. Eyes clear and steady, chin slightly raised. Mouth closed with a small confident curve. Cheeks firm. Head up, shoulders back, hands resting firmly at the waist."
+    },
+    {
+      "id": "proud_2_chest",
+      "group": "base",
+      "emotion": "proud",
+      "intensity": 2,
+      "gesture": "hand_chest",
+      "description": "手を胸に当てて、誇らしげ",
+      "prompt": "Brows raised evenly. Eyes calm and bright, gaze forward. Mouth closed with a quiet smile. Cheeks slightly lifted. Head level, shoulders back, one hand pressed flat over the chest, the other at the side."
+    },
+    {
+      "id": "smug_2",
+      "group": "base",
+      "emotion": "smug",
+      "intensity": 2,
+      "description": "したり顔で笑う",
+      "prompt": "One brow lifted higher than the other. Eyes half lidded with a sideways glance. Mouth closed in a one-sided smile, one corner higher. Cheeks uneven. Head tilted a little back, shoulders loose, hands at rest."
+    },
+    {
+      "id": "excited_2",
+      "group": "base",
+      "emotion": "excited",
+      "intensity": 2,
+      "description": "わくわくして目を輝かせる",
+      "prompt": "Brows raised high. Eyes wide open and sparkling, looking straight ahead. Mouth open in a bright smile. Cheeks lifted. Head slightly forward, shoulders raised, both hands lifted a little and open before the chest."
+    },
+    {
+      "id": "excited_1",
+      "group": "base",
+      "emotion": "excited",
+      "intensity": 1,
+      "description": "内心のわくわくが、目にちらり",
+      "prompt": "Brows lift just a little. Eyes a shade wider than usual, with a faint shine. Mouth closed, the corners twitching upward. Cheeks barely lifted. Head steady, shoulders still, hands held low."
+    },
+    {
+      "id": "excited_3",
+      "group": "base",
+      "emotion": "excited",
+      "intensity": 3,
+      "description": "とびきりの笑顔で、前のめりになる",
+      "prompt": "Brows arched high. Eyes wide and shining, the whites showing a little below. Mouth wide open in a delighted smile. Cheeks strongly lifted. Head leaning forward, shoulders up around the ears, both hands raised open at shoulder height."
+    },
+    {
+      "id": "shy_2",
+      "group": "base",
+      "emotion": "shy",
+      "intensity": 2,
+      "description": "照れて、目を伏せる",
+      "prompt": "Brows lifted at the inner ends. Eyes lowered and glancing away. Mouth closed with a small uncertain curve. Cheeks clearly flushed. Head lowered and turned slightly aside, shoulders drawn in, hands held together low and still."
+    },
+    {
+      "id": "shy_1",
+      "group": "base",
+      "emotion": "shy",
+      "intensity": 1,
+      "description": "ほんのり照れる",
+      "prompt": "Brows flat with a slight inner lift. Eyes steady but a little lowered. Mouth closed in a near-neutral line. Cheeks with the faintest warmth. Head upright, shoulders normal, hands still."
+    },
+    {
+      "id": "shy_3",
+      "group": "base",
+      "emotion": "shy",
+      "intensity": 3,
+      "description": "真っ赤になって、うつむく",
+      "prompt": "Brows raised high at the inner ends. Eyes shut or nearly shut, looking down. Mouth pressed into a small line. Cheeks deep red across the whole face. Head bowed low, shoulders hunched, both hands drawn up together before the chest."
+    },
+    {
+      "id": "shy_2_cheek",
+      "group": "base",
+      "emotion": "shy",
+      "intensity": 2,
+      "gesture": "hand_cheek",
+      "description": "頬に手を当てて照れる",
+      "prompt": "Brows lifted at the inner ends. Eyes looking down and away. Mouth closed in a small smile. One palm rests against a cheek, which is clearly flushed. Head tilted toward that hand, shoulders drawn in, the other hand low."
+    },
+    {
+      "id": "embarrassed_2",
+      "group": "base",
+      "emotion": "embarrassed",
+      "intensity": 2,
+      "description": "ばつの悪そうな顔",
+      "prompt": "Brows pulled up at the inner ends. Eyes wide and shifting aside. Mouth closed with the corners pulled down a little. Cheeks flushed. Head lowered and turned away, shoulders raised, hands held awkwardly before the chest."
+    },
+    {
+      "id": "embarrassed_1",
+      "group": "base",
+      "emotion": "embarrassed",
+      "intensity": 1,
+      "description": "少し気まずそう",
+      "prompt": "Brows barely lifted at the inner ends. Eyes a little wider, looking aside. Mouth closed, one corner pulled down slightly. Cheeks faintly warm. Head upright, shoulders a bit stiff, hands still."
+    },
+    {
+      "id": "embarrassed_3",
+      "group": "base",
+      "emotion": "embarrassed",
+      "intensity": 3,
+      "description": "顔を赤らめて、固まる",
+      "prompt": "Brows raised high at the inner ends. Eyes round and fixed, the gaze darting. Mouth open a little with a stiff shape. Cheeks hot and red. Head pulled down between raised shoulders, both hands raised before the chest and frozen."
+    },
+    {
+      "id": "nervous_2",
+      "group": "base",
+      "emotion": "nervous",
+      "intensity": 2,
+      "description": "こわばった顔",
+      "prompt": "Brows drawn together and up at the inner ends. Eyes wide, the gaze unsteady. Mouth closed and tight, the lips pressed. Cheeks tense. Head slightly lowered, shoulders raised, hands clasped together and still."
+    },
+    {
+      "id": "thinking_2",
+      "group": "base",
+      "emotion": "thinking",
+      "intensity": 2,
+      "description": "考えこむ顔",
+      "prompt": "Brows drawn together slightly. Eyes turned aside and up. Mouth closed, one corner pulled a little. Cheeks still. Head tilted, shoulders quiet, both hands still and low."
+    },
+    {
+      "id": "thinking_1",
+      "group": "base",
+      "emotion": "thinking",
+      "intensity": 1,
+      "description": "考えが浮かびかけた顔",
+      "prompt": "Brows even, the inner ends lifted a hair. Eyes look ahead and slightly aside. Mouth closed and loose. Cheeks still. Head level, shoulders normal, hands at rest."
+    },
+    {
+      "id": "thinking_3",
+      "group": "base",
+      "emotion": "thinking",
+      "intensity": 3,
+      "description": "深く考えに沈む",
+      "prompt": "Brows deeply furrowed. Eyes narrowed and far away. Mouth pressed thin and turned down at one corner. Cheeks drawn tight. Head dropped and tilted, shoulders hunched forward, hands still."
+    },
+    {
+      "id": "thinking_2_chin",
+      "group": "base",
+      "emotion": "thinking",
+      "intensity": 2,
+      "gesture": "chin",
+      "description": "あごに手を当てて考える",
+      "prompt": "Brows drawn together. Eyes looking up and aside. Mouth closed with one corner low. Cheeks still. Head tilted, one hand at the chin with the knuckles under the jaw, the other arm crossed below the chest."
+    },
+    {
+      "id": "curious_2",
+      "group": "base",
+      "emotion": "curious",
+      "intensity": 2,
+      "description": "興味しんしんの顔",
+      "prompt": "Brows raised high. Eyes wide open and fixed forward. Mouth open slightly in a small round shape. Cheeks lifted a little. Head tilted forward, shoulders leaning in, both hands resting open below the chest."
+    },
+    {
+      "id": "curious_1",
+      "group": "base",
+      "emotion": "curious",
+      "intensity": 1,
+      "description": "少し気にかかる顔",
+      "prompt": "One brow lifts a touch. Eyes steady and a little wider. Mouth closed with no expression. Cheeks still. Head upright, shoulders normal, hands still."
+    },
+    {
+      "id": "curious_3",
+      "group": "base",
+      "emotion": "curious",
+      "intensity": 3,
+      "description": "身を乗り出して見入る",
+      "prompt": "Brows arched high. Eyes wide and bright, not blinking. Mouth open in a round shape. Cheeks raised. Head thrust forward, shoulders lifted, both hands raised a little and open near the chest."
+    },
+    {
+      "id": "focused_2",
+      "group": "base",
+      "emotion": "focused",
+      "intensity": 2,
+      "description": "集中している顔",
+      "prompt": "Brows level and drawn together slightly. Eyes narrow and fixed. Mouth closed in a straight line. Cheeks still. Head lowered a little, shoulders squared, hands low and still."
+    },
+    {
+      "id": "serious_2",
+      "group": "base",
+      "emotion": "serious",
+      "intensity": 2,
+      "description": "真剣な顔",
+      "prompt": "Brows straight and lowered at the inner ends. Eyes steady and narrowed. Mouth closed and firm. Cheeks set. Head level with the chin lowered a little, shoulders square, hands still and low."
+    },
+    {
+      "id": "determined_2",
+      "group": "base",
+      "emotion": "determined",
+      "intensity": 2,
+      "description": "決めた顔",
+      "prompt": "Brows drawn down at the inner ends. Eyes wide and steady with a hard shine. Mouth closed and firm, the corners set. Cheeks tight. Head level, chin down a little, shoulders pulled back, hands closed at the sides."
+    },
+    {
+      "id": "surprised_2",
+      "group": "base",
+      "emotion": "surprised",
+      "intensity": 2,
+      "description": "はっとして目を見開く",
+      "prompt": "Brows raised high and curved. Eyes wide open, the whites showing all round. Mouth open in a small oval. Cheeks lifted. Head lifted back a little, shoulders raised, both hands lifted and open before the chest."
+    },
+    {
+      "id": "surprised_1",
+      "group": "base",
+      "emotion": "surprised",
+      "intensity": 1,
+      "description": "少し目をみはる",
+      "prompt": "Brows raised a little. Eyes a touch wider than usual. Mouth closed with the lips just parted. Cheeks still. Head upright, shoulders barely raised, hands still."
+    },
+    {
+      "id": "surprised_3",
+      "group": "base",
+      "emotion": "surprised",
+      "intensity": 3,
+      "description": "大げさに驚く",
+      "prompt": "Brows shot up high. Eyes very wide and round. Mouth open wide in a large oval. Cheeks stretched up. Head thrown back, shoulders high, both hands raised open at shoulder height."
+    },
+    {
+      "id": "surprised_2_hands_up",
+      "group": "base",
+      "emotion": "surprised",
+      "intensity": 2,
+      "gesture": "hands_up",
+      "description": "両手を上げて驚く",
+      "prompt": "Brows high and curved. Eyes wide and round. Mouth open in a small oval. Cheeks lifted. Head back a little, both hands raised with the palms forward at shoulder height, shoulders raised."
+    },
+    {
+      "id": "troubled_2",
+      "group": "base",
+      "emotion": "troubled",
+      "intensity": 2,
+      "description": "困った顔",
+      "prompt": "Brows slanted up at the inner ends. Eyes uncertain and slightly averted. Mouth closed with the corners pulled down. Cheeks slack. Head tilted to one side, shoulders drooping, hands held together in front and still."
+    },
+    {
+      "id": "troubled_1",
+      "group": "base",
+      "emotion": "troubled",
+      "intensity": 1,
+      "description": "少し困っている顔",
+      "prompt": "Brows a touch lifted at the inner ends. Eyes steady but hesitating. Mouth closed and level. Cheeks still. Head upright, shoulders normal, hands still."
+    },
+    {
+      "id": "troubled_3",
+      "group": "base",
+      "emotion": "troubled",
+      "intensity": 3,
+      "description": "本気で困りきる",
+      "prompt": "Brows high at the inner ends. Eyes wide and worried, darting aside. Mouth open in a strained shape, the corners down. Cheeks pulled down. Head lowered and tilted, shoulders curled in, both hands lifted and pressed together before the chest."
+    },
+    {
+      "id": "down_2",
+      "group": "base",
+      "emotion": "down",
+      "intensity": 2,
+      "description": "しょんぼりうつむく",
+      "prompt": "Brows sloped up at the inner ends. Eyes downcast. Mouth closed with the corners pulled down. Cheeks slack. Head bowed, shoulders rounded and lowered, hands hanging loosely."
+    },
+    {
+      "id": "sad_2",
+      "group": "base",
+      "emotion": "sad",
+      "intensity": 2,
+      "description": "悲しそうな顔",
+      "prompt": "Brows drawn up and together at the inner ends. Eyes wet and lowered. Mouth closed with the corners turned down. Cheeks slack. Head lowered, shoulders sagging, hands still and low."
+    },
+    {
+      "id": "sad_1",
+      "group": "base",
+      "emotion": "sad",
+      "intensity": 1,
+      "description": "少し沈んだ顔",
+      "prompt": "Brows barely lifted at the inner ends. Eyes a little lowered and less bright. Mouth closed in a flat line. Cheeks still. Head level, shoulders normal, hands still."
+    },
+    {
+      "id": "sad_3",
+      "group": "base",
+      "emotion": "sad",
+      "intensity": 3,
+      "description": "こらえきれず泣きそうになる",
+      "prompt": "Brows drawn high and together at the inner ends. Eyes brimming with tears, open and shining. Mouth open and trembling at the corners. Cheeks flushed. Head bowed, shoulders shaking slightly, one hand lifted toward the chest."
+    },
+    {
+      "id": "tearful_2",
+      "group": "base",
+      "emotion": "tearful",
+      "intensity": 2,
+      "description": "涙ぐむ",
+      "prompt": "Brows lifted at the inner ends. Eyes shining wet, tears along the lower lids. Mouth closed with a small tremble. Cheeks flushed. Head slightly bowed, shoulders drawn in, hands held together low."
+    },
+    {
+      "id": "tired_2",
+      "group": "base",
+      "emotion": "tired",
+      "intensity": 2,
+      "description": "疲れが顔に出ている",
+      "prompt": "Brows heavy and drooping at the outer ends. Eyes half closed with shadows beneath. Mouth closed loosely with the corners down. Cheeks slack. Head lowered, shoulders dropped and rounded, hands hanging loose."
+    },
+    {
+      "id": "sleepy_2",
+      "group": "base",
+      "emotion": "sleepy",
+      "intensity": 2,
+      "description": "眠そうな顔",
+      "prompt": "Brows relaxed and low. Eyelids heavy and half closed. Mouth closed and slack, slightly open. Cheeks soft. Head nodding down and tilted, shoulders slumped, hands loose."
+    },
+    {
+      "id": "sleepy_1",
+      "group": "base",
+      "emotion": "sleepy",
+      "intensity": 1,
+      "description": "少し眠そう",
+      "prompt": "Brows low and level. Eyelids a little heavy, the gaze steady. Mouth closed and relaxed. Cheeks soft. Head upright, shoulders normal, hands still."
+    },
+    {
+      "id": "sleepy_3",
+      "group": "base",
+      "emotion": "sleepy",
+      "intensity": 3,
+      "description": "目が半分閉じかける",
+      "prompt": "Brows low and drooping. Eyes nearly closed, only a narrow line of gaze left. Mouth open loosely. Cheeks slack. Head drooping forward, shoulders dropped, one hand hanging loose."
+    },
+    {
+      "id": "sleepy_2_rub_eye",
+      "group": "base",
+      "emotion": "sleepy",
+      "intensity": 2,
+      "gesture": "rub_eye",
+      "description": "こすりながら目を開ける",
+      "prompt": "Brows low and drawn together. One eye open and squinting, the other hidden behind the back of a raised hand. Mouth open a little in a small yawn. Cheeks slack. Head tilted toward the raised hand, shoulders low, the other hand loose."
+    },
+    {
+      "id": "annoyed_2",
+      "group": "base",
+      "emotion": "annoyed",
+      "intensity": 2,
+      "description": "むっとする",
+      "prompt": "Brows drawn down and together. Eyes narrowed and fixed sideways. Mouth closed and tight, one corner down. Cheeks tight. Head turned slightly away, shoulders stiff, hands still."
+    },
+    {
+      "id": "annoyed_1",
+      "group": "base",
+      "emotion": "annoyed",
+      "intensity": 1,
+      "description": "少しむっとした顔",
+      "prompt": "Brows a little lowered at the inner ends. Eyes steady and narrowed just slightly. Mouth closed and flat. Cheeks still. Head level, shoulders a bit stiff, hands still."
+    },
+    {
+      "id": "annoyed_3",
+      "group": "base",
+      "emotion": "annoyed",
+      "intensity": 3,
+      "description": "はっきりむくれる",
+      "prompt": "Brows low and sharply together. Eyes narrow and glaring. Mouth pressed thin, both corners down. Cheeks drawn tight, a crease at the nose. Head lowered and turned away, shoulders squared, both hands closed at the sides."
+    },
+    {
+      "id": "angry_2",
+      "group": "base",
+      "emotion": "angry",
+      "intensity": 2,
+      "description": "怒っている顔",
+      "prompt": "Brows steeply drawn down at the inner ends. Eyes wide and hard, staring. Mouth open with the teeth set. Cheeks tight and flushed. Head lowered a little and thrust forward, shoulders raised, both hands closed into fists at the sides."
+    },
+    {
+      "id": "angry_1",
+      "group": "base",
+      "emotion": "angry",
+      "intensity": 1,
+      "description": "口もとを結んで、怒りをにじませる",
+      "prompt": "Brows slightly lowered at the inner ends. Eyes steady and cool. Mouth closed with the lips pressed. Cheeks tight. Head level, shoulders stiff, hands still."
+    },
+    {
+      "id": "angry_3",
+      "group": "base",
+      "emotion": "angry",
+      "intensity": 3,
+      "description": "本気で怒る",
+      "prompt": "Brows low and heavily drawn together. Eyes wide and blazing. Mouth open with the corners pulled down, the teeth showing. Cheeks dark with color. Head thrust forward and down, shoulders high, both fists clenched before the chest."
+    },
+    {
+      "id": "pout_2",
+      "group": "base",
+      "emotion": "pout",
+      "intensity": 2,
+      "description": "ふくれる",
+      "prompt": "Brows slanted up at the inner ends. Eyes turned away and narrowed. Mouth closed with the lower lip pushed out. Cheeks puffed a little. Head turned aside and lifted, shoulders raised, arms crossed low."
+    },
+    {
+      "id": "pout_1",
+      "group": "base",
+      "emotion": "pout",
+      "intensity": 1,
+      "description": "ちょっとふくれる",
+      "prompt": "Brows barely slanted at the inner ends. Eyes turned slightly aside. Mouth closed with a small push of the lower lip. Cheeks normal. Head turned a little away, shoulders normal, hands still."
+    },
+    {
+      "id": "pout_3",
+      "group": "base",
+      "emotion": "pout",
+      "intensity": 3,
+      "description": "完全にふくれて、そっぽを向く",
+      "prompt": "Brows high at the inner ends and close together. Eyes shut tight and turned away. Mouth closed with the lips pushed far out, both corners down. Cheeks puffed and red. Head turned fully aside and lifted, shoulders up, both hands closed at the sides."
+    },
+    {
+      "id": "jealous_2",
+      "group": "base",
+      "emotion": "jealous",
+      "intensity": 2,
+      "description": "やきもちで、口をとがらせる",
+      "prompt": "Brows drawn together with the inner ends lifted. Eyes sliding sideways with a narrow look. Mouth closed with one corner pulled down. Cheeks slightly tight. Head turned a little aside, shoulders drawn in, hands still and low."
+    },
+    {
+      "id": "teasing_2",
+      "group": "base",
+      "emotion": "teasing",
+      "intensity": 2,
+      "description": "からかう顔",
+      "prompt": "One brow raised. Eyes half lidded with a sparkle, looking sideways. Mouth closed in a one-sided smile. One cheek lifted. Head tilted, shoulders loose, one hand lifted a little with the palm turned up."
+    },
+    {
+      "id": "teasing_3_wink",
+      "group": "base",
+      "emotion": "teasing",
+      "intensity": 3,
+      "gesture": "wink",
+      "description": "ウインクしてからかう",
+      "prompt": "One brow lifted high. One eye closed in a wink, the other open and bright. Mouth open in a wide one-sided grin with a hint of teeth. One cheek raised. Head tilted with the chin lifted, shoulders loose, one hand lifted to shoulder height and open."
+    }
+  ]
+}
