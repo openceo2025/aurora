@@ -102,7 +102,7 @@
     }
   ],
   "proposal": {
-    "status": "proposed_pending_owner_final_review_and_FLUX3_commercial_eligibility",
+    "status": "proposed_pending_owner_final_review",
     "primaryByStyle": {
       "2d": "flux3",
       "photoreal": "flux",
@@ -132,7 +132,14 @@
       "backgroundSpreadMax": 30,
       "duplicateHammingMax": -1
     },
-    "thresholdNote": "Operating proposal only, not a validated different-person detector. Uses per-outfit reference similarity; original-base similarity drops substantially with clothing changes. Approximate whole-image dHash is advisory because intended facial variants may share its hash. Exact byte duplicates remain a rejection."
+    "thresholdNote": "Operating proposal only, not a validated different-person detector. Uses per-outfit reference similarity; original-base similarity drops substantially with clothing changes. Approximate whole-image dHash is advisory because intended facial variants may share its hash. Exact byte duplicates remain a rejection.",
+    "commercialUse": {
+      "license": "FLUX Kommunity License",
+      "revenueCondition": "owner_confirmed_qualifies",
+      "confirmedOn": "2026-11-16",
+      "finalTechnicalReview": "pending",
+      "actualRevenueAmountRecorded": false
+    }
   },
   "numericGateDiagnostics": [
     {
