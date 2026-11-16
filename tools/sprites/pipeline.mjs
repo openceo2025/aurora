@@ -51,7 +51,7 @@ export function validateQueue(queue) {
   return queue;
 }
 const field = (data, path) => path.split('.').reduce((v, k) => v?.[k], data);
-// T-021 の型が入ったら fields で実際の項目名を指定する。推測して黙って省かない。
+// content の実際の項目名を fields で指定する。服の省略だけは契約と同じ既定値。
 export async function plan(root, config, batch = 1, batchSize = 10) {
   if (![batch, batchSize].every(x => Number.isSafeInteger(x) && x > 0)) throw new Error('陣と人数は正の整数にしてください。');
   const dir = join(root, 'content', 'looks');
@@ -77,12 +77,15 @@ export async function plan(root, config, batch = 1, batchSize = 10) {
     for (const sprite of sprites) {
       const spriteId = identifier(field(sprite, config.fields.spriteId));
       const expression = field(sprite, config.fields.spritePrompt);
-      const outfit = field(sprite, config.fields.outfit);
-      const ref = selected.outfits[outfit];
-      if (!ref || typeof expression !== 'string' || !expression.trim()) throw new Error(`${id}/${spriteId}: 服ごとの参照、または指示文が足りません。`);
+      // Sprite.outfit in contracts defaults to 'default' when omitted in JSON.
+      const rawOutfit = field(sprite, config.fields.outfit);
+      const outfit = identifier(rawOutfit === undefined ? 'default' : rawOutfit);
+      const ref = selected.outfits?.[outfit];
+      const variantAppearance = ref?.appearancePrompt ?? appearance;
+      if (!ref || typeof expression !== 'string' || !expression.trim() || typeof variantAppearance !== 'string' || !variantAppearance.trim()) throw new Error(`${id}/${spriteId}: 服ごとの参照、または指示文が足りません。`);
       jobs.push({ key: `${id}/${spriteId}`, look: id, sprite: spriteId, model: selected.model,
         seed: Number.parseInt(digest(`${id}/${spriteId}`).slice(0, 8), 16),
-        prompt: `${appearance}. ${style}. ${expression}. ${config.commonPrompt} Solid flat background ${selected.background}.`,
+        prompt: `${variantAppearance}. ${style}. ${expression}. ${config.commonPrompt} Solid flat background ${selected.background}.`,
         background: selected.background, reference: resolve(root, ref.reference), references: ref.references.map(x => resolve(root, x)) });
     }
   }

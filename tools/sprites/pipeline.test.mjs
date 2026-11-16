@@ -1,14 +1,14 @@
 import { InspectorClient } from './inspector-client.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile, readFile, access, mkdir } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile, readFile, access, mkdir, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
-import { validateQueue, fillTemplate, localEndpoint, atomicJson, readJson, digest, run, retry, progress, acquireLock, hamming, Comfy, unlockStopped, plan, replaceAtomicFile, judgeMetrics } from './pipeline.mjs';
+import { validateQueue, fillTemplate, localEndpoint, atomicJson, readJson, digest, run, retry, progress, acquireLock, hamming, Comfy, unlockStopped, plan, replaceAtomicFile, judgeMetrics, assertReferences } from './pipeline.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const job={ key:'m001/smile_2',look:'m001',sprite:'smile_2',model:'flux',prompt:'An adult smiling',seed:1,background:'#ff00ff',reference:'ref.png',references:['a.png','b.png','c.png','d.png'] };
 const queue={version:1,jobs:[job]};
@@ -204,4 +204,50 @@ test('人物を測れても背景が不均一なら自動合格にしない',()=
   assert.equal(judgeMetrics({...metrics,geometryValid:false},config).passed,false);
   assert.equal(judgeMetrics({...metrics,backgroundSpread:60},config).passed,false);
   assert.throws(()=>judgeMetrics({...metrics,backgroundSpread:NaN},config));
+});
+
+test('省略と明示defaultは同じ通常服を使い、服替えではその服の見た目文を使う',async t=>{
+  const f=await fixture(t);await mkdir(join(f.dir,'content/looks'),{recursive:true});
+  const c=await readJson(join(here,'config.example.json'));
+  const refs={reference:'daily-front.png',references:['a.png','b.png','c.png','d.png']};
+  c.looks.m001={model:'flux',background:'#ff00ff',outfits:{default:refs,formal:{...refs,reference:'formal-front.png',appearancePrompt:'The same adult in a navy suit'}}};
+  await atomicJson(join(f.dir,'content/looks/m001.json'),{id:'m001',prompt:'An adult in a white T-shirt',flavor:'clean'});
+  const sprites=[{id:'smile_2',prompt:'smile'},{id:'neutral_2',prompt:'neutral',outfit:'default'},{id:'outfit_formal_smile',prompt:'smile',outfit:'formal'}];
+  await atomicJson(join(f.dir,'content/sprites.json'),{sprites});
+  const q=await plan(f.dir,c);
+  assert.equal(q.jobs[0].reference,q.jobs[1].reference);
+  assert.match(q.jobs[0].prompt,/white T-shirt/);
+  assert.match(q.jobs[2].prompt,/navy suit/);assert.doesNotMatch(q.jobs[2].prompt,/white T-shirt/);
+  assert.match(q.jobs[2].reference,/formal-front.png$/);
+  for(const outfit of [null,'','../default']){
+    await atomicJson(join(f.dir,'content/sprites.json'),{sprites:[{...sprites[0],outfit}]});
+    await assert.rejects(plan(f.dir,c),/不正な番号/);
+  }
+  await atomicJson(join(f.dir,'content/sprites.json'),{sprites:[sprites[0]]});
+  delete c.looks.m001.outfits.default;
+  await assert.rejects(plan(f.dir,c),/服ごとの参照/);
+});
+test('到着した実データ100人と150種を10陣15000件へ組み立て、未選択の画像は実行できない',async t=>{
+  const f=await fixture(t),root=join(here,'../..');
+  const c=await readJson(join(here,'config.example.json'));
+  const names=(await readdir(join(root,'content/looks'))).filter(n=>n.endsWith('.json')).sort();
+  const catalogue=await readJson(join(root,'content/sprites.json'));
+  assert.equal(names.length,100);assert.equal(catalogue.sprites.length,150);
+  for(const name of names){
+    const look=await readJson(join(root,'content/looks',name));
+    const outfits=Object.fromEntries(['default','formal','sport','off'].map(outfit=>{
+      // Explicit fixtures for planning only. No image file is created/approved.
+      const dir=join(f.dir,'NOT_REAL_REFERENCES',look.id,outfit);
+      return [outfit,{reference:join(dir,'front.png'),references:['front','three-quarter','side','face'].map(view=>join(dir,view+'.png'))}];
+    }));
+    c.looks[look.id]={model:look.style==='real'?'flux':'flux3',background:'#ff00ff',outfits};
+  }
+  const keys=new Set();let first;
+  for(let batch=1;batch<=10;batch++){
+    const q=await plan(root,c,batch,10);assert.equal(q.jobs.length,1500);first??=q;
+    for(const j of q.jobs){assert.ok(!keys.has(j.key));keys.add(j.key);}
+  }
+  assert.equal(keys.size,15000);
+  await assert.rejects(assertReferences(first),/ENOENT|参照/);
+  c.looks={};await assert.rejects(plan(root,c),/基準絵の選択が足りません/);
 });
