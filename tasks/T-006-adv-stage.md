@@ -3,9 +3,9 @@ id: T-006
 title: ADVの舞台（「支える」の見せ方の芯）
 model: gpt
 wave: 1
-status: pending
+status: in_progress
 deps: [T-001, T-021]
-owns: [apps/web/src/stage/**, apps/web/src/lab/stage/**]
+owns: [apps/web/src/stage/**, apps/web/src/lab/stage/**, apps/web/src/app/AppRoutes.test.tsx]
 ---
 
 ## 目的
@@ -61,3 +61,8 @@ corepack pnpm dev    # /lab/stage を、手元のスマホで開く
 ```
 
 ## 報告
+
+
+### 着手時の範囲補足
+
+T-008の共通部品を使う。AppRoutes.test.tsxのlab/stageの仮画面の期待だけは、実装した舞台の表示へ更新する。共通の型とサーバーは変えない。Android実機の有無をオーナーへ照会中。PCの画面サイズ模擬・CPU制限を実機性能とは扱わない。
