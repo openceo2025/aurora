@@ -3,7 +3,7 @@ id: T-023
 title: 100人の見た目の設計
 model: deepseek
 wave: 1
-status: pending
+status: in_progress
 deps: [T-021]
 owns: [content/looks/**]
 ---
