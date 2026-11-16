@@ -3,7 +3,7 @@ id: T-025
 title: 性格の型18と、型ごとの最初の5分の台詞、関係3つ
 model: deepseek
 wave: 1
-status: review
+status: done
 deps: [T-021, T-029]
 owns: [content/personalities/**, content/relations.json, content/fronts/oshi/first-session/lines.json, content/fronts/ceo/first-session/lines.json]
 ---
@@ -123,3 +123,12 @@ corepack pnpm run gate
 - d6f59e5 gentle / 97d02e4 proud / 36b2d65 playful / 84a4f87 shy / 2a3dde9 cool
 - 995facc veteran / 9e3472e chatty / 9a038b3 careful / 84837c2 dreamer / 626e1fa rival / c2bc082 mellow
 - 4949b9b relations（このあと、この報告と status を review にするコミット）
+
+### 検査役の確認（Opus 5.5、2026-11-16）
+
+- `corepack pnpm run gate` が通る。新しい型11の項目と例文、推しの5型の205行、秘書 veteran の18行、社員5型の15行、関係3つを全部読んだ。型どうしは口調で聞き分けられる。名前、お金、来訪を責める言葉、人間としての過去はない。推しの台詞は、得意分野ごとに言うこと（歌・絵・物語、会場、反応）が合っていて、好みの台詞は選択肢を2つとも口にしている。
+- **直したこと**：
+  - 関係の指示のうち2つが、製品の決まり「つくり手は確認しに来ない。質問は1作品に1回まで」（docs/01-product.md の6）とぶつかっていた。manager の「決めることは相談する」を「決めることは自分で決める（聞くのは1作品に1回まで）」に、partner の「どちらかの案に寄せず、一緒に選ぶ」を「決めるのは自分で、利用者の言葉をどう生かしたかを言う」にした。
+  - first_fan の「来なくても作品は作り続ける」は、AIモデルに来訪の話題を持ち出させやすいので、「いつ来ても、作り続けた作品を見せる」にした。
+  - shy の例文「{i}と話してると、ちょっとだけ、楽になる」は、「自分と話していると楽になる」の意味になっていたので、「あなたと話してると」にした。
+- 報告の「見つけたこと」（既存の型の言い回し、cheerful の呼び方の数）は、直していない。どれも決まりには触れないので、声を録る前に、まとめて見直すときに扱う。
