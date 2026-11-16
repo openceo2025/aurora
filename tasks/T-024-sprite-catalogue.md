@@ -3,7 +3,7 @@ id: T-024
 title: 絵の目録（1人150枚の中身）
 model: deepseek
 wave: 1
-status: review
+status: done
 deps: [T-021, T-009]
 owns: [content/sprites.json]
 ---
@@ -128,3 +128,10 @@ corepack pnpm run gate
 ### 外に出る操作
 
 なし。
+
+### 検査役の確認（Opus 5.5、2026-11-16）
+
+- `corepack pnpm run gate` が通る。close の50枚を全部読み、base・work・outfit も読んだ。決まり（性的な表情、見下す表情、構図を変えるしぐさ、手が顔にかかる絵の数）に触れるものはない。強さ1・2・3は読んで見分けられる。
+- **直したこと（指示文だけ。番号・感情・強さ・服・絆の下限は変えていない）**：
+  - close の13枚が、最初から見える絵とほぼ同じ指示文だった（言葉の重なり0.66〜0.96。例：`close_pout` と `pout_2`、`close_laugh_out_loud` と `laugh_3`、`close_small_fistpump` と `joy_2_fist`）。親密の絵は「初めて見る顔」としてアルバムに残るので、同じ顔では意味がない。T-018 の重複の検査でも、描き直しに回る。見る人と目を合わせる、気を許した手つき（首の後ろに手をやる、肩に頭を預ける、など）で見分けられるように書き直した（`close_pout`、`close_laugh_out_loud`、`close_small_fistpump`、`close_curious_lean`、`close_jealous`、`close_wave_welcome`、`close_look_away_shy`、`close_really_angry`、`close_night_talk`、`close_happy_tears_small`、`close_dream_talk`、`close_tease_back`、`close_sulky_glance`、`close_apology`）。直したあと、close とほかの絵の重なりは、いちばん高いもので0.63。
+  - `close_letter` は、何も持たずに差し出す形だった。手紙を差し出す場面で手が空だと、何かをねだる形に見える。**封筒を持つ形**にした。物を持つ絵は、`work_present` とこの1枚の2枚になる（票の決まりの例外を、検査役の判断で1つ足した）。
