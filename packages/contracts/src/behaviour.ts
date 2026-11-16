@@ -99,18 +99,65 @@ export const BeatTrigger = z.enum([
 export type BeatTrigger = z.infer<typeof BeatTrigger>;
 
 /**
- * 台本つきの台詞。
- * 本文の {i} は、つくり手の一人称（見た目の性別に合わせて、性格の型の firstPerson から選ぶ）に、
- * {call} は、利用者の呼び方に置き換わる。{call} を含む台詞には、声を付けない（事前に録れないため）。
+ * 台本つきの台詞の本文で使える記号。サーバーが、台詞を出す前に置き換える（docs/director.md の1）。
+ *   {i}    つくり手の一人称。見た目の性別に合わせて、性格の型の firstPerson から選ぶ。
+ *   {call} 利用者の呼び方（利用者が選んだもの）。
+ *   {self} つくり手自身の名前（利用者が付けたもの）。
+ * {name} は、ここでは使えない。呼び方の提案（Personality.callNames）で、「利用者の名前」の意味に使っているため。
  */
-export const ScriptedLine = z.object({
+export const SCRIPT_TOKENS = ["i", "call", "self"] as const;
+export type ScriptToken = (typeof SCRIPT_TOKENS)[number];
+
+/** 声を付けられない記号。利用者が決める言葉は、事前に録った声に入れられない。 */
+const VOICELESS_TOKENS: readonly ScriptToken[] = ["call", "self"];
+
+const ScriptedLineShape = z.object({
   text: z.string().min(1),
   emotion: Emotion,
   /** 省くと 2（はっきり）。 */
   intensity: Intensity.default(2),
   gesture: Gesture.optional(),
-  /** 事前に録った音声。assets/ からの相対パス。 */
+  /** 事前に録った音声。assets/ からの相対パス。{call} か {self} を含む台詞には、付けられない。 */
   voice: z.string().optional(),
+});
+
+/** 本文の記号と、声の組み合わせを検査する。落ちる理由を、（場所、文）の並びで返す。 */
+function scriptProblems(line: { text: string; voice?: string | undefined }): { path: string; message: string }[] {
+  const problems: { path: string; message: string }[] = [];
+  const used = new Set<string>();
+  for (const match of line.text.matchAll(/\{([^{}]*)\}/g)) used.add(match[1] ?? "");
+  const known: readonly string[] = SCRIPT_TOKENS;
+  for (const token of used) {
+    if (!known.includes(token)) {
+      const allowed = SCRIPT_TOKENS.map((name) => `{${name}}`).join("、");
+      problems.push({ path: "text", message: `使えない記号です：{${token}}（使えるのは ${allowed}）` });
+    }
+  }
+  if (/[{}]/.test(line.text.replace(/\{[^{}]*\}/g, ""))) {
+    problems.push({ path: "text", message: "記号の { か } が、閉じていません" });
+  }
+  if (line.voice !== undefined) {
+    for (const token of VOICELESS_TOKENS) {
+      if (used.has(token)) {
+        problems.push({
+          path: "voice",
+          message: `{${token}} を含む台詞には、声を付けられません（事前に録れないため）`,
+        });
+      }
+    }
+  }
+  return problems;
+}
+
+/**
+ * 台本つきの台詞。
+ * 本文には、SCRIPT_TOKENS の記号（{i}、{call}、{self}）を書ける。{call} か {self} を含む台詞には、声を付けない。
+ * つくり手は、利用者が名前を付けるので、声のある台詞の中で、自分の名前を言わない（名前は、会話の窓に出る）。
+ */
+export const ScriptedLine = ScriptedLineShape.superRefine((line, ctx) => {
+  for (const problem of scriptProblems(line)) {
+    ctx.addIssue({ code: "custom", path: [problem.path], message: problem.message });
+  }
 });
 export type ScriptedLine = z.infer<typeof ScriptedLine>;
 
@@ -143,13 +190,17 @@ export type BeatsFile = z.infer<typeof BeatsFile>;
 
 // ── 最初の5分の台詞（content/fronts/<入口>/first-session/lines.json） ──────────
 
-export const FirstSessionLine = ScriptedLine.extend({
+export const FirstSessionLine = ScriptedLineShape.extend({
   /** 台詞の番号。「<性格の型>_<名前>」。 */
   id: z.string().regex(/^[a-z][a-z0-9_]*$/),
   /** 言うのは、この性格の型。 */
   personality: PersonalityId,
   /** 台本の場面（meet、intro、call、ask …）。 */
   scene: z.string().regex(/^[a-z][a-z0-9_]*$/),
+}).superRefine((line, ctx) => {
+  for (const problem of scriptProblems(line)) {
+    ctx.addIssue({ code: "custom", path: [problem.path], message: problem.message });
+  }
 });
 export type FirstSessionLine = z.infer<typeof FirstSessionLine>;
 

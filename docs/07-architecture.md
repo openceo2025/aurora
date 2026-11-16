@@ -189,5 +189,5 @@ apps/server（Node 1プロセス）───── PostgreSQL
 | `agent.line`（`emotion`、`intensity`、`gesture`、`spriteId`）、`sprite.first_seen`、`agent.renamed` | `events.ts` | 画面は、絵を選ばず、運ばれた番号の絵を出す |
 | `home.create`、`shop.hire`（`build`）、`agent.rename`、`work.report_viewed`、`work.report_shared`、`project.report_wip_tapped`、`home.report_idle` | `commands.ts` | 画面が届ける事実の命令は、サーバーが、持ち主と回数を確かめて受ける |
 
-- 文の中の `{i}` は、性格の型の一人称（見た目の性別で選ぶ）に、`{call}` は、利用者の呼び方に置き換わる（`ScriptedLine` の説明）。
+- 台本つきの台詞の中の `{i}` は、性格の型の一人称（見た目の性別で選ぶ）に、`{call}` は、利用者の呼び方に、`{self}` は、そのつくり手の名前（利用者が付けた名前）に置き換わる（`ScriptedLine` の説明、[director.md](director.md) の1）。`{call}` と `{self}` を含む台詞には、声を付けない。`{name}` は、呼び方の提案で、利用者の名前の意味に使うので、台詞には書けない。
 - 中止の合図は、ブラウザにも Node にも頼らない `AbortSignalLike`（`ports.ts`）。

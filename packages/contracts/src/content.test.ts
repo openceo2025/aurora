@@ -11,6 +11,7 @@ import {
   BondFile,
   FirstSessionFile,
   OutfitsFile,
+  SCRIPT_TOKENS,
   SituationsFile,
 } from "./behaviour.ts";
 import { Persona, Personality } from "./parts.ts";
@@ -97,6 +98,22 @@ describe("場面（beats）", () => {
 });
 
 describe("人物", () => {
+  it("性格の型の例文：使う記号は {i}、{call}、{self} だけ。公式の人物の名前を書かない", () => {
+    const names = personas().map(({ data }) => data.name);
+    const known: readonly string[] = SCRIPT_TOKENS;
+    for (const { data } of personalities()) {
+      for (const sample of data.samples) {
+        for (const [, token] of sample.matchAll(/{([^{}]*)}/g)) {
+          expect(known, `${data.id}：${sample}`).toContain(token);
+        }
+        for (const name of names) {
+          const pattern = new RegExp(`${name}(です|さん|ちゃん|くん|。|、|！|？|…|$)`);
+          expect(pattern.test(sample), `${data.id}：${name}：${sample}`).toBe(false);
+        }
+      }
+    }
+  });
+
   it("性格の型：ファイル名と番号が同じ。役ごとに1つ以上ある", () => {
     const all = personalities();
     expect(all.length).toBeGreaterThanOrEqual(7);
@@ -162,10 +179,10 @@ describe("最初の5分の台詞（first-session/lines.json）", () => {
         }
       });
 
-      it("声：{call} を含む台詞には付けない。ファイルは性格の型ごとの置き場にあり、重ならない", () => {
+      it("声：{call} と {self} を含む台詞には付けない。ファイルは性格の型ごとの置き場にあり、重ならない", () => {
         const voices = new Set<string>();
         for (const line of file().lines) {
-          if (line.text.includes("{call}")) expect(line.voice, line.id).toBeUndefined();
+          if (line.text.includes("{call}") || line.text.includes("{self}")) expect(line.voice, line.id).toBeUndefined();
           if (line.voice === undefined) continue;
           expect(line.voice.startsWith(`voice/${line.personality}/`), line.id).toBe(true);
           expect(voices.has(line.voice), `声のファイルの重複：${line.voice}`).toBe(false);
@@ -182,14 +199,33 @@ describe("最初の5分の台詞（first-session/lines.json）", () => {
         }
       });
 
-      it("本文が、台本（script.md）と同じ。違うのは、一人称（{i}）だけ", () => {
+      it("公式の人物の名前を、台詞に書かない（最初の社員の名前を除く）。名前の読み方の説明もない", () => {
+        const parsed = file();
+        const names = personas()
+          .filter(({ data }) => data.id !== parsed.firstStaff)
+          .map(({ data }) => data.name);
+        for (const line of parsed.lines) {
+          for (const name of names) {
+            // 名前のあとに続きやすい言葉。「直す」「直接」のような、ふつうの言葉と取り違えないため。
+            const pattern = new RegExp(`${name}(です|さん|ちゃん|くん|。|、|！|？|…|$)`);
+            expect(pattern.test(line.text), `${line.id}：${name}`).toBe(false);
+          }
+          expect(/って読(む|みます)/.test(line.text), `${line.id}：名前の読み方`).toBe(false);
+        }
+      });
+
+      it("本文が、台本（script.md）と同じ。違うのは、一人称（{i}）と、つくり手の名前（{self}）だけ", () => {
         const script = readText(`fronts/${front}/first-session/script.md`);
         const named = personas();
         for (const line of file().lines) {
           const persona = named.find(({ data }) => data.personality === line.personality)?.data;
           if (!persona) continue;
           const firstPerson = types().get(line.personality)?.firstPerson[persona.gender];
-          const spoken = line.text.split("{i}").join(firstPerson ?? "{i}");
+          const spoken = line.text
+            .split("{i}")
+            .join(firstPerson ?? "{i}")
+            .split("{self}")
+            .join(persona.name);
           expect(script.includes(`「${spoken}」`), `${line.id}：${spoken}`).toBe(true);
         }
       });

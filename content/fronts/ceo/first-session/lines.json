@@ -1,10 +1,10 @@
 {
   "front": "ceo",
-  "note": "最初の5分の、台本つきの台詞。本文は script.md と同じ（一人称だけ、script.md は公式の人物の言葉、ここは {i}）。voice があるものは、事前に録る。{i} は性格の型の一人称（見た目の性別で選ぶ）、{call} は選ばれた呼び方に置き換わる。巧（craftsman）の台詞は文字だけ。",
+  "note": "最初の5分の、台本つきの台詞。本文は script.md と同じ（違うのは、script.md が公式の人物の言葉で、ここが記号で書いてあること）。voice があるものは、事前に録る。記号：{i}＝性格の型の一人称（見た目の性別で選ぶ）、{call}＝選ばれた呼び方、{self}＝つくり手自身の名前（利用者が付けた名前）。{call} と {self} を含む台詞には、声を付けない。声のある台詞の中で、自分の名前を言わない（名前は、会話の窓に出る）。巧（craftsman）の台詞は文字だけ。最初の社員（firstStaff）の名前だけは、ほかの人物が呼んでよい（固定の人物のため）。",
   "lines": [
-    { "id": "orderly_enter", "personality": "orderly", "scene": "enter", "emotion": "smile", "voice": "voice/orderly/fs_enter.ogg", "text": "おはようございます。秘書の澄香です。段取りは、{i}にお任せください" },
-    { "id": "numbers_enter", "personality": "numbers", "scene": "enter", "emotion": "smile", "voice": "voice/numbers/fs_enter.ogg", "text": "おはようございます。秘書の慧です。数字と見通しは、{i}が見ておきます" },
-    { "id": "cheerful_enter", "personality": "cheerful", "scene": "enter", "emotion": "smile", "voice": "voice/cheerful/fs_enter.ogg", "text": "おはようございます！　秘書の千晴です！　いちばんに駆けつけますよ！" },
+    { "id": "orderly_enter", "personality": "orderly", "scene": "enter", "emotion": "smile", "voice": "voice/orderly/fs_enter.ogg", "text": "おはようございます。秘書を務めます。段取りは、{i}にお任せください" },
+    { "id": "numbers_enter", "personality": "numbers", "scene": "enter", "emotion": "smile", "voice": "voice/numbers/fs_enter.ogg", "text": "おはようございます。秘書を務めます。数字と見通しは、{i}が見ておきます" },
+    { "id": "cheerful_enter", "personality": "cheerful", "scene": "enter", "emotion": "smile", "voice": "voice/cheerful/fs_enter.ogg", "text": "おはようございます！　秘書を務めます！　いちばんに駆けつけますよ！" },
     { "id": "orderly_intro", "personality": "orderly", "scene": "intro", "emotion": "neutral", "voice": "voice/orderly/fs_intro.ogg", "text": "{i}も、ここで働く社員も、みんなAIです。作るものは、本物です" },
     { "id": "numbers_intro", "personality": "numbers", "scene": "intro", "emotion": "smile", "voice": "voice/numbers/fs_intro.ogg", "text": "{i}も社員も、みんなAIです。ただ、出来上がるものは本物ですよ" },
     { "id": "cheerful_intro", "personality": "cheerful", "scene": "intro", "emotion": "smile", "voice": "voice/cheerful/fs_intro.ogg", "text": "{i}も社員のみんなも、AIなんです。でも、作るものは本物ですよ！" },
@@ -23,7 +23,7 @@
     { "id": "orderly_propose_own", "personality": "orderly", "scene": "propose", "emotion": "serious", "voice": "voice/orderly/fs_propose_own.ogg", "text": "では、{i}のほうで決めます。診断でいきましょう" },
     { "id": "numbers_propose_own", "personality": "numbers", "scene": "propose", "emotion": "serious", "voice": "voice/numbers/fs_propose_own.ogg", "text": "では、{i}が決めます。診断にしましょう" },
     { "id": "cheerful_propose_own", "personality": "cheerful", "scene": "propose", "emotion": "serious", "voice": "voice/cheerful/fs_propose_own.ogg", "text": "じゃあ、{i}が決めますね。診断でいきましょう！" },
-    { "id": "craftsman_arrive", "personality": "craftsman", "scene": "work", "emotion": "neutral", "text": "巧です。しくみを作ります" },
+    { "id": "craftsman_arrive", "personality": "craftsman", "scene": "work", "emotion": "neutral", "text": "{self}です。しくみを作ります" },
     { "id": "craftsman_start", "personality": "craftsman", "scene": "work", "emotion": "neutral", "text": "了解です。すぐやります" },
     { "id": "orderly_fork_quiz", "personality": "orderly", "scene": "work", "emotion": "thinking", "voice": "voice/orderly/fs_fork_quiz.ogg", "text": "一つだけ、お好みを。結果の言い方は、やさしく、それともズバッと？" },
     { "id": "numbers_fork_quiz", "personality": "numbers", "scene": "work", "emotion": "thinking", "voice": "voice/numbers/fs_fork_quiz.ogg", "text": "一つだけ、お好みを聞かせてください。結果の言い方は、やさしく、それともズバッと？" },

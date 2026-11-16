@@ -72,7 +72,7 @@ export type Look = z.infer<typeof Look>;
 
 /**
  * 性格の型。口調、芯、弱み。AIモデルへの指示に入る（content/prompts/director/system.md の3）。
- * 文の中の {i} は、見た目の性別に合わせた一人称（firstPerson）に、{call} は、利用者の呼び方に置き換わる。
+ * 文の中の {i} は、見た目の性別に合わせた一人称（firstPerson）に、{call} は、利用者の呼び方に、{self} は、つくり手自身の名前に置き換わる（behaviour.ts の SCRIPT_TOKENS）。
  */
 export const Personality = z.object({
   id: PersonalityId,
@@ -95,7 +95,7 @@ export const Personality = z.object({
   callNames: z.array(z.string().min(1)).min(3),
   /** やらないこと。 */
   never: z.array(z.string().min(1)).min(1),
-  /** 話し方の例。{i}、{call} を含んでよい。 */
+  /** 話し方の例。{i}、{call}、{self} を含んでよい。自分の名前は {self} と書き、公式の人物の名前は書かない。 */
   samples: z.array(z.string().min(1)).min(5),
 });
 export type Personality = z.infer<typeof Personality>;

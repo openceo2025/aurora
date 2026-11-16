@@ -6,6 +6,7 @@ import {
   BondFile,
   FirstSessionFile,
   OutfitsFile,
+  SCRIPT_TOKENS,
   ScriptedLine,
   SituationEvent,
   SituationsFile,
@@ -75,6 +76,60 @@ describe("ScriptedLine（台本つきの台詞）", () => {
   it("本文は空にできない。感情は必要", () => {
     expect(ScriptedLine.safeParse({ text: "", emotion: "smile" }).success).toBe(false);
     expect(ScriptedLine.safeParse({ text: "できた" }).success).toBe(false);
+  });
+});
+
+describe("ScriptedLine の記号（{i}、{call}、{self}）", () => {
+  const line = (text: string, voice?: string) => ({ text, emotion: "smile", ...(voice ? { voice } : {}) });
+  const messages = (input: unknown) => {
+    const result = ScriptedLine.safeParse(input);
+    return result.success ? [] : result.error.issues.map((issue) => issue.message);
+  };
+
+  it("使える記号は、{i}、{call}、{self} の3つ", () => {
+    expect([...SCRIPT_TOKENS]).toEqual(["i", "call", "self"]);
+  });
+
+  it("{i} は、声のある台詞に使える（声は男女で別に録る）", () => {
+    expect(ScriptedLine.safeParse(line("{i}、ここにいる", "voice/straight/x.ogg")).success).toBe(true);
+  });
+
+  it("{self} は、声のない台詞で使える", () => {
+    expect(ScriptedLine.safeParse(line("{self}です。しくみを作ります")).success).toBe(true);
+  });
+
+  it("{call} と {self} を含む台詞に、声を付けられない", () => {
+    expect(messages(line("{call}。いいね", "voice/straight/x.ogg"))).toEqual([
+      "{call} を含む台詞には、声を付けられません（事前に録れないため）",
+    ]);
+    expect(messages(line("{self}です", "voice/straight/x.ogg"))).toEqual([
+      "{self} を含む台詞には、声を付けられません（事前に録れないため）",
+    ]);
+  });
+
+  it("{name} は使えない（呼び方の提案で、利用者の名前の意味に使っている）", () => {
+    expect(messages(line("{name}です"))).toEqual(["使えない記号です：{name}（使えるのは {i}、{call}、{self}）"]);
+  });
+
+  it("知らない記号と、閉じていない記号を落とす", () => {
+    expect(ScriptedLine.safeParse(line("{myname}です")).success).toBe(false);
+    expect(messages(line("{call です"))).toEqual(["記号の { か } が、閉じていません"]);
+    expect(ScriptedLine.safeParse(line("{}です")).success).toBe(false);
+  });
+
+  it("最初の5分の台詞（FirstSessionLine）にも、同じ決まりが掛かる", () => {
+    const first = (text: string, voice?: string) => ({
+      id: "straight_x",
+      personality: "straight",
+      scene: "meet",
+      emotion: "smile",
+      text,
+      ...(voice ? { voice } : {}),
+    });
+    const file = (lines: unknown[]) => ({ front: "oshi", lines, choices: {}, dynamic: {} });
+    expect(FirstSessionFile.safeParse(file([first("{self}です")])).success).toBe(true);
+    expect(FirstSessionFile.safeParse(file([first("{name}です")])).success).toBe(false);
+    expect(FirstSessionFile.safeParse(file([first("{self}です", "voice/straight/x.ogg")])).success).toBe(false);
   });
 });
 
