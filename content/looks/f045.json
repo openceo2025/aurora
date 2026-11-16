@@ -11,11 +11,11 @@
     "eyes": "黒。",
     "build": "中背で、しっかりした体つき。",
     "outfit": "濃い灰の作業ジャケット。白いTシャツ。黒い作業パンツ。黒い作業靴。",
-    "props": "手にした小さな工具",
+    "props": "ベルトに差した小さな工具",
     "stance": "両足を広げて立つ。",
     "habit": "黙ってうなずく。"
   },
-  "prompt": "A 45-year-old woman of medium height with a solid build. Black bob. Black eyes. A dark gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool held in one hand. Standing with her feet apart. A calm, experienced expression.",
+  "prompt": "A 45-year-old woman of medium height with a solid build. Black bob. Black eyes. A dark gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool tucked into a belt loop.",
   "recommend": {
     "personalities": {
       "oshi": "straight",

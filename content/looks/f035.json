@@ -11,11 +11,11 @@
     "eyes": "青。",
     "build": "細身で、背が高い。",
     "outfit": "白いブラウス。灰のジャケット。黒いパンツ。黒い靴。",
-    "props": "手にした細い銀のペン",
+    "props": "胸ポケットに差した細い銀のペン",
     "stance": "静かに立つ。",
     "habit": "笑うと目を細める。"
   },
-  "prompt": "A 31-year-old woman, tall and slim. Medium-length platinum blond hair. Blue eyes. A white blouse under a gray jacket, black trousers, black shoes. A thin silver pen held in one hand. Standing quietly. A narrow, soft smile.",
+  "prompt": "A 31-year-old woman, tall and slim. Medium-length platinum blond hair. Blue eyes. A white blouse under a gray jacket, black trousers, black shoes. A thin silver pen clipped to a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "cool",

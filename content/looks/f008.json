@@ -11,11 +11,11 @@
     "eyes": "茶色。",
     "build": "中背で細身。",
     "outfit": "白いシャツ。桃色のカーディガン。生成りのパンツ。白いスニーカー。",
-    "props": "手にした小さなノート",
+    "props": "胸ポケットからのぞく小さな手帳",
     "stance": "片足に重心をかけて立つ。",
     "habit": "よく笑う。"
   },
-  "prompt": "A 23-year-old woman of medium height and slim build. Bright brown bob. Brown eyes. A white shirt under a peach cardigan, natural cotton trousers, white sneakers. A small notebook held in one hand. Standing with her weight on one leg. A bright, open smile.",
+  "prompt": "A 23-year-old woman of medium height and slim build. Bright brown bob. Brown eyes. A white shirt under a peach cardigan, natural cotton trousers, white sneakers. A small notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "playful",

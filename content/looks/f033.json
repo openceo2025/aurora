@@ -11,11 +11,11 @@
     "eyes": "黒。",
     "build": "細身。",
     "outfit": "白いTシャツ。青のシャツ。黒いパンツ。白いスニーカー。",
-    "props": "手にした小さなカメラ",
+    "props": "首から下げた小さなカメラ",
     "stance": "両足に体重をかけて立つ。",
     "habit": "笑うと口が大きく開く。"
   },
-  "prompt": "A 28-year-old woman with a lean build. Blue-black bob. Black eyes. A white T-shirt under a blue shirt, black trousers, white sneakers. A small camera held in one hand. Standing with her weight on both feet. A big, open smile.",
+  "prompt": "A 28-year-old woman with a lean build. Blue-black bob. Black eyes. A white T-shirt under a blue shirt, black trousers, white sneakers. A small camera hanging from a strap around the neck.",
   "recommend": {
     "personalities": {
       "oshi": "playful",

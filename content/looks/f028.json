@@ -15,7 +15,7 @@
     "stance": "静かに立つ。",
     "habit": "笑うと口元だけ動かす。"
   },
-  "prompt": "A 22-year-old woman with a slim build. Medium-length black hair. Black eyes. A black turtleneck under a purple jacket, black trousers, black shoes. A thin silver pendant. Standing quietly. A reserved half-smile.",
+  "prompt": "A 22-year-old woman with a slim build. Medium-length black hair. Black eyes. A black turtleneck under a purple jacket, black trousers, black shoes. A thin silver pendant.",
   "recommend": {
     "personalities": {
       "oshi": "languid",

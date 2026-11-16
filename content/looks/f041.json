@@ -11,11 +11,11 @@
     "eyes": "黒。",
     "build": "細身で、背が高い。",
     "outfit": "黒いスーツ。白いブラウス。黒い革靴。",
-    "props": "手にした細い銀のペン",
+    "props": "胸ポケットに差した細い銀のペン",
     "stance": "まっすぐ立つ。",
     "habit": "目を細めて笑う。"
   },
-  "prompt": "A 27-year-old woman, tall and slim. Long black hair. Black eyes. A black suit over a white blouse, black leather shoes. A thin silver pen held in one hand. Standing straight. A narrow, confident smile.",
+  "prompt": "A 27-year-old woman, tall and slim. Long black hair. Black eyes. A black suit over a white blouse, black leather shoes. A thin silver pen clipped to a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "cool",

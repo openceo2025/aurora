@@ -15,7 +15,7 @@
     "stance": "両足を広げて立つ。",
     "habit": "顎をかく。"
   },
-  "prompt": "A 28-year-old man of medium height. Medium-length brown hair. Brown eyes. A gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool pouch at his waist. Standing with feet apart. A plain, thoughtful expression.",
+  "prompt": "A 28-year-old man of medium height. Medium-length brown hair. Brown eyes. A gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool pouch at his waist.",
   "recommend": {
     "personalities": {
       "oshi": "playful",

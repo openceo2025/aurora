@@ -15,7 +15,7 @@
     "stance": "片手をポケットに、軽く首を傾ける。",
     "habit": "笑うと片目を細める。"
   },
-  "prompt": "A 20-year-old man with a lean adult build, slightly short in height. Platinum blond short hair with loosely textured ends. Gray eyes. An oversized white T-shirt, black wide trousers, thick-soled sneakers, a thin silver chain. Black headphones resting around his neck. One hand in his pocket, his head tilted slightly. A light, easy smile.",
+  "prompt": "A 20-year-old man with a lean adult build, slightly short in height. Platinum blond short hair with loosely textured ends. Gray eyes. An oversized white T-shirt, black wide trousers, thick-soled sneakers, a thin silver chain. Black headphones resting around his neck.",
   "recommend": {
     "personalities": {
       "oshi": "playful",

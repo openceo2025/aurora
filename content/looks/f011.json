@@ -11,11 +11,11 @@
     "eyes": "茶色。",
     "build": "中背。",
     "outfit": "白いシャツ。茶色のベスト。生成りのパンツ。編み上げのブーツ。",
-    "props": "手にした小さな水筒",
+    "props": "腰に下げた小さな水筒",
     "stance": "両足を広げて立つ。",
     "habit": "話すとき、頬をかく。"
   },
-  "prompt": "A 28-year-old woman of medium height. Reddish-brown bob. Brown eyes. A white shirt under a brown vest, natural cotton trousers, lace-up boots. A small water bottle held in one hand. Standing with her feet apart. A plain, friendly expression.",
+  "prompt": "A 28-year-old woman of medium height. Reddish-brown bob. Brown eyes. A white shirt under a brown vest, natural cotton trousers, lace-up boots. A small water bottle hanging at the hip from a strap.",
   "recommend": {
     "personalities": {
       "oshi": "straight",

@@ -448,6 +448,9 @@ describe("データを足す票の出すもの（あれば検査する）", () =
   const CHILDLIKE =
     /\b(child|children|childlike|childish|kids?|teens?|teenage|teenager|loli|lolita|schoolgirl|schoolboy|school uniform|sailor uniform|underage|young (girl|boy)|little (girl|boy)|baby[- ]?face)\b/i;
   const JAPANESE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+  /** 見た目の指示文に書かない、手に持つ物・立ち方・表情の言葉。150枚の絵（sprites.json）が、1枚ずつ決めるため。 */
+  const POSE =
+    /\b(held|holding|holds|carrying|clutching|standing|leaning|sitting|expression|smile|smiling|grin|grinning|frown|frowning)\b/i;
 
   const looks = () => jsonFiles("looks").map((file) => ({ file, data: Look.parse(readJson(`looks/${file}`)) }));
 
@@ -480,11 +483,13 @@ describe("データを足す票の出すもの（あれば検査する）", () =
   });
 
   it.skipIf(!has("looks"))(
-    "見た目（T-023）：描くときの指示文は英語だけ。名前（日本語）や、幼く見せる言葉がない",
+    "見た目（T-023）：描くときの指示文は英語だけ。名前（日本語）、幼く見せる言葉、手に持つ物・立ち方・表情がない",
     () => {
       for (const { file, data } of looks()) {
         expect(JAPANESE.test(data.prompt), `${file}：日本語`).toBe(false);
         expect(data.prompt.match(CHILDLIKE)?.[0], `${file}：幼く見せる言葉`).toBeUndefined();
+        // 立ち方、手に持つ物、表情は、150枚の絵（sprites.json）が1枚ずつ決める。見た目の指示文に書くと、ぶつかる。
+        expect(data.prompt.match(POSE)?.[0], `${file}：手に持つ物・立ち方・表情`).toBeUndefined();
       }
     },
   );

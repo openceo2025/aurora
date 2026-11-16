@@ -11,11 +11,11 @@
     "eyes": "青。",
     "build": "細身だが、筋肉質。",
     "outfit": "白いスポーツジャケット。青のTシャツ。黒いジャージのパンツ。白いスニーカー。",
-    "props": "手にした小さなタオル",
+    "props": "首にかけた小さなタオル",
     "stance": "片足に重心をかけて立つ。",
     "habit": "笑うと目が細くなる。"
   },
-  "prompt": "A 20-year-old man with a lean, athletic build. Short platinum blond hair. Blue eyes. A white sports jacket over a blue T-shirt, black track trousers, white sneakers. A small towel held in one hand. Standing with his weight on one leg. A cheerful expression.",
+  "prompt": "A 20-year-old man with a lean, athletic build. Short platinum blond hair. Blue eyes. A white sports jacket over a blue T-shirt, black track trousers, white sneakers. A small towel draped around the neck.",
   "recommend": {
     "personalities": {
       "oshi": "straight",

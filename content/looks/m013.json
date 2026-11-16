@@ -15,7 +15,7 @@
     "stance": "片足に重心をかけて立つ。",
     "habit": "笑うと声を出して笑う。"
   },
-  "prompt": "A 24-year-old man with an athletic, muscular build. Short black hair with a close-cropped nape. Dark brown eyes. A navy and white sports jacket over a white T-shirt, black track trousers, white sneakers. A sports towel around his neck. Standing with his weight on one leg. A bright, energetic grin.",
+  "prompt": "A 24-year-old man with an athletic, muscular build. Short black hair with a close-cropped nape. Dark brown eyes. A navy and white sports jacket over a white T-shirt, black track trousers, white sneakers. A sports towel around his neck.",
   "recommend": {
     "personalities": {
       "oshi": "playful",

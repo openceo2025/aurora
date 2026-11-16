@@ -11,11 +11,11 @@
     "eyes": "緑がかった茶。",
     "build": "細身で、手足が長い。",
     "outfit": "生成りのリネンのシャツ。薄茶のワイドパンツ。革のサンダル。",
-    "props": "木の小さなスケッチブック",
+    "props": "耳にかけた鉛筆",
     "stance": "ゆったりと立つ。",
     "habit": "話を聞くとき、目を細める。"
   },
-  "prompt": "A 26-year-old man with a slim frame and long limbs. Brown hair reaching the shoulders, tucked behind the ears. Green-brown eyes. A natural linen shirt, light brown wide trousers, leather sandals. A small wooden sketchbook held in one hand. Standing at ease. A quiet, mild expression.",
+  "prompt": "A 26-year-old man with a slim frame and long limbs. Brown hair reaching the shoulders, tucked behind the ears. Green-brown eyes. A natural linen shirt, light brown wide trousers, leather sandals. A pencil tucked behind one ear.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",

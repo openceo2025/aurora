@@ -11,11 +11,11 @@
     "eyes": "明るい茶色。大きく、よく動く。",
     "build": "23歳の女性。中背で、動きがきびきびしている。",
     "outfit": "白いシャツ。黄のカーディガン。紺の細いパンツ。白いスニーカー。",
-    "props": "付箋だらけの手帳。耳の上にペンを1本。",
-    "stance": "片足に重心をかけ、手帳を開いて差し出す。空いた手は、小さく握ってある。",
+    "props": "耳の上にペンを1本。カーディガンのポケットから、付箋だらけの手帳がのぞく。",
+    "stance": "片足に重心をかけて立つ。",
     "habit": "嬉しいと、目がきらきらして声が大きくなる。困ると、手帳で口元を隠す。考えるとき、付箋をめくる。"
   },
-  "prompt": "A 23-year-old woman of medium height with brisk, lively movement. Bright brown hair tied high in a ponytail. Bright brown eyes, large and expressive. A white shirt under a yellow cardigan, slim navy trousers, white sneakers. A memo pad covered in sticky notes, a pen tucked above one ear. Standing with her weight on one foot, holding the memo pad open toward the viewer, the other hand lightly closed. A cheerful, alert expression.",
+  "prompt": "A 23-year-old woman of medium height with brisk, lively movement. Bright brown hair tied high in a ponytail. Bright brown eyes, large and expressive. A white shirt under a yellow cardigan, slim navy trousers, white sneakers. A pen tucked above one ear, a memo pad covered in sticky notes peeking out of her cardigan pocket.",
   "recommend": {
     "personalities": {
       "oshi": "playful",

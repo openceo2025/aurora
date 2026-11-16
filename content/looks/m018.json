@@ -11,11 +11,10 @@
     "eyes": "焦げ茶。",
     "build": "中背で細身。",
     "outfit": "紺のジャケット。白いシャツ。紺のネクタイ。灰色のスラックス。黒い革靴。",
-    "props": "手にした小さな革の名刺入れ",
     "stance": "背筋を伸ばして立つ。",
     "habit": "話すとき、指先をそろえる。"
   },
-  "prompt": "A 27-year-old man of medium height and slim build. Short black hair combed neatly back. Dark brown eyes. A navy jacket over a white shirt with a navy tie, gray slacks, black leather shoes. A small leather card case held in one hand. Standing with a straight posture. A precise, formal expression.",
+  "prompt": "A 27-year-old man of medium height and slim build. Short black hair combed neatly back. Dark brown eyes. A navy jacket over a white shirt with a navy tie, gray slacks, black leather shoes.",
   "recommend": {
     "personalities": {
       "oshi": "proud",

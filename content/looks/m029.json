@@ -15,7 +15,7 @@
     "stance": "片手をポケットに入れて立つ。",
     "habit": "よく首を動かす。"
   },
-  "prompt": "A 23-year-old man with a lean build. Short blond hair. Brown eyes. A black T-shirt under an oversized white shirt, black wide trousers, thick-soled sneakers. A small silver earring in one ear. One hand in his pocket. A lively, curious expression.",
+  "prompt": "A 23-year-old man with a lean build. Short blond hair. Brown eyes. A black T-shirt under an oversized white shirt, black wide trousers, thick-soled sneakers. A small silver earring in one ear.",
   "recommend": {
     "personalities": {
       "oshi": "playful",

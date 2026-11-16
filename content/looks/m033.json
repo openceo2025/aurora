@@ -15,7 +15,7 @@
     "stance": "うつむき加減で立つ。",
     "habit": "話すとき、目を合わせない。"
   },
-  "prompt": "A 38-year-old man with a lean build. Short gray hair. Gray eyes. A black hooded sweatshirt over a gray T-shirt, black trousers, black sneakers. Black earphones resting around his neck. Standing with his head slightly lowered. A quiet, distant expression.",
+  "prompt": "A 38-year-old man with a lean build. Short gray hair. Gray eyes. A black hooded sweatshirt over a gray T-shirt, black trousers, black sneakers. Black earphones resting around his neck.",
   "recommend": {
     "personalities": {
       "oshi": "cool",

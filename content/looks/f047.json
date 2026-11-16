@@ -11,11 +11,11 @@
     "eyes": "濃い茶。",
     "build": "中背で細身。",
     "outfit": "濃紺の羽織のような上着。白いシャツ。黒いパンツ。布の履物。",
-    "props": "手にした小さな巾着",
+    "props": "腰に下げた小さな巾着",
     "stance": "静かに立つ。",
     "habit": "目を伏せて笑う。"
   },
-  "prompt": "A 30-year-old woman of medium height and slim build. Long black hair. Deep brown eyes. A dark indigo jacket with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small drawstring pouch held in one hand. Standing quietly. A soft, downcast smile.",
+  "prompt": "A 30-year-old woman of medium height and slim build. Long black hair. Deep brown eyes. A dark indigo jacket with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small drawstring pouch hanging at the hip.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",

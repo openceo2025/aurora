@@ -11,11 +11,11 @@
     "eyes": "茶色。",
     "build": "中背。",
     "outfit": "白いブラウス。薄い茶のジャケット。濃い茶のスカート。茶色の革靴。",
-    "props": "手にした小さな手帳",
+    "props": "胸ポケットからのぞく小さな手帳",
     "stance": "静かに立つ。",
     "habit": "話を聞くとき、うなずく。"
   },
-  "prompt": "A 34-year-old woman of medium height. Long dark brown hair. Brown eyes. A white blouse under a light brown jacket, a dark brown skirt, brown leather shoes. A small notebook held in one hand. Standing quietly. A mild, attentive expression.",
+  "prompt": "A 34-year-old woman of medium height. Long dark brown hair. Brown eyes. A white blouse under a light brown jacket, a dark brown skirt, brown leather shoes. A small notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",

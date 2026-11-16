@@ -11,11 +11,10 @@
     "eyes": "茶色。",
     "build": "中背。",
     "outfit": "白いシャツ。赤茶のカーディガン。藍のジーンズ。白いスニーカー。",
-    "props": "手にした小さな文庫本",
     "stance": "片手を腰に当てて立つ。",
     "habit": "よく笑う。"
   },
-  "prompt": "A 27-year-old woman of medium height. Shoulder-length brown hair. Brown eyes. A white shirt under a reddish-brown cardigan, indigo jeans, white sneakers. A small paperback book held in one hand. Standing with one hand on her hip. A warm, cheerful expression.",
+  "prompt": "A 27-year-old woman of medium height. Shoulder-length brown hair. Brown eyes. A white shirt under a reddish-brown cardigan, indigo jeans, white sneakers.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",

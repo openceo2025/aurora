@@ -11,11 +11,10 @@
     "eyes": "灰。",
     "build": "中背。",
     "outfit": "濃い灰のジャケット。白いブラウス。黒いスカート。黒い革靴。",
-    "props": "手にした小さな革の名刺入れ",
     "stance": "背筋を伸ばして立つ。",
     "habit": "目を細めて笑う。"
   },
-  "prompt": "A 37-year-old woman of medium height. Long chestnut brown hair. Gray eyes. A dark gray jacket over a white blouse, a black skirt, black leather shoes. A small leather card case held in one hand. Standing with a straight back. A calm, faint smile.",
+  "prompt": "A 37-year-old woman of medium height. Long chestnut brown hair. Gray eyes. A dark gray jacket over a white blouse, a black skirt, black leather shoes.",
   "recommend": {
     "personalities": {
       "oshi": "proud",

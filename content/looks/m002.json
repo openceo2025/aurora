@@ -12,10 +12,10 @@
     "build": "24歳の男性。背が高く、少し猫背。手が大きく、指が長い。",
     "outfit": "黒いタートルネック。その上に、紫がかった灰色の長いカーディガン。濃い灰色のパンツ。黒い革靴。",
     "props": "耳にかけた細いペン。片耳に小さな輪の耳飾り。指先にインクの染み。",
-    "stance": "何かにもたれるように、体を少し傾ける。片手はポケット、片手にペン。",
+    "stance": "何かにもたれるように、体を少し傾ける。片手はポケット。",
     "habit": "笑うときは口の端だけ。照れると黙って、前髪で目を隠す。集中すると、まばたきが減る。"
   },
-  "prompt": "A 24-year-old man, tall and slightly stooped, with large hands and long fingers. Ash-tinged pale purple hair reaching his shoulders, loosely tied at the back, long bangs over his eyes. Purple, narrow, sleepy eyes. A black turtleneck under a long grayish-purple cardigan, dark gray trousers, black leather shoes. A thin pen behind one ear, a small hoop earring in one ear, ink stains on his fingertips, a pen in one hand. Standing with his weight tilted as if leaning on something, the other hand in his pocket. A faint half-smile.",
+  "prompt": "A 24-year-old man, tall and slightly stooped, with large hands and long fingers. Ash-tinged pale purple hair reaching his shoulders, loosely tied at the back, long bangs over his eyes. Purple, narrow, sleepy eyes. A black turtleneck under a long grayish-purple cardigan, dark gray trousers, black leather shoes. A thin pen behind one ear, a small hoop earring in one ear, ink stains on his fingertips.",
   "recommend": {
     "personalities": {
       "oshi": "languid",

@@ -11,11 +11,11 @@
     "eyes": "茶色。",
     "build": "がっしりした肩と、厚い胸。",
     "outfit": "生成りの厚手のシャツ。深緑のベスト。茶色のパンツ。編み上げのブーツ。",
-    "props": "手にした小さな水筒",
+    "props": "腰に下げた小さな水筒",
     "stance": "両足を広げて立つ。",
     "habit": "話すとき、頬をかく。"
   },
-  "prompt": "A 28-year-old man with sturdy shoulders and a broad chest. Soft reddish-brown short hair. Brown eyes. A thick natural cotton shirt under a dark green vest, brown trousers, lace-up boots. A small metal water bottle held in one hand. Standing with feet apart. A plain, good-natured expression.",
+  "prompt": "A 28-year-old man with sturdy shoulders and a broad chest. Soft reddish-brown short hair. Brown eyes. A thick natural cotton shirt under a dark green vest, brown trousers, lace-up boots. A small water bottle hanging at the hip from a strap.",
   "recommend": {
     "personalities": {
       "oshi": "straight",

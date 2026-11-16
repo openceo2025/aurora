@@ -15,7 +15,7 @@
     "stance": "両手を軽く前に組んで立つ。",
     "habit": "話す前に一度うなずく。笑うと口元だけ。"
   },
-  "prompt": "A 29-year-old woman of medium height with a straight posture. Neatly trimmed dark brown bob. Black eyes with a calm gaze. A white blouse under a navy jacket, a navy skirt, low black shoes. A small silver brooch at her collar. Standing with her hands lightly folded in front. A precise, reserved expression.",
+  "prompt": "A 29-year-old woman of medium height with a straight posture. Neatly trimmed dark brown bob. Black eyes with a calm gaze. A white blouse under a navy jacket, a navy skirt, low black shoes. A small silver brooch at her collar.",
   "recommend": {
     "personalities": {
       "oshi": "cool",

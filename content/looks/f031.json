@@ -11,11 +11,11 @@
     "eyes": "灰。",
     "build": "中背。",
     "outfit": "濃い灰のジャケット。白いブラウス。黒いスラックス。黒い革靴。",
-    "props": "手にした小さな布の袋",
+    "props": "肩にかけた小さな布の袋",
     "stance": "両手を軽く組んで立つ。",
     "habit": "静かに笑う。"
   },
-  "prompt": "A 45-year-old woman of medium height. Black bob mixed with gray. Gray eyes. A dark gray jacket over a white blouse, black slacks, black leather shoes. A small cloth bag held in one hand. Standing with her hands loosely folded. A quiet smile.",
+  "prompt": "A 45-year-old woman of medium height. Black bob mixed with gray. Gray eyes. A dark gray jacket over a white blouse, black slacks, black leather shoes. A small cloth bag over one shoulder.",
   "recommend": {
     "personalities": {
       "oshi": "proud",

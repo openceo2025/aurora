@@ -11,11 +11,11 @@
     "eyes": "灰。",
     "build": "中背で、落ち着いた体つき。",
     "outfit": "濃紺のジャケット。白いシャツ。黒いネクタイ。黒いスラックス。黒い革靴。",
-    "props": "手にした小さな銀の懐中時計",
+    "props": "ポケットから下がる銀の懐中時計の鎖",
     "stance": "背筋を伸ばして立つ。",
     "habit": "ゆっくり笑う。"
   },
-  "prompt": "A 47-year-old man of medium height with a settled build. Short silver hair. Gray eyes. A navy jacket over a white shirt with a black tie, black slacks, black leather shoes. A small silver pocket watch held in one hand. Standing with a straight back. A slow, warm smile.",
+  "prompt": "A 47-year-old man of medium height with a settled build. Short silver hair. Gray eyes. A navy jacket over a white shirt with a black tie, black slacks, black leather shoes. A silver pocket watch chain looped from a pocket.",
   "recommend": {
     "personalities": {
       "oshi": "proud",

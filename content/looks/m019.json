@@ -11,11 +11,11 @@
     "eyes": "茶色。",
     "build": "ゆったりした体格。",
     "outfit": "茶の作務衣。白いシャツ。黒いズボン。布の履物。",
-    "props": "手にした小さな扇子",
+    "props": "腰に差した小さな扇子",
     "stance": "ゆったりと立つ。",
     "habit": "ゆっくり笑う。"
   },
-  "prompt": "A 43-year-old man with a relaxed, ample build. Brown hair reaching the shoulders, tied at the back. Brown eyes. A brown work robe with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small folding fan held in one hand. Standing at ease. A slow, easy smile.",
+  "prompt": "A 43-year-old man with a relaxed, ample build. Brown hair reaching the shoulders, tied at the back. Brown eyes. A brown work robe with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small folding fan tucked into the waistband.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",

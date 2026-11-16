@@ -11,11 +11,11 @@
     "eyes": "黒。",
     "build": "がっしりして、肩が厚い。",
     "outfit": "濃い灰の作業ジャケット。白いTシャツ。黒い作業パンツ。黒い作業靴。",
-    "props": "手にした小さな工具",
+    "props": "ベルトに差した小さな工具",
     "stance": "両足を広げて立つ。",
     "habit": "黙ってうなずく。"
   },
-  "prompt": "A 44-year-old man with a sturdy build and thick shoulders. Very short black hair. Black eyes. A dark gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool held in one hand. Standing with feet apart. A calm, experienced expression.",
+  "prompt": "A 44-year-old man with a sturdy build and thick shoulders. Very short black hair. Black eyes. A dark gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool tucked into a belt loop.",
   "recommend": {
     "personalities": {
       "oshi": "straight",

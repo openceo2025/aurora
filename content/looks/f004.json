@@ -11,11 +11,11 @@
     "eyes": "焦げ茶。落ち着いた目元。",
     "build": "中背で、細身。",
     "outfit": "生成りのシャツ。濃い茶のジャケット。黒のパンツ。茶色の革靴。",
-    "props": "手にした小さな革の手帳",
-    "stance": "まっすぐ立ち、片手に手帳。",
+    "props": "胸ポケットからのぞく小さな革の手帳",
+    "stance": "まっすぐ立つ。",
     "habit": "笑うと目元がやわらぐ。考えるとき、手帳のふちを指でなぞる。"
   },
-  "prompt": "A 24-year-old woman of medium height and slim build. Shoulder-length black hair with soft waves. Dark brown eyes with a calm gaze. A natural cotton shirt under a dark brown jacket, black trousers, brown leather shoes. A small leather notebook held in one hand. Standing straight. A gentle, composed expression.",
+  "prompt": "A 24-year-old woman of medium height and slim build. Shoulder-length black hair with soft waves. Dark brown eyes with a calm gaze. A natural cotton shirt under a dark brown jacket, black trousers, brown leather shoes. A small leather notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",

@@ -11,11 +11,11 @@
     "eyes": "茶色。",
     "build": "中背。",
     "outfit": "生成りのシャツ。緑のベスト。濃い茶のパンツ。革の靴。",
-    "props": "手にした小さなノート",
+    "props": "胸ポケットからのぞく小さな手帳",
     "stance": "ゆったり立つ。",
     "habit": "笑うと目が細くなる。"
   },
-  "prompt": "A 20-year-old woman of medium height. Medium-length brown hair. Brown eyes. A natural cotton shirt under a green vest, dark brown trousers, leather shoes. A small notebook held in one hand. Standing at ease. A soft, easy smile.",
+  "prompt": "A 20-year-old woman of medium height. Medium-length brown hair. Brown eyes. A natural cotton shirt under a green vest, dark brown trousers, leather shoes. A small notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",

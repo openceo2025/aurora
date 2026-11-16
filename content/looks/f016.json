@@ -11,11 +11,11 @@
     "eyes": "濃い茶。",
     "build": "中背で、落ち着いた体つき。",
     "outfit": "濃紺のジャケット。白いブラウス。黒いスラックス。黒い革靴。",
-    "props": "手にした小さな革の手帳",
+    "props": "胸ポケットからのぞく小さな革の手帳",
     "stance": "両手を軽く組んで立つ。",
     "habit": "静かに笑う。"
   },
-  "prompt": "A 46-year-old woman of medium height with a settled build. Medium-length black hair mixed with gray. Deep brown eyes. A navy jacket over a white blouse, black slacks, black leather shoes. A small leather notebook held in one hand. Standing with her hands loosely folded. A quiet smile.",
+  "prompt": "A 46-year-old woman of medium height with a settled build. Medium-length black hair mixed with gray. Deep brown eyes. A navy jacket over a white blouse, black slacks, black leather shoes. A small leather notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "proud",

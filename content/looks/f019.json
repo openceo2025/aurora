@@ -11,11 +11,11 @@
     "eyes": "黒。",
     "build": "細身。",
     "outfit": "白いブラウス。灰のベスト。紺のスカート。黒い靴。",
-    "props": "手にした小さな銀のペン",
+    "props": "胸ポケットに差した細い銀のペン",
     "stance": "静かに立つ。",
     "habit": "目を伏せて笑う。"
   },
-  "prompt": "A 24-year-old woman with a slim build. Short dark navy hair. Black eyes. A white blouse under a gray vest, a navy skirt, black shoes. A thin silver pen held in one hand. Standing quietly. A soft, downcast smile.",
+  "prompt": "A 24-year-old woman with a slim build. Short dark navy hair. Black eyes. A white blouse under a gray vest, a navy skirt, black shoes. A thin silver pen clipped to a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "shy",

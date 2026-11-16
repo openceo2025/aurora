@@ -15,7 +15,7 @@
     "stance": "軽く首を傾けて立つ。",
     "habit": "笑うと片目を閉じる。"
   },
-  "prompt": "A 24-year-old man with a lean build. Medium-length bright brown hair. Brown eyes. A white hooded sweatshirt over a black T-shirt, gray wide trousers, black and white sneakers. A silver bracelet on one wrist. Standing with his head tilted slightly. A playful smile.",
+  "prompt": "A 24-year-old man with a lean build. Medium-length bright brown hair. Brown eyes. A white hooded sweatshirt over a black T-shirt, gray wide trousers, black and white sneakers. A silver bracelet on one wrist.",
   "recommend": {
     "personalities": {
       "oshi": "playful",

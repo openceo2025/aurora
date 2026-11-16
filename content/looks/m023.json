@@ -11,11 +11,10 @@
     "eyes": "緑がかった茶。",
     "build": "中背で、ゆったりした体つき。",
     "outfit": "生成りのシャツ。茶色のベスト。濃い茶のパンツ。革の靴。",
-    "props": "手にした木の小さな器",
     "stance": "静かに立つ。",
     "habit": "笑うと目尻が下がる。"
   },
-  "prompt": "A 31-year-old man of medium height with a relaxed build. Dark brown hair reaching his shoulders. Green-brown eyes. A natural cotton shirt under a brown vest, dark brown trousers, leather shoes. A small wooden bowl held in one hand. Standing quietly. A gentle expression.",
+  "prompt": "A 31-year-old man of medium height with a relaxed build. Dark brown hair reaching his shoulders. Green-brown eyes. A natural cotton shirt under a brown vest, dark brown trousers, leather shoes.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",

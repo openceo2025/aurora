@@ -15,7 +15,7 @@
     "stance": "静かに立つ。",
     "habit": "笑うと口の端だけ動かす。"
   },
-  "prompt": "A 33-year-old man, tall and slim. Short gray hair with a pale purple tint. Purple eyes. A black turtleneck under a slim purple jacket, black trousers, black leather shoes. A thin silver ring on one hand. Standing quietly. A reserved half-smile.",
+  "prompt": "A 33-year-old man, tall and slim. Short gray hair with a pale purple tint. Purple eyes. A black turtleneck under a slim purple jacket, black trousers, black leather shoes. A thin silver ring on one hand.",
   "recommend": {
     "personalities": {
       "oshi": "languid",

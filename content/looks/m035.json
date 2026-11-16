@@ -15,7 +15,7 @@
     "stance": "両足を広げて立つ。",
     "habit": "黙って笑う。"
   },
-  "prompt": "A 30-year-old man with a sturdy build. Long dark brown hair tied back. Black eyes. A dark indigo work jacket over a white T-shirt, black work trousers, black work shoes. A small tool pouch at his waist. Standing with feet apart. A quiet smile.",
+  "prompt": "A 30-year-old man with a sturdy build. Long dark brown hair tied back. Black eyes. A dark indigo work jacket over a white T-shirt, black work trousers, black work shoes. A small tool pouch at his waist.",
   "recommend": {
     "personalities": {
       "oshi": "proud",

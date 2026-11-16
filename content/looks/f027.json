@@ -11,11 +11,10 @@
     "eyes": "黒。",
     "build": "がっしりしている。",
     "outfit": "生成りのシャツ。茶色のベスト。濃い茶のパンツ。革の靴。",
-    "props": "手にした小さな地図",
     "stance": "両足を広げて立つ。",
     "habit": "笑うと歯を見せる。"
   },
-  "prompt": "A 35-year-old woman with a sturdy build. Medium-length dark brown hair. Black eyes. A natural cotton shirt under a brown vest, dark brown trousers, leather shoes. A small folded map held in one hand. Standing with her feet apart. A straightforward expression.",
+  "prompt": "A 35-year-old woman with a sturdy build. Medium-length dark brown hair. Black eyes. A natural cotton shirt under a brown vest, dark brown trousers, leather shoes.",
   "recommend": {
     "personalities": {
       "oshi": "straight",

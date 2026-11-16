@@ -11,11 +11,11 @@
     "eyes": "黒。",
     "build": "中背、背筋が伸びている。",
     "outfit": "白いシャツ。紺のジャケット。紺のパンツ。黒い低い靴。",
-    "props": "手にした薄い手帳",
+    "props": "胸ポケットからのぞく小さな手帳",
     "stance": "まっすぐ立つ。",
     "habit": "話す前に息を吸う。"
   },
-  "prompt": "A 29-year-old woman of medium height with a straight posture. Medium-length black hair tied back. Black eyes. A white shirt under a navy jacket, navy trousers, low black shoes. A thin notebook held in one hand. Standing upright. A composed, attentive expression.",
+  "prompt": "A 29-year-old woman of medium height with a straight posture. Medium-length black hair tied back. Black eyes. A white shirt under a navy jacket, navy trousers, low black shoes. A small notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "cool",

@@ -12,10 +12,10 @@
     "build": "20歳の女性。小柄で、よく動く。大人として描く。",
     "outfit": "白い長袖のシャツ。その上に、橙の軽い上着（フードつき）。黒のゆったりした長いパンツ。白と橙のスニーカー。",
     "props": "首から下げた小さなノートと短い鉛筆。上着のポケットにサイコロが2つ。",
-    "stance": "前のめり。両手でノートを胸の前に抱える。かかとが少し浮いている。",
+    "stance": "前のめり。かかとが少し浮いている。",
     "habit": "笑うと口が大きく開く。考えるとき、鉛筆の端をあごに当てる。驚くと、ノートを落としかける。"
   },
-  "prompt": "A 20-year-old woman, clearly an adult, of small stature with quick, lively movement. A bright chestnut brown bob, one side pinned with an orange hair clip. Amber eyes, large and round, widening slightly when she listens. A white long-sleeved shirt under a light orange hooded jacket, loose long black trousers, white and orange sneakers. A small notebook and a short pencil hanging from a cord around her neck, two dice in the jacket pocket. Leaning forward, holding the notebook to her chest with both hands, heels slightly raised. A bright, eager expression.",
+  "prompt": "A 20-year-old woman, clearly an adult, of small stature with quick, lively movement. A bright chestnut brown bob, one side pinned with an orange hair clip. Amber eyes, large and round, widening slightly when she listens. A white long-sleeved shirt under a light orange hooded jacket, loose long black trousers, white and orange sneakers. A small notebook and a short pencil hanging from a cord around her neck, two dice in the jacket pocket.",
   "recommend": {
     "personalities": {
       "oshi": "curious",
