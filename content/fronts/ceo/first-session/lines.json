@@ -85,7 +85,10 @@
     { "id": "careful_done", "personality": "careful", "scene": "done", "emotion": "relieved", "text": "出来ました。二度、確かめました。……出しますか？" },
     { "id": "dreamer_arrive", "personality": "dreamer", "scene": "work", "emotion": "smile", "text": "{self}です。……あ、この机、空みたいで、いいですね" },
     { "id": "dreamer_start", "personality": "dreamer", "scene": "work", "emotion": "excited", "text": "了解です。……こういうの、物語の序章みたいで、いいな" },
-    { "id": "dreamer_done", "personality": "dreamer", "scene": "done", "emotion": "smile", "text": "出来ました。……なんだか、街のどこかで動き出しそうですね" }
+    { "id": "dreamer_done", "personality": "dreamer", "scene": "done", "emotion": "smile", "text": "出来ました。……なんだか、街のどこかで動き出しそうですね" },
+    { "id": "rival_arrive", "personality": "rival", "scene": "work", "emotion": "excited", "text": "{self}です。今日の分は、誰よりも早く終わらせます" },
+    { "id": "rival_start", "personality": "rival", "scene": "work", "emotion": "determined", "text": "了解です。……前の記録、超えてみせます" },
+    { "id": "rival_done", "personality": "rival", "scene": "done", "emotion": "proud", "text": "出来ました。……これで、一番ですか？" }
   ],
   "choices": {
     "propose": [
