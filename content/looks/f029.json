@@ -1,0 +1,41 @@
+{
+  "id": "f029",
+  "gender": "female",
+  "style": "2_5d",
+  "flavor": "semi",
+  "themeColor": "#4f7f9f",
+  "sprites": [],
+  "design": {
+    "age": 25,
+    "hair": "栗色のボブ。",
+    "eyes": "茶色。",
+    "build": "中背。",
+    "outfit": "白いシャツ。灰のジャケット。黒いスカート。黒い靴。",
+    "props": "胸ポケットからのぞく小さな手帳",
+    "stance": "まっすぐ立つ。",
+    "habit": "話す前にうなずく。"
+  },
+  "prompt": "A 25-year-old woman of medium height. Chestnut brown bob. Brown eyes. A white shirt under a gray jacket, a black skirt, black shoes. A small notebook peeking out of a front pocket.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "numbers",
+      "staff": "careful"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "真央",
+        "reading": "まお"
+      },
+      {
+        "name": "久美",
+        "reading": "くみ"
+      },
+      {
+        "name": "志保",
+        "reading": "しほ"
+      }
+    ]
+  }
+}

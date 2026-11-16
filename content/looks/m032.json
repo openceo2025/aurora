@@ -1,0 +1,41 @@
+{
+  "id": "m032",
+  "gender": "male",
+  "style": "2_5d",
+  "flavor": "toon",
+  "themeColor": "#557f9e",
+  "sprites": [],
+  "design": {
+    "age": 28,
+    "hair": "茶色のミディアム。",
+    "eyes": "茶色。",
+    "build": "中背。",
+    "outfit": "灰の作業ジャケット。白いTシャツ。黒い作業パンツ。黒い作業靴。",
+    "props": "腰に下げた小さな工具袋",
+    "stance": "両足を広げて立つ。",
+    "habit": "顎をかく。"
+  },
+  "prompt": "A 28-year-old man of medium height. Medium-length brown hair. Brown eyes. A gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool pouch at his waist.",
+  "recommend": {
+    "personalities": {
+      "oshi": "playful",
+      "secretary": "cheerful",
+      "staff": "craftsman"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "朝陽",
+        "reading": "あさひ"
+      },
+      {
+        "name": "大輝",
+        "reading": "だいき"
+      },
+      {
+        "name": "健",
+        "reading": "けん"
+      }
+    ]
+  }
+}

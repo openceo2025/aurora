@@ -1,0 +1,41 @@
+{
+  "id": "m027",
+  "gender": "male",
+  "style": "2_5d",
+  "flavor": "semi",
+  "themeColor": "#8a5f7a",
+  "sprites": [],
+  "design": {
+    "age": 35,
+    "hair": "栗色のショート。",
+    "eyes": "茶色。",
+    "build": "がっしりしている。",
+    "outfit": "生成りの厚手シャツ。深緑のジャケット。茶色のパンツ。登山靴。",
+    "props": "腰に下げた小さな水筒",
+    "stance": "両足を広げて立つ。",
+    "habit": "笑うと歯を見せる。"
+  },
+  "prompt": "A 35-year-old man with a sturdy build. Short chestnut brown hair. Brown eyes. A thick natural cotton shirt under a dark green jacket, brown trousers, hiking boots. A small water bottle hanging at the hip from a strap.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "orderly",
+      "staff": "craftsman"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "渉",
+        "reading": "わたる"
+      },
+      {
+        "name": "学",
+        "reading": "まなぶ"
+      },
+      {
+        "name": "英",
+        "reading": "えい"
+      }
+    ]
+  }
+}

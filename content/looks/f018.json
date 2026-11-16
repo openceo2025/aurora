@@ -1,0 +1,40 @@
+{
+  "id": "f018",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "retro",
+  "themeColor": "#a55a3f",
+  "sprites": [],
+  "design": {
+    "age": 27,
+    "hair": "茶色の肩までの髪。",
+    "eyes": "茶色。",
+    "build": "中背。",
+    "outfit": "白いシャツ。赤茶のカーディガン。藍のジーンズ。白いスニーカー。",
+    "stance": "片手を腰に当てて立つ。",
+    "habit": "よく笑う。"
+  },
+  "prompt": "A 27-year-old woman of medium height. Shoulder-length brown hair. Brown eyes. A white shirt under a reddish-brown cardigan, indigo jeans, white sneakers.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "cheerful",
+      "staff": "chatty"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "由美子",
+        "reading": "ゆみこ"
+      },
+      {
+        "name": "麻子",
+        "reading": "あさこ"
+      },
+      {
+        "name": "朋美",
+        "reading": "ともみ"
+      }
+    ]
+  }
+}

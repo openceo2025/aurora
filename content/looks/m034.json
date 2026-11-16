@@ -1,0 +1,41 @@
+{
+  "id": "m034",
+  "gender": "male",
+  "style": "2_5d",
+  "flavor": "toon",
+  "themeColor": "#4f6f5f",
+  "sprites": [],
+  "design": {
+    "age": 20,
+    "hair": "白金のショート。",
+    "eyes": "青。",
+    "build": "細身だが、筋肉質。",
+    "outfit": "白いスポーツジャケット。青のTシャツ。黒いジャージのパンツ。白いスニーカー。",
+    "props": "首にかけた小さなタオル",
+    "stance": "片足に重心をかけて立つ。",
+    "habit": "笑うと目が細くなる。"
+  },
+  "prompt": "A 20-year-old man with a lean, athletic build. Short platinum blond hair. Blue eyes. A white sports jacket over a blue T-shirt, black track trousers, white sneakers. A small towel draped around the neck.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "cheerful",
+      "staff": "rival"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "優",
+        "reading": "ゆう"
+      },
+      {
+        "name": "隼人",
+        "reading": "はやと"
+      },
+      {
+        "name": "蒼",
+        "reading": "あお"
+      }
+    ]
+  }
+}

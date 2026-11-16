@@ -1,0 +1,41 @@
+{
+  "id": "f025",
+  "gender": "female",
+  "style": "2_5d",
+  "flavor": "painted",
+  "themeColor": "#3f5f8f",
+  "sprites": [],
+  "design": {
+    "age": 47,
+    "hair": "銀のミディアム。",
+    "eyes": "灰青。",
+    "build": "中背で細身。",
+    "outfit": "濃紺のジャケット。白いブラウス。黒いスラックス。黒い革靴。",
+    "props": "細い銀の腕時計",
+    "stance": "背筋を伸ばして立つ。",
+    "habit": "ゆっくり笑う。"
+  },
+  "prompt": "A 47-year-old woman of medium height and slim build. Medium-length silver hair. Gray-blue eyes. A navy jacket over a white blouse, black slacks, black leather shoes. A small silver watch on one wrist.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "veteran",
+      "staff": "careful"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "千代子",
+        "reading": "ちよこ"
+      },
+      {
+        "name": "房子",
+        "reading": "ふさこ"
+      },
+      {
+        "name": "時子",
+        "reading": "ときこ"
+      }
+    ]
+  }
+}

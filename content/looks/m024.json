@@ -1,0 +1,41 @@
+{
+  "id": "m024",
+  "gender": "male",
+  "style": "2_5d",
+  "flavor": "painted",
+  "themeColor": "#3f6a8f",
+  "sprites": [],
+  "design": {
+    "age": 47,
+    "hair": "銀の短い髪。",
+    "eyes": "灰青。",
+    "build": "背が高く、細身。",
+    "outfit": "黒のジャケット。灰のシャツ。黒のパンツ。黒い革靴。",
+    "props": "銀の腕時計",
+    "stance": "背筋を伸ばして立つ。",
+    "habit": "笑うと口元だけ動かす。"
+  },
+  "prompt": "A 47-year-old man, tall and slim. Short silver hair. Gray-blue eyes. A black jacket over a gray shirt, black trousers, black leather shoes. A silver watch on one wrist.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "veteran",
+      "staff": "careful"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "康弘",
+        "reading": "やすひろ"
+      },
+      {
+        "name": "慶",
+        "reading": "けい"
+      },
+      {
+        "name": "圭吾",
+        "reading": "けいご"
+      }
+    ]
+  }
+}

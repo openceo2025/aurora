@@ -12,10 +12,20 @@ export interface Usage {
   costMicroUsd: number;
 }
 
+/**
+ * 中止の合図。AbortSignal と同じ形の、最小の型。
+ * ブラウザの型（DOM）にも Node の型にも頼らないために、ここで決める。本物の AbortSignal を、そのまま渡せる。
+ */
+export interface AbortSignalLike {
+  readonly aborted: boolean;
+  addEventListener(type: "abort", listener: () => void, options?: { once?: boolean }): void;
+  removeEventListener(type: "abort", listener: () => void): void;
+}
+
 /** どの呼び出しにも付く。同じキーの呼び出しは、1回だけ課金される。 */
 export interface CallContext {
   idempotencyKey: string;
-  signal?: AbortSignal;
+  signal?: AbortSignalLike;
 }
 
 // ── 文章 ───────────────────────────────────────
@@ -110,7 +120,8 @@ export interface VideoPort {
 
 // ── 検査 ───────────────────────────────────────
 
-export type ModerationReason = "real_person" | "existing_character" | "sexual" | "minor" | "violence" | "self_harm" | "personal_data" | "other";
+export type ModerationReason =
+  "real_person" | "existing_character" | "sexual" | "minor" | "violence" | "self_harm" | "personal_data" | "other";
 
 export interface ModerationRequest {
   text?: string;

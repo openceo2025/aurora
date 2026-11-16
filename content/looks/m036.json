@@ -1,0 +1,40 @@
+{
+  "id": "m036",
+  "gender": "male",
+  "style": "real",
+  "flavor": "natural",
+  "themeColor": "#3f5f7a",
+  "sprites": [],
+  "design": {
+    "age": 26,
+    "hair": "黒の短い髪。",
+    "eyes": "黒。",
+    "build": "中背で細身。",
+    "outfit": "白い無地のシャツ。生成りのパンツ。革のサンダル。",
+    "stance": "ゆったりと立つ。",
+    "habit": "笑うと目尻が下がる。"
+  },
+  "prompt": "A 26-year-old man of medium height and slim build. Short black hair. Black eyes. A plain white shirt, natural cotton trousers, leather sandals.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "orderly",
+      "staff": "dreamer"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "樹",
+        "reading": "いつき"
+      },
+      {
+        "name": "大河",
+        "reading": "たいが"
+      },
+      {
+        "name": "晴人",
+        "reading": "はると"
+      }
+    ]
+  }
+}

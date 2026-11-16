@@ -1,0 +1,41 @@
+{
+  "id": "m028",
+  "gender": "male",
+  "style": "2_5d",
+  "flavor": "semi",
+  "themeColor": "#475f8f",
+  "sprites": [],
+  "design": {
+    "age": 40,
+    "hair": "灰がかった黒の長い髪を、後ろで束ねている。",
+    "eyes": "濃い茶。",
+    "build": "中背で、落ち着いた体つき。",
+    "outfit": "濃紺のジャケット。白いシャツ。黒いパンツ。布の履物。",
+    "props": "腰に差した小さな扇子",
+    "stance": "静かに立つ。",
+    "habit": "笑うと目を細める。"
+  },
+  "prompt": "A 40-year-old man of medium height with a settled build. Long gray-black hair tied back. Deep brown eyes. A dark indigo jacket over a white shirt, black trousers, cloth shoes. A small folding fan tucked into the waistband.",
+  "recommend": {
+    "personalities": {
+      "oshi": "gentle",
+      "secretary": "veteran",
+      "staff": "mellow"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "洋",
+        "reading": "ひろし"
+      },
+      {
+        "name": "裕",
+        "reading": "ゆう"
+      },
+      {
+        "name": "健一",
+        "reading": "けんいち"
+      }
+    ]
+  }
+}

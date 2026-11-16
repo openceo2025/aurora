@@ -1,0 +1,40 @@
+{
+  "id": "m046",
+  "gender": "male",
+  "style": "real",
+  "flavor": "cinema",
+  "themeColor": "#a0703f",
+  "sprites": [],
+  "design": {
+    "age": 25,
+    "hair": "濃い茶のミディアムを、無造作にしている。",
+    "eyes": "琥珀色。",
+    "build": "細身で、背が高い。",
+    "outfit": "黒いジャケット。黒いTシャツ。黒い細身のパンツ。黒いブーツ。",
+    "stance": "壁にもたれて立つ。",
+    "habit": "目を細める。"
+  },
+  "prompt": "A 25-year-old man, tall and lean. Medium-length dark brown hair, loosely styled. Amber eyes. A black jacket over a black T-shirt, slim black trousers, black boots.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "numbers",
+      "staff": "rival"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "猛",
+        "reading": "たけし"
+      },
+      {
+        "name": "昂",
+        "reading": "こう"
+      },
+      {
+        "name": "大悟",
+        "reading": "だいご"
+      }
+    ]
+  }
+}

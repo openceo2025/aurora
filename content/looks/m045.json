@@ -1,0 +1,41 @@
+{
+  "id": "m045",
+  "gender": "male",
+  "style": "real",
+  "flavor": "studio",
+  "themeColor": "#3f7f6f",
+  "sprites": [],
+  "design": {
+    "age": 44,
+    "hair": "黒のごく短い髪。",
+    "eyes": "黒。",
+    "build": "がっしりして、肩が厚い。",
+    "outfit": "濃い灰の作業ジャケット。白いTシャツ。黒い作業パンツ。黒い作業靴。",
+    "props": "ベルトに差した小さな工具",
+    "stance": "両足を広げて立つ。",
+    "habit": "黙ってうなずく。"
+  },
+  "prompt": "A 44-year-old man with a sturdy build and thick shoulders. Very short black hair. Black eyes. A dark gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool tucked into a belt loop.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "veteran",
+      "staff": "craftsman"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "強",
+        "reading": "つよし"
+      },
+      {
+        "name": "岳志",
+        "reading": "たけし"
+      },
+      {
+        "name": "守",
+        "reading": "まもる"
+      }
+    ]
+  }
+}

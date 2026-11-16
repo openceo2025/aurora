@@ -87,7 +87,8 @@
 corepack pnpm run gate
 ```
 
-- 型検査、lint、試験、ビルド、データの検査、タスク票の検査を、この順で行う。
+- タスク票、書式、型、lint（依存の向きを含む）、道具の試験、試験、データ、ビルド、空白を、この順で検査する。段の中身と、単独で動かす命令は [docs/setup/local.md](docs/setup/local.md)。
+- 書式（Prettier）で落ちたら、`corepack pnpm run format` で直す（対象は `apps`、`packages`、`tools/*.mjs`、`tools/lint`、ルートの設定）。文書とデータは、書式の対象外。
 - 通常の試験はオフライン。外部サービス、ブラウザ、課金を必要としない。
 - 直した不具合には、それを再現する試験を付ける。
 - 画面のタスクは、[docs/08-quality-bar.md](docs/08-quality-bar.md) の当てはまる項目を満たす。`/lab/*` の試しの部屋で、サーバーなしで見られるようにする。

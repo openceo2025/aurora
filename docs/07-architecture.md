@@ -150,7 +150,7 @@ apps/server（Node 1プロセス）───── PostgreSQL
 
 ## 12. 人物と絵のデータ
 
-（2026-11-12 に決めた形。共通の型は T-021 で、この形に直す。）
+（2026-11-12 に決めた形。共通の型は、T-021 で、この形に直した。型は `packages/contracts/src/` の `parts.ts`、`sprites.ts`、`behaviour.ts` にある。）
 
 利用者のつくり手は、部品の組み合わせで決まる。
 
@@ -175,11 +175,19 @@ apps/server（Node 1プロセス）───── PostgreSQL
 5. 台本つきの台詞は、感情と強さを台本に書いておく。
 6. 出来事 `agent.line` が、絵の番号を運ぶ。画面は、それを出すだけ。
 
-### 型の直し（T-021）
+### 型（T-021 で、この形にした）
 
-- 9つの表情の列挙をやめ、感情の名前（`content` で決める）と、絵の番号にする。前の9つ（neutral、smile、shy、thinking、surprised、troubled、serious、down、proud）は、感情の名前として残す。
-- `Persona` を、見た目・性格・声・関係に分ける。
-- 台本つきの台詞は、表情の代わりに、感情と強さを持つ。
-- つくり手の写しに、見た目・性格・声・関係・名前と、出たことのある絵の一覧（図鑑）を足す。
-- 拠点を作る命令と、雇う命令が、組み合わせを受け取る。
-- 「初めて見る顔」の出来事を足す。
+| 型 | 場所 | 中身 |
+|---|---|---|
+| `Emotion`、`Gesture`、`SpriteId`、`LookId`、`PersonalityId` など | `ids.ts` | 英小文字で始まる名前（番号）。感情の名前の一覧は、content/emotions.json が決める。前の9つの表情は、感情の名前として残した |
+| `Intensity`、`Outfit`、`SpriteGroup`、`Field`、`FIELD_PRIMITIVES` ほか | `common.ts` | 強さ（1〜3）、服（default / formal / sport / off）、絵の組（base / work / outfit / close）、得意分野（song / art / story）と、最初に使える力 |
+| `Sprite`、`SpriteCatalogue`、`EmotionsFile`、`SpritesFile` | `sprites.ts` | 絵の目録。close には状況が要る。close 以外は、絆の下限が 0。番号の重複と、一覧にない感情を落とす |
+| `Look`、`Personality`、`Voice`、`Relation`、`Persona` | `parts.ts` | 人物の部品。見た目の年齢は18以上。`Persona` は、決まった組み合わせに名前を付けたもの（見た目・声・関係は、決まるまで省ける） |
+| `LookChoice`、`LookRef`、`PersonalityChoice`、`AgentBuild` | `parts.ts` | 利用者の選択。content の100人のほか、持ち込み（custom）も表せる。つくり手を1人作る組み合わせが `AgentBuild` |
+| `When`、`ScriptedLine`、`Beat`、`BondFile`、`SituationsFile`、`OutfitsFile`、`BannedFile`、`FirstSessionFile` | `behaviour.ts` | ふるまいのデータ（[director.md](director.md)）。`When` は、書ける言葉が決まっていて、知らない言葉は落ちる |
+| `AgentView`（`name`、`look`、`personality`、`voiceId`、`relationId`、`emotion`、`intensity`、`spriteId`、`bond`、`gallery`） | `world.ts` | つくり手の写し。持ち込みの見た目と口調も表せる |
+| `agent.line`（`emotion`、`intensity`、`gesture`、`spriteId`）、`sprite.first_seen`、`agent.renamed` | `events.ts` | 画面は、絵を選ばず、運ばれた番号の絵を出す |
+| `home.create`、`shop.hire`（`build`）、`agent.rename`、`work.report_viewed`、`work.report_shared`、`project.report_wip_tapped`、`home.report_idle` | `commands.ts` | 画面が届ける事実の命令は、サーバーが、持ち主と回数を確かめて受ける |
+
+- 台本つきの台詞の中の `{i}` は、性格の型の一人称（見た目の性別で選ぶ）に、`{call}` は、利用者の呼び方に、`{self}` は、そのつくり手の名前（利用者が付けた名前）に置き換わる（`ScriptedLine` の説明、[director.md](director.md) の1）。`{call}` と `{self}` を含む台詞には、声を付けない。`{name}` は、呼び方の提案で、利用者の名前の意味に使うので、台詞には書けない。
+- 中止の合図は、ブラウザにも Node にも頼らない `AbortSignalLike`（`ports.ts`）。

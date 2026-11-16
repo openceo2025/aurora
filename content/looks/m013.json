@@ -1,0 +1,41 @@
+{
+  "id": "m013",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "bold",
+  "themeColor": "#7a8f3d",
+  "sprites": [],
+  "design": {
+    "age": 24,
+    "hair": "黒の短い髪。襟足を刈り上げている。",
+    "eyes": "黒に近い茶。",
+    "build": "筋肉質。",
+    "outfit": "紺と白のスポーツジャケット。白いTシャツ。黒いジャージのパンツ。白いスニーカー。",
+    "props": "首にかけたスポーツタオル",
+    "stance": "片足に重心をかけて立つ。",
+    "habit": "笑うと声を出して笑う。"
+  },
+  "prompt": "A 24-year-old man with an athletic, muscular build. Short black hair with a close-cropped nape. Dark brown eyes. A navy and white sports jacket over a white T-shirt, black track trousers, white sneakers. A sports towel around his neck.",
+  "recommend": {
+    "personalities": {
+      "oshi": "playful",
+      "secretary": "cheerful",
+      "staff": "rival"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "翔太",
+        "reading": "しょうた"
+      },
+      {
+        "name": "健太",
+        "reading": "けんた"
+      },
+      {
+        "name": "大樹",
+        "reading": "だいき"
+      }
+    ]
+  }
+}

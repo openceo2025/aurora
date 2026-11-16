@@ -1,14 +1,14 @@
 import { z } from "zod";
 
 /** content の中で人が付ける名前。英小文字で始まり、英小文字・数字・下線。 */
-const slug = <B extends string>(brand: B) =>
+const slug = <B extends string>(_brand: B) =>
   z
     .string()
     .regex(/^[a-z][a-z0-9_]{0,47}$/)
     .brand<B>();
 
 /** 実行時にサーバーが発行する番号（UUID）。 */
-const uid = <B extends string>(brand: B) => z.uuid().brand<B>();
+const uid = <B extends string>(_brand: B) => z.uuid().brand<B>();
 
 // ── 実行時に発行するもの ─────────────────────────────
 export const UserId = uid("UserId");
@@ -60,3 +60,33 @@ export const SkuId = slug("SkuId");
 export type SkuId = z.infer<typeof SkuId>;
 export const MilestoneId = slug("MilestoneId");
 export type MilestoneId = z.infer<typeof MilestoneId>;
+
+// ── 人物の部品と、絵（docs/07-architecture.md の12） ─────────────
+/** 見た目の番号。男 m001〜、女 f001〜。content/looks/ のファイル名と同じ。 */
+export const LookId = slug("LookId");
+export type LookId = z.infer<typeof LookId>;
+/** 性格の型の番号。content/personalities/ のファイル名と同じ。 */
+export const PersonalityId = slug("PersonalityId");
+export type PersonalityId = z.infer<typeof PersonalityId>;
+export const VoiceId = slug("VoiceId");
+export type VoiceId = z.infer<typeof VoiceId>;
+export const RelationId = slug("RelationId");
+export type RelationId = z.infer<typeof RelationId>;
+/** 絵の番号。目録（content/sprites.json）の中で、ただ1つ。 */
+export const SpriteId = slug("SpriteId");
+export type SpriteId = z.infer<typeof SpriteId>;
+/** 感情の名前。使える値の一覧は、content/emotions.json が決める。 */
+export const Emotion = slug("Emotion");
+export type Emotion = z.infer<typeof Emotion>;
+/** しぐさの名前（手をあごに当てる、など）。絵の目録が決める。 */
+export const Gesture = slug("Gesture");
+export type Gesture = z.infer<typeof Gesture>;
+/** 相手の発言の種類。使える値の一覧は、content/situations.json が決める。 */
+export const UserActId = slug("UserActId");
+export type UserActId = z.infer<typeof UserActId>;
+/** 親密の絵が出る状況の番号。content/situations.json の moments の id（＝その絵の番号）と同じ。 */
+export const SituationId = slug("SituationId");
+export type SituationId = z.infer<typeof SituationId>;
+/** 利用者が持ち込んだ見た目の番号。実行時に発行する。 */
+export const CustomLookId = uid("CustomLookId");
+export type CustomLookId = z.infer<typeof CustomLookId>;

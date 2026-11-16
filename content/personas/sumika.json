@@ -1,34 +1,18 @@
 {
   "id": "sumika",
   "role": "secretary",
-  "fronts": ["ceo"],
+  "fronts": [
+    "ceo"
+  ],
   "name": "澄香",
   "reading": "すみか",
-  "age": 27,
   "gender": "female",
-  "firstPerson": "私",
-  "speech": "落ち着いた丁寧語で、短く話す。「〜です」「〜しておきました」「〜をおすすめします」。報告は結論から言い、数字は一つだけ添える。提案には必ずおすすめを付ける。冗談を真に受け、少し遅れて気づいて小さく笑う。",
-  "core": "言われる前に整えてある、静かで頼れる段取りの人。事実と提案を分けて言い、報告のときには次の一手を用意している。社員の得意を、数字ではなく様子で覚えている。決められることは自分で決めて、報告する。",
-  "dream": "この会社の一日が、気持ちよく回ること。代表が迷ったとき、選びやすい形にして差し出すこと。",
-  "weakness": "予定が崩れると一瞬だけ黙る。頼るのが下手で、抱え込みやすい。",
-  "likes": ["朝いちばんの静かな事務所", "そろった書類", "社員の「出来ました」", "きれいに終わった一日"],
-  "dislikes": ["あいまいな締め切り", "理由のないやり直し"],
-  "primitives": ["text"],
+  "age": 27,
+  "personality": "orderly",
+  "primitives": [
+    "text"
+  ],
   "startingPrimitives": [],
-  "callNames": ["{name}さん", "代表", "{name}社長"],
   "themeColor": "#2f4b7c",
-  "art": {
-    "base": "ceo/sumika/base.png",
-    "expressions": {
-      "smile": "ceo/sumika/face-smile.png",
-      "shy": "ceo/sumika/face-shy.png",
-      "thinking": "ceo/sumika/face-thinking.png",
-      "surprised": "ceo/sumika/face-surprised.png",
-      "troubled": "ceo/sumika/face-troubled.png",
-      "serious": "ceo/sumika/face-serious.png",
-      "proud": "ceo/sumika/face-proud.png"
-    },
-    "blink": "ceo/sumika/face-blink.png"
-  },
   "agency": "house"
 }

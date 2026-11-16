@@ -1,0 +1,41 @@
+{
+  "id": "f031",
+  "gender": "female",
+  "style": "2_5d",
+  "flavor": "semi",
+  "themeColor": "#5f6f3f",
+  "sprites": [],
+  "design": {
+    "age": 45,
+    "hair": "白髪の交じる黒のボブ。",
+    "eyes": "灰。",
+    "build": "中背。",
+    "outfit": "濃い灰のジャケット。白いブラウス。黒いスラックス。黒い革靴。",
+    "props": "肩にかけた小さな布の袋",
+    "stance": "両手を軽く組んで立つ。",
+    "habit": "静かに笑う。"
+  },
+  "prompt": "A 45-year-old woman of medium height. Black bob mixed with gray. Gray eyes. A dark gray jacket over a white blouse, black slacks, black leather shoes. A small cloth bag over one shoulder.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "orderly",
+      "staff": "careful"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "敏江",
+        "reading": "としえ"
+      },
+      {
+        "name": "和代",
+        "reading": "かずよ"
+      },
+      {
+        "name": "信子",
+        "reading": "のぶこ"
+      }
+    ]
+  }
+}

@@ -8,12 +8,23 @@
   },
   "scripts": {
     "gate": "node tools/gate.mjs",
-    "typecheck": "pnpm -r --if-present run typecheck",
+    "dev": "node tools/dev.mjs",
+    "dev:lan": "node tools/dev.mjs --lan",
+    "lint": "eslint .",
+    "format": "node tools/format.mjs",
+    "format:check": "node tools/format.mjs --check",
+    "test:tools": "node --test \"tools/**/*.test.mjs\"",
     "tasks": "node tools/tasks.mjs",
     "tasks:check": "node tools/tasks.mjs --check",
     "worktree": "node tools/worktree.mjs"
   },
   "devDependencies": {
-    "typescript": "6.0.3"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "prettier": "^3.9.10",
+    "typescript": "catalog:",
+    "typescript-eslint": "^8.72.1"
   }
 }

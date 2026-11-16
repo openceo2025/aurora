@@ -1,0 +1,41 @@
+{
+  "id": "f021",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "retro",
+  "themeColor": "#4f8f7f",
+  "sprites": [],
+  "design": {
+    "age": 29,
+    "hair": "黒のミディアム。後ろで一つにまとめている。",
+    "eyes": "黒。",
+    "build": "中背、背筋が伸びている。",
+    "outfit": "白いシャツ。紺のジャケット。紺のパンツ。黒い低い靴。",
+    "props": "胸ポケットからのぞく小さな手帳",
+    "stance": "まっすぐ立つ。",
+    "habit": "話す前に息を吸う。"
+  },
+  "prompt": "A 29-year-old woman of medium height with a straight posture. Medium-length black hair tied back. Black eyes. A white shirt under a navy jacket, navy trousers, low black shoes. A small notebook peeking out of a front pocket.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "numbers",
+      "staff": "careful"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "佳奈",
+        "reading": "かな"
+      },
+      {
+        "name": "美和",
+        "reading": "みわ"
+      },
+      {
+        "name": "涼子",
+        "reading": "りょうこ"
+      }
+    ]
+  }
+}

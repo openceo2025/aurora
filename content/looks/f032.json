@@ -1,0 +1,41 @@
+{
+  "id": "f032",
+  "gender": "female",
+  "style": "2_5d",
+  "flavor": "toon",
+  "themeColor": "#c06a3f",
+  "sprites": [],
+  "design": {
+    "age": 23,
+    "hair": "明るい茶のボブ。",
+    "eyes": "茶色。",
+    "build": "中背で、筋肉質。",
+    "outfit": "白いスポーツシャツ。橙のジャケット。黒いジャージのパンツ。白いスニーカー。",
+    "props": "首にかけたスポーツタオル",
+    "stance": "片足に重心。",
+    "habit": "声を出して笑う。"
+  },
+  "prompt": "A 23-year-old woman of medium height with an athletic build. Bright brown bob. Brown eyes. A white sports shirt under an orange jacket, black track trousers, white sneakers. A sports towel around her neck.",
+  "recommend": {
+    "personalities": {
+      "oshi": "straight",
+      "secretary": "cheerful",
+      "staff": "rival"
+    },
+    "field": "song",
+    "names": [
+      {
+        "name": "明里",
+        "reading": "あかり"
+      },
+      {
+        "name": "咲",
+        "reading": "さき"
+      },
+      {
+        "name": "美玖",
+        "reading": "みく"
+      }
+    ]
+  }
+}

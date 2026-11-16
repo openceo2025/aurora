@@ -1,0 +1,122 @@
+# 手元の準備
+
+## 必要なもの
+
+- Node.js 24 以上と Git。PowerShell でも bash でも、同じ命令で動く。
+- pnpm は、入れなくてよい。いつも `corepack pnpm …` で呼ぶ（corepack は Node に付いている）。
+
+## はじめに
+
+```bash
+corepack pnpm install
+```
+
+新しい作業フォルダ（`corepack pnpm run worktree new T-xxx`）では、自動で `install --frozen-lockfile` まで済む。
+
+## 動かす
+
+```bash
+corepack pnpm dev
+```
+
+| | 場所 | 補足 |
+|---|---|---|
+| 画面 | http://127.0.0.1:5273 | `/lab` に、試しの部屋の一覧がある |
+| サーバー | http://127.0.0.1:4310 | `/api/health`（版と時刻）、`/api/whoami`（偽の認証） |
+
+- データベースは、設定しなければ、埋め込みの PostgreSQL（PGlite）が、`apps/server/.data/pglite` に、ファイルで残る。消せば、最初からやり直せる。起動のたびに、移行を適用する。
+- 「`../../.env not found. Continuing without it.`」と出るのは、`.env` を作っていないだけ。問題ない。
+- ファイルを書き換えると、サーバーも画面も、自動で読み直す。
+- 止めるときは、Ctrl+C。
+
+### スマホから開く
+
+```bash
+corepack pnpm dev:lan
+```
+
+1. 画面だけが、同じネットワークに公開される（`0.0.0.0:5273`）。サーバーは、いつも自分のPCだけ（`127.0.0.1:4310`）。スマホは画面に入り、画面が `/api` を中継する。
+2. PCのアドレスを調べる（PowerShell の `ipconfig`。Wi-Fi の IPv4。NetBird を使っているなら、その `wt0` のアドレスでもよい）。
+3. スマホのブラウザで `http://<PCのアドレス>:5273` を開く。
+4. 初めて起動したとき、Windows が「ネットワークへのアクセスを許可しますか」と尋ねる。**プライベートネットワークだけ**を許可する。
+5. 開発の間は、**偽のログインが有効**。同じネットワークの誰でも、偽の利用者になれる。自分が信用できるネットワークでだけ使う。
+6. 暗号化されていない（http の）ページは、ホーム画面に「アプリとして」は入れられない（ショートカットとしては追加できる）。通知など、アプリとしての動きの確認は、VPS に出してから行う。
+
+## 検査
+
+```bash
+corepack pnpm run gate
+```
+
+次の順に、止まるまで実行する。通常の検査は、すべてオフライン。
+
+| 段 | 中身 | 単独で動かす |
+|---|---|---|
+| タスク票の検査 | `tasks/T-*.md` の項目 | `corepack pnpm run tasks:check` |
+| 書式の検査 | Prettier（`apps`、`packages`、`tools/*.mjs`、`tools/lint`、ルートの設定） | 検査 `corepack pnpm run format:check`／直す `corepack pnpm run format` |
+| 型検査 | 全パッケージの `tsc` | `corepack pnpm -r run typecheck` |
+| lint | ESLint。依存の向きと、`packages/core` の純粋さを含む | `corepack pnpm run lint` |
+| 道具の試験 | lint の規則そのものの試験（`tools/lint`） | `corepack pnpm run test:tools` |
+| 試験 | 全パッケージの Vitest | `corepack pnpm -r run test`、1つだけ：`corepack pnpm --filter @aurora/server run test` |
+| データの検査 | 各パッケージの `content:check`（T-013 が足す） | `corepack pnpm -r run content:check` |
+| ビルド | 画面（Vite）のビルド | `corepack pnpm --filter @aurora/web run build` |
+| 空白の検査 | main から分かれたあとの差分に、行末の空白がないか | `git diff --check main` |
+
+## 設定（環境変数）
+
+`.env.example` を `.env` にコピーして、値を入れる。`.env` は Git に入れない。サーバーは、足りない・正しくない設定があると、**変数の名前と理由だけ**を出して止まる（値は出さない）。
+
+| 名前 | 既定 | 本番 | 補足 |
+|---|---|---|---|
+| `NODE_ENV` | development | production | `development`、`test`、`production` |
+| `HOST`、`PORT` | 127.0.0.1、4310 | | サーバーの待ち受け |
+| `AUTH_MODE` | fake | **必須。`google`** | `fake` は、開発と試験だけの偽の認証。本番の設定では、起動しない |
+| `DATABASE_URL` | なし（PGlite） | **必須** | `postgres://…`。本番は、必ず設定する |
+| `SESSION_SECRET` | 起動ごとに自動 | **必須（32文字以上）** | |
+| `PUBLIC_ORIGIN` | http://localhost:5273 | **必須** | 道筋を付けない（`https://example.test`）。`https://` か `http://` だけ。本番では `https://` だけ |
+| `LOG_LEVEL` | info（試験は silent） | | |
+| `MIGRATE_ON_START` | true（本番は false） | | 起動時に、移行を適用するか |
+| `PGLITE_DIR` | `apps/server/.data/pglite` | | 開発用のデータの置き場 |
+| `WEB_HOST`、`WEB_PORT` | 127.0.0.1、5273 | | 画面の開発サーバー。`dev:lan` は `WEB_HOST=0.0.0.0` |
+| `AURORA_SERVER_ORIGIN` | http://127.0.0.1:4310 | | 画面が `/api` を中継する先 |
+
+## データベースと移行
+
+- 移行ファイルは、`apps/server/migrations/NNNN_name.sql`（素のSQL）。番号の順に適用する。
+- **番号は、票ごとに決めてある。** 0010 users（T-002）、0020 ledger（T-003）、0030 jobs（T-004）、0040 events（T-005）、0050 projects（T-012）。足りなくなったら、同じ票の番号の続き（0011、0012 …）を使う。
+- 1つのファイルは、1つのトランザクションで適用する。途中で失敗したら、そのファイルは何も残らない。
+- **適用したあとのファイルは、書き換えない。** 指紋（sha256）を記録しているので、書き換えると止まる。直したいときは、新しい番号で足す。
+- `CREATE INDEX CONCURRENTLY` など、トランザクションの外でしか動かない文は、移行ファイルに書かない。
+- 空のデータベースにだけ、はじめの移行を適用する。別のサービスの表がある（Mind Atlas のデータベースを指してしまった、など）ときは、何もせずに止まる。
+- 手で移行する：`corepack pnpm --filter @aurora/server run migrate`。**本番のデータベースに向けて実行するのは、オーナーが承認したときだけ**（AGENTS.md の6）。
+- 本物の PostgreSQL でも、同じ約束が守られるかを確かめたいとき（ふだんは実行しない）：空の試験用データベースを用意して、`AURORA_TEST_DATABASE_URL=postgres://… corepack pnpm --filter @aurora/server run test`。同時実行の試験は、PGlite（接続が1つ）では出来ないので、こちらで行う。
+
+## 試験の置き方
+
+- 試験は、コードの隣に `*.test.ts`（画面は `*.test.tsx`）で置く。`import { describe, expect, it } from "vitest"` と、明示して読み込む（グローバルに頼らない）。
+- 画面の試験は、`@testing-library/react` で、利用者の見え方（見出し、リンク、文字）から検査する。経路は `MemoryRouter` で包む（`apps/web/src/app/AppRoutes.test.tsx` が見本）。
+- サーバーの試験は、`app.inject()` で、ポートを開かずに検査する（`apps/server/src/app.test.ts` が見本）。データベースが要るときは、`createPgliteDb()`（メモリ）を使う（`apps/server/src/db/db.test.ts` が見本）。
+- 時刻は `buildApp({ now })` で渡す。`new Date()` を直接使わない。
+
+## 依存の向き
+
+lint が、次を守らせる（`tools/lint/boundaries.mjs`、試験は `tools/lint/boundaries.test.mjs`）。
+
+| 置き場 | 読み込める | 読み込めない |
+|---|---|---|
+| `packages/contracts` | `zod` | ほかのすべて、Node の部品 |
+| `packages/core` | `@aurora/contracts` | ほかのすべて、Node の部品。`Date.now()`、引数なしの `new Date()`、`Math.random()`、`fetch`、`process` などにも触れない（純粋） |
+| `apps/server` | `@aurora/core`、`@aurora/contracts`、サーバー用の部品 | `@aurora/web`、`react`、`react-dom`、`react-router`、`vite`、`pixi.js` |
+| `apps/web` | `@aurora/contracts`、画面用の部品 | `@aurora/core`、`@aurora/server`、Node の部品、`fastify`、`pg` |
+| どこでも | 自分のフォルダの中の相対パス | 相対パスで、自分のパッケージの外（`../../../server/…`）を読む |
+
+試験（`*.test.ts`）は、最後の1行（相対パスで外へ出ない）だけ守ればよい。
+
+## ポート
+
+| ポート | 何が使うか |
+|---|---|
+| 5273 | 画面の開発サーバー（`strictPort`。使われていたら、ほかのポートに逃げず、止まる） |
+| 4310 | サーバー |
+
+使われているときは、`netstat -ano | findstr :5273` で、使っているプロセスを探す。

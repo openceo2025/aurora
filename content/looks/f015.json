@@ -1,0 +1,41 @@
+{
+  "id": "f015",
+  "gender": "female",
+  "style": "2d",
+  "flavor": "bold",
+  "themeColor": "#7f4a8f",
+  "sprites": [],
+  "design": {
+    "age": 27,
+    "hair": "濃い茶のミディアムを、無造作に分けている。",
+    "eyes": "琥珀色。",
+    "build": "背が高く、細い。",
+    "outfit": "白いシャツに黒のベスト。黒のワイドパンツ。黒い靴。",
+    "props": "細い黒縁の眼鏡",
+    "stance": "少し斜めに立つ。",
+    "habit": "口元だけで笑う。"
+  },
+  "prompt": "A 27-year-old woman, tall and slim. Medium-length dark brown hair, parted carelessly. Amber eyes. A white shirt under a black vest, black wide trousers, black shoes. Thin black-rimmed glasses.",
+  "recommend": {
+    "personalities": {
+      "oshi": "cool",
+      "secretary": "numbers",
+      "staff": "rival"
+    },
+    "field": "story",
+    "names": [
+      {
+        "name": "玲子",
+        "reading": "れいこ"
+      },
+      {
+        "name": "真由",
+        "reading": "まゆ"
+      },
+      {
+        "name": "沙耶",
+        "reading": "さや"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "m018",
+  "gender": "male",
+  "style": "2d",
+  "flavor": "retro",
+  "themeColor": "#4a7a5a",
+  "sprites": [],
+  "design": {
+    "age": 27,
+    "hair": "黒の短髪を、後ろへきっちり流している。",
+    "eyes": "焦げ茶。",
+    "build": "中背で細身。",
+    "outfit": "紺のジャケット。白いシャツ。紺のネクタイ。灰色のスラックス。黒い革靴。",
+    "stance": "背筋を伸ばして立つ。",
+    "habit": "話すとき、指先をそろえる。"
+  },
+  "prompt": "A 27-year-old man of medium height and slim build. Short black hair combed neatly back. Dark brown eyes. A navy jacket over a white shirt with a navy tie, gray slacks, black leather shoes.",
+  "recommend": {
+    "personalities": {
+      "oshi": "proud",
+      "secretary": "orderly",
+      "staff": "careful"
+    },
+    "field": "art",
+    "names": [
+      {
+        "name": "浩二",
+        "reading": "こうじ"
+      },
+      {
+        "name": "修司",
+        "reading": "しゅうじ"
+      },
+      {
+        "name": "健太郎",
+        "reading": "けんたろう"
+      }
+    ]
+  }
+}

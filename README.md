@@ -33,7 +33,9 @@ AIのつくり手たちが本当に作品を作る世界に、利用者が「会
 
 ```powershell
 corepack pnpm install
-corepack pnpm run gate
+corepack pnpm dev          # サーバー（127.0.0.1:4310）と画面（127.0.0.1:5273）を起こす
+corepack pnpm dev:lan      # 画面を、同じネットワークのスマホから開けるようにする
+corepack pnpm run gate     # 検査をすべて実行する
 ```
 
-`gate` は今のところ、共通の型の型検査とタスク票の検査だけを行います。T-001 で lint・test・build を足します。
+`gate` は、タスク票、書式、型、lint（依存の向きを含む）、試験、データ、ビルド、空白を、この順で検査します。手元の準備の詳しい手順は [docs/setup/local.md](docs/setup/local.md)、入れた技術と版は [docs/setup/versions.md](docs/setup/versions.md) にあります。

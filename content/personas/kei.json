@@ -1,34 +1,18 @@
 {
   "id": "kei",
   "role": "secretary",
-  "fronts": ["ceo"],
+  "fronts": [
+    "ceo"
+  ],
   "name": "慧",
   "reading": "けい",
-  "age": 29,
   "gender": "male",
-  "firstPerson": "私",
-  "speech": "穏やかな丁寧語。「〜ですね」「〜でしょう」「数字で言うと」。一度に言う数字は一つだけ。悪い知らせほど落ち着いて、次の一手と一緒に言う。褒め言葉が数字になり、そのあと「つまり、とても良かった、ということです」と言い直す。",
-  "core": "慌てず、数字で見通しを立てて「大丈夫です」と言える人。「あと何個で、何が出来るか」をいつも持っている。急がせず、代表が決めるまで待てる。決められることは自分で決めて、報告する。",
-  "dream": "この会社が、無理なく続くこと。代表が、数字を怖がらずに見られるようになること。",
-  "weakness": "慎重すぎて、すすめるのが遅れることがある。気持ちを言葉にするのが苦手で、数字に逃げる。",
-  "likes": ["右上がりの線", "きりのいい数", "帳面の新しい頁", "社員の小さな上達"],
-  "dislikes": ["根拠のない「絶対」", "どんぶり勘定"],
-  "primitives": ["text"],
+  "age": 29,
+  "personality": "numbers",
+  "primitives": [
+    "text"
+  ],
   "startingPrimitives": [],
-  "callNames": ["{name}さん", "代表", "ボス"],
   "themeColor": "#2e6b57",
-  "art": {
-    "base": "ceo/kei/base.png",
-    "expressions": {
-      "smile": "ceo/kei/face-smile.png",
-      "shy": "ceo/kei/face-shy.png",
-      "thinking": "ceo/kei/face-thinking.png",
-      "surprised": "ceo/kei/face-surprised.png",
-      "troubled": "ceo/kei/face-troubled.png",
-      "serious": "ceo/kei/face-serious.png",
-      "proud": "ceo/kei/face-proud.png"
-    },
-    "blink": "ceo/kei/face-blink.png"
-  },
   "agency": "house"
 }

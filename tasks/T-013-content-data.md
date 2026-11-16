@@ -18,7 +18,7 @@ owns: [packages/content/**, content/studios.json, content/agencies.json, content
 - [docs/05-catalogue.md](../docs/05-catalogue.md)（2、3、5、7）
 - [docs/06-economy.md](../docs/06-economy.md)（2〜6）
 - [docs/03-ceo.md](../docs/03-ceo.md)（7、8）
-- `packages/contracts/src/catalogue.ts`（全部）
+- `packages/contracts/src/catalogue.ts`（全部）。人物・絵・ふるまいの型は `parts.ts`、`sprites.ts`、`behaviour.ts`（T-021 が分けた）
 
 ## やること
 
