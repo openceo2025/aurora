@@ -79,7 +79,10 @@
     { "id": "veteran_bye", "personality": "veteran", "scene": "bye", "emotion": "smile", "voiced": true, "text": "続きは、{i}が見ておきます。……動きがあれば、お知らせします" },
     { "id": "chatty_arrive", "personality": "chatty", "scene": "work", "emotion": "smile", "text": "{self}です。今日あったこと、あとで聞いてくださいね" },
     { "id": "chatty_start", "personality": "chatty", "scene": "work", "emotion": "smile", "text": "了解です！　進み具合も、こまめに話しますね" },
-    { "id": "chatty_done", "personality": "chatty", "scene": "done", "emotion": "smile", "text": "出来ました！　……報告は、三つにまとめますね" }
+    { "id": "chatty_done", "personality": "chatty", "scene": "done", "emotion": "smile", "text": "出来ました！　……報告は、三つにまとめますね" },
+    { "id": "careful_arrive", "personality": "careful", "scene": "work", "emotion": "neutral", "text": "{self}です。まず、前の状態を確かめます" },
+    { "id": "careful_start", "personality": "careful", "scene": "work", "emotion": "focused", "text": "了解です。手順を一つずつ、確かめながら進めます" },
+    { "id": "careful_done", "personality": "careful", "scene": "done", "emotion": "relieved", "text": "出来ました。二度、確かめました。……出しますか？" }
   ],
   "choices": {
     "propose": [
