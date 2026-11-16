@@ -3,9 +3,9 @@ id: T-008
 title: 見た目の土台と部品
 model: gpt
 wave: 1
-status: pending
+status: in_progress
 deps: [T-001]
-owns: [apps/web/src/ui/**, apps/web/src/lab/ui/**]
+owns: [apps/web/src/ui/**, apps/web/src/lab/ui/**, eslint.config.js, apps/web/src/app/AppRoutes.test.tsx]
 ---
 
 ## 目的
@@ -56,3 +56,8 @@ corepack pnpm dev    # /lab/ui
 ```
 
 ## 報告
+
+
+### 着手時の範囲補足
+
+色などの直書きをlintで拒否する要件のため、所有フォルダ内の検査規則をeslint.config.jsから読み込む接続だけを追加する。AppRoutes.test.tsxの仮画面を期待する検査は、実装したlab/uiの表示を確かめる形に更新する。共通の型は変更しない。
