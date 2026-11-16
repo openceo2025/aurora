@@ -3,7 +3,7 @@ id: T-029
 title: 最初の5分の台詞を、性格×得意分野で分ける（推し）。出会いは得意分野から
 model: opus
 wave: 1
-status: pending
+status: done
 deps: [T-027, T-028]
 owns: [packages/contracts/src/behaviour.ts, packages/contracts/src/behaviour.test.ts, packages/contracts/src/parts.ts, packages/contracts/src/parts.test.ts, packages/contracts/src/content.test.ts, content/fronts/oshi/first-session/**, content/fronts/ceo/first-session/lines.json, content/personas/**, content/prompts/director/system.md, docs/02-oshi.md, docs/11-engagement.md, docs/director.md, docs/characters/README.md, tasks/T-025-personalities.md, tasks/T-026-director-implementation.md]
 ---
