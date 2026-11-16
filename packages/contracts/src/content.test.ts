@@ -246,11 +246,11 @@ describe("最初の5分の台詞（first-session/lines.json）", () => {
         }
       });
 
-      it("声：{call} と {self} を含む台詞は、録らない。それ以外の台詞は、録る", () => {
+      it("声：{call}・{self} を含む台詞と、社員の台詞は、録らない。それ以外の台詞は、録る", () => {
         for (const line of file().lines) {
           const variable = line.text.includes("{call}") || line.text.includes("{self}");
-          // 巧（最初の社員）の台詞は、文字だけ（lines.json の note）。
-          const textOnly = variable || (front === "ceo" && line.personality === "craftsman");
+          // 社員の台詞は、型によらず文字だけ（率いる側の script.md の0と5）。
+          const textOnly = variable || types().get(line.personality)?.role === "staff";
           expect(line.voiced, line.id).toBe(!textOnly);
         }
       });

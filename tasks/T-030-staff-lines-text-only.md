@@ -3,7 +3,7 @@ id: T-030
 title: 社員の最初の5分の台詞は、型によらず文字だけ（T-025 の前の直し）
 model: opus
 wave: 1
-status: pending
+status: done
 deps: [T-029]
 owns: [packages/contracts/src/content.test.ts, tasks/T-025-personalities.md]
 ---
@@ -29,3 +29,9 @@ corepack pnpm run gate
 ```
 
 ## 報告
+
+作業：Opus 5.5（2026-11-16）。
+
+- 変えたファイル：`packages/contracts/src/content.test.ts`（声を録らない台詞を、`{call}`・`{self}` を含む台詞と、役が `staff` の型の台詞にした。試験の名前も合わせた）、`tasks/T-025-personalities.md`（社員の3行の番号・場面と、文字だけであること。`voiced: true` は推しと秘書の台詞だけ）。
+- 確かめた結果：`corepack pnpm run gate` が通る。巧の台詞に `voiced: true` を付けると、声の試験が落ちる（確かめたあと元に戻した）。
+- 外に出る操作：なし。
