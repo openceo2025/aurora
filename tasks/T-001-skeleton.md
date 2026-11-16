@@ -74,7 +74,7 @@ corepack pnpm dev
 | ファイル | 触った中身 | 理由 |
 |---|---|---|
 | `packages/contracts/src/*.ts` | 書式だけ（Prettier）。`ids.ts` は、使っていない引数の名前を `_brand` にした | 書式の検査と lint が落ちたため。中身は変えていない。T-021 が、このあと作り直す |
-| `tools/tasks.mjs` | 見えない文字（BOM）を `﻿` に、使っていない変数を削除 | lint が落ちたため |
+| `tools/tasks.mjs` | 見えない文字（BOM）を `U+FEFF` に、使っていない変数を削除 | lint が落ちたため |
 | `tools/worktree.mjs` | 書式だけ | 書式の検査が落ちたため |
 | `README.md`、`AGENTS.md`、`.env.example` | 「動かし方」「検査」の説明と、環境変数の名前 | 実装と文書を合わせるため。この3つを、票の「触ってよい場所」に足した |
 
