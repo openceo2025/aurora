@@ -10,7 +10,7 @@ const people = [
   { id: 'pilot-nao', style: 'clean anime illustration, uniform crisp linework, adult proportions',
     identity: 'An original 22-year-old adult man, slender build, slightly tall, short very dark navy hair with a small unruly fringe, teal eyes, slightly downturned outer eye corners',
     outfits: { normal: 'plain white T-shirt, loose teal shirt jacket, slim black trousers, white headphones around the neck, thin fabric band on the left wrist', formal: 'closed charcoal suit jacket, plain white shirt, dark tailored trousers', sport: 'opaque navy long-sleeved athletic top and loose full-length training trousers', off: 'opaque cream crew-neck knit sweater and dark full-length trousers' } },
-  { id: 'pilot-sumika', style: 'photorealistic studio portrait, natural skin texture, soft neutral studio illumination, original fictional person',
+  { id: 'pilot-sumika', basePose: 'A thin unbranded tablet is tucked under her left forearm; her right hand rests lightly against its edge', style: 'photorealistic studio portrait, natural skin texture, soft neutral studio illumination, original fictional person',
     identity: 'An original 27-year-old adult woman, slender build, upright posture, long black hair tied in a low ponytail, deep navy eyes, thin silver-rimmed glasses, calm eyes',
     outfits: { normal: 'navy blazer, opaque white blouse, matching slim navy trousers, small silver lapel pin', formal: 'closed dark grey tailored jacket, opaque ivory high-neck blouse, long dark trousers', sport: 'opaque charcoal long-sleeved athletic top and full-length training trousers', off: 'opaque loose navy knit sweater and full-length cream trousers' } }
 ];
@@ -46,8 +46,8 @@ try {
   for (const person of people) {
     if (stage === 'bases') {
       const models = ['flux-base','flux3-base'];
-      for (const model of models) for (let i=1;i<=3;i++) add(person,model,`base_${model.replace('-','_')}_${i}`,'base',`${person.style}. ${person.outfits.normal}. Neutral expression`);
-      if (person.id === 'pilot-sumika') for (const model of ['flux-base','flux3-base']) for (let i=1;i<=3;i++) add(person,model,`painted_${model.replace('-','_')}_${i}`,'base',`Dimensional painted semi-realistic illustration, adult proportions. ${person.outfits.normal}. Neutral expression`);
+      for (const model of models) for (let i=1;i<=3;i++) add(person,model,`base_${model.replace('-','_')}_${i}`,'base',`${person.style}. ${person.outfits.normal}. Neutral expression${person.basePose ? '. '+person.basePose : ''}`);
+      if (person.id === 'pilot-sumika') for (const model of ['flux-base','flux3-base']) for (let i=1;i<=3;i++) add(person,model,`painted_${model.replace('-','_')}_${i}`,'base',`Dimensional painted semi-realistic illustration, adult proportions. ${person.outfits.normal}. Neutral expression${person.basePose ? '. '+person.basePose : ''}`);
     } else {
       const chosen = selection[person.id];
       if (!chosen?.base || chosen.approvedBase !== true) throw new Error(`${person.id}: オーナーが選んだ基準絵と approvedBase:true が必要です。`);

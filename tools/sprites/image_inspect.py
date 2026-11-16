@@ -9,9 +9,25 @@ import numpy as np
 from PIL import Image
 
 
+def background_colour(image, expected, tolerance=40):
+    # Diffusion outputs may keep the requested hue while shifting RGB values.
+    # Infer a uniform nearby corner colour; do not treat an unrelated colour or
+    # inconsistent corners as permission to replace the requested background.
+    rgb = np.asarray(image.convert('RGB'), dtype=np.float32)
+    b = max(1, min(image.size)//50)
+    corners = np.concatenate([rgb[:b, :b].reshape(-1, 3), rgb[:b, -b:].reshape(-1, 3),
+                              rgb[-b:, :b].reshape(-1, 3), rgb[-b:, -b:].reshape(-1, 3)])
+    observed = np.median(corners, axis=0)
+    delta = float(np.max(np.abs(observed-expected)))
+    coherent = float((np.max(np.abs(corners-observed), axis=1) <= tolerance).mean())
+    inferred = coherent >= 0.95 and delta <= 128
+    return observed if inferred else expected, observed, delta, inferred
+
+
 def geometry(image, color, tolerance=40):
     rgb = np.asarray(image.convert('RGB'), dtype=np.float32)
-    mask = np.max(np.abs(rgb - color), axis=2) > tolerance
+    actual, _, _, _ = background_colour(image, color, tolerance)
+    mask = np.max(np.abs(rgb - actual), axis=2) > tolerance
     ys, xs = np.where(mask)
     if not len(xs):
         raise ValueError('人物の外枠がありません。背景色を確認してください。')
@@ -47,6 +63,7 @@ def compare(image_path, reference_path, background, model_path):
     with Image.open(image_path) as opened, Image.open(reference_path) as ref_opened:
         image = opened.convert('RGB')
         reference = ref_opened.convert('RGB')
+        _, observed, background_delta, inferred = background_colour(image, color)
         box, bg, occupied = geometry(image, color)
         ref_box, _, _ = geometry(reference, color)
         processor = AutoImageProcessor.from_pretrained(model_path, local_files_only=True)
@@ -57,6 +74,8 @@ def compare(image_path, reference_path, background, model_path):
             similarity = torch.nn.functional.cosine_similarity(features[0:1], features[1:2]).item()
         return dict(similarity=similarity, bbox=box.tolist(), bboxDelta=float(np.max(np.abs(box-ref_box))),
                     borderBackgroundRatio=bg, foregroundRatio=occupied, dhash=dhash(image),
+                    observedBackground=[int(x) for x in observed], backgroundColorDelta=background_delta,
+                    backgroundInferred=bool(inferred),
                     sha256=hashlib.sha256(Path(image_path).read_bytes()).hexdigest(), featureModel='dinov2-base/CLS/foreground/CPU')
 
 

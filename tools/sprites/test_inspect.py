@@ -22,5 +22,23 @@ class ImageGeometryTest(unittest.TestCase):
         self.assertEqual(len(dhash(image)),16)
 
 
+    def test_shifted_magenta_still_measures_the_person(self):
+        # Actual FLUX output corners were around (200, 50, 168), rather than
+        # exactly the requested (255, 0, 255). This used to mark the whole image.
+        image=Image.new('RGB',(100,100),(200,50,168))
+        ImageDraw.Draw(image).rectangle((20,10,79,89), fill='navy')
+        bbox,border,ratio=geometry(image,np.array([255,0,255]))
+        np.testing.assert_allclose(bbox,[.2,.1,.8,.9])
+        self.assertEqual(border,1)
+        self.assertAlmostEqual(ratio,.48)
+
+    def test_unrelated_background_is_not_silently_accepted(self):
+        image=Image.new('RGB',(100,100),'#00ff00')
+        ImageDraw.Draw(image).rectangle((20,10,79,89), fill='navy')
+        _,border,ratio=geometry(image,np.array([255,0,255]))
+        self.assertEqual(border,0)
+        self.assertEqual(ratio,1)
+
+
 if __name__=='__main__':
     unittest.main()
