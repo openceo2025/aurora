@@ -3,7 +3,7 @@ id: T-006
 title: ADVの舞台（「支える」の見せ方の芯）
 model: gpt
 wave: 1
-status: in_progress
+status: done
 deps: [T-001, T-021]
 owns: [apps/web/src/stage/**, apps/web/src/lab/stage/**, apps/web/src/app/AppRoutes.test.tsx, docs/setup/versions.md]
 ---
@@ -93,3 +93,4 @@ T-008の共通部品を使う。AppRoutes.test.tsxのlab/stageの仮画面の期
 - 機種はオーナー申告のHuawei P20 lite。オーナーは端末の性能が低いと説明し、「それでもぬるぬるうごいたからOKよ」と受け入れた。この直接の判断を適用し、追加の再測定を必須にしない。
 - 実機確認の元版は265a3fa。修正後318c2ebの実機再測定は未実施で、長いタスク0件を達成したとは書かない。初回の3件はそのまま保存し、機種・体感・受け入れの根拠をmeasurements/android-acceptance.jsonへ別記した。
 - 実装・退行試験・文書を確定。修正後のgateと9画面試験、PCでの測定・保存の通し動作に合格済み。修正版の実機再計測は今後の改善時の材料とする。本物の立ち絵・声・制作処理・サーバー接続は元から別の票の担当。
+- 箱庭との統合後もgate合格（Web73試験）。mainの本番ビルドを実ブラウザで開き、舞台の画像・声・全文と次への操作、箱庭の作品画像・20人同時歩行を確認した。READMEに残っていた受け入れ前の未完了表記も、最終状況とそろえた。
