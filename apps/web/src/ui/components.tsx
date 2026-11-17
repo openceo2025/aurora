@@ -74,53 +74,44 @@ export function BottomSheet({
   children: ReactNode;
 }) {
   const id = useId();
+  const modal = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const startY = useRef<number | null>(null);
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = modal.current;
+    // ブラウザが音声・動画・iframe内も含めて焦点を管理する。jsdomにはshowModalがない。
+    if (typeof dialog?.showModal === "function") dialog.showModal();
+    else dialog?.setAttribute("open", "");
     const first = panel.current?.querySelector<HTMLElement>("button, input, select, textarea, [href], [tabindex='0']");
     (first ?? panel.current)?.focus();
-    return () => previous?.focus();
+    return () => {
+      dialog?.close?.();
+      if (previous?.isConnected) previous.focus();
+    };
   }, [open]);
   if (!open) return null;
   return (
-    <div className="ui-layer">
+    <dialog
+      className="ui-layer"
+      ref={modal}
+      aria-modal="true"
+      aria-labelledby={id}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          onClose();
+        }
+      }}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
       <button className="ui-backdrop" aria-label="閉じる" onClick={onClose} tabIndex={-1} />
-      <div
-        className="ui-sheet"
-        ref={panel}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={id}
-        tabIndex={-1}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            e.stopPropagation();
-            onClose();
-          }
-          if (e.key !== "Tab") return;
-          const nodes = [
-            ...(panel.current?.querySelectorAll<HTMLElement>(
-              "button:not(:disabled), input:not(:disabled), select, textarea, [href], [tabindex='0']",
-            ) ?? []),
-          ];
-          if (!nodes.length) {
-            e.preventDefault();
-            return;
-          }
-          const first = nodes[0],
-            last = nodes[nodes.length - 1];
-          if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault();
-            last?.focus();
-          }
-          if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first?.focus();
-          }
-        }}
-      >
+      <div className="ui-sheet" ref={panel} tabIndex={-1}>
         <div
           className="ui-sheet-grip"
           aria-hidden="true"
@@ -132,6 +123,9 @@ export function BottomSheet({
             if (startY.current !== null && e.clientY - startY.current > 60) onClose();
             startY.current = null;
           }}
+          onPointerCancel={() => {
+            startY.current = null;
+          }}
         />
         <div className="ui-sheet-heading">
           <h2 id={id}>{title}</h2>
@@ -141,7 +135,7 @@ export function BottomSheet({
         </div>
         <div className="ui-sheet-body">{children}</div>
       </div>
-    </div>
+    </dialog>
   );
 }
 

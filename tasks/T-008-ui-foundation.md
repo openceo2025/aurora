@@ -3,7 +3,7 @@ id: T-008
 title: 見た目の土台と部品
 model: gpt
 wave: 1
-status: in_progress
+status: done
 deps: [T-001]
 owns: [apps/web/src/ui/**, apps/web/src/lab/ui/**, eslint.config.js, .prettierignore, apps/web/src/app/AppRoutes.test.tsx, apps/web/src/app/AppRoutes.tsx]
 ---
@@ -75,3 +75,5 @@ corepack pnpm dev    # /lab/ui
 ### 2026-11-17 操作の補修に再着手
 
 ADVの作品の層で、キーボードのTabを使うと音声やiframeへ進めない可能性がある。T-008の所有フォルダで実ブラウザの再現試験を追加し、標準のdialogによる焦点の管理で直す。依存と共通の型は変えない。
+
+補修完了：Tabが音声・iframeへ進めないことをChromeで再現し、標準dialogのモーダル表示へ替えて修正した。二重のdialog役割は作らず、焦点と背景の無効化はブラウザが扱う。Escape・閉じる・下げる・焦点の復帰は維持。回帰2件を含むPlaywright15件とgate（Web23件）が合格。実装の依存は追加なし。
