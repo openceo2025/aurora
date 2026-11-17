@@ -3,7 +3,7 @@ id: T-006
 title: ADVの舞台（「支える」の見せ方の芯）
 model: gpt
 wave: 1
-status: done
+status: in_progress
 deps: [T-001, T-021]
 owns: [apps/web/src/stage/**, apps/web/src/lab/stage/**, apps/web/src/app/AppRoutes.test.tsx, docs/setup/versions.md]
 ---
