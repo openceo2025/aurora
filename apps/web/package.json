@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:visual:ui": "playwright test -c src/ui/playwright.config.ts",
     "icons": "node scripts/make-placeholder-icons.mjs",
-    "test:visual:office": "playwright test -c src/diorama/playwright.config.ts"
+    "test:visual:office": "playwright test -c src/diorama/playwright.config.ts",
+    "test:visual:stage": "playwright test -c src/stage/playwright.config.ts"
   },
   "dependencies": {
     "@aurora/contracts": "workspace:*",

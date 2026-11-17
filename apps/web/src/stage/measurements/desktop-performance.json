@@ -1,0 +1,39 @@
+{
+  "environment": "Desktop Chrome production build; 390x844; 4x CPU throttle; 1.6 Mbps down/0.75 Mbps up/150ms; second visit; NOT physical Android",
+  "readyMs": 765.0999999046326,
+  "voiceStartAfterPlayMs": 88.5,
+  "voiceVsTextMs": 85.09999990463257,
+  "longTasks": [],
+  "entries": [
+    {
+      "name": "aurora-click",
+      "start": 2459.5999999046326,
+      "duration": 0
+    },
+    {
+      "name": "aurora-voice-call",
+      "start": 2508.899999856949,
+      "duration": 0
+    },
+    {
+      "name": "aurora-line-head",
+      "start": 2512.2999999523163,
+      "duration": 0
+    },
+    {
+      "name": "aurora-voice-playing",
+      "start": 2597.399999856949,
+      "duration": 0
+    },
+    {
+      "name": "aurora-voice-call",
+      "start": 3800.2000000476837,
+      "duration": 0
+    },
+    {
+      "name": "aurora-voice-playing",
+      "start": 3822.899999856949,
+      "duration": 0
+    }
+  ]
+}

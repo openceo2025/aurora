@@ -1,8 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "./AppRoutes.tsx";
-import { vi } from "vitest";
 // 経路の試験ではGPUを必要としない。Pixiの実描画は別のPlaywrightで確認する。
 vi.mock("../diorama/renderer.ts", () => ({
   OfficeRenderer: class {
@@ -40,12 +39,6 @@ describe("経路", () => {
     }
   });
 
-  it.each([["/lab/stage", "ADVの舞台の試しの部屋"]])("%s は、「まだありません」を出す", async (path, title) => {
-    at(path);
-    expect(await screen.findByRole("heading", { name: title })).toBeTruthy();
-    expect(screen.getByText(/まだありません/)).toBeTruthy();
-  });
-
   it("/lab/office は、事務所と試す操作を出す", async () => {
     at("/lab/office");
     expect(await screen.findByRole("heading", { name: "小さな制作室" })).toBeTruthy();
@@ -57,6 +50,21 @@ describe("経路", () => {
     expect(await screen.findByRole("heading", { name: "見た目の部品の試しの部屋" })).toBeTruthy();
     expect(screen.getByRole("combobox", { name: "見る部品" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "「率いる」の配色" })).toBeTruthy();
+  });
+  it("/lab/stage は、舞台と出会いの操作を出す", async () => {
+    // 経路の試験は音声装置を使わない。再生自体はstage/voiceとブラウザで検査する。
+    const load = vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const view = at("/lab/stage");
+    try {
+      expect(await screen.findByRole("heading", { name: "ADVの舞台の試しの部屋" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: /会いにいく/ })).toBeTruthy();
+      expect(screen.getByRole("button", { name: /場面を試す/ })).toBeTruthy();
+    } finally {
+      view.unmount();
+      load.mockRestore();
+      pause.mockRestore();
+    }
   });
 
   it("全体の枠に包まれている", () => {
