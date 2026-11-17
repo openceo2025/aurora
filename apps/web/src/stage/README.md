@@ -75,3 +75,5 @@ corepack pnpm --filter @aurora/web exec playwright test -c src/stage/playwright.
 性能の記録は`.results`にJSONとChromeのtimelineを出す。`measurements/desktop-performance.json`はPCの本番ビルド、390×844、CPU4倍制限、4G模擬（下り1.6Mbps/上り0.75Mbps/遅延150ms）、2回目の結果。最終の記録は表示765.1ms、音声の再生要求から88.5ms、文字の頭から音が鳴るまで85.1ms、長いタスクは0件。前の記録では最初の開始に55msが1件あり、desktop-performance-previous.jsonにも残した。**これは中位Androidの実機確認の代わりではない。** 実機のChrome記録で引っかかりがないことは未確認で、T-006は完了扱いにしていない。
 
 絵を差し替えるときは、試しの部屋の「差し替える絵の一覧の場所」に同じサーバー上のmanifest.jsonのURLを入れ、「この人の絵を読み込む」を押す。Viteで手元から配る場合はapps/web/public/assets/looks/<番号>/へJSONとWebPを置く。HTTP/HTTPSだけを受け取り、相対の画像URLを一覧の場所から解決する。通常の絵がない一覧・取得失敗・資格情報付きURLは拒む。境界の検査用にwebから直接zod（catalogの4.6.7、MIT）を使う。contractsの型は変えない。
+
+2026-11-17にAndroid Chrome 138で初回の実機測定を受信した。35.515秒で9台詞と3録音、制作・発表まで進んだが、90/53/89msの長いタスクがあり、性能条件は未達。匿名化した記録は`measurements/android-initial.json`。受信境界での検査を保ちながら偽の発行側の重複検査と通知の集中を除き、最初の窓の再作成と旧画像の残りを修正した。修正後のAndroid再測定と機種の確認は残っている。

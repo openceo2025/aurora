@@ -1,8 +1,25 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DemoSession } from "./scenario.ts";
 import { demoActors } from "../../stage/placeholder-art.ts";
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 describe("最初の作品の偽の処理", () => {
+  it("端末が遅れても複数の通知を同じ処理に詰め込まない", () => {
+    vi.useFakeTimers();
+    const clock = vi.spyOn(performance, "now").mockReturnValue(0);
+    const source = new DemoSession(demoActors[1]!.id);
+    source.activate();
+    source.start();
+    clock.mockReturnValue(1000);
+    vi.advanceTimersByTime(30);
+    expect(source.director.getSnapshot().seq).toBe(2);
+    clock.mockReturnValue(1030);
+    vi.advanceTimersByTime(30);
+    expect(source.director.getSnapshot().seq).toBe(3);
+    source.pause();
+  });
   it("録り置きの準備では流さず、開始後に順に届け、二重開始しない", () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date", "performance"] });
     const source = new DemoSession(demoActors[1]!.id);

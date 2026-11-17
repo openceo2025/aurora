@@ -64,6 +64,48 @@ function setup(director: StageDirector, connected = true) {
   return { ...render(<View />), clips, voice, images };
 }
 describe("舞台の表示と操作", () => {
+  it("前の絵は混ぜ終わったら外し、続く切り替えでも混ぜ直す", async () => {
+    vi.useFakeTimers();
+    const director = new StageDirector(actor.id);
+    director.accept(line(1, "一枚目", "neutral_2"));
+    director.accept(line(2, "二枚目", "joy_2"));
+    director.accept(line(3, "三枚目", "thinking_2"));
+    const view = setup(director);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await act(async () => {
+      director.next();
+      await Promise.resolve();
+    });
+    const previous = view.container.querySelector(".adv-character-previous");
+    expect(previous).toBeTruthy();
+    await act(async () => {
+      director.next();
+      await Promise.resolve();
+    });
+    expect(view.container.querySelector(".adv-character-previous")).not.toBe(previous);
+    await act(async () => {
+      vi.advanceTimersByTime(121);
+    });
+    expect(view.container.querySelector(".adv-character-previous")).toBeNull();
+  });
+  it("動きを減らすと前の透明な立ち絵を重ねず、現在の一枚だけを出す", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const director = new StageDirector(actor.id);
+    director.accept(line(1, "一枚目"));
+    director.accept(line(2, "二枚目", "joy_2"));
+    const view = setup(director);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await act(async () => {
+      director.next();
+      await Promise.resolve();
+    });
+    expect(view.container.querySelector(".adv-character-current")?.getAttribute("data-sprite-id")).toBe("joy_2");
+    expect(view.container.querySelector(".adv-character-previous")).toBeNull();
+  });
   it("一押しは全文、二押しで次の台詞に進む", async () => {
     vi.useFakeTimers();
     const director = new StageDirector(actor.id);

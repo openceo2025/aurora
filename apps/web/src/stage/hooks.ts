@@ -60,6 +60,8 @@ export function usePresentedSprite(
   loader: SpriteReader,
   record: (code: string, detail: string) => void,
 ) {
+  const reduced = useReducedMotion();
+  const [crossDuration] = useState(() => motionMilliseconds("cross") || 120);
   const [shown, setShown] = useState<PresentedSprite>(() => ({
     actor,
     ...spriteSource(actor, actor.manifest.defaultSprite, resolution),
@@ -79,7 +81,7 @@ export function usePresentedSprite(
             actor,
             id: target.id,
             url,
-            previous: previous.url !== url ? previous.url : undefined,
+            previous: !reduced && previous.url !== url ? previous.url : undefined,
             line,
             failed: false,
             serial: previous.serial + (previous.line?.lineId === line?.lineId ? 0 : 1),
@@ -97,7 +99,7 @@ export function usePresentedSprite(
                 actor,
                 id: neutral.id,
                 url,
-                previous: previous.url !== url ? previous.url : undefined,
+                previous: !reduced && previous.url !== url ? previous.url : undefined,
                 line,
                 failed: false,
                 serial: previous.serial + 1,
@@ -118,7 +120,19 @@ export function usePresentedSprite(
     return () => {
       active = false;
     };
-  }, [actor, line, target.url, target.id, target.fallback, requested, loader, record, resolution]);
+  }, [actor, line, target.url, target.id, target.fallback, requested, loader, record, resolution, reduced]);
+  useEffect(() => {
+    if (!shown.previous) return;
+    const url = shown.url;
+    const timer = window.setTimeout(
+      () =>
+        setShown((current) =>
+          current.url === url && current.previous ? { ...current, previous: undefined } : current,
+        ),
+      reduced ? 0 : crossDuration,
+    );
+    return () => window.clearTimeout(timer);
+  }, [shown.previous, shown.url, reduced, crossDuration]);
   return shown;
 }
 

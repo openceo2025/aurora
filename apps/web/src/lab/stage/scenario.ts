@@ -1,4 +1,4 @@
-import { ArtifactRef, EventEnvelope, ScriptedLine, WorkView, Event } from "@aurora/contracts";
+import { ArtifactRef, EventEnvelope, ScriptedLine, WorkView, type Event } from "@aurora/contracts";
 import { StageDirector } from "../../stage/director.ts";
 import meetVoice from "../../stage/fixtures/meet.ogg?url";
 import questionVoice from "../../stage/fixtures/question.ogg?url";
@@ -74,14 +74,14 @@ export class DemoSession {
     this.speed = Number.isFinite(value) ? Math.max(0.25, Math.min(100, value)) : 1;
   };
   private send(event: unknown) {
-    const envelope = EventEnvelope.parse({ id: uid(2, ++this.seq), seq: this.seq, v: 1, at: at(), homeId, event });
-    this.director.accept(envelope);
+    // 受け取る境界のStageDirectorが一度だけ検査する。
+    this.director.accept({ id: uid(2, ++this.seq), seq: this.seq, v: 1, at: at(), homeId, event });
   }
   private line(text: string, spriteId: string, emotion = "neutral", voice?: string) {
     this.send(this.prepareLine(text, spriteId, emotion, voice));
   }
   private prepareLine(text: string, spriteId: string, emotion = "neutral", voice?: string) {
-    return Event.parse({
+    return {
       type: "agent.line",
       agentId: this.actorId,
       lineId: uid(3, ++this.lineIndex),
@@ -90,7 +90,7 @@ export class DemoSession {
       intensity: 2,
       spriteId,
       ...(voice ? { voice: { id: uid(9, this.lineIndex), kind: "audio", mime: "audio/ogg", url: voice } } : {}),
-    });
+    };
   }
   private later(ms: number, run: () => void, tag?: string) {
     this.jobs.push({ due: this.time + ms, run, tag });
@@ -104,7 +104,8 @@ export class DemoSession {
       const now = performance.now();
       this.time += (now - last) * this.speed;
       last = now;
-      while (this.jobs[0] && this.jobs[0].due <= this.time) this.jobs.shift()!.run();
+      // 遅れた通知を一度に追いつかせず、重い変更の間にも画面を描けるようにする。
+      if (this.jobs[0] && this.jobs[0].due <= this.time) this.jobs.shift()!.run();
       if (!this.jobs.length) this.pauseTimer();
     }, 30);
   }

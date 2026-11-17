@@ -285,15 +285,17 @@ function StageContent({
               </div>
             </>
           ) : !work && !activity && !state.step ? (
-            <div className="adv-welcome">
-              <DialogueWindow name={actor.name} text="今日の一つを、ここから。" />
+            <>
+              <div className="adv-welcome">
+                <DialogueWindow name={actor.name} text="今日の一つを、ここから。" />
+              </div>
               <div className="adv-next-row">
                 <span>好きな言葉から、はじめよう</span>
                 <Button variant="primary" disabled={transitionPending} onClick={onNext}>
                   会いにいく ↗
                 </Button>
               </div>
-            </div>
+            </>
           ) : (
             <div className="adv-rest">
               <p>{activity?.note ?? state.step?.label ?? "ここから、小さな作品が生まれます。"}</p>
@@ -340,6 +342,7 @@ function StageContent({
           >
             {shown.previous && (
               <img
+                key={`previous:${shown.url}`}
                 className="adv-character-image adv-character-previous"
                 src={shown.previous}
                 alt=""
