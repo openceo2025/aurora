@@ -1,0 +1,53 @@
+.office-lab-toolbar {
+  position: absolute;
+  bottom: var(--ui-space-s);
+  left: var(--ui-space-s);
+  right: var(--ui-space-s);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-s);
+  pointer-events: none;
+}
+.office-lab-toolbar > * {
+  pointer-events: auto;
+}
+.office-lab-label,
+.office-lab-toolbar output {
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border-radius: var(--ui-radius-s);
+  padding: var(--ui-space-xs) var(--ui-space-s);
+}
+.office-lab-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-s);
+  margin-block: var(--ui-space-l);
+}
+.office-roster {
+  display: grid;
+  gap: var(--ui-space-m);
+}
+.office-roster > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-s);
+  border-bottom: 1px solid var(--ui-line);
+  padding-bottom: var(--ui-space-s);
+}
+.office-roster p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.office-screen select {
+  margin: var(--ui-space-s);
+  padding: var(--ui-space-s);
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-s);
+  font: inherit;
+}
