@@ -19,6 +19,9 @@ test("6人の仕事と20人、時間帯、縦横と視点を試す", async ({ pa
   await page.getByRole("button", { name: "層を閉じる" }).click();
   await page.getByRole("button", { name: "箱庭の試し方を開く" }).click();
   await page.getByRole("button", { name: "20人で試す" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".office-lab-label")).toContainText("20人");
+  await page.getByRole("button", { name: "箱庭の試し方を開く" }).click();
   await page.getByRole("combobox", { name: "時間帯" }).selectOption("night");
   await page.getByRole("button", { name: "層を閉じる" }).click();
   await expect(page.locator(".office-lab-label")).toContainText("20人");

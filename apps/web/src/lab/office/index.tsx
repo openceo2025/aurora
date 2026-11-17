@@ -25,7 +25,11 @@ export default function Lab() {
     session.activate();
     return () => session.pause();
   }, [session]);
-  const active = session.engine.actors.filter((actor) => actor.active);
+  const active = panel ? session.engine.actors.filter((actor) => actor.active) : [];
+  const closeThen = (action: () => void) => {
+    setPanel(false);
+    window.setTimeout(action, 0);
+  };
   return (
     <Office
       engine={session.engine}
@@ -65,25 +69,11 @@ export default function Lab() {
               </select>
             </label>
             <div className="office-lab-buttons">
-              <Button disabled={state.activeCount === 20} onClick={() => session.addPeople()}>
+              <Button disabled={state.activeCount === 20} onClick={() => closeThen(() => session.addPeople())}>
                 20人で試す
               </Button>
-              <Button
-                onClick={() => {
-                  session.walkingTrial();
-                  setPanel(false);
-                }}
-              >
-                20人の歩行を試す
-              </Button>
-              <Button
-                onClick={() => {
-                  session.fail();
-                  setPanel(false);
-                }}
-              >
-                失敗の場面
-              </Button>
+              <Button onClick={() => closeThen(() => session.walkingTrial())}>20人の歩行を試す</Button>
+              <Button onClick={() => closeThen(() => session.fail())}>失敗の場面</Button>
               <Button
                 onClick={() => {
                   setConnected((value) => !value);

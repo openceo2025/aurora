@@ -66,7 +66,8 @@ export class OfficeRenderer {
   private engine: OfficeEngine;
   private options: RendererOptions;
   private world = new Container();
-  private floor = new Container();
+  // 床の360枚は独立した描画群。人の重なり順が変わっても床の命令を作り直さない。
+  private floor = new Container({ isRenderGroup: true });
   private objects = new Container();
   private notes = new Container();
   private views: View[] = [];
