@@ -72,6 +72,6 @@ corepack pnpm --filter @aurora/web exec playwright test -c src/stage/playwright.
 
 通常のgateはオフラインでブラウザを必要としない。別の画面試験は360×640/390×844/430×932と横向き2種で、はみ出し、全文と次へ、履歴、選択、実物の作品、切断、表情一覧、実際の呼吸・まばたき/動きを減らす設定を確認する。基準画像は`__screenshots__`の出会い・選択・完成。
 
-性能の記録は`.results`にJSONとChromeのtimelineを出す。`measurements/desktop-performance.json`はPCの本番ビルド、390×844、CPU4倍制限、4G模擬（下り1.6Mbps/上り0.75Mbps/遅延150ms）、2回目の結果。表示774.2ms、音声の再生要求から85.7ms、文字の頭から音が鳴るまで80.3ms。最初の開始操作に55msの長いタスクが1回残り、その後の台詞送りでは記録されなかった。**これは中位Androidの実機確認の代わりではない。** 実機のChrome記録で引っかかりがないことは未確認で、T-006は完了扱いにしていない。
+性能の記録は`.results`にJSONとChromeのtimelineを出す。`measurements/desktop-performance.json`はPCの本番ビルド、390×844、CPU4倍制限、4G模擬（下り1.6Mbps/上り0.75Mbps/遅延150ms）、2回目の結果。最終の記録は表示765.1ms、音声の再生要求から88.5ms、文字の頭から音が鳴るまで85.1ms、長いタスクは0件。前の記録では最初の開始に55msが1件あり、desktop-performance-previous.jsonにも残した。**これは中位Androidの実機確認の代わりではない。** 実機のChrome記録で引っかかりがないことは未確認で、T-006は完了扱いにしていない。
 
 絵を差し替えるときは、試しの部屋の「差し替える絵の一覧の場所」に同じサーバー上のmanifest.jsonのURLを入れ、「この人の絵を読み込む」を押す。Viteで手元から配る場合はapps/web/public/assets/looks/<番号>/へJSONとWebPを置く。HTTP/HTTPSだけを受け取り、相対の画像URLを一覧の場所から解決する。通常の絵がない一覧・取得失敗・資格情報付きURLは拒む。境界の検査用にwebから直接zod（catalogの4.6.7、MIT）を使う。contractsの型は変えない。
