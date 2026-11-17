@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-17",
+  "device": "Huawei P20 lite",
+  "deviceSource": "オーナー申告。ブラウザのUAから機種を推測していない。",
+  "ownerFeedback": "スペックはかなり低いからそれでもぬるぬるうごいたからOKよ",
+  "ownerAcceptedPerformance": true,
+  "testedSourceRevision": "265a3fa85e9f44fa3cf1bab81a243af671360c5c",
+  "implementationRevisionAtAcceptance": "318c2ebef801318a99f43ffaee05ac8b87aeff51",
+  "initialMeasurement": "android-initial.json",
+  "zeroLongTasksVerified": false,
+  "postFixAndroidMeasured": false,
+  "decision": "初回の数値を維持し、実機の体感に基づくオーナーの受け入れを今回の完了判断とする。追加の実機再測定は必須にしない。"
+}

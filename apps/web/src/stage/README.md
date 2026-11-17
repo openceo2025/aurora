@@ -76,4 +76,6 @@ corepack pnpm --filter @aurora/web exec playwright test -c src/stage/playwright.
 
 絵を差し替えるときは、試しの部屋の「差し替える絵の一覧の場所」に同じサーバー上のmanifest.jsonのURLを入れ、「この人の絵を読み込む」を押す。Viteで手元から配る場合はapps/web/public/assets/looks/<番号>/へJSONとWebPを置く。HTTP/HTTPSだけを受け取り、相対の画像URLを一覧の場所から解決する。通常の絵がない一覧・取得失敗・資格情報付きURLは拒む。境界の検査用にwebから直接zod（catalogの4.6.7、MIT）を使う。contractsの型は変えない。
 
-2026-11-17にAndroid Chrome 138で初回の実機測定を受信した。35.515秒で9台詞と3録音、制作・発表まで進んだが、90/53/89msの長いタスクがあり、性能条件は未達。匿名化した記録は`measurements/android-initial.json`。受信境界での検査を保ちながら偽の発行側の重複検査と通知の集中を除き、最初の窓の再作成と旧画像の残りを修正した。修正後のAndroid再測定と機種の確認は残っている。
+2026-11-17にAndroid Chrome 138で初回の実機測定を受信した。35.515秒で9台詞と3録音、制作・発表まで進んだが、90/53/89msの長いタスクがあり、数値条件は未達。匿名化した記録は`measurements/android-initial.json`。受信境界での検査を保ちながら偽の発行側の重複検査と通知の集中を除き、最初の窓の再作成と旧画像の残りを修正した。
+
+機種はオーナー申告のHuawei P20 lite。実際の動作が滑らかだったため、オーナーが今回の出来上がりを受け入れ、追加の再測定を必須にしない判断をした。`measurements/android-acceptance.json`に体感と受け入れを別記する。修正後の実機再測定と長いタスク0件の実測は未実施のまま区別し、T-006はこの受け入れで完了としている。
