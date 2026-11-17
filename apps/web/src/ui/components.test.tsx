@@ -69,8 +69,8 @@ describe("見た目の部品", () => {
     const dialog = screen.getByRole("dialog", { name: "記録" });
     const close = within(dialog).getByRole("button", { name: "層を閉じる" });
     expect(document.activeElement).toBe(close);
-    fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
-    expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "中の操作" }));
+    expect(dialog.tagName).toBe("DIALOG");
+    expect(dialog.getAttribute("open")).toBe("");
     fireEvent.keyDown(dialog, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(trigger);

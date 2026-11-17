@@ -86,3 +86,5 @@ corepack pnpm --filter @aurora/web test:visual:ui
 Chromeを隔離したプロファイルで起動してローカルの試しの部屋だけを検査します。6画面サイズ（360×640、390×844、430×932、640×360、932×430、1280×800）と両配色で全ての見本・確認・層の操作を検査します。`__screenshots__/ui-oshi-mobile.png`と`ui-ceo-mobile.png`がレビューした基準画像です。変更した場合は`--update-snapshots`で作り直し、画像を目で確かめてから取り込みます。画面サイズの模擬検査をAndroid実機の性能測定とは扱いません。
 
 追加した開発依存は`@playwright/test`（Apache-2.0）。票で求める画像とブラウザでの操作検査のためです。[公式の画像比較](https://playwright.dev/docs/test-snapshots)、[ライセンス](https://github.com/microsoft/playwright/blob/main/LICENSE)を2026-11-17に確認。実装の依存は増やしていません。
+
+層の焦点は標準の`dialog.showModal()`で管理します。音声・動画の標準操作やiframeの中にもTabで進め、背景の操作はブラウザが止めます。独自の「最後のボタン」判定は使いません。これは音声内の複数の操作を飛ばさないためです。実ブラウザの回帰試験で、音声内の複数回のTab、iframe内のボタン、Escapeと焦点の復帰を確かめています。
