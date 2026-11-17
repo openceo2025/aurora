@@ -3,7 +3,7 @@ id: T-008
 title: 見た目の土台と部品
 model: gpt
 wave: 1
-status: done
+status: in_progress
 deps: [T-001]
 owns: [apps/web/src/ui/**, apps/web/src/lab/ui/**, eslint.config.js, .prettierignore, apps/web/src/app/AppRoutes.test.tsx, apps/web/src/app/AppRoutes.tsx]
 ---
@@ -71,3 +71,7 @@ corepack pnpm dev    # /lab/ui
 - 通常gate合格。Web23試験（新規は部品11・値とlint4）とPlaywright13試験が合格。360×640から430×932の縦、640×360／932×430の横、1280×800、両配色で全見本を操作し、はみ出しなし。文字色と使用面の全組み合わせ4.5:1以上。prefers-reduced-motionでCSSの動きが停止。2配色の390×844画像を目視し保存した。
 - 仮画面を期待していたAppRoutes.testを更新。読込中の空白を避けるためAppRoutes.tsxのSuspenseにScreenとLoadingを接続。Playwrightの一時出力を.prettierignoreへ追加した。実装の依存は追加なし。画像検査用に開発依存@playwright/test 1.65.0（Apache-2.0）だけを追加。共通の型は変更なし。
 - READMEに全部品の例、層・購入・音の使い方、検査と画像の更新方法を書いた。ブラウザ検査はローカルの模擬画面サイズで、Android実機の性能測定とは扱わない。サーバー接続・請求・外部AI呼び出し・公開・pushはしていない。
+
+### 2026-11-17 操作の補修に再着手
+
+ADVの作品の層で、キーボードのTabを使うと音声やiframeへ進めない可能性がある。T-008の所有フォルダで実ブラウザの再現試験を追加し、標準のdialogによる焦点の管理で直す。依存と共通の型は変えない。
