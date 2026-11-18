@@ -14,6 +14,7 @@ export async function streamEvents(
   signal: AbortSignal,
   delta: DeltaHub,
   pollMs: number,
+  authorize?: () => Promise<boolean>,
 ) {
   let cursor = from;
   let heartbeatAt = Date.now() + 15_000;
@@ -24,6 +25,7 @@ export async function streamEvents(
   });
   try {
     while (!signal.aborted) {
+      if (authorize && !(await authorize())) return;
       const events = await readEvents(db, userId, cursor);
       for (const event of events) {
         if (signal.aborted) return;

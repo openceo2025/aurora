@@ -7,6 +7,9 @@ export function LabIndex() {
       <h1>試しの部屋</h1>
       <ul>
         <li>
+          <Link to="/lab/entry">ログインと招待</Link>
+        </li>
+        <li>
           <Link to="/lab/stage">ADVの舞台（/lab/stage）</Link>
         </li>
         <li>

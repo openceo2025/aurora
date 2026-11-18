@@ -1,0 +1,74 @@
+.entry-form {
+  width: min(100%, 34rem);
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  margin-inline: auto;
+  padding: var(--ui-space-l) var(--ui-space-xl);
+  gap: var(--ui-space-s);
+}
+.entry-content {
+  display: grid;
+  align-content: safe center;
+  overflow: auto;
+  gap: var(--ui-space-m);
+  padding: var(--ui-space-s);
+}
+.entry-content h1 {
+  font-family: var(--ui-font-display);
+  font-size: var(--ui-title);
+  line-height: var(--ui-leading-heading);
+}
+.entry-content h1:focus {
+  outline: none;
+}
+.entry-check {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-s);
+  min-height: 44px;
+}
+.entry-check input {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  accent-color: var(--ui-accent);
+}
+.entry-field,
+.entry-agreements,
+.entry-actions {
+  display: grid;
+  gap: var(--ui-space-s);
+}
+.entry-field input {
+  width: 100%;
+  padding: var(--ui-space-s) var(--ui-space-m);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-s);
+  color: var(--ui-ink);
+  background: var(--ui-panel);
+}
+.entry-actions {
+  text-align: center;
+  align-items: center;
+  justify-items: stretch;
+}
+.entry-actions a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+}
+.entry-message {
+  color: var(--ui-warning);
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .entry-form {
+    width: min(100%, 56rem);
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 34%);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: end;
+  }
+  .entry-content {
+    max-height: 100%;
+  }
+}

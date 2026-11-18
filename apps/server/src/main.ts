@@ -1,7 +1,7 @@
 // サーバーの入口。設定を検査し、データベースを開き、（設定されていれば）移行を行い、待ち受ける。
 import { fileURLToPath } from "node:url";
 import { buildApp } from "./app.ts";
-import { createAuthProvider } from "./auth/index.ts";
+
 import { type Config, ConfigError, loadConfig } from "./config.ts";
 import { loadMigrations, runMigrations } from "./db/migrate.ts";
 import { openDb } from "./db/open.ts";
@@ -17,7 +17,7 @@ async function start(config: Config, db: Db): Promise<void> {
     if (result.applied.length > 0) console.log(`移行を適用しました：${result.applied.join("、")}`);
   }
 
-  const app = await buildApp({ config, db, auth: createAuthProvider(config) });
+  const app = await buildApp({ config, db });
 
   let closing = false;
   const shutdown = async (signal: string) => {

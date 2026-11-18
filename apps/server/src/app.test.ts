@@ -37,12 +37,16 @@ const productionEnv = {
   SESSION_SECRET: "s".repeat(40),
   PUBLIC_ORIGIN: "https://aurora.example.test",
   AUTH_MODE: "google",
+  GOOGLE_CLIENT_ID: "client.example",
+  GOOGLE_CLIENT_SECRET: "fake-client-secret",
+  CONSENT_VERSION: "trial-1",
+  PROCESSING_COUNTRIES: "米国",
   LOG_LEVEL: "silent",
 };
 
 function devDeps(overrides: Partial<AppDeps> = {}): AppDeps {
   const config = loadConfig({ NODE_ENV: "test" });
-  return { config, db: unusedDb, auth: createAuthProvider(config), now: () => NOW, ...overrides };
+  return { config, db: unusedDb, auth: createAuthProvider(config, unusedDb), now: () => NOW, ...overrides };
 }
 
 describe("GET /api/health", () => {
@@ -115,7 +119,7 @@ describe("本番の設定では、偽の認証を使えない", () => {
 
   it("本番の設定では、偽のヘッダーを付けても、認証が必要な経路に入れない", async () => {
     const config = loadConfig(productionEnv);
-    const app = await buildApp({ config, db: unusedDb, auth: createAuthProvider(config), now: () => NOW });
+    const app = await buildApp({ config, db: unusedDb, auth: createAuthProvider(config, unusedDb), now: () => NOW });
     const response = await app.inject({
       method: "GET",
       url: "/api/whoami",
@@ -134,7 +138,7 @@ describe("記録に出さないもの", () => {
     const app = await buildApp({
       config,
       db: unusedDb,
-      auth: createAuthProvider(config),
+      auth: createAuthProvider(config, unusedDb),
       logStream: { write: (message) => void lines.push(message) },
     });
     await app.inject({
@@ -173,7 +177,7 @@ describe("エラーの記録に、利用者の値を残さない（T-028）", ()
     const app = await buildApp({
       config,
       db: unusedDb,
-      auth: createAuthProvider(config),
+      auth: createAuthProvider(config, unusedDb),
       logStream: { write: (message) => void lines.push(message) },
     });
     app.get("/api/test-boom", async () => {

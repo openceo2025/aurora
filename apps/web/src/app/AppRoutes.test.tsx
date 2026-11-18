@@ -21,19 +21,19 @@ function at(path: string) {
 }
 
 describe("経路", () => {
-  it("/ は、入口（仮）を出す", () => {
+  it("/ は、入口を出す", () => {
     at("/");
-    expect(screen.getByRole("heading", { name: "Aurora（仮）" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Aurora" })).toBeTruthy();
   });
 
   it("知らない経路も、入口を出す", () => {
     at("/nothing/here");
-    expect(screen.getByRole("heading", { name: "Aurora（仮）" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Aurora" })).toBeTruthy();
   });
 
-  it("/lab は、3つの試しの部屋へのリンクを並べる", () => {
+  it("/lab は、試しの部屋へのリンクを並べる", () => {
     at("/lab");
-    for (const href of ["/lab/stage", "/lab/office", "/lab/ui"]) {
+    for (const href of ["/lab/entry", "/lab/stage", "/lab/office", "/lab/ui"]) {
       const link = screen.getAllByRole("link").find((element) => element.getAttribute("href") === href);
       expect(link, href).toBeTruthy();
     }

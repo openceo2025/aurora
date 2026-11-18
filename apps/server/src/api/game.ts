@@ -1,6 +1,8 @@
 import { CommandEnvelope, UserId } from "@aurora/contracts";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
+import { sameOrigin } from "../auth/cookies.ts";
+import type { AuthProvider } from "../auth/types.ts";
 import { dispatchCommand, type CommandRegistry } from "../commands/dispatch.ts";
 import { failure } from "../commands/types.ts";
 import { createDeltaHub, type DeltaHub } from "../events/delta.ts";
@@ -13,6 +15,8 @@ export interface GameApiOptions {
   commands?: CommandRegistry;
   delta?: DeltaHub;
   pollMs?: number;
+  writeOrigin?: string;
+  streamUser?: AuthProvider["authenticate"];
 }
 
 const cursor = z
@@ -46,6 +50,9 @@ export function registerGameApi(app: FastifyInstance, options: GameApiOptions = 
 
   app.post("/api/command", { preHandler: [validateCommand, app.requireUser] }, async (request, reply) => {
     void reply.header("Cache-Control", "no-store");
+    if (options.writeOrigin && !sameOrigin(request, options.writeOrigin)) {
+      return reply.code(403).send(failure("invalid"));
+    }
     const input = CommandEnvelope.parse(request.body);
     const result = await dispatchCommand(app.db, userId(request), input, app.now, options.projection, options.commands);
     if (!result.ok) {
@@ -62,6 +69,10 @@ export function registerGameApi(app: FastifyInstance, options: GameApiOptions = 
     const after = Math.max(query.data.after ?? 0, header.data ?? 0);
     if (after > (await lastSeq(app.db, id))) return reply.code(400).send(failure("invalid"));
 
+    const authorize = options.streamUser && (async () => (await options.streamUser?.(request))?.userId === id);
+    if (authorize && !(await readSnapshot(app.db, id, app.now, options.projection)).profile.accepted) {
+      return reply.code(403).send(failure("not_accepted"));
+    }
     const controller = new AbortController();
     streams.add(controller);
     const abort = () => controller.abort();
@@ -76,7 +87,7 @@ export function registerGameApi(app: FastifyInstance, options: GameApiOptions = 
     });
     reply.raw.write(": connected\n\n");
     try {
-      await streamEvents(reply.raw, app.db, id, after, controller.signal, delta, pollMs);
+      await streamEvents(reply.raw, app.db, id, after, controller.signal, delta, pollMs, authorize);
     } catch {
       if (!controller.signal.aborted) request.log.warn("出来事の配信を継続できませんでした。");
     } finally {
