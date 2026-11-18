@@ -3,9 +3,9 @@ id: T-004
 title: 生成の関門と待ち行列
 model: opus
 wave: 1
-status: pending
+status: in_progress
 deps: [T-001, T-003]
-owns: [apps/server/src/gateway/**, apps/server/src/providers/**, apps/server/src/jobs/**, apps/server/migrations/0030_jobs.sql, content/prices.json]
+owns: [apps/server/package.json, apps/server/src/gateway/**, apps/server/src/providers/**, apps/server/src/jobs/**, apps/server/migrations/0030_jobs.sql, content/prices.json]
 ---
 
 ## 目的
