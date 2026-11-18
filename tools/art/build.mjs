@@ -1,7 +1,7 @@
 // 立ち絵の後処理。単色の背景を抜き、基準の絵に位置をそろえ、配信用の WebP と一覧の1枚を作る。
 // 入力と出力の形は assets/README.md に書いてある。試験は build.test.mjs。
 //   corepack pnpm run art
-//   corepack pnpm run art -- --only 003
+//   corepack pnpm run art -- --only m001
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -14,7 +14,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..", "..");
 
 // 処理の決まりを変えたら、この数を上げる。上げると、次の実行で全部を作り直す。
-export const TOOL_VERSION = 1;
+export const TOOL_VERSION = 2;
 
 // 背景とみなす色の距離。これより近い画素は透明にする。
 const BACKGROUND_TOLERANCE = 14;
@@ -35,7 +35,7 @@ const DUPLICATE_THRESHOLD = 2.0;
 // 配信用の高さ。
 const PORTRAIT_HEIGHTS = [1024, 2048];
 // 高さ1024の1枚の上限（200KB）。
-const MAX_1024_BYTES = 200 * 1024;
+const MAX_1024_BYTES = 200_000;
 // WebP の初期の品質。1024 が上限を超えたら、少しずつ下げる。
 const WEBP_QUALITY = 82;
 const WEBP_MIN_QUALITY = 10;
@@ -60,8 +60,20 @@ const OTHER_KINDS = [
   { input: "doors", output: "doors" },
 ];
 const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp"]);
+const CATALOGUE_ID = /^[a-z][a-z0-9_]{0,47}$/;
+const NUMERIC_ID = /^\d+$/;
+const DEFAULT_SPRITE = "neutral_2";
 
-// 数字の名札に使う 5x7 の点。フォントに頼らず、同じ形をどの PC でも描くため。
+function isArtId(id) {
+  return CATALOGUE_ID.test(id) || NUMERIC_ID.test(id);
+}
+
+function portraitFile(name, catalogue) {
+  const { name: id, ext } = path.parse(name);
+  return ext.toLowerCase() === ".png" && (NUMERIC_ID.test(id) || catalogue.has(id));
+}
+
+// 絵の番号の名札に使う 5x7 の点。フォントに頼らず、同じ形をどの PC でも描くため。
 const GLYPHS = {
   "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
   "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
@@ -74,6 +86,32 @@ const GLYPHS = {
   "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
   "9": ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
   X: ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
+  A: ["01110","10001","10001","11111","10001","10001","10001"],
+  B: ["11110","10001","10001","11110","10001","10001","11110"],
+  C: ["01111","10000","10000","10000","10000","10000","01111"],
+  D: ["11110","10001","10001","10001","10001","10001","11110"],
+  E: ["11111","10000","10000","11110","10000","10000","11111"],
+  F: ["11111","10000","10000","11110","10000","10000","10000"],
+  G: ["01111","10000","10000","10111","10001","10001","01111"],
+  H: ["10001","10001","10001","11111","10001","10001","10001"],
+  I: ["11111","00100","00100","00100","00100","00100","11111"],
+  J: ["00111","00010","00010","00010","10010","10010","01100"],
+  K: ["10001","10010","10100","11000","10100","10010","10001"],
+  L: ["10000","10000","10000","10000","10000","10000","11111"],
+  M: ["10001","11011","10101","10101","10001","10001","10001"],
+  N: ["10001","11001","10101","10011","10001","10001","10001"],
+  O: ["01110","10001","10001","10001","10001","10001","01110"],
+  P: ["11110","10001","10001","11110","10000","10000","10000"],
+  Q: ["01110","10001","10001","10001","10101","10010","01101"],
+  R: ["11110","10001","10001","11110","10100","10010","10001"],
+  S: ["01111","10000","10000","01110","00001","00001","11110"],
+  T: ["11111","00100","00100","00100","00100","00100","00100"],
+  U: ["10001","10001","10001","10001","10001","10001","01110"],
+  V: ["10001","10001","10001","10001","10001","01010","00100"],
+  W: ["10001","10001","10001","10101","10101","11011","10001"],
+  Y: ["10001","10001","01010","00100","00100","00100","00100"],
+  Z: ["11111","00001","00010","00100","01000","10000","11111"],
+  _: ["00000","00000","00000","00000","00000","00000","11111"],
 };
 
 function sha256(buffer) {
@@ -114,10 +152,11 @@ async function writeIfChanged(file, buffer) {
 }
 
 function compareNumberNames(a, b) {
-  const na = Number.parseInt(a, 10);
-  const nb = Number.parseInt(b, 10);
-  if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return na - nb;
-  return String(a).localeCompare(String(b));
+  if (NUMERIC_ID.test(a) && NUMERIC_ID.test(b)) {
+    const order = Number(a) - Number(b);
+    if (order) return order;
+  }
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 function matchesPerson(name, only) {
@@ -496,6 +535,7 @@ async function writePortraitOutputs(cut, number, outDir) {
       width: encoded.width,
       height: encoded.height,
       quality: encoded.quality,
+      fingerprint: sha256(encoded.buffer),
       overCap: encoded.overCap,
     };
   }
@@ -506,9 +546,10 @@ async function reusablePortrait(entry, fingerprint, outDir) {
   if (!entry || entry.fingerprint !== fingerprint || entry.status !== "ok" || !entry.outputs) return null;
   for (const height of PORTRAIT_HEIGHTS) {
     const output = entry.outputs[String(height)];
-    if (!output || typeof output.file !== "string") return null;
-    const info = await statSafe(path.join(outDir, output.file));
-    if (!info || info.size !== output.bytes) return null;
+    if (!output || output.file !== `${entry.number}@${height}.webp`) return null;
+    const file = path.join(outDir, output.file);
+    const info = await statSafe(file);
+    if (!info || info.size !== output.bytes || sha256(await readFile(file)) !== output.fingerprint) return null;
   }
   return entry.outputs;
 }
@@ -554,7 +595,7 @@ function drawText(pixels, width, height, text, centerX, top, scale, color) {
   const total = text.length * advance - scale;
   let x = Math.round(centerX - total / 2);
   for (const glyph of text) {
-    drawGlyph(pixels, width, height, glyph, x, top, scale, color);
+    drawGlyph(pixels, width, height, glyph.toUpperCase(), x, top, scale, color);
     x += advance;
   }
 }
@@ -625,8 +666,15 @@ async function buildSheet(entries, outputPath) {
       const top = cellY + 4 + (SHEET.imageHeight - image.info.height);
       blit(pixels, width, height, { data: image.data, width: image.info.width, height: image.info.height }, left, top);
     }
-    const labelTop = cellY + SHEET.cellHeight - 14 - 7 * SHEET.labelScale;
-    drawText(pixels, width, height, entry.number, cellX + SHEET.cellWidth / 2, labelTop, SHEET.labelScale, entry.failed ? [192, 24, 24] : [34, 34, 34]);
+    const maxChars = Math.floor((SHEET.cellWidth - 16) / 6);
+    const lines = entry.number.match(new RegExp(`.{1,${maxChars}}`, "g"));
+    const longest = lines[0].length;
+    const scale = Math.min(SHEET.labelScale, Math.floor((SHEET.cellWidth - 16) / (6 * longest)));
+    const labelTop = cellY + SHEET.imageHeight + 16;
+    const color = entry.failed ? [192, 24, 24] : [34, 34, 34];
+    lines.forEach((line, row) => {
+      drawText(pixels, width, height, line, cellX + SHEET.cellWidth / 2, labelTop + row * (8 * scale), scale, color);
+    });
     if (entry.failed) {
       fillRect(pixels, width, height, cellX + 2, cellY + 2, SHEET.cellWidth - 4, SHEET.cellHeight - 4, [208, 32, 32], SHEET.border);
       drawGlyph(pixels, width, height, "X", cellX + SHEET.cellWidth - 12 - 5 * 4, cellY + 12, 4, [208, 32, 32]);
@@ -652,35 +700,29 @@ async function mapLimit(items, limit, worker) {
   return results;
 }
 
-async function processPerson({ person, srcRoot, outRoot, log }) {
+async function processPerson({ person, srcRoot, outRoot, catalogue }) {
   const srcDir = path.join(srcRoot, "looks", person);
   const outDir = path.join(outRoot, "looks", person);
-  const portraitFiles = (await readdir(srcDir)).filter((name) => /^\d+\.png$/i.test(name)).sort(compareNumberNames);
+  const portraitFiles = (await readdir(srcDir, { withFileTypes: true }))
+    .filter((entry) => entry.isFile() && portraitFile(entry.name, catalogue))
+    .map((entry) => entry.name)
+    .sort(compareNumberNames);
   const summary = { person, total: portraitFiles.length, processed: 0, skipped: 0, redraw: [], failed: [], duplicates: [] };
   if (portraitFiles.length === 0) return summary;
+
+  const anchorPath = path.join(srcDir, "anchor.png");
+  if (!existsSync(anchorPath)) throw new Error("anchor.png がありません");
+  const anchorBuffer = await readFile(anchorPath);
+  const anchorFingerprint = sha256(anchorBuffer);
+  const anchorCut = cutout(await decodeImage(anchorBuffer));
+  const anchorBox = boundingBox(anchorCut);
+  if (!anchorBox) throw new Error("anchor.png から人物の外枠を取れません");
+  const anchor = { box: anchorBox, width: anchorCut.width, height: anchorCut.height };
 
   await mkdir(outDir, { recursive: true });
   const manifestPath = path.join(outDir, "manifest.json");
   const old = await readJson(manifestPath);
   const oldByNumber = new Map((Array.isArray(old?.images) ? old.images : []).map((entry) => [String(entry.number), entry]));
-
-  let anchor = null;
-  let anchorFingerprint = null;
-  const anchorPath = path.join(srcDir, "anchor.png");
-  if (existsSync(anchorPath)) {
-    try {
-      const buffer = await readFile(anchorPath);
-      anchorFingerprint = sha256(buffer);
-      const cut = cutout(await decodeImage(buffer));
-      const box = boundingBox(cut);
-      if (box) anchor = { box, width: cut.width, height: cut.height };
-      else log(`人物 ${person}: anchor.png から人物の外枠を取れません`);
-    } catch (error) {
-      log(`人物 ${person}: anchor.png を読めません（${error.message}）`);
-    }
-  } else {
-    log(`人物 ${person}: anchor.png がありません`);
-  }
 
   const keepFiles = new Set();
 
@@ -716,9 +758,6 @@ async function processPerson({ person, srcRoot, outRoot, log }) {
       if (!box) {
         entry.status = "failed";
         entry.reason = "人物が見つからない";
-      } else if (!anchor) {
-        entry.status = "failed";
-        entry.reason = "anchor.png がない";
       } else {
         const result = alignToAnchor(cut, anchor.box);
         if (result.status === "ok") {
@@ -747,7 +786,7 @@ async function processPerson({ person, srcRoot, outRoot, log }) {
       }
 
       entry.thumb = await makeThumb(aligned);
-      signature = await makeSignature(cut);
+      signature = await makeSignature(aligned);
     } catch (error) {
       entry.status = "failed";
       entry.reason = `読めません: ${error.message}`;
@@ -784,10 +823,12 @@ async function processPerson({ person, srcRoot, outRoot, log }) {
     if (entry.failed) summary.failed.push(entry.number);
   }
 
-  // もう無い絵の配信用ファイルは片付ける。
-  for (const name of await readdir(outDir)) {
-    if (/^\d+@(?:1024|2048)\.webp$/.test(name) && !keepFiles.has(name)) {
-      await rm(path.join(outDir, name), { force: true });
+  // 前回の manifest が管理していた絵に限り、もうない配信用ファイルを片付ける。
+  for (const number of oldByNumber.keys()) {
+    if (!isArtId(number)) continue;
+    for (const height of PORTRAIT_HEIGHTS) {
+      const name = `${number}@${height}.webp`;
+      if (!keepFiles.has(name)) await rm(path.join(outDir, name), { force: true });
     }
   }
 
@@ -819,11 +860,16 @@ async function processPerson({ person, srcRoot, outRoot, log }) {
     };
   }
 
+  // ADV が読む番号と相対パス。通常の絵が揃うまでは検査用の一覧だけを残す。
+  const sprites = Object.fromEntries(entries.filter(
+    ({ number, outputs }) => CATALOGUE_ID.test(number) && outputs && !outputs["1024"].overCap,
+  ).map(({ number, outputs }) => [number, { "1024": outputs["1024"].file, "2048": outputs["2048"].file }]));
   const manifest = {
     tool: "aurora-art",
     version: TOOL_VERSION,
     person,
-    anchor: anchor ? { fingerprint: anchorFingerprint, width: anchor.width, height: anchor.height, box: anchor.box } : null,
+    ...(Object.hasOwn(sprites, DEFAULT_SPRITE) ? { defaultSprite: DEFAULT_SPRITE, sprites } : {}),
+    anchor: { fingerprint: anchorFingerprint, width: anchor.width, height: anchor.height, box: anchor.box },
     images: entries.map(({ thumb: _thumb, ...rest }) => rest),
     sheet,
     redraw: entries.filter((entry) => entry.status === "redraw").map((entry) => entry.number),
@@ -906,7 +952,7 @@ export async function runArt({ srcRoot, outRoot, only = null, log = () => {} } =
   let people = [];
   if (existsSync(looksDir)) {
     people = (await readdir(looksDir, { withFileTypes: true }))
-      .filter((entry) => entry.isDirectory() && /^\d+$/.test(entry.name))
+      .filter((entry) => entry.isDirectory() && isArtId(entry.name))
       .map((entry) => entry.name)
       .sort(compareNumberNames);
   }
@@ -917,9 +963,17 @@ export async function runArt({ srcRoot, outRoot, only = null, log = () => {} } =
     people = matched;
   }
 
+  const catalogue = new Set();
+  if (people.length > 0) {
+    const data = await readJson(path.join(REPO_ROOT, "content", "sprites.json"));
+    if (!Array.isArray(data?.sprites)) throw new Error("content/sprites.json の絵の目録を読めません");
+    for (const sprite of data.sprites) {
+      if (typeof sprite?.id === "string" && CATALOGUE_ID.test(sprite.id)) catalogue.add(sprite.id);
+    }
+  }
   for (const person of people) {
     try {
-      const result = await processPerson({ person, srcRoot, outRoot, log });
+      const result = await processPerson({ person, srcRoot, outRoot, catalogue });
       if (result.total === 0) continue;
       summary.people.push(result);
       log(
@@ -947,7 +1001,7 @@ export async function runArt({ srcRoot, outRoot, only = null, log = () => {} } =
     }
   }
 
-  if (summary.people.length === 0 && summary.others.length === 0) {
+  if (summary.people.length === 0 && summary.others.length === 0 && summary.errors.length === 0) {
     log("処理する絵はありません。");
   }
   return summary;
@@ -955,13 +1009,25 @@ export async function runArt({ srcRoot, outRoot, only = null, log = () => {} } =
 
 function parseArgs(argv) {
   const options = { srcRoot: path.join(REPO_ROOT, "art-src"), outRoot: path.join(REPO_ROOT, "assets"), only: null };
-  for (let i = 0; i < argv.length; i++) {
+  for (let i = argv[0] === "--" ? 1 : 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === "--src" || arg === "--src-root") options.srcRoot = path.resolve(argv[++i]);
-    else if (arg === "--out" || arg === "--out-root") options.outRoot = path.resolve(argv[++i]);
-    else if (arg === "--only") options.only = argv[++i];
-    else if (arg === "--help" || arg === "-h") options.help = true;
-    else throw new Error(`知らない引数です: ${arg}`);
+    if (arg === "--help" || arg === "-h") {
+      options.help = true;
+      continue;
+    }
+    if (!["--src", "--src-root", "--out", "--out-root", "--only"].includes(arg)) {
+      throw new Error(`知らない引数です: ${arg}`);
+    }
+    const value = argv[++i];
+    if (!value || value.startsWith("--")) throw new Error(`${arg} に値を指定してください`);
+    if (arg === "--only") {
+      if (!isArtId(value)) throw new Error("人物の番号を指定してください");
+      options.only = value;
+    } else if (arg === "--src" || arg === "--src-root") {
+      options.srcRoot = path.resolve(value);
+    } else {
+      options.outRoot = path.resolve(value);
+    }
   }
   return options;
 }
@@ -976,7 +1042,7 @@ async function main() {
     return;
   }
   if (options.help) {
-    console.log("使い方: corepack pnpm run art [-- --src art-src] [--out assets] [--only 003]");
+    console.log("使い方: corepack pnpm run art [--src art-src] [--out assets] [--only m001]");
     return;
   }
   console.log(`入力: ${options.srcRoot}`);

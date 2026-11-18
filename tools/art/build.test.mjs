@@ -1,6 +1,7 @@
 // 立ち絵の後処理の試験。小さな絵をプログラムで作り、切り抜き・位置そろえ・判定・一覧を確かめる。
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -8,6 +9,7 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { SpriteManifestData } from "../../apps/web/src/stage/manifest.ts";
 import {
   alignToAnchor,
   boundingBox,
@@ -198,7 +200,7 @@ describe("通しの処理", () => {
     );
     await writeFile(
       path.join(personDir, "002.png"),
-      await png(200, 240, BACKGROUND, (set) => fillRect(set, 60, 60, 60, 140, HAIR)),
+      await png(200, 240, BACKGROUND, (set) => fillRect(set, 80, 70, 60, 140, HAIR)),
     );
     await writeFile(
       path.join(personDir, "003.png"),
@@ -293,10 +295,13 @@ describe("通しの処理", () => {
   it("入力が空でも、何も作らずに正常終了する", async () => {
     const src = await tempDir();
     const out = await tempDir();
-    const result = spawnSync(process.execPath, [BUILD, "--src", src, "--out", out], { encoding: "utf8" });
+    const result = spawnSync(process.execPath, [BUILD, "--", "--src", src, "--out", out], { encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /処理する絵はありません/);
     assert.deepEqual(await readdir(out), []);
+    const missingId = spawnSync(process.execPath, [BUILD, "--src", src, "--out", out, "--only"], { encoding: "utf8" });
+    assert.equal(missingId.status, 1);
+    assert.match(missingId.stderr, /--only に値を指定/);
   });
 
   it("背景・地図・扉を、長辺2048と1024のWebPにする", async () => {
@@ -345,7 +350,7 @@ describe("通しの処理", () => {
     assert.equal(result.people[0].processed, 1);
     const manifest = JSON.parse(await readFile(path.join(out, "looks", "001", "manifest.json"), "utf8"));
     const output = manifest.images[0].outputs["1024"];
-    assert.ok(output.bytes <= 200 * 1024, `1024 の容量 ${output.bytes}`);
+    assert.ok(output.bytes <= 200_000, `1024 の容量 ${output.bytes}`);
     assert.equal(output.overCap, false);
     assert.equal(output.height, 1024);
     console.log(`雑音の多い1024: ${output.bytes} bytes（品質 ${output.quality}）`);
@@ -394,30 +399,58 @@ describe("通しの処理", () => {
     assert.equal(existsSync(path.join(out, "looks", "002", "001@1024.webp")), true);
   });
 
-  it("試験用の150枚を1分以内に処理する", async () => {
+  it("基準絵がないときは失敗を報告し、前回の出力を保つ", async () => {
+    const { src, out, personDir } = await setup();
+    await runArt({ srcRoot: src, outRoot: out });
+    const file = path.join(out, "looks", "001", "001@1024.webp");
+    const original = await readFile(file);
+    await rm(path.join(personDir, "anchor.png"));
+    const result = await runArt({ srcRoot: src, outRoot: out });
+    assert.match(result.errors[0].message, /anchor\.png/);
+    assert.deepEqual(await readFile(file), original);
+  });
+
+  it("作画の目録にある150の番号をそのまま処理し、ADVで使える一覧を1分以内に作る", async () => {
     const src = await tempDir();
     const out = await tempDir();
-    const personDir = path.join(src, "looks", "150");
+    const personDir = path.join(src, "looks", "m001");
     await mkdir(personDir, { recursive: true });
     await writeFile(
       path.join(personDir, "anchor.png"),
       await png(200, 300, BACKGROUND, (set) => fillRect(set, 70, 50, 60, 200, HAIR)),
     );
-    for (let number = 1; number <= 150; number++) {
+    const cataloguePath = new URL("../../content/sprites.json", import.meta.url);
+    const { sprites } = JSON.parse(await readFile(cataloguePath, "utf8"));
+    assert.equal(sprites.length, 150);
+    for (const [index, { id }] of sprites.entries()) {
+      const number = index + 1;
       const color = [40 + (number % 7) * 8, 40 + (number % 5) * 6, 30];
       const left = 40 + (number % 11) * 6;
       const buffer = await png(200, 300, BACKGROUND, (set) => fillRect(set, left, 50, 60, 200, color));
-      await writeFile(path.join(personDir, `${String(number).padStart(3, "0")}.png`), buffer);
+      await writeFile(path.join(personDir, `${id}.png`), buffer);
+    }
+    const anchor = await readFile(path.join(personDir, "anchor.png"));
+    for (const name of ["base_flux_1.png", "flux_default_ref_front.png", "smile_2.00000000.png"]) {
+      await writeFile(path.join(personDir, name), anchor);
     }
     const started = performance.now();
-    const result = await runArt({ srcRoot: src, outRoot: out });
+    const result = await runArt({ srcRoot: src, outRoot: out, only: "m001" });
     const elapsed = performance.now() - started;
     const summary = result.people[0];
     assert.equal(summary.total, 150);
     assert.equal(summary.processed, 150);
-    const manifest = JSON.parse(await readFile(path.join(out, "looks", "150", "manifest.json"), "utf8"));
+    const manifest = JSON.parse(await readFile(path.join(out, "looks", "m001", "manifest.json"), "utf8"));
+    const stage = SpriteManifestData.parse(manifest);
+    assert.equal(stage.defaultSprite, "neutral_2");
+    assert.deepEqual(Object.keys(stage.sprites).sort(), sprites.map(({ id }) => id).sort());
+    assert.equal(stage.sprites.smile_2["1024"], "smile_2@1024.webp");
+    const example = manifest.images.find(({ number }) => number === "smile_2").outputs["1024"];
+    const sample = await readFile(path.join(out, "looks", "m001", example.file));
+    assert.equal(example.fingerprint, `sha256:${createHash("sha256").update(sample).digest("hex")}`);
     const largest = Math.max(...manifest.images.map((entry) => entry.outputs["1024"].bytes));
-    assert.ok(largest <= 200 * 1024, `1024 の最大 ${largest}`);
+    assert.ok(largest <= 200_000, `1024 の最大 ${largest}`);
+    const sheet = await sharp(path.join(personDir, "_sheet.png")).metadata();
+    assert.equal(sheet.height, 15 * 250);
     assert.ok(elapsed < 60_000, `150枚に ${Math.round(elapsed)}ms`);
     console.log(`150枚: ${Math.round(elapsed)}ms、1024の最大 ${largest} bytes`);
   });

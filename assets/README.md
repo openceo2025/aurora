@@ -6,10 +6,10 @@
 
 ```powershell
 corepack pnpm run art
-corepack pnpm run art -- --only 003
+corepack pnpm run art --only m001
 ```
 
-- 入力：`art-src/looks/<人物の番号>/<絵の番号>.png` と、基準の絵 `art-src/looks/<人物の番号>/anchor.png`。
+- 入力は `art-src/looks/<人物の番号>/<絵の番号>.png` と、基準の絵 `art-src/looks/<人物の番号>/anchor.png`。たとえば作画ツールが出した `m001/smile_2.png` をそのまま使い、選んだ基準絵を同じ場所に `anchor.png` として置く。絵の番号は `content/sprites.json` の目録を使う。数字だけの番号でも処理できる。
 - 出力：`assets/looks/<人物の番号>/<絵の番号>@1024.webp` と `@2048.webp`、`manifest.json`、`art-src/looks/<人物の番号>/_sheet.png`（一覧の1枚）。
 - ほかの絵：`art-src/backgrounds/`、`art-src/maps/`、`art-src/doors/` の PNG・JPEG・WebP から、`assets/backgrounds/`、`assets/maps/`、`assets/doors/` に、長辺 2048 と 1024 の WebP（`<名前>@2048.webp`、`<名前>@1024.webp`）を作る。
 - `--only` を付けると、その人物の立ち絵だけを処理する（ほかの絵は触らない）。
@@ -23,7 +23,7 @@ corepack pnpm run art -- --only 003
 - 足元の位置と横の中心を基準の絵に合わせる（平行移動だけ。拡大・縮小はしない）。
 - 高さのずれが 3% を超える絵は、変換せずに「描き直し」として `manifest.json` の `status: "redraw"` に残す。配信用の WebP は作らない。
 - 四隅が透明でない、人物が枠の端で切れている、別の番号なのにほぼ同じ絵、のどれかに当たる番号は、`_sheet.png` で赤い枠と × を付ける。
-- `manifest.json` には、番号、元の大きさ、元ファイルの指紋（sha256）、変換のずれ、検査の結果、出力の容量と品質を残す。
+- `manifest.json` には、番号、元の大きさ、元ファイルと出力の指紋（sha256）、変換のずれ、検査の結果、出力の容量と品質を残す。`neutral_2` がそろうと、ADV が読む `defaultSprite` と `sprites` も出す。200,000バイトを超えた1024版は赤い印を付け、ADV に渡す一覧から外す。
 
 ## 置き場へ入れる
 
