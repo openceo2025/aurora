@@ -3,9 +3,9 @@ id: T-003
 title: 台帳（エネルギーとコイン）
 model: opus
 wave: 1
-status: pending
+status: in_progress
 deps: [T-001]
-owns: [packages/core/src/ledger/**, apps/server/src/ledger/**, apps/server/migrations/0020_ledger.sql]
+owns: [packages/core/src/index.ts, packages/core/src/ledger/**, apps/server/src/ledger/**, apps/server/migrations/0020_ledger.sql]
 ---
 
 ## 目的
