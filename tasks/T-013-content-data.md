@@ -3,7 +3,7 @@ id: T-013
 title: データの読み込みと、最初のデータ
 model: deepseek
 wave: 1
-status: pending
+status: in_progress
 deps: [T-001, T-021]
 owns: [packages/content/**, content/studios.json, content/agencies.json, content/places.json, content/residents.json, content/items.json, content/milestones.json, content/economy.json, content/recipes/_drafts/**]
 ---
