@@ -3,7 +3,7 @@ id: T-002
 title: ログインと利用者（Google、同意、招待）
 model: opus
 wave: 1
-status: pending
+status: in_progress
 deps: [T-001]
 owns: [apps/server/src/auth/**, apps/server/src/users/**, apps/server/migrations/0010_users.sql, apps/web/src/features/entry/**, docs/setup/google-login.md]
 ---
