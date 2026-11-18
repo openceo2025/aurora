@@ -94,7 +94,7 @@ export function createJobQueue({ db, now, leaseMs, deadlineMs, concurrency }: Qu
       return job;
     },
 
-    async claim(): Promise<ClaimedJob | undefined> {
+    async claim(privateOwner: string, onlyId?: string): Promise<ClaimedJob | undefined> {
       return db.transaction(async (tx) => {
         await lock(tx, 1);
         const at = now();
@@ -104,6 +104,8 @@ export function createJobQueue({ db, now, leaseMs, deadlineMs, concurrency }: Qu
             select j.id from generation_jobs j
             where ((j.status = 'queued' and (j.available_at <= $1 or j.deadline <= $1))
                 or (j.status = 'running' and j.lease_until <= $1))
+              and ($6::uuid is null or j.id = $6)
+              and (j.request not like 'private:%' or j.request = $5 or j.deadline <= $1)
               and (j.deadline <= $1 or (
                 select count(*) from generation_jobs active
                 where active.kind = j.kind and active.status = 'running' and active.lease_until > $1
@@ -113,7 +115,14 @@ export function createJobQueue({ db, now, leaseMs, deadlineMs, concurrency }: Qu
           )
           update generation_jobs set status = 'running', attempts = attempts + 1,
             lease_token = $3, lease_until = $4 where id in (select id from next) returning ${columns}`,
-          [time, JSON.stringify(limits), randomUUID(), new Date(at.getTime() + lease).toISOString()],
+          [
+            time,
+            JSON.stringify(limits),
+            randomUUID(),
+            new Date(at.getTime() + lease).toISOString(),
+            privateOwner,
+            onlyId ?? null,
+          ],
         );
         if (!row) return undefined;
         const job = JobRow.parse(row);

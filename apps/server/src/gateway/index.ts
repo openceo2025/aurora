@@ -16,6 +16,7 @@ import {
 } from "../jobs/types.ts";
 import type { createLedger } from "../ledger/index.ts";
 import { ProviderRejected } from "../providers/errors.ts";
+import { createPrivateCalls, privatePrefix } from "./private.ts";
 import { executeProvider, validateTextOutput } from "./provider-call.ts";
 import { GenerationRequest, ModerationResult, Output, inputChecks, validMedia } from "./requests.ts";
 
@@ -78,6 +79,7 @@ export function createGateway({
   deadlineMs = 900_000,
 }: GatewayOptions) {
   const queue = createJobQueue({ db, now, concurrency, leaseMs, deadlineMs });
+  const privateCalls = createPrivateCalls(now, deadlineMs);
 
   function checkStopped(kind: JobKind) {
     if (isStopped?.("all") || isStopped?.(kind) || (kind !== "moderation" && isStopped?.("moderation"))) {
@@ -86,6 +88,9 @@ export function createGateway({
   }
 
   async function work(job: ClaimedJob): Promise<void> {
+    const isPrivate = job.request.startsWith(privatePrefix);
+    const privateCall =
+      job.request === privateCalls.owner ? privateCalls.get(job.userId, job.idempotencyKey) : undefined;
     let progress = job.progress;
     let cost = job.costMicroUsd;
     const guard = (tx: Queryable) => queue.guard(tx, job);
@@ -144,7 +149,8 @@ export function createGateway({
       checkStopped(job.kind);
       if (canRun && !(await canRun(job.userId, job.idempotencyKey))) throw new GenerationError("stopped");
       await queue.holdBudget(job);
-      const input = GenerationRequest.parse(decode(job.request));
+      if (isPrivate && !privateCall) throw new GenerationError("provider_unknown");
+      const input = privateCall?.request ?? GenerationRequest.parse(decode(job.request));
       const checks = inputChecks(input);
       for (let index = progress.checked; index < checks.length; index++) {
         const check = checks[index];
@@ -159,7 +165,7 @@ export function createGateway({
               reply.allowed && !reply.crisis
                 ? { checked: index + 1 }
                 : {
-                    outcome: { ok: false, code: "blocked_content" },
+                    outcome: { ok: false, code: reply.crisis && isPrivate ? "crisis" : "blocked_content" },
                   },
           }),
         );
@@ -183,14 +189,15 @@ export function createGateway({
           "provider",
           job.kind,
           (ctx) => executeProvider(ports, input, ctx),
-          (output) => ({
-            cost: output.cost,
-            change: { output: encode(output) },
-          }),
+          (output) => {
+            if (privateCall) privateCall.output = output;
+            return { cost: output.cost, change: { output: privateCall ? "memory" : encode(output) } };
+          },
         );
       }
 
-      const output = Output.parse(decode(progress.output ?? ""));
+      const output = privateCall ? privateCall.output : Output.parse(decode(progress.output ?? ""));
+      if (!output) throw new GenerationError("provider_unknown");
       if (!validMedia(input.kind, output)) throw new GenerationError("provider_failed");
       validateTextOutput(input, output);
       if (!progress.approved) {
@@ -209,7 +216,7 @@ export function createGateway({
                 reply.allowed && !reply.crisis
                   ? { approved: true }
                   : {
-                      outcome: { ok: false, code: "blocked_content" },
+                      outcome: { ok: false, code: reply.crisis && isPrivate ? "crisis" : "blocked_content" },
                     },
             }),
           );
@@ -225,7 +232,9 @@ export function createGateway({
       const { mime, bytes, width, height, seconds } = output.content;
       const billed = job.quote.reserveMilliEnergy === 0 ? 0 : priceFromCost(cost, job.quote);
       if (billed > job.quote.reserveMilliEnergy) throw new GenerationError("cost_exceeded");
-      const saved = await ports.storage.put(job.artifactKey, bytes, mime);
+      const saved = privateCall
+        ? { url: "memory:" + job.artifactKey, sha256: privateCalls.hash(bytes) }
+        : await ports.storage.put(job.artifactKey, bytes, mime);
       return { ok: true, artifact: { ...saved, key: job.artifactKey, mime, width, height, seconds } };
     }
 
@@ -290,39 +299,59 @@ export function createGateway({
       }
     }
     await queue.finish(job, outcome, (tx) =>
-      appendOutcome(tx, { id: job.id, userId: job.userId, kind: job.kind }, outcome),
+      isPrivate ? Promise.resolve() : appendOutcome(tx, { id: job.id, userId: job.userId, kind: job.kind }, outcome),
+    );
+    if (isPrivate && !outcome.ok) privateCalls.delete(job.userId, job.idempotencyKey);
+  }
+
+  async function submit(id: UserId, key: string, request: GenerationRequest, privateInput = false) {
+    const userId = UserId.parse(UserId.parse(id).toLowerCase());
+    const idempotencyKey = requestKey.parse(key);
+    const parsed = GenerationRequest.safeParse(request);
+    if (!parsed.success) throw new GenerationError("invalid");
+    const input = parsed.data;
+    const packed = encode(input);
+    if (packed.length > 12 * 1024 * 1024) throw new GenerationError("invalid");
+    if (privateInput && input.kind !== "text" && input.kind !== "moderation") throw new GenerationError("invalid");
+    const requestHash = privateInput ? privateCalls.hash(packed) : createHash("sha256").update(packed).digest("hex");
+    if (privateInput) privateCalls.clean();
+
+    const existing = await queue.find(userId, idempotencyKey);
+    if (existing) {
+      if (existing.requestHash !== requestHash) throw new GenerationError("invalid");
+      return publicJob(existing);
+    }
+    checkStopped(input.kind);
+    const estimate = Quote.safeParse(await quote(userId, input));
+    if (!estimate.success) throw new GenerationError("invalid");
+    if (privateInput) {
+      const inMemory = privateCalls.get(userId, idempotencyKey);
+      if (inMemory && inMemory.hash !== requestHash) throw new GenerationError("invalid");
+      if (!inMemory) privateCalls.put(userId, idempotencyKey, input, requestHash);
+    }
+    return publicJob(
+      await queue.submit({
+        userId,
+        idempotencyKey,
+        requestHash,
+        request: privateInput ? privateCalls.owner : packed,
+        kind: input.kind,
+        quote: estimate.data,
+      }),
     );
   }
 
   return {
-    async submit(id: UserId, key: string, request: GenerationRequest) {
-      const userId = UserId.parse(UserId.parse(id).toLowerCase());
-      const idempotencyKey = requestKey.parse(key);
-      const parsed = GenerationRequest.safeParse(request);
-      if (!parsed.success) throw new GenerationError("invalid");
-      const input = parsed.data;
-      const packed = encode(input);
-      if (packed.length > 12 * 1024 * 1024) throw new GenerationError("invalid");
-      const requestHash = createHash("sha256").update(packed).digest("hex");
+    submit: (id: UserId, key: string, request: GenerationRequest) => submit(id, key, request),
+    submitPrivate: (id: UserId, key: string, request: GenerationRequest) => submit(id, key, request, true),
 
-      const existing = await queue.find(userId, idempotencyKey);
-      if (existing) {
-        if (existing.requestHash !== requestHash) throw new GenerationError("invalid");
-        return publicJob(existing);
-      }
-      checkStopped(input.kind);
-      const estimate = Quote.safeParse(await quote(userId, input));
-      if (!estimate.success) throw new GenerationError("invalid");
-      return publicJob(
-        await queue.submit({
-          userId,
-          idempotencyKey,
-          requestHash,
-          request: packed,
-          kind: input.kind,
-          quote: estimate.data,
-        }),
-      );
+    async takePrivateText(id: UserId, key: string) {
+      const userId = UserId.parse(UserId.parse(id).toLowerCase());
+      const job = await queue.find(userId, key);
+      if (!job?.result?.ok || !job.result.artifact.url.startsWith("memory:")) return undefined;
+      const value = privateCalls.get(userId, key)?.output?.text;
+      privateCalls.delete(userId, key);
+      return value;
     },
 
     async get(id: UserId, key: string) {
@@ -330,8 +359,9 @@ export function createGateway({
       return job && publicJob(job);
     },
 
-    async workOne(): Promise<boolean> {
-      const job = await queue.claim();
+    async workOne(onlyId?: string): Promise<boolean> {
+      privateCalls.clean();
+      const job = await queue.claim(privateCalls.owner, onlyId);
       if (!job) return false;
       try {
         await work(job);
