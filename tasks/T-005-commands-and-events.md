@@ -3,9 +3,9 @@ id: T-005
 title: 命令と出来事の通り道
 model: opus
 wave: 1
-status: pending
+status: in_progress
 deps: [T-001, T-021]
-owns: [apps/server/src/api/**, apps/server/src/events/**, apps/server/src/commands/**, apps/server/migrations/0040_events.sql, apps/web/src/net/**]
+owns: [apps/server/src/app.ts, apps/server/src/api/**, apps/server/src/events/**, apps/server/src/commands/**, apps/server/migrations/0040_events.sql, apps/web/src/net/**]
 ---
 
 ## 目的
