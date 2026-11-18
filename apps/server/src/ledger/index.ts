@@ -75,11 +75,12 @@ export function createLedger({ db, now = () => new Date(), appendWalletChanged }
       }));
     },
 
-    async changeEnergy(id: UserId, key: string, input: EnergyChange) {
+    async changeEnergy(id: UserId, key: string, input: EnergyChange, guard?: (tx: Queryable) => Promise<void>) {
       const operation = EnergyChange.parse(input);
       const idempotencyKey = IdempotencyKey.parse(key);
       const request = JSON.stringify(operation);
       return inWallet(id, async (tx, userId, at) => {
+        await guard?.(tx);
         const history = await energyHistory(tx, userId);
         const previous = history.find(({ entry }) => entry.idempotencyKey === idempotencyKey);
         if (previous) {
