@@ -3,9 +3,9 @@ id: T-012
 title: 作品づくりの流れ（段取り）と、見本の品目2つ
 model: opus
 wave: 1
-status: pending
+status: in_progress
 deps: [T-004, T-005]
-owns: [apps/server/src/projects/**, packages/core/src/recipes/**, apps/server/migrations/0050_projects.sql, content/recipes/quiz.json, content/recipes/illust.json, content/recipes/prompts/quiz/**, content/recipes/prompts/illust/**, docs/recipes.md]
+owns: [apps/server/src/ledger/index.ts, apps/server/src/ledger/records.ts, packages/core/src/index.ts, apps/server/src/projects/**, packages/core/src/recipes/**, apps/server/migrations/0050_projects.sql, content/recipes/quiz.json, content/recipes/illust.json, content/recipes/prompts/quiz/**, content/recipes/prompts/illust/**, docs/recipes.md]
 ---
 
 ## 目的
