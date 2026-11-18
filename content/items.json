@@ -1,0 +1,419 @@
+{
+  "note": "品物と資源（docs/05-catalogue.md の7、docs/06-economy.md の5）。家具20・衣装10・小物10・資源5・技能6。値段はコインで、家具と小物は50〜800、技能は600〜1,500、資源は500〜3,000の幅に収めた仮の値。",
+  "items": [
+    {
+      "id": "desk",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "机",
+      "blurb": "作業に使う木の机。",
+      "priceCoins": 200
+    },
+    {
+      "id": "chair",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "椅子",
+      "blurb": "長く座っても疲れにくい椅子。",
+      "priceCoins": 80
+    },
+    {
+      "id": "bookshelf",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "本棚",
+      "blurb": "作った作品の本を並べる棚。",
+      "priceCoins": 300
+    },
+    {
+      "id": "bed",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "ベッド",
+      "blurb": "休むための場所。",
+      "priceCoins": 400
+    },
+    {
+      "id": "sofa",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "ソファ",
+      "blurb": "来た人が座る場所。",
+      "priceCoins": 500
+    },
+    {
+      "id": "rug",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "ラグ",
+      "blurb": "部屋の印象を変える敷物。",
+      "priceCoins": 150
+    },
+    {
+      "id": "lamp",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "ランプ",
+      "blurb": "夜の作業を照らす灯り。",
+      "priceCoins": 100
+    },
+    {
+      "id": "plant",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "観葉植物",
+      "blurb": "部屋に緑を足す鉢。",
+      "priceCoins": 120
+    },
+    {
+      "id": "wall_shelf",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "壁の棚",
+      "blurb": "小さな飾りを並べる棚。",
+      "priceCoins": 180
+    },
+    {
+      "id": "poster",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "ポスター",
+      "blurb": "壁に貼る絵。",
+      "priceCoins": 60
+    },
+    {
+      "id": "clock",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "掛け時計",
+      "blurb": "時間が分かる掛け時計。",
+      "priceCoins": 140
+    },
+    {
+      "id": "mirror",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "姿見",
+      "blurb": "全身が映る鏡。",
+      "priceCoins": 220
+    },
+    {
+      "id": "kitchen",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "台所",
+      "blurb": "何かを作って食べる場所。",
+      "priceCoins": 700
+    },
+    {
+      "id": "bath",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "風呂",
+      "blurb": "一日の終わりに体を休める場所。",
+      "priceCoins": 800
+    },
+    {
+      "id": "closet",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "洋服だんす",
+      "blurb": "衣装をしまうだんす。",
+      "priceCoins": 350
+    },
+    {
+      "id": "window_seat",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "窓辺の席",
+      "blurb": "外を眺められる席。",
+      "priceCoins": 250
+    },
+    {
+      "id": "record_shelf",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "レコード棚",
+      "blurb": "音を並べて置く棚。",
+      "priceCoins": 280
+    },
+    {
+      "id": "easel",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "イーゼル",
+      "blurb": "絵を立てて描く台。",
+      "priceCoins": 320
+    },
+    {
+      "id": "storage_box",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "収納箱",
+      "blurb": "小物をまとめる箱。",
+      "priceCoins": 90
+    },
+    {
+      "id": "counter",
+      "kind": "furniture",
+      "fronts": ["oshi", "ceo"],
+      "name": "カウンター",
+      "blurb": "店の入口に置く台。",
+      "priceCoins": 650
+    },
+    {
+      "id": "casual",
+      "kind": "outfit",
+      "fronts": ["oshi", "ceo"],
+      "name": "ふだん着",
+      "blurb": "毎日の服。",
+      "priceCoins": 100
+    },
+    {
+      "id": "formal",
+      "kind": "outfit",
+      "fronts": ["oshi", "ceo"],
+      "name": "正装",
+      "blurb": "大事な日の服。",
+      "priceCoins": 500
+    },
+    {
+      "id": "sport",
+      "kind": "outfit",
+      "fronts": ["oshi", "ceo"],
+      "name": "運動着",
+      "blurb": "体を動かすときの服。",
+      "priceCoins": 150
+    },
+    {
+      "id": "off",
+      "kind": "outfit",
+      "fronts": ["oshi", "ceo"],
+      "name": "部屋着",
+      "blurb": "家でくつろぐ服。",
+      "priceCoins": 80
+    },
+    {
+      "id": "apron",
+      "kind": "outfit",
+      "fronts": ["oshi", "ceo"],
+      "name": "エプロン",
+      "blurb": "作る仕事のときに着る。",
+      "priceCoins": 120
+    },
+    {
+      "id": "coat",
+      "kind": "outfit",
+      "fronts": ["oshi", "ceo"],
+      "name": "コート",
+      "blurb": "寒い日の上着。",
+      "priceCoins": 400
+    },
+    {
+      "id": "hoodie",
+      "kind": "outfit",
+      "fronts": ["oshi", "ceo"],
+      "name": "パーカー",
+      "blurb": "気楽に着られる上着。",
+      "priceCoins": 180
+    },
+    {
+      "id": "dress",
+      "kind": "outfit",
+      "fronts": ["oshi", "ceo"],
+      "name": "ワンピース",
+      "blurb": "出かけるときの一着。",
+      "priceCoins": 450
+    },
+    {
+      "id": "suit",
+      "kind": "outfit",
+      "fronts": ["oshi", "ceo"],
+      "name": "スーツ",
+      "blurb": "仕事の場に合う服。",
+      "priceCoins": 600
+    },
+    {
+      "id": "festival",
+      "kind": "outfit",
+      "fronts": ["oshi", "ceo"],
+      "name": "祭りの装い",
+      "blurb": "街の催しに着ていく服。",
+      "priceCoins": 300
+    },
+    {
+      "id": "notebook",
+      "kind": "prop",
+      "fronts": ["oshi", "ceo"],
+      "name": "ノート",
+      "blurb": "考えを書き留めるノート。",
+      "priceCoins": 60
+    },
+    {
+      "id": "pen",
+      "kind": "prop",
+      "fronts": ["oshi", "ceo"],
+      "name": "ペン",
+      "blurb": "書きやすいペン。",
+      "priceCoins": 50
+    },
+    {
+      "id": "camera",
+      "kind": "prop",
+      "fronts": ["oshi", "ceo"],
+      "name": "カメラ",
+      "blurb": "景色を切り取るカメラ。",
+      "priceCoins": 700
+    },
+    {
+      "id": "guitar",
+      "kind": "prop",
+      "fronts": ["oshi", "ceo"],
+      "name": "ギター",
+      "blurb": "音を確かめるための楽器。",
+      "priceCoins": 800
+    },
+    {
+      "id": "microphone",
+      "kind": "prop",
+      "fronts": ["oshi", "ceo"],
+      "name": "マイク",
+      "blurb": "声を録るマイク。",
+      "priceCoins": 350
+    },
+    {
+      "id": "tablet",
+      "kind": "prop",
+      "fronts": ["oshi", "ceo"],
+      "name": "タブレット",
+      "blurb": "絵を描くための画面。",
+      "priceCoins": 600
+    },
+    {
+      "id": "headphone",
+      "kind": "prop",
+      "fronts": ["oshi", "ceo"],
+      "name": "ヘッドホン",
+      "blurb": "音に集中するためのヘッドホン。",
+      "priceCoins": 250
+    },
+    {
+      "id": "tea_set",
+      "kind": "prop",
+      "fronts": ["oshi", "ceo"],
+      "name": "湯呑みセット",
+      "blurb": "休むときに使う湯呑み。",
+      "priceCoins": 120
+    },
+    {
+      "id": "bouquet",
+      "kind": "prop",
+      "fronts": ["oshi", "ceo"],
+      "name": "花束",
+      "blurb": "祝うときに渡す花。",
+      "priceCoins": 200
+    },
+    {
+      "id": "badge",
+      "kind": "prop",
+      "fronts": ["oshi", "ceo"],
+      "name": "缶バッジ",
+      "blurb": "かばんに付ける小さな飾り。",
+      "priceCoins": 80
+    },
+    {
+      "id": "bookshelf_slot",
+      "kind": "resource",
+      "fronts": ["oshi", "ceo"],
+      "name": "本棚",
+      "blurb": "保存できる作品の数が増える。",
+      "priceCoins": 1000
+    },
+    {
+      "id": "signboard_slot",
+      "kind": "resource",
+      "fronts": ["oshi", "ceo"],
+      "name": "看板",
+      "blurb": "公開のまとめページを持てる。",
+      "priceCoins": 1500
+    },
+    {
+      "id": "export_slot",
+      "kind": "resource",
+      "fronts": ["oshi", "ceo"],
+      "name": "連携",
+      "blurb": "書き出しの形式が増える。",
+      "priceCoins": 800
+    },
+    {
+      "id": "memory_slot",
+      "kind": "resource",
+      "fronts": ["oshi", "ceo"],
+      "name": "記憶",
+      "blurb": "つくり手が覚えていられる量が増える。",
+      "priceCoins": 2000
+    },
+    {
+      "id": "lead_slot",
+      "kind": "resource",
+      "fronts": ["oshi", "ceo"],
+      "name": "編成枠",
+      "blurb": "同時に進む仕事の数が増える。",
+      "priceCoins": 3000
+    },
+    {
+      "id": "skill_text",
+      "kind": "skill",
+      "fronts": ["oshi", "ceo"],
+      "name": "ことばの技能",
+      "blurb": "文章を書く力を覚える。",
+      "priceCoins": 800,
+      "primitive": "text"
+    },
+    {
+      "id": "skill_code",
+      "kind": "skill",
+      "fronts": ["oshi", "ceo"],
+      "name": "しくみの技能",
+      "blurb": "プログラムを組む力を覚える。",
+      "priceCoins": 900,
+      "primitive": "code"
+    },
+    {
+      "id": "skill_image",
+      "kind": "skill",
+      "fronts": ["oshi", "ceo"],
+      "name": "絵の技能",
+      "blurb": "絵を描く力を覚える。",
+      "priceCoins": 1000,
+      "primitive": "image"
+    },
+    {
+      "id": "skill_music",
+      "kind": "skill",
+      "fronts": ["oshi", "ceo"],
+      "name": "音の技能",
+      "blurb": "音を作る力を覚える。",
+      "priceCoins": 1100,
+      "primitive": "music"
+    },
+    {
+      "id": "skill_voice",
+      "kind": "skill",
+      "fronts": ["oshi", "ceo"],
+      "name": "声の技能",
+      "blurb": "声を作る力を覚える。",
+      "priceCoins": 1200,
+      "primitive": "voice"
+    },
+    {
+      "id": "skill_video",
+      "kind": "skill",
+      "fronts": ["oshi", "ceo"],
+      "name": "映像の技能",
+      "blurb": "映像を組む力を覚える。",
+      "priceCoins": 1500,
+      "primitive": "video"
+    }
+  ]
+}

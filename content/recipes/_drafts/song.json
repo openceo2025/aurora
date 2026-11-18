@@ -1,0 +1,19 @@
+{
+  "id": "song",
+  "name": "歌",
+  "blurb": "歌詞と旋律を合わせて、2分ほどの歌にする。",
+  "cluster": "sound",
+  "requires": ["text", "music"],
+  "viewer": "player",
+  "venue": "live_house",
+  "weight": "medium",
+  "estimatedSeconds": 150,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "歌の主題を決めている" },
+    { "id": "write", "kind": "write", "primitive": "text", "label": "歌詞を書いている", "after": ["plan"] },
+    { "id": "music", "kind": "compose", "primitive": "music", "label": "旋律を作っている", "after": ["plan"] },
+    { "id": "assemble", "kind": "assemble", "label": "歌詞と音を重ねている", "after": ["write", "music"] },
+    { "id": "check", "kind": "moderate", "label": "通しで聴いて確かめている" }
+  ],
+  "fronts": ["oshi", "ceo"]
+}

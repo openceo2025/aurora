@@ -1,0 +1,47 @@
+{
+  "note": "6つの力（docs/05-catalogue.md の2）。text と code は最初から持つ入口があるので0。image 1,500、music 2,500、voice 2,000、video 4,000は、docs/06-economy.md の5の幅（1,500〜6,000）の中の仮の値。",
+  "studios": [
+    {
+      "id": "text",
+      "primitive": "text",
+      "name": "ことば工房",
+      "blurb": "文章、構成、台本、歌詞を作る。",
+      "priceCoins": 0
+    },
+    {
+      "id": "code",
+      "primitive": "code",
+      "name": "しくみ工房",
+      "blurb": "1ファイルのページ、遊べるもの、道具、表計算の式を作る。",
+      "priceCoins": 0
+    },
+    {
+      "id": "image",
+      "primitive": "image",
+      "name": "アトリエ",
+      "blurb": "絵、キャラクター、コマ、表紙を作る。",
+      "priceCoins": 1500
+    },
+    {
+      "id": "music",
+      "primitive": "music",
+      "name": "音楽スタジオ",
+      "blurb": "歌、伴奏、BGMを作る。",
+      "priceCoins": 2500
+    },
+    {
+      "id": "voice",
+      "primitive": "voice",
+      "name": "声のスタジオ",
+      "blurb": "朗読、台詞、ラジオを作る。",
+      "priceCoins": 2000
+    },
+    {
+      "id": "video",
+      "primitive": "video",
+      "name": "映像スタジオ",
+      "blurb": "絵と音を束ねて動画にする。",
+      "priceCoins": 4000
+    }
+  ]
+}

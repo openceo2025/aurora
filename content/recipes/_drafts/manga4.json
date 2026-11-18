@@ -1,0 +1,19 @@
+{
+  "id": "manga4",
+  "name": "4コママンガ",
+  "blurb": "起き・説明・山・落ちの4コマで、短く笑わせる。",
+  "cluster": "story",
+  "requires": ["text", "image"],
+  "viewer": "book",
+  "venue": "bookstore",
+  "weight": "medium",
+  "estimatedSeconds": 120,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "落ちを考えている" },
+    { "id": "write", "kind": "write", "primitive": "text", "label": "台詞を書いている", "after": ["plan"] },
+    { "id": "draw", "kind": "image", "primitive": "image", "label": "コマを描いている", "after": ["plan"], "fanOut": "panels" },
+    { "id": "assemble", "kind": "assemble", "label": "台詞をコマに重ねている", "after": ["write", "draw"] },
+    { "id": "check", "kind": "moderate", "label": "4コマの流れを確かめている" }
+  ],
+  "fronts": ["oshi", "ceo"]
+}

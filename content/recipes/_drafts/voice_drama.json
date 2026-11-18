@@ -1,0 +1,19 @@
+{
+  "id": "voice_drama",
+  "name": "ボイスドラマ・朗読・ラジオ",
+  "blurb": "台本と声で、3分ほどの物語を聴かせる。",
+  "cluster": "sound",
+  "requires": ["text", "voice"],
+  "viewer": "player",
+  "venue": "live_house",
+  "weight": "medium",
+  "estimatedSeconds": 180,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "場面の流れを考えている" },
+    { "id": "write", "kind": "write", "primitive": "text", "label": "台本を書いている", "after": ["plan"] },
+    { "id": "record", "kind": "voice", "primitive": "voice", "label": "台詞の声を録っている", "after": ["write"], "fanOut": "lines" },
+    { "id": "assemble", "kind": "assemble", "label": "声をつないでいる", "after": ["record"] },
+    { "id": "check", "kind": "moderate", "label": "通しで聴いて確かめている" }
+  ],
+  "fronts": ["oshi", "ceo"]
+}

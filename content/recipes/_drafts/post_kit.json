@@ -1,0 +1,21 @@
+{
+  "id": "post_kit",
+  "name": "発信セット",
+  "blurb": "記事1本と短文3本と見出し画像で、1回分の発信をそろえる。",
+  "cluster": "share",
+  "requires": ["text", "image"],
+  "viewer": "document",
+  "venue": "board",
+  "weight": "small",
+  "estimatedSeconds": 90,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "伝えることを決めている" },
+    { "id": "article", "kind": "write", "primitive": "text", "label": "記事を書いている", "after": ["plan"] },
+    { "id": "shorts", "kind": "write", "primitive": "text", "label": "短文を3本書いている", "after": ["plan"] },
+    { "id": "image", "kind": "image", "primitive": "image", "label": "見出し画像を描いている", "after": ["plan"] },
+    { "id": "assemble", "kind": "assemble", "label": "1つの束にまとめている", "after": ["article", "shorts", "image"] },
+    { "id": "check", "kind": "moderate", "label": "読み返して確かめている" }
+  ],
+  "fronts": ["oshi", "ceo"],
+  "firstSession": true
+}

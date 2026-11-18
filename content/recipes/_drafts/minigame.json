@@ -1,0 +1,18 @@
+{
+  "id": "minigame",
+  "name": "ミニゲーム",
+  "blurb": "1分で遊べて、もう一度やりたくなる小さなゲーム。",
+  "cluster": "play",
+  "requires": ["code"],
+  "viewer": "page",
+  "venue": "arcade",
+  "weight": "small",
+  "estimatedSeconds": 85,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "遊びの案を考えている" },
+    { "id": "build", "kind": "code", "primitive": "code", "label": "ゲームの仕組みを組んでいる" },
+    { "id": "check", "kind": "moderate", "label": "最後まで遊べるか確かめている" }
+  ],
+  "fronts": ["oshi", "ceo"],
+  "firstSession": true
+}

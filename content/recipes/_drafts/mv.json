@@ -1,0 +1,19 @@
+{
+  "id": "mv",
+  "name": "静止画MV・ショート動画",
+  "blurb": "絵と音を重ねて、短い映像にする。",
+  "cluster": "video",
+  "requires": ["image", "music", "video"],
+  "viewer": "video",
+  "venue": "theater",
+  "weight": "large",
+  "estimatedSeconds": 240,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "映像の流れを考えている" },
+    { "id": "draw", "kind": "image", "primitive": "image", "label": "場面の絵を描いている", "after": ["plan"], "fanOut": "scenes" },
+    { "id": "music", "kind": "compose", "primitive": "music", "label": "音を作っている", "after": ["plan"] },
+    { "id": "edit", "kind": "compose", "primitive": "video", "label": "絵と音を重ねている", "after": ["draw", "music"] },
+    { "id": "check", "kind": "moderate", "label": "通しで見て確かめている" }
+  ],
+  "fronts": ["oshi", "ceo"]
+}

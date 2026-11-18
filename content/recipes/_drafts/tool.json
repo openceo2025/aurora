@@ -1,0 +1,18 @@
+{
+  "id": "tool",
+  "name": "便利ツール",
+  "blurb": "面倒な作業を1つ減らす、小さな道具。",
+  "cluster": "work",
+  "requires": ["code"],
+  "viewer": "page",
+  "venue": "tool_shop",
+  "weight": "small",
+  "estimatedSeconds": 60,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "何を楽にするか決めている" },
+    { "id": "build", "kind": "code", "primitive": "code", "label": "道具を組んでいる" },
+    { "id": "check", "kind": "moderate", "label": "動きを確かめている" }
+  ],
+  "fronts": ["oshi", "ceo"],
+  "firstSession": true
+}

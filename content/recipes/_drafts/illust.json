@@ -1,0 +1,18 @@
+{
+  "id": "illust",
+  "name": "イラスト",
+  "blurb": "ひとつの情景を、見返したくなる絵にする。",
+  "cluster": "picture",
+  "requires": ["image"],
+  "viewer": "image",
+  "venue": "gallery",
+  "weight": "small",
+  "estimatedSeconds": 85,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "絵の構図を考えている" },
+    { "id": "draw", "kind": "image", "primitive": "image", "label": "絵を描いている" },
+    { "id": "check", "kind": "moderate", "label": "絵を確かめている" }
+  ],
+  "fronts": ["oshi", "ceo"],
+  "firstSession": true
+}

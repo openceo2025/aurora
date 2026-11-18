@@ -1,0 +1,103 @@
+{
+  "note": "13か所（docs/04-town-and-market.md の2）。会場は7つで、番号は品目のvenueとそろえる。地図の位置は重ならない仮置きで、左上が(0,0)、右下が(1,1)。",
+  "places": [
+    {
+      "id": "home",
+      "kind": "home",
+      "name": "拠点",
+      "blurb": "自分の部屋と事務所へ戻る。",
+      "map": { "x": 0.1, "y": 0.85 }
+    },
+    {
+      "id": "bookstore",
+      "kind": "venue",
+      "name": "書店",
+      "blurb": "物語と本の会場。",
+      "map": { "x": 0.3, "y": 0.2 },
+      "venue": "bookstore"
+    },
+    {
+      "id": "gallery",
+      "kind": "venue",
+      "name": "ギャラリー",
+      "blurb": "絵とスタンプの会場。",
+      "map": { "x": 0.55, "y": 0.15 },
+      "venue": "gallery"
+    },
+    {
+      "id": "live_house",
+      "kind": "venue",
+      "name": "ライブハウス",
+      "blurb": "歌と音の会場。",
+      "map": { "x": 0.8, "y": 0.2 },
+      "venue": "live_house"
+    },
+    {
+      "id": "arcade",
+      "kind": "venue",
+      "name": "ゲームセンター",
+      "blurb": "遊べる作品の会場。",
+      "map": { "x": 0.2, "y": 0.45 },
+      "venue": "arcade"
+    },
+    {
+      "id": "theater",
+      "kind": "venue",
+      "name": "シアター",
+      "blurb": "映像の会場。",
+      "map": { "x": 0.45, "y": 0.4 },
+      "venue": "theater"
+    },
+    {
+      "id": "tool_shop",
+      "kind": "venue",
+      "name": "道具屋",
+      "blurb": "便利ツールの会場。",
+      "map": { "x": 0.7, "y": 0.45 },
+      "venue": "tool_shop"
+    },
+    {
+      "id": "board",
+      "kind": "venue",
+      "name": "掲示板",
+      "blurb": "ホームページと発信セットの会場。",
+      "map": { "x": 0.9, "y": 0.45 },
+      "venue": "board"
+    },
+    {
+      "id": "studios",
+      "kind": "studios",
+      "name": "スタジオ通り",
+      "blurb": "力を持つスタジオを見て、買う。",
+      "map": { "x": 0.15, "y": 0.68 }
+    },
+    {
+      "id": "agencies",
+      "kind": "agencies",
+      "name": "派遣会社通り",
+      "blurb": "上位の頭脳を選び、くらべる。",
+      "map": { "x": 0.35, "y": 0.72 }
+    },
+    {
+      "id": "shop",
+      "kind": "shop",
+      "name": "店",
+      "blurb": "家具、衣装、小物を買う。",
+      "map": { "x": 0.6, "y": 0.7 }
+    },
+    {
+      "id": "plaza",
+      "kind": "plaza",
+      "name": "広場",
+      "blurb": "ほかの人の新着、順位、フォロー中を見る。",
+      "map": { "x": 0.8, "y": 0.75 }
+    },
+    {
+      "id": "lot",
+      "kind": "lot",
+      "name": "空き地",
+      "blurb": "拡張と、これから増える場所の予告。",
+      "map": { "x": 0.95, "y": 0.9 }
+    }
+  ]
+}

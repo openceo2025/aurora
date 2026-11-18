@@ -1,0 +1,121 @@
+{
+  "note": "派遣会社＝AIモデルの提供元。houseは標準の頭脳で、画面に提供元の名前を出さない。上位8つのモデル名は仮の\"TODO\"。確かな名前と値段はT-015のあとで入れる（docs/03-ceo.md の7、docs/06-economy.md の2）。",
+  "agencies": [
+    {
+      "id": "house",
+      "tier": "house",
+      "name": "標準",
+      "strengths": ["毎日の会話", "文章の下書き"],
+      "route": {
+        "adapter": "house",
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash"
+      },
+      "talkMilliEnergy": 0,
+      "workPermille": 1000
+    },
+    {
+      "id": "openai",
+      "tier": "premium",
+      "name": "OpenAI",
+      "vendor": "OpenAI",
+      "strengths": ["会話の幅が広い", "長い文章"],
+      "route": {
+        "adapter": "openrouter",
+        "model": "TODO"
+      },
+      "talkMilliEnergy": 1000,
+      "workPermille": 1000
+    },
+    {
+      "id": "anthropic",
+      "tier": "premium",
+      "name": "Anthropic",
+      "vendor": "Anthropic",
+      "strengths": ["丁寧な会話", "長い文章の組み立て"],
+      "route": {
+        "adapter": "openrouter",
+        "model": "TODO"
+      },
+      "talkMilliEnergy": 1000,
+      "workPermille": 1000
+    },
+    {
+      "id": "google",
+      "tier": "premium",
+      "name": "Google",
+      "vendor": "Google",
+      "strengths": ["調べてまとめる", "幅広い話題"],
+      "route": {
+        "adapter": "openrouter",
+        "model": "TODO"
+      },
+      "talkMilliEnergy": 1000,
+      "workPermille": 1000
+    },
+    {
+      "id": "meta",
+      "tier": "premium",
+      "name": "Meta",
+      "vendor": "Meta",
+      "strengths": ["軽い会話", "短い文章"],
+      "route": {
+        "adapter": "openrouter",
+        "model": "TODO"
+      },
+      "talkMilliEnergy": 1000,
+      "workPermille": 1000
+    },
+    {
+      "id": "xai",
+      "tier": "premium",
+      "name": "xAI",
+      "vendor": "xAI",
+      "strengths": ["発想を広げる", "くだけた会話"],
+      "route": {
+        "adapter": "openrouter",
+        "model": "TODO"
+      },
+      "talkMilliEnergy": 1000,
+      "workPermille": 1000
+    },
+    {
+      "id": "qwen",
+      "tier": "premium",
+      "name": "Qwen",
+      "vendor": "Qwen",
+      "strengths": ["多言語", "短い文章"],
+      "route": {
+        "adapter": "openrouter",
+        "model": "TODO"
+      },
+      "talkMilliEnergy": 1000,
+      "workPermille": 1000
+    },
+    {
+      "id": "glm",
+      "tier": "premium",
+      "name": "GLM",
+      "vendor": "GLM",
+      "strengths": ["低価格の文章", "要約"],
+      "route": {
+        "adapter": "openrouter",
+        "model": "TODO"
+      },
+      "talkMilliEnergy": 1000,
+      "workPermille": 1000
+    },
+    {
+      "id": "deepseek",
+      "tier": "premium",
+      "name": "DeepSeek",
+      "vendor": "DeepSeek",
+      "strengths": ["文章とコード", "長い文章"],
+      "route": {
+        "adapter": "openrouter",
+        "model": "TODO"
+      },
+      "talkMilliEnergy": 1000,
+      "workPermille": 1000
+    }
+  ]
+}

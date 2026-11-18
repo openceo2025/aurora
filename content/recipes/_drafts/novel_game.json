@@ -1,0 +1,27 @@
+{
+  "id": "novel_game",
+  "name": "ノベルゲーム",
+  "blurb": "物語を読み進めて、選んだ道で結末が変わる。",
+  "cluster": "play",
+  "requires": ["text", "image", "music", "voice", "code"],
+  "viewer": "page",
+  "venue": "arcade",
+  "weight": "large",
+  "estimatedSeconds": 320,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "物語の筋を組み立てている" },
+    { "id": "write", "kind": "write", "primitive": "text", "label": "場面の文章を書いている", "after": ["plan"] },
+    { "id": "draw", "kind": "image", "primitive": "image", "label": "場面の絵を描いている", "after": ["plan"] },
+    { "id": "music", "kind": "compose", "primitive": "music", "label": "場面の音を作っている", "after": ["plan"] },
+    { "id": "record", "kind": "voice", "primitive": "voice", "label": "台詞の声を録っている", "after": ["write"] },
+    { "id": "build", "kind": "code", "primitive": "code", "label": "選べる仕組みを組んでいる", "after": ["write"] },
+    {
+      "id": "assemble",
+      "kind": "assemble",
+      "label": "場面をつないでいる",
+      "after": ["draw", "music", "record", "build"]
+    },
+    { "id": "check", "kind": "moderate", "label": "最後まで通しで確かめている" }
+  ],
+  "fronts": ["oshi", "ceo"]
+}
