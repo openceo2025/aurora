@@ -3,9 +3,9 @@ id: T-026
 title: ふるまいの芯の実装（場面を選ぶ、指示を組む、台詞を受け取る、絆、絵を選ぶ）
 model: opus
 wave: 1
-status: pending
+status: in_progress
 deps: [T-001, T-021, T-009]
-owns: [packages/core/src/director/**, packages/core/src/bond/**, packages/core/src/sprites/**, packages/core/src/situations/**, apps/server/src/director/**]
+owns: [packages/core/src/index.ts, packages/core/src/director/**, packages/core/src/bond/**, packages/core/src/sprites/**, packages/core/src/situations/**, apps/server/src/director/**]
 ---
 
 ## 目的
