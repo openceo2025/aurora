@@ -3,7 +3,7 @@ id: T-013
 title: データの読み込みと、最初のデータ
 model: deepseek
 wave: 1
-status: review
+status: done
 deps: [T-001, T-021]
 owns: [packages/content/**, content/studios.json, content/agencies.json, content/places.json, content/residents.json, content/items.json, content/milestones.json, content/economy.json, content/recipes/_drafts/**]
 ---
@@ -121,3 +121,10 @@ corepack pnpm run gate
 - `75bfceb` docs(content): start content data task
 - `e5f9d84` feat(content): load and validate the first town data
 - この報告を含むコミット（status: review）
+
+### 検査役の確認
+
+- 差分と票の出来上がりの条件を照合し、DeepSeek の提出コミット `478e446` で全体の `gate` を通した。
+- 住民200人について、札を3、4、5、6種類持つ人が各50人で、25種類のどの札も36人に割り当てられていることを確認した。場所13か所（うち会場7か所）、品目51件、節目20件、下書き15件、実行できる見本2件、価格15件を確認した。見本と下書きの会場IDは一致している。
+- 検査中に見つけた著名人と同じ住民名6件を変更した。MV下書きの音楽工程を `music` に直し、日次の原価上限の換算式の説明を実データに合わせた（`bb21848`）。修正後のデータ検査と差分の空白検査は通過した。
+- 地図上の座標や上位モデルの設定には上記の仮置きが残る。検査中に外部サービスへの接続は行っていない。
