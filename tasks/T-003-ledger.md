@@ -3,7 +3,7 @@ id: T-003
 title: 台帳（エネルギーとコイン）
 model: opus
 wave: 1
-status: in_progress
+status: done
 deps: [T-001]
 owns: [packages/core/src/index.ts, packages/core/src/ledger/**, apps/server/src/ledger/**, apps/server/migrations/0020_ledger.sql]
 ---
@@ -54,3 +54,10 @@ corepack pnpm run gate
 ```
 
 ## 報告
+
+- GPT-6.2 Sol が Opus 担当の票を実装した。変更箇所は `packages/core/src/ledger/`、`packages/core/src/index.ts`、`apps/server/src/ledger/`、`apps/server/migrations/0020_ledger.sql`。サーバーが既存の `@aurora/core` 入口から台帳の計算を使えるよう、自分の票の作業範囲に再公開の1ファイルを明記した。共通の型と依存は追加・変更していない。
+- エネルギーの付与・予約・確定・取消・失効、無料分、日本時間の日次原価判定、コインの増減を実装した。金額は整数で計算し、残高は台帳から求める。冪等キーと終了済み予約を検査し、残高の変更と `wallet.changed` の追記を同じトランザクションにまとめた。
+- 追加した単体・PGlite 試験17件と `corepack pnpm run gate` が通った。ローカルの PostgreSQL 16 で別接続の競合試験1件を実行した。2件目がDBのロックを待ち、1件目の確定後の残高で拒否されることを確認した。出来事の追記失敗時のロールバック、DBでの更新・削除・切り詰めの拒否も確認した。
+- 置いた仮定。1日の無料分は当日に1回、初回の贈り物と別に数える。予約中の無料分は上限の計算に含める。取消と確定の差額は元の付与へ戻し、期限が過ぎていた分は同じトランザクションで失効させる。価格は整数 E に切り上げてから milliE に直す。冪等キーは利用者と台帳の種類ごとに一意とする。
+- 残ったこと。出来事の追記先は T-005 で接続する。T-004 は確定原価の日次判定を使い、処理中の原価枠と失敗時に発生した原価を扱う。日次付与と失効を動かす時刻は呼び出し側が管理する。
+- 外に出る操作はなし。実DB試験はキャッシュ済みイメージの一時コンテナをループバックで動かして実施した。
