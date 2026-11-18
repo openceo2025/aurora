@@ -7,6 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "art": "node tools/art/build.mjs",
     "gate": "node tools/gate.mjs",
     "dev": "node tools/dev.mjs",
     "dev:lan": "node tools/dev.mjs --lan",
@@ -24,6 +25,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",
     "prettier": "^3.9.10",
+    "sharp": "^0.35.5",
     "typescript": "catalog:",
     "typescript-eslint": "^8.72.1"
   }
