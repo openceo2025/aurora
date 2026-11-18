@@ -3,3 +3,12 @@
 // 読み込めるのは @aurora/contracts だけ（AGENTS.md の5）。
 export * from "./ledger/index.ts";
 export * from "./recipes/index.ts";
+export * from "./bond/index.ts";
+export * from "./situations/index.ts";
+export * from "./sprites/select.ts";
+export * from "./sprites/outfit.ts";
+export * from "./director/beats.ts";
+export * from "./director/reply.ts";
+export * from "./director/rules.ts";
+export * from "./director/prompt.ts";
+export * from "./director/script.ts";

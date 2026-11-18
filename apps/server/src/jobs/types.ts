@@ -7,6 +7,7 @@ export const ErrorCode = z.enum([
   "stopped",
   "daily_limit",
   "blocked_content",
+  "crisis",
   "not_enough_energy",
   "provider_failed",
   "provider_unknown",

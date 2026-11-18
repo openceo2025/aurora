@@ -3,9 +3,9 @@ id: T-026
 title: ふるまいの芯の実装（場面を選ぶ、指示を組む、台詞を受け取る、絆、絵を選ぶ）
 model: opus
 wave: 1
-status: in_progress
+status: done
 deps: [T-001, T-021, T-009]
-owns: [packages/core/src/index.ts, packages/core/src/director/**, packages/core/src/bond/**, packages/core/src/sprites/**, packages/core/src/situations/**, apps/server/src/director/**]
+owns: [apps/server/src/gateway/index.ts, apps/server/src/gateway/private.ts, apps/server/src/jobs/queue.ts, apps/server/src/jobs/types.ts, apps/server/migrations/0060_director.sql, packages/core/src/index.ts, packages/core/src/director/**, packages/core/src/bond/**, packages/core/src/sprites/**, packages/core/src/situations/**, apps/server/src/director/**]
 ---
 
 ## 目的
@@ -55,3 +55,26 @@ corepack pnpm run gate
 ```
 
 ## 報告
+
+### 変えたところ
+
+- `packages/core/src/{director,bond,situations,sprites}/` に、場面の選択、指示の組み立て、返事の解析と台詞の検査、絆の更新、状況・立ち絵・服の選択を追加した。台本の記号は、台詞を出すときに現在の情報で置き換える。
+- `apps/server/src/director/` はデータを検査して読み込み、場面・台本・収録音声を選ぶ。状態と確定した出来事を同じトランザクションで更新し、重複したきっかけは再処理しない。検査済みの台詞を差分で送り、同じ番号で確定する。
+- `0060_director.sql` は絆・訪問中の表示状態・処理済みのきっかけを保持する。生成の関門とジョブキューの変更は、会話の生成を既存の上限・冪等性の検査に通しながら、会話と生成の原文をジョブの永続領域に置かないために使う。
+
+### 確かめたこと
+
+- `corepack pnpm run gate` が通った。ふるまいの試験は core 30件、server 8件で、仕様の一覧37項目を確かめた。
+- 偽の返事1,000通りで、お金の要求、来訪への非難、4文以上、質問2つ以上の台詞が出ないことを確かめた。
+- 同じ訪問で初めて見る顔は1つまでで、絆の下限・親密な状況の両方を満たす必要があることを確かめた。場面と状況は試験データだけを増やして動かした。
+- 台本が現在の名前と呼び方を使うこと、収録済みの音声だけを参照することを確かめた。偽の生成を既存の関門に通し、危機判定の定型文を返し、会話と生成の原文や定型文が出来事やジョブの保存先に残らないことを確かめた。
+
+### 置いた仮定と残ったこと
+
+- 生成中の文をそのまま流すと検査前に出るため、応答をいったん受け切り、検査と代替処理の後で台詞の差分を送る。
+- 場面選択に使う利用者の行動は呼び出し側から渡せるものとし、生成した返事の頭にある行動分類は、その返事に添える表情の判定に使う。
+- 画面への組み込み、初回5分の通し検証、記憶の保存・要約は後続の作業に残る。共通の型と仕様データの変更、依存の追加はない。
+
+### 外に出る操作
+
+なし。外部のAI・APIは呼び出さず、試験には偽の部品を使った。
