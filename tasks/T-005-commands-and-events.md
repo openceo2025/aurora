@@ -3,7 +3,7 @@ id: T-005
 title: 命令と出来事の通り道
 model: opus
 wave: 1
-status: in_progress
+status: done
 deps: [T-001, T-021]
 owns: [apps/server/src/app.ts, apps/server/src/api/**, apps/server/src/events/**, apps/server/src/commands/**, apps/server/migrations/0040_events.sql, apps/web/src/net/**]
 ---
@@ -51,3 +51,9 @@ corepack pnpm run gate
 ```
 
 ## 報告
+
+- 変更箇所は `apps/server/src/{api,commands,events}/`、`apps/server/migrations/0040_events.sql`、`apps/web/src/net/`。通常のサーバーで3経路を登録するため `apps/server/src/app.ts` を自分の票の範囲に明記した。
+- 利用者別の通し番号と、再開できるSSE、写し、冪等な命令登録、呼び方を変える見本を実装した。画面側では重複・未知の種類・欠番・切断を扱い、同じキーで命令を再送できる。台詞の差分は本人宛てに送り、記録や通し番号には含めない。
+- 追加の試験9件と `corepack pnpm run gate` が通った。ローカルHTTPでSSEを途中で切り、本人の次の番号だけが届くことを確認した。さらに、他人のつくり手の指定、同意前の命令、命令の同時再送、状態と出来事のロールバックを確かめた。
+- 置いた仮定。命令の識別子は利用者ごとに一意とし、同じ識別子で違う内容を送ったときは無効とする。呼び方専用のイベント型がないので既存の通知を送り、画面側で写しを読み直す。
+- 残ったこと。ログイン・同意情報の実装は T-002 の持ち場。指定がなければ同意前として扱う。拠点・命令の登録・画面からの接続は後続の機能で組む。共通の型の変更願いはなし。外に出る操作はなし。

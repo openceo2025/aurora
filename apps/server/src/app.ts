@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
+import { registerGameApi, type GameApiOptions } from "./api/game.ts";
 import { registerHealth } from "./api/health.ts";
 import { registerWhoami } from "./api/whoami.ts";
 import type { AuthProvider, AuthUser } from "./auth/types.ts";
@@ -24,6 +25,7 @@ export interface AppDeps {
   readonly config: Config;
   readonly db: Db;
   readonly auth: AuthProvider;
+  readonly game?: GameApiOptions;
   readonly now?: () => Date;
   /** 記録の出力先。省くと標準出力。試験で、記録の中身を調べるときに渡す。 */
   readonly logStream?: { write(message: string): void };
@@ -71,5 +73,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   registerHealth(app);
   registerWhoami(app);
+  registerGameApi(app, deps.game);
   return app;
 }
