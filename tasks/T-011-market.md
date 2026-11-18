@@ -3,7 +3,7 @@ id: T-011
 title: 街の売れ行き（計算）
 model: opus
 wave: 1
-status: pending
+status: in_progress
 deps: [T-001]
 owns: [packages/core/src/market/**]
 ---
