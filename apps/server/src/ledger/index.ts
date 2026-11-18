@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { CoinEntry, Economy, Event, IsoTime, UserId } from "@aurora/contracts";
+import { IsoTime, type CoinEntry, type Economy, type Event, type UserId } from "@aurora/contracts";
 import {
   LedgerError,
   japanDay,
@@ -36,6 +36,7 @@ export function createLedger({ db, now = () => new Date(), appendWalletChanged }
   function inWallet<T>(id: UserId, fn: (tx: Queryable, userId: UserId, at: IsoTime) => Promise<T>) {
     const userId = LedgerUser.parse(id);
     return db.transaction(async (tx) => {
+      await tx.exec("set transaction isolation level read committed");
       await lockWallet(tx, userId);
       return fn(tx, userId, now().toISOString());
     });
@@ -67,6 +68,66 @@ export function createLedger({ db, now = () => new Date(), appendWalletChanged }
     return expired;
   }
 
+  async function applyEnergy(
+    tx: Queryable,
+    userId: UserId,
+    at: IsoTime,
+    key: string,
+    input: EnergyChange,
+    guard?: (tx: Queryable) => Promise<void>,
+  ) {
+    const operation = EnergyChange.parse(input);
+    const idempotencyKey = IdempotencyKey.parse(key);
+    const request = JSON.stringify(operation);
+    await guard?.(tx);
+    const history = await energyHistory(tx, userId);
+    const previous = history.find(({ entry }) => entry.idempotencyKey === idempotencyKey);
+    if (previous) {
+      assertSameRequest(previous.request, request);
+      return previous.entry;
+    }
+
+    const entries = history.map(({ entry }) => entry);
+    const state = projectEnergy(entries);
+    let draft: EnergyDraft;
+    let ref: string;
+    switch (operation.kind) {
+      case "reserve":
+        draft = state.reserve(operation.milliEnergy, at);
+        ref = operation.ref;
+        break;
+      case "settle":
+      case "release":
+        draft =
+          operation.kind === "settle"
+            ? state.settle(operation.reservationId, operation.actualMilliEnergy, operation.costMicroUsd)
+            : state.release(operation.reservationId);
+        ref = entries.find(({ id }) => id === operation.reservationId)?.ref ?? "";
+        break;
+      case "grant_gift":
+        if (entries.some(({ kind }) => kind === "grant_gift")) {
+          throw new LedgerError("gift_already_granted", "はじめの贈り物は受け取り済みです。");
+        }
+        draft = operation;
+        ref = operation.ref;
+        break;
+      case "grant_plan":
+      case "grant_topup": {
+        const lifetime = Date.parse(operation.expiresAt) - Date.parse(at);
+        if (lifetime <= 0 || (operation.kind === "grant_topup" && lifetime > TOPUP_LIFETIME_MS)) {
+          throw new LedgerError("invalid", "付与の期限が正しくありません。");
+        }
+        draft = operation;
+        ref = operation.ref;
+        break;
+      }
+    }
+
+    const entry: LedgerEnergyEntry = { ...draft, id: randomUUID(), userId, idempotencyKey, ref, at };
+    await saveEnergy(tx, userId, at, entries, { entry, request });
+    return entry;
+  }
+
   return {
     async getBalance(id: UserId) {
       return inWallet(id, async (tx, userId, at) => ({
@@ -76,58 +137,14 @@ export function createLedger({ db, now = () => new Date(), appendWalletChanged }
     },
 
     async changeEnergy(id: UserId, key: string, input: EnergyChange, guard?: (tx: Queryable) => Promise<void>) {
-      const operation = EnergyChange.parse(input);
-      const idempotencyKey = IdempotencyKey.parse(key);
-      const request = JSON.stringify(operation);
-      return inWallet(id, async (tx, userId, at) => {
-        await guard?.(tx);
-        const history = await energyHistory(tx, userId);
-        const previous = history.find(({ entry }) => entry.idempotencyKey === idempotencyKey);
-        if (previous) {
-          assertSameRequest(previous.request, request);
-          return previous.entry;
-        }
+      return inWallet(id, (tx, userId, at) => applyEnergy(tx, userId, at, key, input, guard));
+    },
 
-        const entries = history.map(({ entry }) => entry);
-        const state = projectEnergy(entries);
-        let draft: EnergyDraft;
-        let ref: string;
-        switch (operation.kind) {
-          case "reserve":
-            draft = state.reserve(operation.milliEnergy, at);
-            ref = operation.ref;
-            break;
-          case "settle":
-          case "release":
-            draft =
-              operation.kind === "settle"
-                ? state.settle(operation.reservationId, operation.actualMilliEnergy, operation.costMicroUsd)
-                : state.release(operation.reservationId);
-            ref = entries.find(({ id }) => id === operation.reservationId)?.ref ?? "";
-            break;
-          case "grant_gift":
-            if (entries.some(({ kind }) => kind === "grant_gift")) {
-              throw new LedgerError("gift_already_granted", "はじめの贈り物は受け取り済みです。");
-            }
-            draft = operation;
-            ref = operation.ref;
-            break;
-          case "grant_plan":
-          case "grant_topup": {
-            const lifetime = Date.parse(operation.expiresAt) - Date.parse(at);
-            if (lifetime <= 0 || (operation.kind === "grant_topup" && lifetime > TOPUP_LIFETIME_MS)) {
-              throw new LedgerError("invalid", "付与の期限が正しくありません。");
-            }
-            draft = operation;
-            ref = operation.ref;
-            break;
-          }
-        }
-
-        const entry: LedgerEnergyEntry = { ...draft, id: randomUUID(), userId, idempotencyKey, ref, at };
-        await saveEnergy(tx, userId, at, entries, { entry, request });
-        return entry;
-      });
+    /** 読み取りコミットのトランザクションを呼び出し側が開始する。 */
+    async changeEnergyIn(tx: Queryable, id: UserId, at: IsoTime, key: string, input: EnergyChange) {
+      const userId = LedgerUser.parse(id);
+      await lockWallet(tx, userId);
+      return applyEnergy(tx, userId, IsoTime.parse(at), key, input);
     },
 
     async grantDailyEnergy(id: UserId, settings: Pick<Economy["free"], "dailyMilliEnergy" | "capMilliEnergy">) {

@@ -4,7 +4,6 @@ import type { Queryable } from "../db/types.ts";
 
 // 移行と別の名前空間。利用者1人の読み出しと追記が同じロックを使う。
 export async function lockWallet(tx: Queryable, userId: UserId): Promise<void> {
-  await tx.exec("set transaction isolation level read committed");
   await tx.query("select pg_advisory_xact_lock(3003, hashtext($1::text))", [userId]);
 }
 

@@ -15,6 +15,7 @@
     "@aurora/contracts": "workspace:*",
     "@aurora/core": "workspace:*",
     "fastify": "^5.12.8",
+    "parse5": "8.1.1",
     "pg": "^8.23.1",
     "zod": "catalog:"
   },

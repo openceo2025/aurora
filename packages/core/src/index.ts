@@ -2,3 +2,4 @@
 // 時計、乱数、通信、ファイルに触れない。必要なものは引数で受け取る（lint が検査する）。
 // 読み込めるのは @aurora/contracts だけ（AGENTS.md の5）。
 export * from "./ledger/index.ts";
+export * from "./recipes/index.ts";

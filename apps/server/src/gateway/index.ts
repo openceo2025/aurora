@@ -32,6 +32,7 @@ export interface GatewayOptions {
   ledger: Ledger;
   quote(userId: UserId, input: GenerationRequest): Promise<Quote> | Quote;
   isStopped?(kind: JobKind | "all"): boolean;
+  canRun?(userId: UserId, idempotencyKey: string): Promise<boolean>;
   inspectMedia?(kind: JobKind, output: Output["content"]): Promise<boolean> | boolean;
   appendOutcome(tx: Queryable, job: { id: string; userId: UserId; kind: JobKind }, outcome: Outcome): Promise<void>;
   now?: () => Date;
@@ -69,6 +70,7 @@ export function createGateway({
   quote,
   appendOutcome,
   isStopped,
+  canRun,
   inspectMedia,
   now = () => new Date(),
   concurrency = { text: 4, image: 2, music: 1, speech: 4, video: 1, moderation: 4 },
@@ -101,6 +103,7 @@ export function createGateway({
       collect: (response: T) => { cost: number; change: Partial<ClaimedJob["progress"]> },
     ): Promise<T> {
       checkStopped(kind);
+      if (canRun && !(await canRun(job.userId, job.idempotencyKey))) throw new GenerationError("stopped");
       const time = now().getTime();
       if (time >= Date.parse(job.deadline)) throw new GenerationError("expired");
       const remaining = Math.min(Date.parse(job.leaseUntil), Date.parse(job.deadline)) - time;
@@ -139,6 +142,7 @@ export function createGateway({
       if (job.attempts > maxAttempts) throw new GenerationError("provider_failed");
       if (cost > job.quote.estimateMicroUsd) throw new GenerationError("cost_exceeded");
       checkStopped(job.kind);
+      if (canRun && !(await canRun(job.userId, job.idempotencyKey))) throw new GenerationError("stopped");
       await queue.holdBudget(job);
       const input = GenerationRequest.parse(decode(job.request));
       const checks = inputChecks(input);
