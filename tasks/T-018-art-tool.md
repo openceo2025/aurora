@@ -3,7 +3,7 @@ id: T-018
 title: 立ち絵の後処理（切り抜き、大きさそろえ、配信用、一覧の1枚）
 model: deepseek
 wave: 1
-status: pending
+status: in_progress
 deps: [T-001]
 owns: [tools/art/**, assets/README.md, package.json, .gitignore]
 ---
