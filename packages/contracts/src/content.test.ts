@@ -452,6 +452,21 @@ describe("データを足す票の出すもの（あれば検査する）", () =
   const POSE =
     /\b(held|holding|holds|carrying|clutching|standing|leaning|sitting|expression|smile|smiling|grin|grinning|frown|frowning)\b/i;
 
+  /** 服の露出の言葉（docs/10-art-brief.md の10。水着や下着の服ちがいは作らない）。 */
+  const EXPOSURE =
+    /\b(swim\w*|bikini|lingerie|underwear|bra|negligee|see-through|sheer|cleavage|crop top|midriff|off-shoulder|strapless|backless)\b/i;
+  /** 指示文を文に分ける（終わりの「.」で区切る）。 */
+  const sentencesOf = (prompt: string) => prompt.split(/(?<=\.)\s+/).filter((part) => part.trim().length > 0);
+  const wordsOf = (prompt: string) => prompt.split(/\s+/).filter((word) => word.length > 0).length;
+  /** 見た目の指示文に共通の検査。通常の指示文にも、服ちがいの指示文にも当てる。 */
+  const checkPrompt = (label: string, prompt: string) => {
+    expect(JAPANESE.test(prompt), `${label}：日本語`).toBe(false);
+    expect(prompt.match(CHILDLIKE)?.[0], `${label}：幼く見せる言葉`).toBeUndefined();
+    // 立ち方、手に持つ物、表情は、150枚の絵（sprites.json）が1枚ずつ決める。見た目の指示文に書くと、ぶつかる。
+    expect(prompt.match(POSE)?.[0], `${label}：手に持つ物・立ち方・表情`).toBeUndefined();
+    expect(prompt.match(EXPOSURE)?.[0], `${label}：露出`).toBeUndefined();
+  };
+
   const looks = () => jsonFiles("looks").map((file) => ({ file, data: Look.parse(readJson(`looks/${file}`)) }));
 
   it.skipIf(!has("looks"))("見た目（T-023）：100人の番号、ファイル名、性別、絵柄と味の割り当て", () => {
@@ -483,13 +498,39 @@ describe("データを足す票の出すもの（あれば検査する）", () =
   });
 
   it.skipIf(!has("looks"))(
-    "見た目（T-023）：描くときの指示文は英語だけ。名前（日本語）、幼く見せる言葉、手に持つ物・立ち方・表情がない",
+    "見た目（T-023）：描くときの指示文は英語だけ。名前（日本語）、幼く見せる言葉、手に持つ物・立ち方・表情、露出がない",
     () => {
       for (const { file, data } of looks()) {
-        expect(JAPANESE.test(data.prompt), `${file}：日本語`).toBe(false);
-        expect(data.prompt.match(CHILDLIKE)?.[0], `${file}：幼く見せる言葉`).toBeUndefined();
-        // 立ち方、手に持つ物、表情は、150枚の絵（sprites.json）が1枚ずつ決める。見た目の指示文に書くと、ぶつかる。
-        expect(data.prompt.match(POSE)?.[0], `${file}：手に持つ物・立ち方・表情`).toBeUndefined();
+        checkPrompt(file, data.prompt);
+        for (const [outfit, look] of Object.entries(data.outfits ?? {})) checkPrompt(`${file}：${outfit}`, look.prompt);
+      }
+    },
+  );
+
+  it.skipIf(!has("looks"))("見た目（T-032）：顔立ちと服ちがいは、1人でも書いたら全員に要る", () => {
+    const all = looks();
+    const withFace = all.filter(({ data }) => data.design.face !== undefined).map(({ file }) => file);
+    const withOutfits = all.filter(({ data }) => data.outfits !== undefined).map(({ file }) => file);
+    if (withFace.length > 0) expect(withFace, "顔立ち（design.face）").toHaveLength(all.length);
+    if (withOutfits.length > 0) expect(withOutfits, "服ちがい（outfits）").toHaveLength(all.length);
+  });
+
+  it.skipIf(!has("looks"))(
+    "見た目（T-032）：顔立ちを書いた人の指示文は5文以上・60〜110語。服ちがいは、最初の4文（体つき・顔立ち・髪・目）が通常と同じで、服が違う",
+    () => {
+      for (const { file, data } of looks()) {
+        const base = sentencesOf(data.prompt);
+        if (data.design.face !== undefined) {
+          expect(base.length, `${file}：文の数`).toBeGreaterThanOrEqual(5);
+          const words = wordsOf(data.prompt);
+          expect(words >= 60 && words <= 110, `${file}：語の数 ${words}`).toBe(true);
+        }
+        for (const [outfit, look] of Object.entries(data.outfits ?? {})) {
+          const own = sentencesOf(look.prompt);
+          expect(own.slice(0, 4), `${file}：${outfit} の最初の4文`).toEqual(base.slice(0, 4));
+          expect(own.length, `${file}：${outfit} の服`).toBeGreaterThan(4);
+          expect(own.slice(4).join(" "), `${file}：${outfit} の服が、通常と同じ`).not.toBe(base.slice(4).join(" "));
+        }
       }
     },
   );

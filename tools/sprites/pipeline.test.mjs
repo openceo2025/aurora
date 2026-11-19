@@ -227,6 +227,25 @@ test('省略と明示defaultは同じ通常服を使い、服替えではその�
   delete c.looks.m001.outfits.default;
   await assert.rejects(plan(f.dir,c),/服ごとの参照/);
 });
+test('服ちがいの見た目文は、設定になければ人物データの outfits から読み、設定の appearancePrompt を優先する',async t=>{
+  const f=await fixture(t);await mkdir(join(f.dir,'content/looks'),{recursive:true});
+  const c=await readJson(join(here,'config.example.json'));
+  assert.equal(c.fields.lookOutfits,'outfits');
+  const refs={reference:'daily-front.png',references:['a.png','b.png','c.png','d.png']};
+  c.looks.m001={model:'flux',background:'#ff00ff',outfits:{default:refs,formal:{...refs,reference:'formal-front.png'},sport:{...refs,reference:'sport-front.png',appearancePrompt:'Config sport text'}}};
+  const outfit=(text)=>({design:'服',prompt:`An adult. Oval face. Short hair. Brown eyes. ${text}`});
+  await atomicJson(join(f.dir,'content/looks/m001.json'),{id:'m001',prompt:'An adult. Oval face. Short hair. Brown eyes. A white T-shirt.',flavor:'clean',
+    outfits:{formal:outfit('A navy suit.'),sport:outfit('A gray track jacket.'),off:outfit('A loose sweater.')}});
+  const sprites=[{id:'smile_2',prompt:'smile'},{id:'outfit_formal_smile',prompt:'smile',outfit:'formal'},{id:'outfit_sport_smile',prompt:'smile',outfit:'sport'}];
+  await atomicJson(join(f.dir,'content/sprites.json'),{sprites});
+  const q=await plan(f.dir,c);
+  assert.match(q.jobs[0].prompt,/white T-shirt/);assert.doesNotMatch(q.jobs[0].prompt,/navy suit/);
+  assert.match(q.jobs[1].prompt,/navy suit/);assert.doesNotMatch(q.jobs[1].prompt,/white T-shirt/);
+  assert.match(q.jobs[2].prompt,/Config sport text/);assert.doesNotMatch(q.jobs[2].prompt,/gray track jacket/);
+  delete c.fields.lookOutfits;
+  const old=await plan(f.dir,c);
+  assert.match(old.jobs[1].prompt,/white T-shirt/);
+});
 test('到着した実データ100人と150種を10陣15000件へ組み立て、未選択の画像は実行できない',async t=>{
   const f=await fixture(t),root=join(here,'../..');
   const c=await readJson(join(here,'config.example.json'));

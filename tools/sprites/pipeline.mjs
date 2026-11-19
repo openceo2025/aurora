@@ -71,6 +71,8 @@ export async function plan(root, config, batch = 1, batchSize = 10) {
     const look = await readJson(join(dir, filename));
     const id = identifier(field(look, config.fields.lookId));
     const appearance = field(look, config.fields.lookPrompt);
+    // 服ちがいの見た目文（T-031）。人物データの outfits.<服>.prompt。設定の appearancePrompt があれば、そちらを優先する。
+    const lookOutfits = config.fields.lookOutfits ? field(look, config.fields.lookOutfits) : undefined;
     const style = config.styles[field(look, config.fields.flavor)];
     const selected = config.looks[id];
     if (typeof appearance !== 'string' || !appearance.trim() || !style || !selected) throw new Error(`${id}: 見た目、味の共通文、基準絵の選択が足りません。`);
@@ -81,7 +83,8 @@ export async function plan(root, config, batch = 1, batchSize = 10) {
       const rawOutfit = field(sprite, config.fields.outfit);
       const outfit = identifier(rawOutfit === undefined ? 'default' : rawOutfit);
       const ref = selected.outfits?.[outfit];
-      const variantAppearance = ref?.appearancePrompt ?? appearance;
+      const ownOutfit = outfit === 'default' ? undefined : lookOutfits?.[outfit]?.prompt;
+      const variantAppearance = ref?.appearancePrompt ?? ownOutfit ?? appearance;
       if (!ref || typeof expression !== 'string' || !expression.trim() || typeof variantAppearance !== 'string' || !variantAppearance.trim()) throw new Error(`${id}/${spriteId}: 服ごとの参照、または指示文が足りません。`);
       jobs.push({ key: `${id}/${spriteId}`, look: id, sprite: spriteId, model: selected.model,
         seed: Number.parseInt(digest(`${id}/${spriteId}`).slice(0, 8), 16),

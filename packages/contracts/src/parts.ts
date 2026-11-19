@@ -15,6 +15,8 @@ const NameCandidate = z.object({
 export const LookDesign = z.object({
   /** 見た目の年齢。全員、大人（18以上）。 */
   age: z.number().int().min(18),
+  /** 顔立ち。輪郭、眉、目元の形、鼻、口、肌の色合い、目立つ特徴（T-032 が全員に書く。それまでは省ける）。 */
+  face: z.string().min(1).optional(),
   hair: z.string().min(1),
   eyes: z.string().min(1),
   build: z.string().min(1),
@@ -39,6 +41,18 @@ export const LookRecommendation = z.object({
 });
 export type LookRecommendation = z.infer<typeof LookRecommendation>;
 
+/**
+ * 服ちがい（formal・sport・off）を着たときの見た目。体つき・顔立ち・髪・目は通常と同じで、服と身につける物だけが変わる。
+ * 作画の道具は、服ちがいの絵の指示文に、通常の prompt のかわりに、この prompt を使う（docs/setup/comfyui.md の16）。
+ */
+export const OutfitLook = z.object({
+  /** その服の説明（日本語）。 */
+  design: z.string().min(1),
+  /** その服を着た、完全な見た目の指示文（英語）。通常の prompt の最初の4文（体つき・顔立ち・髪・目）を、そのまま写して始める。 */
+  prompt: z.string().min(1),
+});
+export type OutfitLook = z.infer<typeof OutfitLook>;
+
 /** content/looks/<番号>.json。立ち絵は、1つの見た目につき150枚（docs/10-art-brief.md の1）。 */
 export const Look = z
   .object({
@@ -54,8 +68,13 @@ export const Look = z
     /** 持っている絵の番号。絵が出来るまでは空。 */
     sprites: z.array(SpriteId).default([]),
     design: LookDesign,
-    /** 描くときの指示文（英語）。人物の見た目だけを書く。絵柄の言葉は、味ごとの共通文が持つ。 */
+    /**
+     * 描くときの指示文（英語）。人物の見た目だけを書く。絵柄の言葉は、味ごとの共通文が持つ。
+     * 文の並び：体つき、顔立ち、髪、目、服、身につける物（docs/07-architecture.md の12）。
+     */
     prompt: z.string().min(1),
+    /** 服ちがい3着の見た目（T-032 が全員に書く。それまでは省ける）。 */
+    outfits: z.object({ formal: OutfitLook, sport: OutfitLook, off: OutfitLook }).optional(),
     recommend: LookRecommendation,
   })
   .superRefine((look, ctx) => {

@@ -77,6 +77,20 @@ describe("Look（見た目）", () => {
     expect(Look.safeParse(look({ design: { ...look().design, age: 18 } })).success).toBe(true);
   });
 
+  it("顔立ちと服ちがいは省ける。書くなら、服ちがいは formal・sport・off の3着とも要る", () => {
+    const outfit = { design: "紺のスーツ", prompt: "A 26-year-old man. Navy suit." };
+    expect(Look.parse(look()).outfits).toBeUndefined();
+    const full = Look.parse(
+      look({ design: { ...look().design, face: "面長" }, outfits: { formal: outfit, sport: outfit, off: outfit } }),
+    );
+    expect(full.design.face).toBe("面長");
+    expect(full.outfits?.sport.prompt).toContain("Navy suit");
+    expect(Look.safeParse(look({ outfits: { formal: outfit, sport: outfit } })).success).toBe(false);
+    expect(
+      Look.safeParse(look({ outfits: { formal: outfit, sport: outfit, off: { design: "部屋着" } } })).success,
+    ).toBe(false);
+  });
+
   it("持っている絵の番号の重複を落とす", () => {
     const result = Look.safeParse(look({ sprites: ["smile_2", "smile_2"] }));
     expect(result.success).toBe(false);
