@@ -1,0 +1,19 @@
+{
+  "id": "quiz",
+  "name": "診断・占い",
+  "blurb": "選んだ答えから、あなたへの結果を届ける。",
+  "cluster": "play",
+  "requires": ["code"],
+  "viewer": "page",
+  "venue": "arcade",
+  "weight": "small",
+  "estimatedSeconds": 75,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "診断の構想を練っている" },
+    { "id": "page", "kind": "code", "primitive": "code", "label": "診断ページを書いている" },
+    { "id": "check", "kind": "moderate", "label": "結果の出方を確かめている" }
+  ],
+  "question": { "after": "plan", "prompt": "どちらの雰囲気で仕上げますか？" },
+  "fronts": ["oshi", "ceo"],
+  "firstSession": true
+}

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
     "start": "node src/main.ts",
+    "live:text": "node --env-file-if-exists=../../.env src/providers/live-text.ts",
     "migrate": "node --env-file-if-exists=../../.env src/db/migrate-cli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
@@ -14,6 +15,7 @@
     "@aurora/contracts": "workspace:*",
     "@aurora/core": "workspace:*",
     "fastify": "^5.12.8",
+    "parse5": "8.1.1",
     "pg": "^8.23.1",
     "zod": "catalog:"
   },

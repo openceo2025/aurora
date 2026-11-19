@@ -1,0 +1,18 @@
+{
+  "id": "bgm",
+  "name": "BGM",
+  "blurb": "場面に合う、くり返し聴ける伴奏。",
+  "cluster": "sound",
+  "requires": ["music"],
+  "viewer": "player",
+  "venue": "live_house",
+  "weight": "medium",
+  "estimatedSeconds": 120,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "使う場面を考えている" },
+    { "id": "music", "kind": "compose", "primitive": "music", "label": "音を作っている" },
+    { "id": "assemble", "kind": "assemble", "label": "くり返しを整えている", "after": ["music"] },
+    { "id": "check", "kind": "moderate", "label": "耳で確かめている" }
+  ],
+  "fronts": ["oshi", "ceo"]
+}

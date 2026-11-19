@@ -1,0 +1,118 @@
+.office-screen {
+  position: relative;
+  isolation: isolate;
+}
+.office-screen .ui-screen-header,
+.office-screen .ui-screen-footer {
+  position: relative;
+  z-index: 2;
+  background: var(--ui-panel);
+}
+.office-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-m);
+}
+.office-heading h1 {
+  font-size: var(--ui-dialogue);
+  margin: 0;
+}
+.office-heading .ui-eyebrow {
+  margin: 0;
+}
+.office-heading .ui-balance {
+  gap: var(--ui-space-s);
+}
+.office-heading .ui-balance-label {
+  display: none;
+}
+.office-canvas-wrap,
+.office-canvas {
+  position: absolute;
+  inset: 0;
+}
+.office-canvas {
+  touch-action: none;
+  overflow: hidden;
+}
+.office-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.office-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ui-bg);
+}
+.office-bands {
+  position: absolute;
+  z-index: 1;
+  top: var(--ui-space-s);
+  left: var(--ui-space-s);
+  right: var(--ui-space-s);
+  pointer-events: none;
+}
+.office-footer {
+  display: grid;
+  gap: var(--ui-space-m);
+}
+.office-secretary {
+  display: grid;
+  gap: var(--ui-space-xs);
+  margin: 0;
+}
+.office-secretary > span:first-child {
+  color: var(--ui-accent);
+  font-weight: var(--ui-weight-bold);
+}
+.office-secretary > span:last-child {
+  font-size: var(--ui-dialogue);
+  line-height: var(--ui-leading-heading);
+}
+.office-actions {
+  display: flex;
+  gap: var(--ui-space-s);
+}
+.office-actions .ui-button-primary {
+  flex: 1;
+}
+.office-muted {
+  color: var(--ui-muted);
+}
+.office-artifact-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--ui-font);
+  font-size: var(--ui-dialogue);
+  line-height: var(--ui-leading);
+}
+.office-artifact-image,
+.office-artifact-media,
+.office-artifact-html {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+}
+.office-artifact-html {
+  height: 50dvh;
+  border: 0;
+  background: var(--ui-panel);
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .office-footer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .office-heading .ui-eyebrow {
+    display: none;
+  }
+  .office-secretary > span:last-child {
+    max-height: 2.6em;
+    overflow: hidden;
+  }
+}

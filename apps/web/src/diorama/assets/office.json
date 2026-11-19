@@ -1,0 +1,554 @@
+{
+  "tileSize": 32,
+  "width": 20,
+  "height": 18,
+  "floor": [
+    "####################",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#..................#",
+    "#########..#########"
+  ],
+  "avatar": {
+    "x": 9,
+    "y": 14
+  },
+  "furniture": [
+    {
+      "id": "desk_00",
+      "frame": "desk",
+      "x": 2,
+      "y": 3,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_01",
+      "frame": "desk",
+      "x": 5,
+      "y": 3,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_02",
+      "frame": "desk",
+      "x": 8,
+      "y": 3,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_03",
+      "frame": "desk",
+      "x": 11,
+      "y": 3,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_04",
+      "frame": "desk",
+      "x": 2,
+      "y": 6,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_05",
+      "frame": "desk",
+      "x": 5,
+      "y": 6,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_06",
+      "frame": "desk",
+      "x": 8,
+      "y": 6,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_07",
+      "frame": "desk",
+      "x": 11,
+      "y": 6,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_08",
+      "frame": "desk",
+      "x": 2,
+      "y": 9,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_09",
+      "frame": "desk",
+      "x": 5,
+      "y": 9,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_10",
+      "frame": "desk",
+      "x": 8,
+      "y": 9,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_11",
+      "frame": "desk",
+      "x": 11,
+      "y": 9,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_12",
+      "frame": "desk",
+      "x": 2,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_13",
+      "frame": "desk",
+      "x": 5,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_14",
+      "frame": "desk",
+      "x": 8,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_15",
+      "frame": "desk",
+      "x": 11,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_16",
+      "frame": "desk",
+      "x": 2,
+      "y": 15,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_17",
+      "frame": "desk",
+      "x": 5,
+      "y": 15,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_18",
+      "frame": "desk",
+      "x": 8,
+      "y": 15,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "desk_19",
+      "frame": "desk",
+      "x": 11,
+      "y": 15,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "art_table",
+      "frame": "art",
+      "x": 15,
+      "y": 3,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "sound_room",
+      "frame": "booth_back",
+      "x": 15,
+      "y": 6,
+      "w": 3,
+      "h": 3,
+      "collision": "rim",
+      "foreground": "booth_front",
+      "behind": true
+    },
+    {
+      "id": "record_table",
+      "frame": "recording",
+      "x": 16,
+      "y": 10,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "edit_table",
+      "frame": "editing",
+      "x": 14,
+      "y": 9,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "meeting_table",
+      "frame": "meeting",
+      "x": 15,
+      "y": 15,
+      "w": 3,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "coffee_corner",
+      "frame": "coffee",
+      "x": 16,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "window_0",
+      "frame": "window",
+      "x": 3,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "collision": "none",
+      "behind": true
+    },
+    {
+      "id": "window_1",
+      "frame": "window",
+      "x": 8,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "collision": "none",
+      "behind": true
+    },
+    {
+      "id": "window_2",
+      "frame": "window",
+      "x": 13,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "collision": "none",
+      "behind": true
+    },
+    {
+      "id": "bookcase",
+      "frame": "shelf",
+      "x": 1,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "fern_left",
+      "frame": "plant",
+      "x": 1,
+      "y": 11,
+      "w": 1,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "fern_right",
+      "frame": "plant",
+      "x": 18,
+      "y": 4,
+      "w": 1,
+      "h": 1,
+      "collision": "solid"
+    },
+    {
+      "id": "entry_door",
+      "frame": "door",
+      "x": 9,
+      "y": 17,
+      "w": 2,
+      "h": 1,
+      "collision": "none",
+      "behind": true
+    }
+  ],
+  "stations": [
+    {
+      "id": "seat_00",
+      "kind": "desk",
+      "x": 3,
+      "y": 4,
+      "facing": "n"
+    },
+    {
+      "id": "seat_01",
+      "kind": "desk",
+      "x": 6,
+      "y": 4,
+      "facing": "n"
+    },
+    {
+      "id": "seat_02",
+      "kind": "desk",
+      "x": 9,
+      "y": 4,
+      "facing": "n"
+    },
+    {
+      "id": "seat_03",
+      "kind": "desk",
+      "x": 12,
+      "y": 4,
+      "facing": "n"
+    },
+    {
+      "id": "seat_04",
+      "kind": "desk",
+      "x": 3,
+      "y": 7,
+      "facing": "n"
+    },
+    {
+      "id": "seat_05",
+      "kind": "desk",
+      "x": 6,
+      "y": 7,
+      "facing": "n"
+    },
+    {
+      "id": "seat_06",
+      "kind": "desk",
+      "x": 9,
+      "y": 7,
+      "facing": "n"
+    },
+    {
+      "id": "seat_07",
+      "kind": "desk",
+      "x": 12,
+      "y": 7,
+      "facing": "n"
+    },
+    {
+      "id": "seat_08",
+      "kind": "desk",
+      "x": 3,
+      "y": 10,
+      "facing": "n"
+    },
+    {
+      "id": "seat_09",
+      "kind": "desk",
+      "x": 6,
+      "y": 10,
+      "facing": "n"
+    },
+    {
+      "id": "seat_10",
+      "kind": "desk",
+      "x": 9,
+      "y": 10,
+      "facing": "n"
+    },
+    {
+      "id": "seat_11",
+      "kind": "desk",
+      "x": 12,
+      "y": 10,
+      "facing": "n"
+    },
+    {
+      "id": "seat_12",
+      "kind": "desk",
+      "x": 3,
+      "y": 13,
+      "facing": "n"
+    },
+    {
+      "id": "seat_13",
+      "kind": "desk",
+      "x": 6,
+      "y": 13,
+      "facing": "n"
+    },
+    {
+      "id": "seat_14",
+      "kind": "desk",
+      "x": 9,
+      "y": 13,
+      "facing": "n"
+    },
+    {
+      "id": "seat_15",
+      "kind": "desk",
+      "x": 12,
+      "y": 13,
+      "facing": "n"
+    },
+    {
+      "id": "seat_16",
+      "kind": "desk",
+      "x": 3,
+      "y": 16,
+      "facing": "n"
+    },
+    {
+      "id": "seat_17",
+      "kind": "desk",
+      "x": 6,
+      "y": 16,
+      "facing": "n"
+    },
+    {
+      "id": "seat_18",
+      "kind": "desk",
+      "x": 9,
+      "y": 16,
+      "facing": "n"
+    },
+    {
+      "id": "seat_19",
+      "kind": "desk",
+      "x": 12,
+      "y": 16,
+      "facing": "n"
+    },
+    {
+      "id": "art_left",
+      "kind": "art",
+      "x": 15,
+      "y": 4,
+      "facing": "n"
+    },
+    {
+      "id": "art_right",
+      "kind": "art",
+      "x": 16,
+      "y": 4,
+      "facing": "n"
+    },
+    {
+      "id": "sound_seat",
+      "kind": "booth",
+      "x": 16,
+      "y": 7,
+      "facing": "s"
+    },
+    {
+      "id": "record_seat",
+      "kind": "recording",
+      "x": 16,
+      "y": 11,
+      "facing": "n"
+    },
+    {
+      "id": "edit_seat",
+      "kind": "editing",
+      "x": 14,
+      "y": 10,
+      "facing": "n"
+    },
+    {
+      "id": "meeting_15",
+      "kind": "meeting",
+      "x": 15,
+      "y": 14,
+      "facing": "s"
+    },
+    {
+      "id": "meeting_16",
+      "kind": "meeting",
+      "x": 16,
+      "y": 14,
+      "facing": "s"
+    },
+    {
+      "id": "meeting_17",
+      "kind": "meeting",
+      "x": 17,
+      "y": 14,
+      "facing": "s"
+    },
+    {
+      "id": "coffee_seat",
+      "kind": "kitchen",
+      "x": 16,
+      "y": 13,
+      "facing": "n"
+    },
+    {
+      "id": "window_seat",
+      "kind": "window",
+      "x": 13,
+      "y": 1,
+      "facing": "n"
+    },
+    {
+      "id": "entry",
+      "kind": "entry",
+      "x": 9,
+      "y": 16,
+      "facing": "n"
+    }
+  ],
+  "generatedBy": "aurora-original-placeholder-v1"
+}

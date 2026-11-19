@@ -3,6 +3,8 @@
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { ConsentVersion, consentPolicy, ProcessingCountries, type ConsentPolicy } from "./auth/consent-config.ts";
+import type { GoogleCredentials } from "./auth/google.ts";
 
 export const NODE_ENVS = ["development", "test", "production"] as const;
 export type NodeEnv = (typeof NODE_ENVS)[number];
@@ -21,6 +23,9 @@ export interface Config {
   readonly host: string;
   readonly port: number;
   readonly authMode: AuthMode;
+  readonly google?: GoogleCredentials;
+  readonly adminEmails: readonly string[];
+  readonly consent: ConsentPolicy;
   readonly database: DatabaseConfig;
   readonly sessionSecret: string;
   readonly publicOrigin: string;
@@ -62,6 +67,19 @@ const RawEnv = z.object({
   PGLITE_DIR: z.string().min(1).optional(),
   SESSION_SECRET: z.string().min(32).optional(),
   PUBLIC_ORIGIN: z.url().optional(),
+  GOOGLE_CLIENT_ID: z.string().trim().min(1).optional(),
+  GOOGLE_CLIENT_SECRET: z.string().trim().min(1).optional(),
+  ADMIN_EMAILS: z
+    .string()
+    .transform((value) => value.split(",").map((email) => email.trim().toLowerCase()))
+    .pipe(z.array(z.email()).max(100))
+    .optional(),
+  CONSENT_VERSION: ConsentVersion.optional(),
+  PROCESSING_COUNTRIES: z
+    .string()
+    .transform((value) => value.split(","))
+    .pipe(ProcessingCountries)
+    .optional(),
   LOG_LEVEL: z.enum(LOG_LEVELS).optional(),
   MIGRATE_ON_START: flag.optional(),
 });
@@ -131,6 +149,12 @@ export function loadConfig(env: EnvSource, options: { readonly randomSecret?: ()
     }
   }
 
+  if (cleaned.AUTH_MODE === "google") {
+    for (const name of ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "CONSENT_VERSION", "PROCESSING_COUNTRIES"]) {
+      if (!present(name)) problems.push({ name, reason: "必要です（Google ログインを使う場合）" });
+    }
+  }
+
   let publicOrigin = DEFAULT_PUBLIC_ORIGIN;
   if (cleaned.PUBLIC_ORIGIN !== undefined && !problems.some((problem) => problem.name === "PUBLIC_ORIGIN")) {
     const url = new URL(cleaned.PUBLIC_ORIGIN);
@@ -138,7 +162,16 @@ export function loadConfig(env: EnvSource, options: { readonly randomSecret?: ()
       problems.push({ name: "PUBLIC_ORIGIN", reason: "https:// か http:// で始めてください" });
     } else if (cleaned.NODE_ENV === "production" && url.protocol !== "https:") {
       problems.push({ name: "PUBLIC_ORIGIN", reason: "本番の設定では、https:// で始めてください" });
-    } else if (url.pathname !== "/" || url.search !== "" || url.hash !== "") {
+    } else if (
+      cleaned.AUTH_MODE === "google" &&
+      url.protocol !== "https:" &&
+      !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+    ) {
+      problems.push({
+        name: "PUBLIC_ORIGIN",
+        reason: "Google ログインは https:// またはローカルホストで使ってください",
+      });
+    } else if (url.pathname !== "/" || url.search !== "" || url.hash !== "" || url.username || url.password) {
       problems.push({
         name: "PUBLIC_ORIGIN",
         reason: "https://example.test のように、道筋や問い合わせを付けない形にしてください",
@@ -162,6 +195,12 @@ export function loadConfig(env: EnvSource, options: { readonly randomSecret?: ()
     host: raw.HOST ?? "127.0.0.1",
     port: raw.PORT ?? 4310,
     authMode: raw.AUTH_MODE ?? "fake",
+    google:
+      raw.GOOGLE_CLIENT_ID && raw.GOOGLE_CLIENT_SECRET
+        ? { clientId: raw.GOOGLE_CLIENT_ID, clientSecret: raw.GOOGLE_CLIENT_SECRET }
+        : undefined,
+    adminEmails: raw.ADMIN_EMAILS ?? [],
+    consent: consentPolicy(raw.CONSENT_VERSION, raw.PROCESSING_COUNTRIES),
     database,
     sessionSecret: raw.SESSION_SECRET ?? (options.randomSecret ?? defaultRandomSecret)(),
     publicOrigin,

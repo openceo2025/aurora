@@ -1,0 +1,130 @@
+{
+  "note": "入口ごとの節目（docs/06-economy.md の5）。報酬は100〜500コイン。一枚絵が残る節目は still を true にする。",
+  "milestones": [
+    {
+      "id": "oshi_first_talk",
+      "front": "oshi",
+      "name": "はじめての会話",
+      "coins": 100
+    },
+    {
+      "id": "oshi_first_work",
+      "front": "oshi",
+      "name": "はじめての作品",
+      "coins": 200
+    },
+    {
+      "id": "oshi_first_release",
+      "front": "oshi",
+      "name": "はじめての発表",
+      "coins": 300,
+      "still": true
+    },
+    {
+      "id": "oshi_ten_views",
+      "front": "oshi",
+      "name": "10人に見られた",
+      "coins": 200
+    },
+    {
+      "id": "oshi_hundred_views",
+      "front": "oshi",
+      "name": "100人に見られた",
+      "coins": 300
+    },
+    {
+      "id": "oshi_plaza_sold",
+      "front": "oshi",
+      "name": "広場ではじめて買われた",
+      "coins": 400
+    },
+    {
+      "id": "oshi_room_dressed",
+      "front": "oshi",
+      "name": "部屋を飾った",
+      "coins": 150
+    },
+    {
+      "id": "oshi_three_works",
+      "front": "oshi",
+      "name": "作品が3つになった",
+      "coins": 300
+    },
+    {
+      "id": "oshi_bond_deep",
+      "front": "oshi",
+      "name": "絆が深まった",
+      "coins": 250,
+      "still": true
+    },
+    {
+      "id": "oshi_first_month",
+      "front": "oshi",
+      "name": "街で1か月",
+      "coins": 500,
+      "still": true
+    },
+    {
+      "id": "ceo_first_staff",
+      "front": "ceo",
+      "name": "はじめての社員",
+      "coins": 100
+    },
+    {
+      "id": "ceo_first_studio",
+      "front": "ceo",
+      "name": "はじめてのスタジオ",
+      "coins": 200
+    },
+    {
+      "id": "ceo_first_release",
+      "front": "ceo",
+      "name": "はじめての発表",
+      "coins": 300,
+      "still": true
+    },
+    {
+      "id": "ceo_first_sale",
+      "front": "ceo",
+      "name": "はじめての売上",
+      "coins": 200
+    },
+    {
+      "id": "ceo_sale_1000",
+      "front": "ceo",
+      "name": "売上が1,000コイン",
+      "coins": 400
+    },
+    {
+      "id": "ceo_compare_agencies",
+      "front": "ceo",
+      "name": "派遣元をくらべた",
+      "coins": 250
+    },
+    {
+      "id": "ceo_second_lead",
+      "front": "ceo",
+      "name": "秘書の枠を増やした",
+      "coins": 300
+    },
+    {
+      "id": "ceo_three_works",
+      "front": "ceo",
+      "name": "作品が3つになった",
+      "coins": 300
+    },
+    {
+      "id": "ceo_budget_set",
+      "front": "ceo",
+      "name": "月の予算を決めた",
+      "coins": 250
+    },
+    {
+      "id": "ceo_first_month",
+      "front": "ceo",
+      "name": "街で1か月",
+      "coins": 500,
+      "still": true
+    }
+  ]
+}

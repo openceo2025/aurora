@@ -6,6 +6,7 @@ import { defineConfig } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 import { boundaryConfigs } from "./tools/lint/boundaries.mjs";
+import uiTokens from "./apps/web/src/ui/token-lint.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 
@@ -54,4 +55,19 @@ export default defineConfig(
     ...reactHooks.configs.flat.recommended,
   },
   ...boundaryConfigs(root),
+  {
+    name: "aurora/ui-css-tokens",
+    files: ["apps/web/src/{ui,stage,diorama,lab}/**/*.css"],
+    ignores: ["apps/web/src/ui/tokens/**"],
+    plugins: { "ui-tokens": uiTokens },
+    processor: "ui-tokens/css",
+    rules: { "ui-tokens/css-tokens": "error" },
+  },
+  {
+    name: "aurora/ui-inline-tokens",
+    files: ["apps/web/src/{ui,stage,diorama,lab}/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.*", "**/tokens/**"],
+    plugins: { "ui-tokens": uiTokens },
+    rules: { "ui-tokens/inline-tokens": "error" },
+  },
 );

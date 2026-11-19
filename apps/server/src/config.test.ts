@@ -8,6 +8,10 @@ const production = {
   SESSION_SECRET: secret,
   PUBLIC_ORIGIN: "https://aurora.example.test",
   AUTH_MODE: "google",
+  GOOGLE_CLIENT_ID: "client.example",
+  GOOGLE_CLIENT_SECRET: "fake-client-secret",
+  CONSENT_VERSION: "trial-1",
+  PROCESSING_COUNTRIES: "米国",
 } as const;
 
 function failure(env: Record<string, string | undefined>): ConfigError {
@@ -53,6 +57,25 @@ describe("loadConfig", () => {
       migrateOnStart: false,
     });
     expect(config.database).toEqual({ kind: "pg", url: production.DATABASE_URL });
+  });
+
+  it("Google モードに必要な設定を値なしで案内する", () => {
+    const error = failure({ AUTH_MODE: "google", PUBLIC_ORIGIN: "http://192.168.0.12:5273" });
+    expect(error.problems.map(({ name }) => name).sort()).toEqual([
+      "CONSENT_VERSION",
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "PROCESSING_COUNTRIES",
+      "PUBLIC_ORIGIN",
+    ]);
+  });
+
+  it("同じ版でも、処理国が変わると別の同意になる", () => {
+    const one = loadConfig({ CONSENT_VERSION: "trial-1", PROCESSING_COUNTRIES: "米国, 日本" }).consent;
+    const reordered = loadConfig({ CONSENT_VERSION: "trial-1", PROCESSING_COUNTRIES: "日本, 米国, 米国" }).consent;
+    const different = loadConfig({ CONSENT_VERSION: "trial-1", PROCESSING_COUNTRIES: "米国" }).consent;
+    expect(one).toEqual(reordered);
+    expect(one.version).not.toBe(different.version);
   });
 
   it("空の値は、設定していないものとして扱う", () => {

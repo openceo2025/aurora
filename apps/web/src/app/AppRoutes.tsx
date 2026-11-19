@@ -3,20 +3,32 @@ import { Route, Routes } from "react-router";
 import { AppFrame } from "./AppFrame.tsx";
 import { Door } from "./Door.tsx";
 import { LabIndex } from "./LabIndex.tsx";
+import { LegalPlaceholder } from "../features/entry/Entry.tsx";
+import { Loading, Screen } from "../ui/index.ts";
 
 // 試しの部屋は、それぞれの票が自分のフォルダの index.tsx を書き換える（default export で、画面の部品を返す）。
 // ここ（経路の表）は、書き換えなくてよい。
 const LabStage = lazy(() => import("../lab/stage/index.tsx"));
 const LabOffice = lazy(() => import("../lab/office/index.tsx"));
 const LabUi = lazy(() => import("../lab/ui/index.tsx"));
+const LabEntry = lazy(() => import("../features/entry/LabEntry.tsx"));
 
 export function AppRoutes() {
   return (
     <AppFrame>
-      <Suspense fallback={null}>
+      <Suspense
+        fallback={
+          <Screen>
+            <Loading label="次の景色を準備しています" />
+          </Screen>
+        }
+      >
         <Routes>
           <Route path="/" element={<Door />} />
+          <Route path="/terms" element={<LegalPlaceholder title="利用規約" />} />
+          <Route path="/privacy" element={<LegalPlaceholder title="プライバシーの説明" />} />
           <Route path="/lab" element={<LabIndex />} />
+          <Route path="/lab/entry" element={<LabEntry />} />
           <Route path="/lab/stage" element={<LabStage />} />
           <Route path="/lab/office" element={<LabOffice />} />
           <Route path="/lab/ui" element={<LabUi />} />

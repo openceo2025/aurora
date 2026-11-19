@@ -3,9 +3,9 @@ id: T-008
 title: 見た目の土台と部品
 model: gpt
 wave: 1
-status: pending
+status: done
 deps: [T-001]
-owns: [apps/web/src/ui/**, apps/web/src/lab/ui/**]
+owns: [apps/web/src/ui/**, apps/web/src/lab/ui/**, eslint.config.js, .prettierignore, apps/web/src/app/AppRoutes.test.tsx, apps/web/src/app/AppRoutes.tsx]
 ---
 
 ## 目的
@@ -56,3 +56,24 @@ corepack pnpm dev    # /lab/ui
 ```
 
 ## 報告
+
+
+### 着手時の範囲補足
+
+色などの直書きをlintで拒否する要件のため、所有フォルダ内の検査規則をeslint.config.jsから読み込む接続だけを追加する。AppRoutes.test.tsxの仮画面を期待する検査は、実装したlab/uiの表示を確かめる形に更新する。共通の型は変更しない。
+
+
+### 2026-11-17 完了報告
+
+- 色・文字・余白・角・影・緩急の値をui/tokensへ集め、支える／率いるの2配色を作った。人物色は装飾に渡せる。CSS processorとインラインstyleのESLint規則を所有フォルダに置き、eslint.config.jsから接続した。
+- Screen、3種のボタン、下から開く層、顔絵／立ち絵／画像なしの会話窓、残高、作品、提案、購入前の確認、知らせ、読み込み、振動と音の接続口を実装。操作の音は最初の押下まで音声処理を作らず、消音できる。
+- 層は焦点を閉じ込め、Escape・背景・閉じる・下向きのドラッグで閉じる。購入の単価・個数・合計・今月の合計を出し、上限超過と処理中の操作を拒む。部品は業務を実行しない。
+- 通常gate合格。Web23試験（新規は部品11・値とlint4）とPlaywright13試験が合格。360×640から430×932の縦、640×360／932×430の横、1280×800、両配色で全見本を操作し、はみ出しなし。文字色と使用面の全組み合わせ4.5:1以上。prefers-reduced-motionでCSSの動きが停止。2配色の390×844画像を目視し保存した。
+- 仮画面を期待していたAppRoutes.testを更新。読込中の空白を避けるためAppRoutes.tsxのSuspenseにScreenとLoadingを接続。Playwrightの一時出力を.prettierignoreへ追加した。実装の依存は追加なし。画像検査用に開発依存@playwright/test 1.65.0（Apache-2.0）だけを追加。共通の型は変更なし。
+- READMEに全部品の例、層・購入・音の使い方、検査と画像の更新方法を書いた。ブラウザ検査はローカルの模擬画面サイズで、Android実機の性能測定とは扱わない。サーバー接続・請求・外部AI呼び出し・公開・pushはしていない。
+
+### 2026-11-17 操作の補修に再着手
+
+ADVの作品の層で、キーボードのTabを使うと音声やiframeへ進めない可能性がある。T-008の所有フォルダで実ブラウザの再現試験を追加し、標準のdialogによる焦点の管理で直す。依存と共通の型は変えない。
+
+補修完了：Tabが音声・iframeへ進めないことをChromeで再現し、標準dialogのモーダル表示へ替えて修正した。二重のdialog役割は作らず、焦点と背景の無効化はブラウザが扱う。Escape・閉じる・下げる・焦点の復帰は維持。回帰2件を含むPlaywright15件とgate（Web23件）が合格。実装の依存は追加なし。

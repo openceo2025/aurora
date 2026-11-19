@@ -1,0 +1,19 @@
+{
+  "id": "picture_book",
+  "name": "絵本",
+  "blurb": "絵と文をめくって進む、短い本。",
+  "cluster": "story",
+  "requires": ["text", "image"],
+  "viewer": "book",
+  "venue": "bookstore",
+  "weight": "medium",
+  "estimatedSeconds": 150,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "ページの流れを考えている" },
+    { "id": "write", "kind": "write", "primitive": "text", "label": "ページの文を書いている", "after": ["plan"] },
+    { "id": "draw", "kind": "image", "primitive": "image", "label": "ページの絵を描いている", "after": ["plan"], "fanOut": "pages" },
+    { "id": "assemble", "kind": "assemble", "label": "文と絵を重ねている", "after": ["write", "draw"] },
+    { "id": "check", "kind": "moderate", "label": "めくって確かめている" }
+  ],
+  "fronts": ["oshi", "ceo"]
+}

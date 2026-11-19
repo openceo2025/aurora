@@ -3,9 +3,9 @@ id: T-004
 title: 生成の関門と待ち行列
 model: opus
 wave: 1
-status: pending
+status: done
 deps: [T-001, T-003]
-owns: [apps/server/src/gateway/**, apps/server/src/providers/**, apps/server/src/jobs/**, apps/server/migrations/0030_jobs.sql, content/prices.json]
+owns: [apps/server/package.json, apps/server/src/ledger/index.ts, apps/server/src/gateway/**, apps/server/src/providers/**, apps/server/src/jobs/**, apps/server/migrations/0030_jobs.sql, content/prices.json]
 ---
 
 ## 目的
@@ -53,3 +53,10 @@ corepack pnpm run gate
 ```
 
 ## 報告
+
+- 変更箇所は `apps/server/src/{gateway,jobs,providers}/`、`apps/server/migrations/0030_jobs.sql`、`content/prices.json`。実接続試験の入口を `apps/server/package.json` に登録した。古いワーカーによる遅延した予約・確定を防ぐため `apps/server/src/ledger/index.ts` に、同じトランザクションで実行権限を確かめる口を追加した。
+- 原価枠と停止の確認、入出力検査、台帳の予約・確定・返却、媒体ストレージ、同時実行上限、バックオフと期限付きの待ち行列、標準・上位の文章ストリーム接続を実装した。上位の候補値は比較用として保持し、呼ぶときは固定経路の単価を要求する。
+- `corepack pnpm run gate` と追加の試験16件が通った。子プロセスを提供元の結果の記録後に強制終了し、同じ仕事を再開すると提供元を再実行せず、残高の確定と出来事の追加が1回だけ起きることを確認した。二重送信、失敗時の返却、入力・出力の否認、原価枠の競合、接続口の制限、ディスク保存、ストリーム解析を試験した。ローカルの通常ゲートでは外部 PostgreSQL の設定を要する既存試験3件はスキップされた。
+- 置いた仮定。処理開始前の一時拒否だけ、初回に加えて3回まで再試行する。提供元の結果が不明なときは再送を保留して利用者の予約を取り消し、原価枠には見込みを計上する。出力の復旧は結果の記録後から可能。文章の差分は接続口で読み、関門は検査が済んだ結果を渡す。音声・映像の形式を検査し、個別の内容検査を呼び出し側から受ける。
+- 残ったこと。提供元の認証情報・原価設定を使った接続、ワーカーの本番起動、出来事の実装への接続、生成した媒体の配信は後続作業。型の変更願いはなし。
+- 外に出る操作はなし。`live:text` は実行していない。

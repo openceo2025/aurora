@@ -1,0 +1,253 @@
+{
+  "environment": "physical Android Chrome 138, owner operated, Wi-Fi; initial measurement before performance fixes",
+  "sourceRevision": "6ebd2520d89b1e23d2b516b6c2643ae8a62dba08",
+  "buildIndexHash": "cec7fe88639ba99fb07e1c363eb040eb90976bd0ac0542d136f67ea48d1a8836",
+  "rawSha256": "4fc4cc0ed91402822f41e3ec93679ce1170fac53d47430da73bead5adcf49115",
+  "measuredAt": "2026-11-17T13:57:56.445Z",
+  "durationMs": 32422.79999999702,
+  "viewport": {
+    "width": 360,
+    "height": 630,
+    "dpr": 3
+  },
+  "screen": {
+    "width": 360,
+    "height": 760
+  },
+  "visibility": [
+    {
+      "at": 0.7999999970197678,
+      "state": "visible"
+    }
+  ],
+  "longTasksSupported": true,
+  "reducedMotion": false,
+  "failure": null,
+  "longTasks": [
+    {
+      "at": 102.69999998807907,
+      "duration": 126,
+      "name": "self"
+    },
+    {
+      "at": 262.19999998807907,
+      "duration": 146,
+      "name": "self"
+    },
+    {
+      "at": 408.69999998807907,
+      "duration": 141,
+      "name": "self"
+    },
+    {
+      "at": 15619.29999999702,
+      "duration": 65,
+      "name": "self"
+    }
+  ],
+  "lines": [],
+  "voices": [],
+  "samples": [
+    {
+      "at": 1005.9999999970196,
+      "fps": 0,
+      "moving": 0,
+      "count": 20
+    },
+    {
+      "at": 2013.3999999970197,
+      "fps": 32.86,
+      "moving": 0,
+      "count": 20
+    },
+    {
+      "at": 3020.89999999702,
+      "fps": 59.55,
+      "moving": 20,
+      "count": 20
+    },
+    {
+      "at": 4028.39999999702,
+      "fps": 59.54,
+      "moving": 20,
+      "count": 20
+    },
+    {
+      "at": 5035.89999999702,
+      "fps": 59.58,
+      "moving": 17,
+      "count": 20
+    },
+    {
+      "at": 6043.39999999702,
+      "fps": 59.57,
+      "moving": 19,
+      "count": 20
+    },
+    {
+      "at": 7050.79999999702,
+      "fps": 59.54,
+      "moving": 16,
+      "count": 20
+    },
+    {
+      "at": 8058.29999999702,
+      "fps": 59.57,
+      "moving": 15,
+      "count": 20
+    },
+    {
+      "at": 9065.39999999702,
+      "fps": 59.53,
+      "moving": 15,
+      "count": 20
+    },
+    {
+      "at": 10072.79999999702,
+      "fps": 59.6,
+      "moving": 13,
+      "count": 20
+    },
+    {
+      "at": 11080.29999999702,
+      "fps": 59.45,
+      "moving": 13,
+      "count": 20
+    },
+    {
+      "at": 12087.599999997019,
+      "fps": 59.65,
+      "moving": 15,
+      "count": 20
+    },
+    {
+      "at": 13094.99999999702,
+      "fps": 59.52,
+      "moving": 17,
+      "count": 20
+    },
+    {
+      "at": 14102.39999999702,
+      "fps": 59.49,
+      "moving": 18,
+      "count": 20
+    },
+    {
+      "at": 15109.899999997018,
+      "fps": 59.67,
+      "moving": 13,
+      "count": 20
+    },
+    {
+      "at": 16117.29999999702,
+      "fps": 59.56,
+      "moving": 16,
+      "count": 20
+    },
+    {
+      "at": 17124.79999999702,
+      "fps": 41.94,
+      "moving": 15,
+      "count": 20
+    },
+    {
+      "at": 18132.09999999702,
+      "fps": 58.63,
+      "moving": 13,
+      "count": 20
+    },
+    {
+      "at": 19139.59999999702,
+      "fps": 58.82,
+      "moving": 18,
+      "count": 20
+    },
+    {
+      "at": 20146.99999999702,
+      "fps": 58.24,
+      "moving": 17,
+      "count": 20
+    },
+    {
+      "at": 21154.29999999702,
+      "fps": 59.49,
+      "moving": 18,
+      "count": 20
+    },
+    {
+      "at": 22161.79999999702,
+      "fps": 58.67,
+      "moving": 13,
+      "count": 20
+    },
+    {
+      "at": 23169.19999999702,
+      "fps": 59.48,
+      "moving": 12,
+      "count": 20
+    },
+    {
+      "at": 24176.59999999702,
+      "fps": 59.66,
+      "moving": 16,
+      "count": 20
+    },
+    {
+      "at": 25183.99999999702,
+      "fps": 59.56,
+      "moving": 16,
+      "count": 20
+    },
+    {
+      "at": 26191.49999999702,
+      "fps": 59.43,
+      "moving": 16,
+      "count": 20
+    },
+    {
+      "at": 27198.89999999702,
+      "fps": 58.55,
+      "moving": 15,
+      "count": 20
+    },
+    {
+      "at": 28206.29999999702,
+      "fps": 59.64,
+      "moving": 17,
+      "count": 20
+    },
+    {
+      "at": 29213.69999999702,
+      "fps": 59.3,
+      "moving": 16,
+      "count": 20
+    },
+    {
+      "at": 30221.19999999702,
+      "fps": 57.73,
+      "moving": 16,
+      "count": 20
+    },
+    {
+      "at": 31228.599999997023,
+      "fps": 58.64,
+      "moving": 18,
+      "count": 20
+    },
+    {
+      "at": 32235.89999999702,
+      "fps": 58.65,
+      "moving": 16,
+      "count": 20
+    }
+  ],
+  "frames": {
+    "count": 1877,
+    "medianMs": 16.799999999999272,
+    "p95Ms": 16.900000000001455,
+    "maxMs": 285.5
+  },
+  "officeReadyAtMs": 262.29999999701977,
+  "populationAtMs": 408,
+  "steadyAfterMs": 1608
+}

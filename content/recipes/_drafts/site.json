@@ -1,0 +1,18 @@
+{
+  "id": "site",
+  "name": "ホームページ・自己紹介ページ",
+  "blurb": "自分のことを1ページにまとめて、見せられる形にする。",
+  "cluster": "share",
+  "requires": ["code"],
+  "viewer": "page",
+  "venue": "board",
+  "weight": "small",
+  "estimatedSeconds": 60,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "載せる内容を選んでいる" },
+    { "id": "build", "kind": "code", "primitive": "code", "label": "ページを組んでいる" },
+    { "id": "check", "kind": "moderate", "label": "表示を確かめている" }
+  ],
+  "fronts": ["oshi", "ceo"],
+  "firstSession": true
+}

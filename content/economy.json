@@ -1,0 +1,115 @@
+{
+  "milliYenPerUsd": 150000,
+  "markupPermille": 2500,
+  "free": {
+    "giftMilliEnergy": 60000,
+    "dailyMilliEnergy": 10000,
+    "capMilliEnergy": 30000
+  },
+  "plans": [
+    {
+      "id": "free",
+      "name": "無料",
+      "priceYen": 0,
+      "monthlyMilliEnergy": 0,
+      "talksPerDay": 60,
+      "voicedLinesPerDay": 5,
+      "leadSlots": 1,
+      "premiumAgencies": false,
+      "deepMemory": false,
+      "removeBadge": false,
+      "dailyCostCap": 26667
+    },
+    {
+      "id": "yen980",
+      "name": "980円",
+      "priceYen": 980,
+      "monthlyMilliEnergy": 1000000,
+      "talksPerDay": 300,
+      "voicedLinesPerDay": 50,
+      "leadSlots": 1,
+      "premiumAgencies": true,
+      "deepMemory": false,
+      "removeBadge": false,
+      "dailyCostCap": 88889
+    },
+    {
+      "id": "yen2980",
+      "name": "2,980円",
+      "priceYen": 2980,
+      "monthlyMilliEnergy": 3300000,
+      "talksPerDay": 1000,
+      "voicedLinesPerDay": 200,
+      "leadSlots": 2,
+      "premiumAgencies": true,
+      "deepMemory": true,
+      "removeBadge": true,
+      "dailyCostCap": 293333
+    },
+    {
+      "id": "yen9800",
+      "name": "9,800円",
+      "priceYen": 9800,
+      "monthlyMilliEnergy": 12000000,
+      "talksPerDay": 1000,
+      "voicedLinesPerDay": 600,
+      "leadSlots": 4,
+      "premiumAgencies": true,
+      "deepMemory": true,
+      "removeBadge": true,
+      "dailyCostCap": 1066667
+    }
+  ],
+  "topups": [
+    {
+      "sku": "topup_500",
+      "priceYen": 500,
+      "milliEnergy": 500000,
+      "expiresInDays": 180
+    },
+    {
+      "sku": "topup_1500",
+      "priceYen": 1500,
+      "milliEnergy": 1600000,
+      "expiresInDays": 180
+    },
+    {
+      "sku": "topup_5000",
+      "priceYen": 5000,
+      "milliEnergy": 5600000,
+      "expiresInDays": 180
+    }
+  ],
+  "recipePrices": {
+    "quiz": { "standard": 3000 },
+    "minigame": { "standard": 3000 },
+    "novel_game": { "standard": 60000 },
+    "story": { "standard": 2000 },
+    "picture_book": { "standard": 20000 },
+    "manga4": { "standard": 10000 },
+    "song": { "standard": 15000, "high": 60000 },
+    "bgm": { "standard": 10000 },
+    "voice_drama": { "standard": 15000 },
+    "illust": { "standard": 2000, "high": 8000 },
+    "sticker_set": { "standard": 12000 },
+    "mv": { "standard": 30000 },
+    "tool": { "standard": 3000 },
+    "site": { "standard": 3000 },
+    "post_kit": { "standard": 5000 }
+  },
+  "voicedLineMilliEnergy": 500,
+  "stillMilliEnergy": 10000,
+  "caps": {
+    "globalDailyCost": 20000000,
+    "monthlySpendYen": 10000
+  },
+  "coins": {
+    "dailyVisit": 20,
+    "plazaSharePermille": 700,
+    "marketRange": {
+      "small": { "min": 80, "max": 200 },
+      "medium": { "min": 150, "max": 500 },
+      "large": { "min": 300, "max": 1200 }
+    }
+  }
+}

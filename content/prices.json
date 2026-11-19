@@ -1,0 +1,166 @@
+{
+  "checkedOn": "2026-11-15",
+  "text": [
+    {
+      "provider": "deepinfra",
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "price": {
+        "input": 200000,
+        "output": 600000
+      }
+    },
+    {
+      "provider": "fireworks",
+      "model": "accounts/fireworks/models/deepseek-v4p1-flash",
+      "price": {
+        "input": 300000,
+        "output": 1200000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "openai/gpt-6.1-sol",
+      "price": {
+        "input": 2000000,
+        "output": 10000000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "openai/gpt-6.1-terra",
+      "price": {
+        "input": 1000000,
+        "output": 5000000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "anthropic/claude-opus-5.5",
+      "price": {
+        "input": 4000000,
+        "output": 20000000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "price": {
+        "input": 2000000,
+        "output": 10000000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "google/gemini-4-carbon",
+      "price": {
+        "input": 2000000,
+        "output": 10000000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "google/gemini-4-hydrogen",
+      "price": {
+        "input": 1500000,
+        "output": 7500000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "meta-llama/llama-4-maverick",
+      "price": {
+        "input": 350000,
+        "output": 1000000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "meta-llama/llama-4-scout",
+      "price": {
+        "input": 100000,
+        "output": 300000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "x-ai/grok-4.7",
+      "price": {
+        "input": 2000000,
+        "output": 6000000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "x-ai/grok-4.6",
+      "price": {
+        "input": 2000000,
+        "output": 6000000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "qwen/qwen3.8-max-0902",
+      "price": {
+        "input": 2000000,
+        "output": 6000000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "qwen/qwen3.8-flash",
+      "price": {
+        "input": 150000,
+        "output": 470000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "z-ai/glm-5.3",
+      "price": {
+        "input": 84000,
+        "output": 3600000
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "z-ai/glm-5.3-flash",
+      "price": {
+        "input": 39900,
+        "output": 78400
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "price": {
+        "input": 50700,
+        "output": 202800
+      },
+      "referenceOnly": true
+    },
+    {
+      "provider": "openrouter",
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "price": {
+        "input": 111000,
+        "output": 4440000
+      },
+      "referenceOnly": true
+    }
+  ]
+}

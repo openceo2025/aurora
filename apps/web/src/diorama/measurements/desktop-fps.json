@@ -1,0 +1,5 @@
+{
+  "environment": "desktop Chrome, 390x844, normal motion, 20 active animated people, waiting activity walking trial; not Android",
+  "samples": [60.02, 60, 59.99, 60.01, 60.01, 60, 59.93, 60.07],
+  "moving": [0, 20, 19, 17, 19, 16, 15, 14]
+}

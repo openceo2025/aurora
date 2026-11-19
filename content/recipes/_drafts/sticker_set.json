@@ -1,0 +1,18 @@
+{
+  "id": "sticker_set",
+  "name": "スタンプ・アイコンのセット",
+  "blurb": "同じ絵柄で8枚そろえた、送って使えるセット。",
+  "cluster": "picture",
+  "requires": ["image"],
+  "viewer": "image_set",
+  "venue": "gallery",
+  "weight": "medium",
+  "estimatedSeconds": 150,
+  "steps": [
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "8枚の案を考えている" },
+    { "id": "draw", "kind": "image", "primitive": "image", "label": "1枚ずつ描いている", "after": ["plan"], "fanOut": "stickers" },
+    { "id": "assemble", "kind": "assemble", "label": "絵柄をそろえている", "after": ["draw"] },
+    { "id": "check", "kind": "moderate", "label": "並べて確かめている" }
+  ],
+  "fronts": ["oshi", "ceo"]
+}
