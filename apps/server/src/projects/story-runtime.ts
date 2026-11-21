@@ -9,6 +9,7 @@ import type { createLedger } from "../ledger/index.ts";
 import { registerMarketHistory } from "../market/history.ts";
 import { createMarket, loadMarket } from "../market/reactions.ts";
 import { createProjects, type ProjectOptions } from "./index.ts";
+import { registerPublicStory } from "./public-story.ts";
 import { registerStoryShelf } from "./shelf.ts";
 import { loadProjectRecipes } from "./recipe-data.ts";
 
@@ -16,6 +17,7 @@ type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
   Pick<ProjectOptions, "ports" | "models" | "prices" | "quote"> & {
     ledger: ReturnType<typeof createLedger>;
     welcomeEnergy?: boolean;
+    worksOrigin?: string;
   };
 
 export async function buildStoryRuntime({
@@ -28,6 +30,7 @@ export async function buildStoryRuntime({
   quote,
   ledger,
   welcomeEnergy = false,
+  worksOrigin,
 }: StoryRuntimeOptions) {
   const story = (await loadProjectRecipes()).find(({ id }) => id === "story");
   if (!story) throw Error("ショートストーリーの品目がありません。");
@@ -52,6 +55,7 @@ export async function buildStoryRuntime({
     ports,
     recipes: [story],
     onRelease: market.schedule,
+    publicWorkUrl: worksOrigin ? (work) => new URL("/works/" + work.id, worksOrigin).href : undefined,
     isFirstSession: ({ view }) => !view.homes.some(({ works }) => works.length > 0),
     prices,
     models,
@@ -90,6 +94,7 @@ export async function buildStoryRuntime({
   });
   registerMarketHistory(app);
   registerStoryShelf(app);
+  if (worksOrigin) registerPublicStory(app, worksOrigin, ports.storage);
   app.get("/media/:key", { preHandler: app.requireUser }, async (request, reply) => {
     const key = z.object({ key: z.uuid() }).safeParse(request.params);
     if (!key.success) return reply.code(404).send();

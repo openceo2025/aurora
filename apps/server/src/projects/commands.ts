@@ -12,6 +12,7 @@ interface CommandOptions {
   ledger: Ledger;
   recipes: readonly Recipe[];
   prices: ProjectPrices;
+  publicWorkUrl?(work: WorkView): string | undefined;
   onRelease?(context: CommandContext, work: WorkView, recipe: Recipe): Promise<void>;
   isFirstSession?(context: CommandContext): boolean | Promise<boolean>;
 }
@@ -28,7 +29,7 @@ export async function resolveQuestion(
   await context.emit({ type: "question.resolved", questionId: question.id, optionId, by }, project.homeId);
 }
 
-export function projectCommands({ ledger, recipes, prices, isFirstSession, onRelease }: CommandOptions) {
+export function projectCommands({ ledger, recipes, prices, isFirstSession, onRelease, publicWorkUrl }: CommandOptions) {
   return {
     "project.start": commandHandler("project.start", async (command, context) => {
       const home = context.view.homes.find(({ id }) => id === command.homeId);
@@ -125,12 +126,13 @@ export function projectCommands({ ledger, recipes, prices, isFirstSession, onRel
       const work = WorkView.parse(row.view);
       if (work.state === "blocked") return failure("locked");
       if (work.state === "released") return { ok: true, data: { workId } };
+      const publicUrl = publicWorkUrl?.(work);
       await context.tx.query("update works set view = $2 where id = $1", [
         workId,
-        JSON.stringify({ ...work, state: "released", releasedAt: context.at, venue: row.recipe.venue }),
+        JSON.stringify({ ...work, state: "released", releasedAt: context.at, venue: row.recipe.venue, publicUrl }),
       ]);
       await onRelease?.(context, work, row.recipe);
-      await context.emit({ type: "work.released", workId, venue: row.recipe.venue }, work.homeId);
+      await context.emit({ type: "work.released", workId, venue: row.recipe.venue, publicUrl }, work.homeId);
       return { ok: true, data: { workId } };
     }),
 

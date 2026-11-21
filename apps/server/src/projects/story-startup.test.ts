@@ -33,6 +33,7 @@ const env = {
   TEXT_HOUSE_API_KEY: "test-key",
   TEXT_HOUSE_MODEL: model,
   STORY_MODERATION_MODEL: model,
+  WORKS_ORIGIN: "https://works.example",
   STORY_MEDIA_DIR: ".",
   STORY_JOB_ESTIMATE_MICRO_USD: "1000",
   STORY_USER_CAP_MICRO_USD: "10000",
@@ -41,6 +42,7 @@ const env = {
 
 it("明示有効化を要求し、無効な設定や未登録単価を拒否する", async () => {
   expect(loadStorySettings({}, config)).toBeUndefined();
+  expect(() => loadStorySettings({ ...env, WORKS_ORIGIN: config.publicOrigin }, config)).toThrow("WORKS_ORIGIN");
   expect(() => loadStorySettings({ ...env, AURORA_LOCAL_STORY: "1" }, config)).toThrow("AURORA_LIVE_STORY");
   expect(() => loadStorySettings(env, loadConfig({ NODE_ENV: "test" }))).toThrow("Google認証");
   expect(() => loadStorySettings({ ...env, STORY_GLOBAL_CAP_MICRO_USD: "1" }, config)).toThrow("STORY_JOB_ESTIMATE");
@@ -71,7 +73,7 @@ it.each([false, true])(
         ? '{"allowed":true,"reasons":[],"crisis":false}'
         : body.response_format
           ? '{"setting":"駅","choice":"待つ","ending":"会えた"}'
-          : "やがて雨はやんだ。";
+          : "やがて雨はやんだ。<em>文字</em>";
       return new Response(
         "data: " +
           JSON.stringify({
@@ -158,7 +160,21 @@ it.each([false, true])(
       await command(consent);
       expect((await view()).wallet.milliEnergy).toBe(58_000);
       const url = (await home())?.works[0]?.parts[0]?.url;
-      expect((await server.inject({ url, headers })).body).toBe("やがて雨はやんだ。");
+      expect((await server.inject({ url, headers })).body).toBe("やがて雨はやんだ。<em>文字</em>");
+      const workId = (await home())?.works[0]?.id;
+      const path = "/works/" + workId;
+      const read = (host = "works.example") => server.inject({ url: path, headers: { host } });
+      expect((await read()).statusCode).toBe(404);
+      await command({ type: "work.release", workId });
+      expect((await home())?.works[0]?.publicUrl).toBe("https://works.example" + path);
+      const publicPage = await read();
+      expect(publicPage.statusCode).toBe(200);
+      expect(publicPage.headers["cache-control"]).toBe("no-store");
+      expect(publicPage.body).toContain("&lt;em&gt;文字&lt;/em&gt;");
+      expect(publicPage.body).not.toContain("<em>");
+      expect((await read("aurora.example")).statusCode).toBe(404);
+      await command({ type: "work.withdraw", workId });
+      expect((await read()).statusCode).toBe(404);
       expect(request.mock.calls.some(([, options]) => String(options?.body).includes("公開前の検査"))).toBe(true);
     } finally {
       await app?.close();

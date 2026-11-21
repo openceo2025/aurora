@@ -19,6 +19,7 @@ const positive = z
   .pipe(z.number().int().positive());
 const model = z.string().trim().min(1).max(180);
 const Settings = z.object({
+  WORKS_ORIGIN: z.url().optional(),
   OPENAI_API_KEY: z.string().trim().min(1),
   TEXT_HOUSE_API_KEY: z.string().trim().min(1),
   TEXT_HOUSE_MODEL: model,
@@ -39,7 +40,7 @@ export function loadStorySettings(env: NodeJS.ProcessEnv, config: Config) {
       },
     ]);
   }
-  const parsed = Settings.safeParse(env);
+  const parsed = Settings.safeParse({ ...env, WORKS_ORIGIN: env.WORKS_ORIGIN?.trim() || undefined });
   if (!parsed.success) {
     throw new ConfigError(
       parsed.error.issues.map(({ path }) => ({
@@ -62,6 +63,16 @@ export function loadStorySettings(env: NodeJS.ProcessEnv, config: Config) {
   }
   if (!config.consent.countries.includes("米国")) {
     throw new ConfigError([{ name: "PROCESSING_COUNTRIES", reason: "DeepInfraの処理国である米国を含めてください" }]);
+  }
+  if (settings.WORKS_ORIGIN) {
+    const url = new URL(settings.WORKS_ORIGIN);
+    if (
+      url.protocol !== "https:" ||
+      url.href !== url.origin + "/" ||
+      url.hostname === new URL(config.publicOrigin).hostname
+    ) {
+      throw new ConfigError([{ name: "WORKS_ORIGIN", reason: "本体とは別ホストのHTTPSオリジンを指定してください" }]);
+    }
   }
   return settings;
 }
@@ -118,6 +129,7 @@ export async function prepareStoryRuntime(
       db,
       ledger,
       welcomeEnergy: true,
+      worksOrigin: settings.WORKS_ORIGIN,
       ports,
       models: { text: generationModel, image: "disabled" },
       prices: { story: { standard: 2000 } },

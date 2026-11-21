@@ -24,6 +24,11 @@ export function WorkDetails({
       {work.parts.map((part) => (
         <ArtifactPreview key={part.id} artifact={part} />
       ))}
+      {work.state === "released" && work.publicUrl?.startsWith("https://") && (
+        <a href={work.publicUrl} target="_blank" rel="noreferrer">
+          公開ページを開く
+        </a>
+      )}
       {showResults && work.state === "released" && (
         <section aria-label="発表の結果">
           <h3>発表の結果</h3>
