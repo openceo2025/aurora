@@ -18,6 +18,7 @@ art-src/
 
 # 立ち絵の配信用ファイルは容量が大きい（15,000枚 × 2つで8GB前後）ので、入れない。
 assets/looks/
+/apps/web/public/assets/looks/
 
 # 手元のデータ
 .data/

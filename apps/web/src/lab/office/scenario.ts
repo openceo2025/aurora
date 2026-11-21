@@ -2,14 +2,15 @@ import { EventEnvelope, ArtifactRef, type Activity, type Event } from "@aurora/c
 import type { z } from "zod";
 import { defaultOffice } from "../../diorama/data.ts";
 import { OfficeAgent, OfficeEngine, type OfficeSound } from "../../diorama/engine.ts";
+import { launchCast } from "../launch-cast.ts";
 type RawEvent = z.input<typeof Event>;
 const uuid = (family: number, n: number) => `${family}0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const seats = defaultOffice.stations.filter((station) => station.kind === "desk");
 const order = [1, 2, 3, 5, 6, 7, 0, 4, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 export const demoPeople = Array.from({ length: 20 }, (_, i) =>
   OfficeAgent.parse({
-    id: uuid(1, i + 1),
-    name: ["直", "花", "律", "湊", "紬", "澄香"][i] ?? `つくり手${i + 1}`,
+    id: launchCast[i]?.agentId ?? uuid(1, i + 1),
+    name: launchCast[i]?.label ?? ["直", "花", "律", "湊", "紬", "澄香"][i] ?? `つくり手${i + 1}`,
     art: `agent_${String(i).padStart(2, "0")}`,
     tile: seats[order[i]!],
   }),
@@ -43,6 +44,7 @@ export class OfficeDemo {
   private began = 0;
   private timer?: ReturnType<typeof setInterval>;
   private job = 0;
+  private secretaryId: string = demoPeople[5]!.id;
   constructor(onTalk: (id: string) => void, onSound: (sound: OfficeSound) => void) {
     this.engine = new OfficeEngine(defaultOffice, demoPeople, {
       initialCount: 6,
@@ -52,6 +54,9 @@ export class OfficeDemo {
         onSound(sound);
       },
     });
+  }
+  appointSecretary(agentId: string) {
+    this.secretaryId = agentId;
   }
   emit(event: RawEvent, now = performance.now()) {
     this.engine.accept(
@@ -68,7 +73,10 @@ export class OfficeDemo {
   }
   private tick = () => {
     const now = performance.now();
-    while (this.tasks[0] && this.tasks[0].at + this.began <= now) this.emit(this.tasks.shift()!.event, now);
+    while (this.tasks[0] && this.tasks[0].at + this.began <= now) {
+      const { event } = this.tasks.shift()!;
+      this.emit(event.type === "agent.line" ? { ...event, agentId: this.secretaryId } : event, now);
+    }
   };
   addPeople() {
     for (let i = this.count; i < 20; i++) {
@@ -101,7 +109,7 @@ export class OfficeDemo {
     this.emit({ type: "project.started", projectId, recipeId: "demo_exhibition", agentIds });
     this.emit({
       type: "agent.line",
-      agentId: demoPeople[5]!.id,
+      agentId: this.secretaryId,
       lineId: uuid(3, this.job * 10),
       text: "雨あがりの一歩。六人で、小さな展示をつくります。",
       emotion: "neutral",
@@ -175,7 +183,7 @@ export class OfficeDemo {
       at: 16000,
       event: {
         type: "agent.line",
-        agentId: demoPeople[5]!.id,
+        agentId: this.secretaryId,
         lineId: uuid(3, this.job * 10 + 1),
         text: "できました。六人の一つ、見ていただけますか。",
         emotion: "joy",
@@ -192,7 +200,7 @@ export class OfficeDemo {
     this.emit({ type: "step.failed", projectId, stepId: `step_${this.job}_1`, willRetry: true });
     this.emit({
       type: "agent.line",
-      agentId: demoPeople[5]!.id,
+      agentId: this.secretaryId,
       lineId: uuid(3, this.job * 10 + 2),
       text: "絵を仕上げられませんでした。下絵を残して、もう一度つくれます。",
       emotion: "troubled",

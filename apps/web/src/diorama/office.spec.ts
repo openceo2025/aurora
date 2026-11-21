@@ -9,9 +9,13 @@ test("6人の仕事と20人、時間帯、縦横と視点を試す", async ({ pa
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/lab/office");
+  await page.getByRole("button", { name: "H14を選ぶ" }).click();
   await expect(page.locator(".office-canvas")).toHaveAttribute("data-ready", "true");
   await page.getByRole("button", { name: /次の仕事/ }).click();
   await expect(page.getByRole("button", { name: "作りかけを見る" })).toBeVisible();
+  await page.getByRole("button", { name: "秘書を交代" }).click();
+  await page.getByRole("button", { name: "G12を選ぶ" }).click();
+  await expect(page.getByRole("button", { name: "秘書を交代" })).toHaveText("秘書 G12");
   await page.waitForTimeout(1000);
   await expect(page).toHaveScreenshot("office-mobile.png", { maxDiffPixelRatio: 0.02, animations: "disabled" });
   await page.getByRole("button", { name: "作りかけを見る" }).click();

@@ -3,9 +3,9 @@ id: T-033
 title: 初版の2人をADVと箱庭の試しの部屋につなぐ
 model: gpt
 wave: 2
-status: in_progress
+status: done
 deps: [T-006, T-007, T-014, T-018]
-owns: [apps/web/src/lab/**, tools/import-launch-art.mjs]
+owns: [.gitignore, apps/web/src/lab/**, apps/web/src/diorama/office.spec.ts, apps/web/src/diorama/__screenshots__/office-mobile.png, apps/web/src/stage/stage.spec.ts, tools/import-launch-art.mjs]
 ---
 
 ## 目的
@@ -29,3 +29,8 @@ owns: [apps/web/src/lab/**, tools/import-launch-art.mjs]
 - 既存のサーバー、共通の型、箱庭の描画素材はこの票の範囲外。会話・制作・発表は試しの部屋の出来事で確かめる。
 
 ## 報告
+
+- 共通の人物一覧と配信用の取り込み道具を追加し、ADVに実素材をつないだ。箱庭で選んだ秘書はブラウザ内に保存する。任命を変えても進行中の試作の仕事を保持し、次の報告には交代後の秘書が出る。
+- `node tools/import-launch-art.mjs` で元の作業フォルダから1024px版各150枚を置ける。原画と配信用WebPはGitの対象外。
+- ローカルChromeでH14・G12の実素材を使った出会いから発表まで、仕事中の秘書交代、再読み込み後の任命を確認。ADVの既存ブラウザ試験9件、箱庭のブラウザ試験1件が通過。完成場面の画像比較は1画素の差を許容した。
+- 試しの部屋は従来の偽の出来事を使用。利用者ごとの権限と任命のサーバー保存、本編の初回導線、専用ドット絵は次の実装。外部APIの呼び出し、公開、支払いは行っていない。

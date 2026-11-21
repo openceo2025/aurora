@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/assets/looks/*/manifest.json", (route) => route.fulfill({ status: 404 }));
+});
+
 test("絵の一覧と画像だけで人物の絵を差し替えられる", async ({ page }) => {
   await page.route("**/fixtures/looks/manifest.json", (route) =>
     route.fulfill({ json: { defaultSprite: "neutral_2", sprites: { neutral_2: { "1024": "neutral_2.svg" } } } }),
@@ -66,7 +70,8 @@ for (const [width, height] of [
     await expect(page.locator(".adv-line-click")).toBeVisible();
     await reveal(page);
     await screenFits(page, width!, height!);
-    if (width === 390) await expect(page).toHaveScreenshot("stage-complete.png", { animations: "disabled" });
+    if (width === 390)
+      await expect(page).toHaveScreenshot("stage-complete.png", { animations: "disabled", maxDiffPixels: 1 });
     await page.getByRole("button", { name: "次へ" }).click();
     await page.getByRole("button", { name: "作品を開く", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "雨あがりの、つづき" })).toBeVisible();

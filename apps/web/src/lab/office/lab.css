@@ -6,6 +6,7 @@
   z-index: 1;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--ui-space-s);
   pointer-events: none;
@@ -50,4 +51,34 @@
   border: 1px solid var(--ui-line);
   border-radius: var(--ui-radius-s);
   font: inherit;
+}
+
+.office-secretary-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ui-space-m);
+}
+.office-secretary-options > div {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  min-width: 8rem;
+}
+.office-secretary-options img,
+.office-secretary-talk img {
+  display: block;
+  height: min(28dvh, 14rem);
+  max-width: 100%;
+  object-fit: contain;
+}
+.office-secretary-options img[hidden],
+.office-secretary-talk img[hidden] {
+  display: none;
+}
+.office-secretary-talk {
+  text-align: center;
+}
+.office-secretary-talk img {
+  margin-inline: auto;
 }

@@ -2,14 +2,32 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router";
 import { BottomSheet, Button } from "../../ui/index.ts";
 import { Stage } from "../../stage/Stage.tsx";
-import { demoActors, demoSpriteIds, roomArt, type TimeOfDay } from "../../stage/placeholder-art.ts";
+import { demoActors, roomArt, type TimeOfDay } from "../../stage/placeholder-art.ts";
 import { DemoSession, defaultWord, demoVoiceUrls, type DemoScene } from "./scenario.ts";
 import { loadSpriteManifest } from "../../stage/manifest.ts";
 import type { StageActor } from "../../stage/assets.ts";
+import { launchCast, loadLaunchActor } from "../launch-cast.ts";
 import "./lab.css";
 
 export default function Lab() {
   const [actors, setActors] = useState<readonly StageActor[]>(demoActors);
+  useEffect(() => {
+    const controller = new AbortController();
+    for (const character of launchCast) {
+      void loadLaunchActor(character, controller.signal).then(
+        (actor) => {
+          if (!controller.signal.aborted) {
+            setActors((current) => {
+              const found = current.some((entry) => entry.id === actor.id);
+              return found ? current.map((entry) => (entry.id === actor.id ? actor : entry)) : [...current, actor];
+            });
+          }
+        },
+        () => undefined,
+      );
+    }
+    return () => controller.abort();
+  }, []);
   const [manifestUrl, setManifestUrl] = useState(""),
     [artStatus, setArtStatus] = useState("");
   const [artPending, setArtPending] = useState(false);
@@ -35,7 +53,7 @@ export default function Lab() {
   }, [source, modal]);
   const restart = () => {
     source.pause();
-    const next = new DemoSession(demoActors[actorIndex]!.id, word, scene, speed);
+    const next = new DemoSession(actors[actorIndex]!.id, word, scene, speed);
     setSession((previous) => ({ id: previous.id + 1, source: next }));
     setModal(null);
   };
@@ -107,8 +125,11 @@ export default function Lab() {
             <label>
               見本の人物
               <select value={actorIndex} onChange={(event) => setActorIndex(Number(event.target.value))}>
-                <option value={0}>直・22歳</option>
-                <option value={1}>澄香・27歳</option>
+                {actors.map((actor, index) => (
+                  <option key={actor.id} value={index}>
+                    {actor.name}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="adv-lab-word">
@@ -188,7 +209,7 @@ export default function Lab() {
         </BottomSheet>
         <BottomSheet open={modal === "gallery"} title={`${galleryActor.name}の表情`} onClose={() => setModal(null)}>
           <div className="adv-lab-gallery">
-            {demoSpriteIds.map((id) => (
+            {Object.keys(galleryActor.manifest.sprites).map((id) => (
               <figure key={id}>
                 <img
                   loading="lazy"
