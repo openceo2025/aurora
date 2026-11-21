@@ -3,7 +3,7 @@ id: T-037
 title: ローカル起動で初版ADVの制作を動かす
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-036]
 owns: [apps/server/src/main.ts, apps/server/src/projects/local-preview.ts, docs/setup/local.md]
 ---
