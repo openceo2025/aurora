@@ -3,7 +3,7 @@ id: T-041
 title: ADVで作品の発表結果と住民の反応を読み返す
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-040]
 owns: [apps/server/src/market/**, apps/server/src/projects/local-preview.ts, apps/web/src/features/story/**, apps/web/src/stage/Stage.tsx]
 ---
