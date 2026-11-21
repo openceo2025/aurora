@@ -82,6 +82,7 @@ export async function buildStoryRuntime({
             ...home,
             primitives: ["text"],
             recipes: [story.id],
+            recipePrices: prices,
           })),
         };
       },

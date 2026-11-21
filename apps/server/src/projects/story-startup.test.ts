@@ -125,7 +125,23 @@ it.each([false, true])(
           voiceId: "demo",
         },
       });
-      await command({ type: "project.start", recipeId: "story", homeId: (await home())?.id, brief: "雨" });
+      const current = await home();
+      const price = current?.recipePrices?.story?.standard;
+      expect(price).toBe(2000);
+      const start = { type: "project.start", recipeId: "story", homeId: current?.id, brief: "雨" };
+      if (!alreadyAccepted) {
+        const result = await server.inject({
+          method: "POST",
+          url: "/api/command",
+          headers,
+          payload: { commandId: randomUUID(), command: { ...start, expectedMilliEnergy: 1 } },
+        });
+        expect(result.statusCode).toBe(400);
+        expect(result.json()).toMatchObject({ ok: false, message: expect.stringContaining("変わりました") });
+        expect((await view()).wallet.milliEnergy).toBe(60_000);
+        expect((await home())?.projects).toHaveLength(0);
+      }
+      await command({ ...start, expectedMilliEnergy: price });
       await vi.waitFor(async () => expect((await home())?.questions).toHaveLength(1), { timeout: 6000 });
       await command({ type: "question.answer", questionId: (await home())?.questions[0]?.id, optionId: "warm" });
       await vi.waitFor(async () => expect((await home())?.works[0]?.state).toBe("private"), { timeout: 6000 });

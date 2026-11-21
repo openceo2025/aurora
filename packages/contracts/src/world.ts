@@ -1,6 +1,7 @@
 // 画面の元データ。GET /api/view が返す、いまの世界の写し。
 // 画面はこれを最初に1回受け取り、あとは出来事（events.ts）で更新する。
 import { z } from "zod";
+import { Economy } from "./catalogue.ts";
 import {
   Activity,
   ArtifactKind,
@@ -189,6 +190,7 @@ export const HomeView = z.object({
   works: z.array(WorkView),
   primitives: z.array(Primitive),
   recipes: z.array(RecipeId),
+  recipePrices: Economy.shape.recipePrices.optional(),
   items: z.array(ItemId),
   milestones: z.array(MilestoneId),
   /** 毎日ひとつ、おまかせで作るか。 */

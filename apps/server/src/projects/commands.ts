@@ -48,6 +48,13 @@ export function projectCommands({ ledger, recipes, prices, isFirstSession, onRel
       if (agents.some((id) => !home.agents.some((agent) => agent.id === id))) return failure("not_found");
       const price = prices[recipe.id]?.[command.quality];
       if (price === undefined) return failure("locked");
+      if (command.expectedMilliEnergy !== undefined && command.expectedMilliEnergy !== price) {
+        return {
+          ok: false,
+          code: "invalid",
+          message: "必要なエネルギーが変わりました。画面を読み込み直してください。",
+        };
+      }
       const id = ProjectId.parse(randomUUID());
       let reservation;
       try {
@@ -57,7 +64,9 @@ export function projectCommands({ ledger, recipes, prices, isFirstSession, onRel
           milliEnergy: price,
         });
       } catch (error) {
-        if (error instanceof LedgerError && error.code === "not_enough_energy") return failure("not_enough_energy");
+        if (error instanceof LedgerError && error.code === "not_enough_energy") {
+          return { ok: false, code: "not_enough_energy", message: "作品を作るエネルギーが足りません。" };
+        }
         throw error;
       }
 

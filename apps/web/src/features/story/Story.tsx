@@ -126,7 +126,8 @@ function StoryRoom({
   }, [releasedWorkId, connected]);
   const producing = project?.state === "running" || project?.state === "waiting_answer";
   const step = producing && project.steps.findLast(({ state }) => state === "running");
-  const ready = home.recipes.includes(storyId);
+  const price = home.recipePrices?.[storyId]?.standard;
+  const ready = home.recipes.includes(storyId) && price !== undefined;
   const report = work?.id !== readReport ? morningStoryReport(work, serverTime) : undefined;
   const firstQuestion = met && !producing && !work && !project;
   const line =
@@ -164,8 +165,15 @@ function StoryRoom({
   }
   function start(event: FormEvent) {
     event.preventDefault();
-    if (!brief.trim() || producing || work?.state === "private") return;
-    run({ type: "project.start", homeId: home.id, recipeId: storyId, brief: brief.trim(), quality: "standard" });
+    if (!brief.trim() || price === undefined || producing || work?.state === "private") return;
+    run({
+      type: "project.start",
+      homeId: home.id,
+      recipeId: storyId,
+      brief: brief.trim(),
+      quality: "standard",
+      expectedMilliEnergy: price,
+    });
   }
   function advance() {
     if (report && work) {
@@ -209,7 +217,7 @@ function StoryRoom({
     wallet,
     diagnostics: [],
     notice: !ready
-      ? { level: "info", text: "物語の制作はローカル試用モードで利用できます。" }
+      ? { level: "info", text: "いまは物語を作れません。" }
       : work?.state === "blocked"
         ? { level: "warning", text: "公開の検査に通らなかったため、この作品は拠点でだけ読めます。" }
         : project?.state === "failed"
@@ -291,8 +299,9 @@ function StoryRoom({
               placeholder="雨上がりの窓辺"
             />
           </label>
+          {price !== undefined && <p>必要なエネルギー {(price / 1000).toLocaleString("ja-JP")}E</p>}
           {error}
-          <Button type="submit" variant="primary" disabled={busy || !brief.trim()}>
+          <Button type="submit" variant="primary" disabled={busy || price === undefined || !brief.trim()}>
             この言葉で作る
           </Button>
         </form>

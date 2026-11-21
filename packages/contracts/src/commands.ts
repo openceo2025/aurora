@@ -2,7 +2,7 @@
 // サーバーは毎回、認可・上限・残高を確かめる。画面の表示制御は認可ではない。
 // 命令を足すときは、ここに1つ足し、apps/server/src/commands/ に処理を1ファイル足す。
 import { z } from "zod";
-import { FrontId, Quality, Yen } from "./common.ts";
+import { FrontId, MilliEnergy, Quality, Yen } from "./common.ts";
 import {
   AgencyId,
   AgentId,
@@ -50,6 +50,7 @@ export const Command = z.discriminatedUnion("type", [
     /** 言葉での頼みごと。省くと、つくり手が決める。 */
     brief: z.string().max(500).optional(),
     quality: Quality.default("standard"),
+    expectedMilliEnergy: MilliEnergy.nonnegative().optional(),
     /** 省くと、編成もおまかせ。 */
     agentIds: z.array(AgentId).optional(),
   }),
