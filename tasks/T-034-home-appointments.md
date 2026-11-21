@@ -3,7 +3,7 @@ id: T-034
 title: 拠点と秘書の任命を利用者ごとに保存する
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-002, T-005, T-021, T-033]
 owns: [apps/server/src/homes/**, apps/server/src/api/view.ts, apps/server/src/commands/dispatch.ts, apps/server/migrations/0070_homes.sql, apps/web/src/net/reduce.ts, apps/web/src/lab/launch-cast.ts, packages/contracts/src/commands.ts, packages/contracts/src/events.ts, packages/contracts/src/parts.ts]
 ---
