@@ -202,28 +202,7 @@
   overflow: hidden;
   pointer-events: none;
 }
-.adv-wip-content .adv-work-share {
-  display: grid;
-  gap: var(--ui-space-s);
-}
-.adv-work-share-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ui-space-m);
-}
-.adv-work-share input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  padding: var(--ui-space-s);
-  border: 1px solid var(--ui-line);
-  border-radius: var(--ui-radius-m);
-  background: var(--ui-panel);
-  color: var(--ui-ink);
-  font: inherit;
-}
-.adv-preview-text {
+.adv-wip-content .adv-preview-text {
   font-size: var(--ui-text);
   line-height: var(--ui-leading-heading);
 }
