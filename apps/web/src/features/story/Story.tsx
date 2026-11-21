@@ -164,7 +164,7 @@ function StoryRoom({
   }
   function start(event: FormEvent) {
     event.preventDefault();
-    if (!brief.trim() || producing || (work && work.state !== "released")) return;
+    if (!brief.trim() || producing || work?.state === "private") return;
     run({ type: "project.start", homeId: home.id, recipeId: storyId, brief: brief.trim(), quality: "standard" });
   }
   function advance() {
@@ -210,9 +210,11 @@ function StoryRoom({
     diagnostics: [],
     notice: !ready
       ? { level: "info", text: "物語の制作はローカル試用モードで利用できます。" }
-      : project?.state === "failed"
-        ? { level: "warning", text: "物語を仕上げられませんでした。もう一度、言葉を選べます。" }
-        : undefined,
+      : work?.state === "blocked"
+        ? { level: "warning", text: "公開の検査に通らなかったため、この作品は拠点でだけ読めます。" }
+        : project?.state === "failed"
+          ? { level: "warning", text: "物語を仕上げられませんでした。もう一度、言葉を選べます。" }
+          : undefined,
   };
   const error = message && (
     <div role="alert">

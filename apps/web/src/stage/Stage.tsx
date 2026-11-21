@@ -314,12 +314,12 @@ function StageContent({
               {work ? (
                 <div className="adv-rest-actions">
                   <Button onClick={() => setLayer("work")}>作品を開く</Button>
-                  {state.released && onContinue && (
+                  {(state.released || work.state === "blocked") && onContinue && (
                     <Button variant="primary" onClick={onContinue}>
                       次の物語をつくる
                     </Button>
                   )}
-                  {!state.released && onPublish && (
+                  {!state.released && work.state === "private" && onPublish && (
                     <Button variant="primary" onClick={onPublish}>
                       発表する ↗
                     </Button>

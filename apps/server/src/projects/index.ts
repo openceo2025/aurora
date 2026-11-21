@@ -106,7 +106,14 @@ export function createProjects({
       await emit({ type: "agent.activity", agentId, activity: "troubled", note: "作品を完成できませんでした。" });
   }
 
-  async function complete(tx: Queryable, project: ProjectRecord, rows: StepRecord[], at: string, emit: Emit) {
+  async function complete(
+    tx: Queryable,
+    project: ProjectRecord,
+    rows: StepRecord[],
+    at: string,
+    emit: Emit,
+    state: "private" | "blocked" = "private",
+  ) {
     const parts = project.recipe.steps
       .filter(({ kind }) => kind !== "plan" && kind !== "moderate")
       .flatMap((step) =>
@@ -125,18 +132,25 @@ export function createProjects({
       cover: parts.find((part) => part.kind === "image"),
       parts,
       agentIds: project.agents,
-      state: "private",
+      state,
       completedAt: at,
       residents: { views: 0, likes: 0, buys: 0 },
       humans: { views: 0, likes: 0, buys: 0 },
       coins: 0,
     });
-    await ledger.changeEnergyIn(tx, project.userId, at, `project:${project.id}:settle`, {
-      kind: "settle",
-      reservationId: project.reservedId,
-      actualMilliEnergy: project.price,
-      costMicroUsd: 0,
-    });
+    if (state === "blocked") {
+      await ledger.changeEnergyIn(tx, project.userId, at, `project:${project.id}:release`, {
+        kind: "release",
+        reservationId: project.reservedId,
+      });
+    } else {
+      await ledger.changeEnergyIn(tx, project.userId, at, `project:${project.id}:settle`, {
+        kind: "settle",
+        reservationId: project.reservedId,
+        actualMilliEnergy: project.price,
+        costMicroUsd: 0,
+      });
+    }
     await tx.query("insert into works (project_id,id,user_id,home_id,view) values ($1,$2,$3,$4,$5)", [
       project.id,
       work.id,
@@ -147,7 +161,13 @@ export function createProjects({
     await tx.query("update projects set state = 'completed', work_id = $2 where id = $1", [project.id, work.id]);
     await emit({ type: "work.completed", projectId: project.id, work });
     const agentId = project.agents[0];
-    if (agentId) await emit({ type: "agent.activity", agentId, activity: "celebrating", note: "作品ができました。" });
+    if (agentId)
+      await emit({
+        type: "agent.activity",
+        agentId,
+        activity: state === "blocked" ? "troubled" : "celebrating",
+        note: state === "blocked" ? "公開の検査に通らなかったため、拠点に残しました。" : "作品ができました。",
+      });
   }
 
   async function finishStep(
@@ -191,7 +211,11 @@ export function createProjects({
         "update project_steps set state = 'failed', input = null where project_id = $1 and step_id = $2 and item_index = $3",
         [project.id, row.stepId, row.index],
       );
-      await failProject(tx, project, at, emit);
+      if (denied && step.kind === "moderate") {
+        await complete(tx, project, await stages(tx, project.id), at, emit, "blocked");
+      } else {
+        await failProject(tx, project, at, emit);
+      }
     }
   }
 
