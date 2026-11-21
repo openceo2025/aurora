@@ -101,14 +101,24 @@ describe("作品づくり", () => {
   });
 
   it("初回の物語を本文付きで完成させ、書店へ発表する", async () => {
-    const { startRecipe, drain, snapshot, post, app } = await run({ firstSession: true });
+    const { startRecipe, drain, snapshot, post, app, ports } = await run({ firstSession: true });
     try {
       expect((await startRecipe("story")).statusCode).toBe(200);
+      await drain();
+      const question = (await snapshot())?.questions[0];
+      expect(question?.options.map(({ id }) => id)).toEqual(["warm", "surprise"]);
+      expect(question?.recommended).toBe("warm");
+      expect(
+        (await post(id(2), { type: "question.answer", questionId: question?.id, optionId: "surprise" })).statusCode,
+      ).toBe(200);
       await drain();
       const work = (await snapshot())?.works[0];
       expect(work).toMatchObject({ recipeId: "story", viewer: "reader", state: "private" });
       expect(work?.parts).toEqual(expect.arrayContaining([expect.objectContaining({ kind: "text" })]));
-      expect((await post(id(2), { type: "work.release", workId: work?.id })).statusCode).toBe(200);
+      const part = work?.parts.find(({ kind }) => kind === "text");
+      expect(Buffer.from((await ports.storage.get(part!.id))!).toString("utf8")).toContain("思いがけない");
+      expect((await events()).filter(({ type }) => type === "question.asked")).toHaveLength(1);
+      expect((await post(id(3), { type: "work.release", workId: work?.id })).statusCode).toBe(200);
       expect((await snapshot())?.works[0]).toMatchObject({ state: "released", venue: "bookstore" });
     } finally {
       await app.close();

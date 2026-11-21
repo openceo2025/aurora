@@ -89,7 +89,26 @@ export const Recipe = z.object({
   estimatedSeconds: z.number().int().positive(),
   steps: z.array(RecipeStep).min(1),
   /** 分かれ道の質問。1作品に1回まで。どの段のあとに尋ねるか。 */
-  question: z.object({ after: StepId, prompt: z.string() }).optional(),
+  question: z
+    .object({
+      after: StepId,
+      prompt: z.string(),
+      options: z
+        .array(
+          z.object({
+            id: z
+              .string()
+              .regex(/^[a-z][a-z0-9_]+$/)
+              .refine((id) => id !== "omakase" && id !== "auto"),
+            label: z.string().min(1),
+          }),
+        )
+        .min(2)
+        .max(3)
+        .refine((options) => new Set(options.map(({ id }) => id)).size === options.length)
+        .optional(),
+    })
+    .optional(),
   fronts: z.array(FrontId).min(1),
   /** 最初の5分で作ってよいか。 */
   firstSession: z.boolean().default(false),

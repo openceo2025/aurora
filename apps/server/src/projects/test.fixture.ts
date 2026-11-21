@@ -27,7 +27,14 @@ export function recipePorts(): Ports {
       if (input.system.includes("HTMLだけ")) {
         yield { type: "done", text: safePage, usage: { costMicroUsd: 5 } };
       } else if (input.system.includes("ショートストーリーの本文だけ")) {
-        yield { type: "done", text: "雨のあと\n\n小さな光が窓辺に残った。", usage: { costMicroUsd: 5 } };
+        const surprise = input.messages.some(
+          ({ content }) => typeof content === "string" && content.includes('"choice":"surprise"'),
+        );
+        yield {
+          type: "done",
+          text: surprise ? "思いがけない光が窓辺に残った。" : "小さな光が窓辺に残った。",
+          usage: { costMicroUsd: 5 },
+        };
       } else {
         yield* fake.stream(input, context);
       }

@@ -246,16 +246,17 @@ export function createProjects({
         return true;
       }
       if (next.ask && project.recipe.question) {
+        const options = project.recipe.question.options ?? [
+          { id: "recommended", label: "おすすめの雰囲気" },
+          { id: "different", label: "違う雰囲気" },
+        ];
         const view = QuestionView.parse({
           id: randomUUID(),
           projectId: id,
           agentId: project.agents[0],
           prompt: project.recipe.question.prompt,
-          options: [
-            { id: "recommended", label: "おすすめの雰囲気" },
-            { id: "different", label: "違う雰囲気" },
-          ],
-          recommended: "recommended",
+          options,
+          recommended: options[0]?.id,
           expiresAt: new Date(Date.parse(at) + (project.firstSession ? 20_000 : 30 * 60_000)).toISOString(),
         });
         await tx.query("insert into questions (project_id,id,view) values ($1,$2,$3)", [

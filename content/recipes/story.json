@@ -35,5 +35,19 @@
     "oshi",
     "ceo"
   ],
-  "firstSession": true
+  "firstSession": true,
+  "question": {
+    "after": "plan",
+    "prompt": "この物語を、どんな読後感にしましょう？",
+    "options": [
+      {
+        "id": "warm",
+        "label": "あたたかい余韻"
+      },
+      {
+        "id": "surprise",
+        "label": "小さな驚き"
+      }
+    ]
+  }
 }

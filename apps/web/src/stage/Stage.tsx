@@ -20,7 +20,7 @@ export interface StageProps {
   actors: readonly StageActor[];
   background: string;
   onNext: () => void;
-  onAnswer: (questionId: string, optionId: string) => void;
+  onAnswer: (questionId: string, optionId: string) => void | Promise<boolean>;
   onDiagnostic?: (code: string, detail: string) => void;
   speed?: number;
   connected?: boolean;
@@ -173,7 +173,14 @@ function StageContent({
     if (!state.question || selected) return;
     setOptimistic({ question: state.question.id, option });
     voice.stop();
-    onAnswer(state.question.id, option);
+    const id = state.question.id;
+    const result = onAnswer(id, option);
+    if (result) {
+      const reset = () => setOptimistic((previous) => (previous?.question === id ? undefined : previous));
+      void result.then((ok) => {
+        if (!ok) reset();
+      }, reset);
+    }
   };
   return (
     <Screen

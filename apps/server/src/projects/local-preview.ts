@@ -52,6 +52,7 @@ export async function buildLocalStory(config: Config, db: Db, root: string) {
     ports,
     recipes: [story],
     onRelease: market.schedule,
+    isFirstSession: ({ view }) => !view.homes.some(({ works }) => works.length > 0),
     prices: { story: { standard: 2000 } },
     models: { text: "local-preview", image: "local-preview" },
     quote: () => ({

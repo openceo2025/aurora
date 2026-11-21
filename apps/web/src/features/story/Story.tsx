@@ -1,4 +1,4 @@
-import { Emotion, LineId, RecipeId, SpriteId, type Command, type HomeView } from "@aurora/contracts";
+import { Emotion, LineId, QuestionId, RecipeId, SpriteId, type Command, type HomeView } from "@aurora/contracts";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Link } from "react-router";
 import { findLaunchCharacter, loadLaunchActor } from "../../lab/launch-cast.ts";
@@ -150,9 +150,11 @@ function StoryRoom({
       const result = await request.send();
       if (result.ok) setBriefOpen(false);
       else setMessage(result.message);
+      return result.ok;
     } catch {
       setRetry(request);
       setMessage("接続できませんでした。");
+      return false;
     } finally {
       setBusy(false);
     }
@@ -197,6 +199,7 @@ function StoryRoom({
     history: line ? [line] : [],
     pendingCount: 0,
     upcoming: [],
+    question: home.questions.find(({ projectId }) => projectId === project?.id),
     step: producing
       ? { label: step ? step.label : "制作を準備しています", status: "running", ratio: step ? step.ratio : undefined }
       : undefined,
@@ -233,7 +236,17 @@ function StoryRoom({
         }
         background={background}
         onNext={advance}
-        onAnswer={() => undefined}
+        onAnswer={(questionId, optionId) =>
+          busy
+            ? Promise.resolve(false)
+            : send(
+                prepareCommand(transport, {
+                  type: "question.answer",
+                  questionId: QuestionId.parse(questionId),
+                  optionId: optionId === "auto" ? "omakase" : optionId,
+                }),
+              )
+        }
         initialMuted
         connected={connected}
         paused={briefOpen || shelfOpen}
