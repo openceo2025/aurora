@@ -3,7 +3,7 @@ id: T-057
 title: 発表した物語の共有カードを配信する
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-056]
 owns: [apps/server/src/projects/public-story.ts, apps/server/src/projects/story-card.png, apps/server/src/projects/story-startup.test.ts, docs/setup/local.md]
 ---
