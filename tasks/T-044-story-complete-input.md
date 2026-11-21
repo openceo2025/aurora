@@ -3,7 +3,7 @@ id: T-044
 title: 物語の選択と公開前の検査範囲を守る
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-043]
 owns: [apps/server/src/projects/generate.ts, apps/server/src/projects/generate.test.ts]
 ---
