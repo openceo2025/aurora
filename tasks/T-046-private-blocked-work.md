@@ -3,7 +3,7 @@ id: T-046
 title: 公開審査で止まった作品を拠点で読めるようにする
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-045]
 owns: [apps/server/src/projects/index.ts, apps/server/src/projects/projects.test.ts, apps/web/src/features/story/Story.tsx, apps/web/src/stage/Stage.tsx]
 ---
