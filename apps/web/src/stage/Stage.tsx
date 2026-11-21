@@ -28,6 +28,7 @@ export interface StageProps {
   imageLoader?: SpriteReader;
   voicePlayer?: VoicePlayer;
   onPublish?: () => void;
+  onWithdraw?: () => void;
   onContinue?: () => void;
   reactionHistory?: readonly StageReaction[];
   label?: string;
@@ -64,6 +65,7 @@ function StageContent({
   imageLoader,
   voicePlayer,
   onPublish,
+  onWithdraw,
   onContinue,
   reactionHistory,
   label,
@@ -314,6 +316,7 @@ function StageContent({
               {work ? (
                 <div className="adv-rest-actions">
                   <Button onClick={() => setLayer("work")}>作品を開く</Button>
+                  {state.released && onWithdraw && <Button onClick={onWithdraw}>発表を取り下げる</Button>}
                   {(state.released || work.state === "blocked") && onContinue && (
                     <Button variant="primary" onClick={onContinue}>
                       次の物語をつくる

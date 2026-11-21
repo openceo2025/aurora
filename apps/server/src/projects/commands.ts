@@ -133,5 +133,23 @@ export function projectCommands({ ledger, recipes, prices, isFirstSession, onRel
       await context.emit({ type: "work.released", workId, venue: row.recipe.venue }, work.homeId);
       return { ok: true, data: { workId } };
     }),
+
+    "work.withdraw": commandHandler("work.withdraw", async ({ workId }, context) => {
+      const [row] = await context.tx.query<{ view: unknown }>(
+        "select view from works where id = $1 and user_id = $2 for update",
+        [workId, context.userId],
+      );
+      if (!row) return failure("not_found");
+      const work = WorkView.parse(row.view);
+      if (work.state === "released") {
+        await context.tx.query("update works set view = $2 where id = $1", [
+          workId,
+          JSON.stringify({ ...work, state: "private", releasedAt: undefined, venue: undefined, publicUrl: undefined }),
+        ]);
+        await context.tx.query("delete from market_reactions where work_id = $1 and delivered_at is null", [workId]);
+        await context.emit({ type: "work.withdrawn", workId }, work.homeId);
+      }
+      return { ok: true, data: { workId } };
+    }),
   };
 }

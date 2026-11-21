@@ -269,6 +269,11 @@ function StoryRoom({
               }
             : undefined
         }
+        onWithdraw={
+          connected && !busy && work?.state === "released"
+            ? () => run({ type: "work.withdraw", workId: work.id })
+            : undefined
+        }
         onPublish={
           !busy && work?.state === "private" ? () => run({ type: "work.release", workId: work.id }) : undefined
         }

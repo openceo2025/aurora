@@ -176,6 +176,31 @@ describe("作品づくり", () => {
       expect((await post(id(3), release)).statusCode).toBe(200);
       expect((await snapshot())?.works[0]).toMatchObject({ state: "released", venue: "gallery" });
       expect((await events()).filter(({ type }) => type === "work.released")).toHaveLength(1);
+      const released = (await snapshot())?.works[0];
+      await db.query(
+        `insert into market_reactions (work_id,resident_id,resident_name,kind,coins,due_at,delivered_at)
+         values ($1,'resident','住民','view',0,now(),now()), ($1,'resident','住民','like',0,now(),null)`,
+        [work?.id],
+      );
+      const withdraw = { type: "work.withdraw", workId: work?.id };
+      expect((await post(id(4), withdraw, other)).statusCode).toBe(404);
+      expect((await post(id(4), withdraw)).statusCode).toBe(200);
+      expect((await post(id(4), withdraw)).statusCode).toBe(200);
+      expect((await post(id(5), withdraw)).statusCode).toBe(200);
+      const after = (await snapshot())?.works[0];
+      expect(after).toMatchObject({
+        state: "private",
+        parts: released?.parts,
+        residents: released?.residents,
+        coins: released?.coins,
+      });
+      expect(after?.venue).toBeUndefined();
+      expect(after?.releasedAt).toBeUndefined();
+      expect(after?.publicUrl).toBeUndefined();
+      expect((await events()).filter(({ type }) => type === "work.withdrawn")).toHaveLength(1);
+      expect(await db.query("select kind from market_reactions where work_id = $1", [work?.id])).toEqual([
+        { kind: "view" },
+      ]);
     } finally {
       await app.close();
     }
