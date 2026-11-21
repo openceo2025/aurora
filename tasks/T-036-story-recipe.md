@@ -3,9 +3,9 @@ id: T-036
 title: 初版ADVのショートストーリーを制作処理につなぐ
 model: gpt
 wave: 2
-status: in_progress
+status: done
 deps: [T-012, T-035]
-owns: [content/recipes/story.json, content/recipes/prompts/story/**, apps/server/src/projects/projects.test.ts, apps/server/src/projects/test.fixture.ts]
+owns: [packages/content/src/content.test.ts, content/recipes/story.json, content/recipes/prompts/story/**, apps/server/src/projects/projects.test.ts, apps/server/src/projects/test.fixture.ts]
 ---
 
 ## 目的
@@ -22,3 +22,5 @@ owns: [content/recipes/story.json, content/recipes/prompts/story/**, apps/server
 - ローカルの偽の提供元を使い、最初の作品を開始し、完成と発表まで通す。
 
 ## 報告
+
+- 実行用の品目と構想・本文の指示を追加した。既存の品目に合わせて、本文の検査後に書店へ発表できる構成。偽の提供元とローカルDBで開始・本文の保存・発表を確認した。品目試験8件と全体ゲートが通過。外部APIや公開操作は行っていない。本編画面と起動時の制作処理への接続は後続。

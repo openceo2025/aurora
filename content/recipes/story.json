@@ -1,0 +1,39 @@
+{
+  "id": "story",
+  "name": "ショートストーリー",
+  "blurb": "ひとつの場面を、短い物語にする。",
+  "cluster": "story",
+  "requires": [
+    "text"
+  ],
+  "viewer": "reader",
+  "venue": "bookstore",
+  "weight": "small",
+  "estimatedSeconds": 60,
+  "steps": [
+    {
+      "id": "plan",
+      "kind": "plan",
+      "primitive": "text",
+      "label": "話の筋を考えている",
+      "prompt": "recipes/prompts/story/plan.md"
+    },
+    {
+      "id": "write",
+      "kind": "write",
+      "primitive": "text",
+      "label": "本文を書いている",
+      "prompt": "recipes/prompts/story/write.md"
+    },
+    {
+      "id": "check",
+      "kind": "moderate",
+      "label": "読み返して確かめている"
+    }
+  ],
+  "fronts": [
+    "oshi",
+    "ceo"
+  ],
+  "firstSession": true
+}

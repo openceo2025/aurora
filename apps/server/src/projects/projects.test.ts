@@ -100,6 +100,21 @@ describe("作品づくり", () => {
     }
   });
 
+  it("初回の物語を本文付きで完成させ、書店へ発表する", async () => {
+    const { startRecipe, drain, snapshot, post, app } = await run({ firstSession: true });
+    try {
+      expect((await startRecipe("story")).statusCode).toBe(200);
+      await drain();
+      const work = (await snapshot())?.works[0];
+      expect(work).toMatchObject({ recipeId: "story", viewer: "reader", state: "private" });
+      expect(work?.parts).toEqual(expect.arrayContaining([expect.objectContaining({ kind: "text" })]));
+      expect((await post(id(2), { type: "work.release", workId: work?.id })).statusCode).toBe(200);
+      expect((await snapshot())?.works[0]).toMatchObject({ state: "released", venue: "bookstore" });
+    } finally {
+      await app.close();
+    }
+  });
+
   it("イラストを完成させ、本人だけが1回発表できる", async () => {
     const { startRecipe, drain, snapshot, post, app } = await run();
     try {

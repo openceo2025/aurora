@@ -26,6 +26,8 @@ export function recipePorts(): Ports {
     async *stream(input, context) {
       if (input.system.includes("HTMLだけ")) {
         yield { type: "done", text: safePage, usage: { costMicroUsd: 5 } };
+      } else if (input.system.includes("ショートストーリーの本文だけ")) {
+        yield { type: "done", text: "雨のあと\n\n小さな光が窓辺に残った。", usage: { costMicroUsd: 5 } };
       } else {
         yield* fake.stream(input, context);
       }
