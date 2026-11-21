@@ -3,7 +3,7 @@ id: T-036
 title: 初版ADVのショートストーリーを制作処理につなぐ
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-012, T-035]
 owns: [content/recipes/story.json, content/recipes/prompts/story/**, apps/server/src/projects/projects.test.ts, apps/server/src/projects/test.fixture.ts]
 ---
