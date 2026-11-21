@@ -3,7 +3,7 @@ id: T-045
 title: 公開前の検査を文章モデルの接続口に実装する
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-044]
 owns: [apps/server/src/providers/moderation.ts, apps/server/src/providers/moderation.test.ts, apps/server/src/providers/README.md]
 ---
