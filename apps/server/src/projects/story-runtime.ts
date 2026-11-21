@@ -1,3 +1,6 @@
+import { LedgerError } from "@aurora/core";
+import type { CommandContext } from "../commands/types.ts";
+import { acceptProfile } from "../users/accept.ts";
 import { HomeId } from "@aurora/contracts";
 import { z } from "zod";
 import { buildApp, type AppDeps } from "../app.ts";
@@ -12,6 +15,7 @@ import { loadProjectRecipes } from "./recipe-data.ts";
 type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
   Pick<ProjectOptions, "ports" | "models" | "prices" | "quote"> & {
     ledger: ReturnType<typeof createLedger>;
+    welcomeEnergy?: boolean;
   };
 
 export async function buildStoryRuntime({
@@ -23,10 +27,25 @@ export async function buildStoryRuntime({
   prices,
   quote,
   ledger,
+  welcomeEnergy = false,
 }: StoryRuntimeOptions) {
   const story = (await loadProjectRecipes()).find(({ id }) => id === "story");
   if (!story) throw Error("ショートストーリーの品目がありません。");
-  const market = createMarket(db, ledger, await loadMarket());
+  const marketData = await loadMarket();
+  const market = createMarket(db, ledger, marketData);
+  async function grantWelcome({ tx, userId, at }: CommandContext) {
+    const [gift] = await tx.query("select 1 from energy_ledger where user_id = $1 and kind = 'grant_gift'", [userId]);
+    if (gift) return;
+    try {
+      await ledger.changeEnergyIn(tx, userId, at, "profile:welcome", {
+        kind: "grant_gift",
+        ref: "welcome",
+        milliEnergy: marketData.economy.free.giftMilliEnergy,
+      });
+    } catch (error) {
+      if (!(error instanceof LedgerError && error.code === "gift_already_granted")) throw error;
+    }
+  }
   const projects = createProjects({
     db,
     ledger,
@@ -43,7 +62,18 @@ export async function buildStoryRuntime({
     db,
     auth,
     game: {
-      commands: projects.commands,
+      commands: welcomeEnergy
+        ? {
+            ...projects.commands,
+            "profile.accept": acceptProfile(config.consent, grantWelcome),
+            async "project.start"(command, context) {
+              if (command.type === "project.start" && context.view.homes.some(({ id }) => id === command.homeId)) {
+                await grantWelcome(context);
+              }
+              return projects.commands["project.start"](command, context);
+            },
+          }
+        : projects.commands,
       async projection(tx, id) {
         const view = await readHomes(tx, id);
         return {

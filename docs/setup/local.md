@@ -139,4 +139,4 @@ corepack pnpm --filter '@aurora/server' start
 
 `STORY_MEDIA_DIR` は本文を保存する永続ディレクトリにする。`STORY_JOB_ESTIMATE_MICRO_USD`、`STORY_USER_CAP_MICRO_USD`、`STORY_GLOBAL_CAP_MICRO_USD` はマイクロ米ドルの整数で指定する。見積もりは制作の段で使う前後の審査も含める。原価は既存の制作処理で記録する。
 
-物語の価格は2E。試験で残高を用意して確認した。現時点ではこの起動設定だけで新規利用者に試用エネルギーは付与されない。
+物語の価格は2E。利用条件に同意すると、経済設定にある初回の贈り物（60E）を一度だけ受け取る。同意済みで贈り物をまだ受け取っていない場合は、最初の制作依頼で受け取る。

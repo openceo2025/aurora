@@ -108,6 +108,7 @@ export async function prepareStoryRuntime(
       config,
       db,
       ledger,
+      welcomeEnergy: true,
       ports,
       models: { text: generationModel, image: "disabled" },
       prices: { story: { standard: 2000 } },
