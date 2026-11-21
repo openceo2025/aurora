@@ -31,3 +31,17 @@
   border: 1px solid var(--ui-line);
   border-radius: var(--ui-radius-s);
 }
+
+.story-shelf-list {
+  display: grid;
+  gap: var(--ui-space-s);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.story-shelf-list .ui-button {
+  width: 100%;
+  display: grid;
+  justify-items: start;
+  text-align: start;
+}

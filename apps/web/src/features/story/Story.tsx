@@ -10,6 +10,7 @@ import { Stage } from "../../stage/Stage.tsx";
 import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
 import { mergeStoryReactions, readStoryReactions } from "./reactions.ts";
 import { morningStoryReport } from "./morning.ts";
+import { Shelf } from "./Shelf.tsx";
 import "./story.css";
 
 const transport = createHttpTransport();
@@ -86,6 +87,7 @@ function StoryRoom({
   const [history, setHistory] = useState<{ workId: string; entries: readonly StageReaction[] }>();
   const [readReport, setReadReport] = useState<string>();
   const [met, setMet] = useState(false);
+  const [shelfOpen, setShelfOpen] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
   const [brief, setBrief] = useState("");
   const [busy, setBusy] = useState(false);
@@ -234,7 +236,7 @@ function StoryRoom({
         onAnswer={() => undefined}
         initialMuted
         connected={connected}
-        paused={briefOpen}
+        paused={briefOpen || shelfOpen}
         label="支える"
         onContinue={
           ready && connected && !busy
@@ -248,8 +250,12 @@ function StoryRoom({
           !busy && work?.state === "private" ? () => run({ type: "work.release", workId: work.id }) : undefined
         }
       />
+      {shelfOpen && (
+        <Shelf homeId={home.id} liveWorks={home.works} liveReactions={reactions} onClose={() => setShelfOpen(false)} />
+      )}
       <div className="story-return">
         <Link to="/home">拠点へ戻る</Link>
+        {ready && <Button onClick={() => setShelfOpen(true)}>作品棚</Button>}
         {!briefOpen && error}
       </div>
       <BottomSheet

@@ -13,6 +13,7 @@ import { createMarket, loadMarket } from "../market/reactions.ts";
 import { createFakePorts } from "../providers/fakes.ts";
 import { createDiskStorage } from "../providers/storage.ts";
 import { createProjects } from "./index.ts";
+import { registerStoryShelf } from "./shelf.ts";
 import { loadProjectRecipes } from "./recipe-data.ts";
 
 export async function buildLocalStory(config: Config, db: Db, root: string) {
@@ -92,6 +93,7 @@ export async function buildLocalStory(config: Config, db: Db, root: string) {
     },
   });
   registerMarketHistory(app);
+  registerStoryShelf(app);
   app.get("/media/:key", { preHandler: app.requireUser }, async (request, reply) => {
     const key = z.object({ key: z.uuid() }).safeParse(request.params);
     if (!key.success) return reply.code(404).send();

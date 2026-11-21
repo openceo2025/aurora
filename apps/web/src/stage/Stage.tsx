@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Balance, BottomSheet, Button, DialogueWindow, Notice, Screen } from "../ui/index.ts";
 import { motionMilliseconds } from "../ui/tokens/motion.ts";
+import { WorkDetails, reactionText } from "./WorkDetails.tsx";
 import { ArtifactPreview } from "./ArtifactPreview.tsx";
 import { chooseResolution, SpriteLoader, spriteSource, type StageActor, type SpriteReader } from "./assets.ts";
 import type { StageReaction, StageState } from "./director.ts";
@@ -9,13 +10,6 @@ import { VoicePlayer } from "./voice.ts";
 import "./stage.css";
 
 const noop = () => {};
-const reactionText = (reaction: StageReaction) =>
-  reaction.text ??
-  (reaction.kind === "buy"
-    ? "作品が購入されました"
-    : reaction.kind === "like"
-      ? "拍手が届きました"
-      : "作品を見にきました");
 const watchViewport = (listener: () => void) => {
   window.addEventListener("resize", listener);
   return () => window.removeEventListener("resize", listener);
@@ -463,36 +457,11 @@ function StageContent({
         <div className="adv-work-layer">
           <BottomSheet open title={work?.title ?? "作品ができるまで"} onClose={() => setLayer(null)}>
             {work ? (
-              <>
-                {work.parts.map((part) => (
-                  <ArtifactPreview key={part.id} artifact={part} />
-                ))}
-                {reactionHistory && work.state === "released" && (
-                  <section aria-label="発表の結果">
-                    <h3>発表の結果</h3>
-                    <p>
-                      AI住民 · 閲覧 {work.residents.views} · 拍手 {work.residents.likes} · 購入 {work.residents.buys}
-                    </p>
-                    <p>
-                      利用者 · 閲覧 {work.humans.views} · 拍手 {work.humans.likes} · 購入 {work.humans.buys}
-                    </p>
-                    <p>売上 {work.coins} コイン</p>
-                  </section>
-                )}
-                {(reactionHistory ?? state.reactions).length > 0 && (
-                  <section aria-label="届いた声">
-                    <h3>届いた声</h3>
-                    {(reactionHistory ?? state.reactions).map((reaction, index) => (
-                      <article key={index}>
-                        <p>
-                          {reaction.from === "resident" ? "AI住民" : "人"} · {reaction.name}
-                        </p>
-                        <p>{reactionText(reaction)}</p>
-                      </article>
-                    ))}
-                  </section>
-                )}
-              </>
+              <WorkDetails
+                work={work}
+                showResults={Boolean(reactionHistory)}
+                reactions={reactionHistory ?? state.reactions}
+              />
             ) : state.preview ? (
               <ArtifactPreview artifact={state.preview} />
             ) : (
