@@ -3,7 +3,7 @@ id: T-035
 title: ログイン後に入口と人物を選ぶ
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-034]
 owns: [apps/web/src/app/AppRoutes.tsx, apps/web/src/features/entry/Entry.tsx, apps/web/src/features/home/**]
 ---
