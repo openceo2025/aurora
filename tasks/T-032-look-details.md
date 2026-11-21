@@ -3,7 +3,7 @@ id: T-032
 title: 100人の見た目を書き足す（顔立ち、髪と目、服ちがい3着）
 model: deepseek
 wave: 1
-status: pending
+status: in_progress
 deps: [T-031]
 owns: [content/looks/**]
 ---
