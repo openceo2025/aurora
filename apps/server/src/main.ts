@@ -1,4 +1,5 @@
 // サーバーの入口。設定を検査し、データベースを開き、（設定されていれば）移行を行い、待ち受ける。
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildApp } from "./app.ts";
 
@@ -11,13 +12,15 @@ const MIGRATIONS_DIR = fileURLToPath(new URL("../migrations/", import.meta.url))
 
 const describe = (error: unknown) => (error instanceof Error ? error.message : "不明なエラー");
 
-async function start(config: Config, db: Db): Promise<void> {
+async function start(config: Config, db: Db, localStoryRoot?: string): Promise<void> {
   if (config.migrateOnStart) {
     const result = await runMigrations(db, await loadMigrations(MIGRATIONS_DIR));
     if (result.applied.length > 0) console.log(`移行を適用しました：${result.applied.join("、")}`);
   }
 
-  const app = await buildApp({ config, db });
+  const app = localStoryRoot
+    ? await (await import("./projects/local-preview.ts")).buildLocalStory(config, db, localStoryRoot)
+    : await buildApp({ config, db });
 
   let closing = false;
   const shutdown = async (signal: string) => {
@@ -49,10 +52,18 @@ async function start(config: Config, db: Db): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  const config = loadConfig(process.env);
+  const loaded = loadConfig(process.env);
+  const localStory = process.env.AURORA_LOCAL_STORY === "1";
+  if (localStory && (loaded.env !== "development" || loaded.authMode !== "fake" || loaded.host !== "127.0.0.1")) {
+    throw new Error("物語のローカル試用は開発用の127.0.0.1でだけ使えます。");
+  }
+  const root = localStory ? fileURLToPath(new URL("../.data/local-story/", import.meta.url)) : undefined;
+  const config: Config = root
+    ? { ...loaded, migrateOnStart: true, database: { kind: "pglite", dir: join(root, "db") } }
+    : loaded;
   const db = await openDb(config);
   try {
-    await start(config, db);
+    await start(config, db, root);
   } catch (error) {
     // 起動の途中で失敗したら、開いたデータベースを閉じてから終わる（埋め込みのデータベースを、書きかけで残さない）。
     try {

@@ -120,3 +120,15 @@ lint が、次を守らせる（`tools/lint/boundaries.mjs`、試験は `tools/l
 | 4310 | サーバー |
 
 使われているときは、`netstat -ano | findstr :5273` で、使っているプロセスを探す。
+
+## 初版ADVの制作を手元で試す
+
+開発用PowerShellでサーバーを起動する。127.0.0.1専用で、試用利用者と埋め込みDBを `apps/server/.data/local-story/` に置く。生成された文章は偽の提供元による見本で、発表先もゲーム内の状態だけが変わる。
+
+```powershell
+$env:AURORA_LOCAL_STORY = '1'
+$env:HOST = '127.0.0.1'
+corepack pnpm --filter '@aurora/server' start
+```
+
+画面側は通常の開発サーバーを使う。制作のHTTP確認では、`home.create` で「支える」の拠点を作り、`project.start` に品目 `story` を指定する。完成した本文は `GET /api/view` の作品から開ける。

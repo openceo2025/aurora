@@ -3,7 +3,7 @@ id: T-037
 title: ローカル起動で初版ADVの制作を動かす
 model: gpt
 wave: 2
-status: in_progress
+status: done
 deps: [T-036]
 owns: [apps/server/src/main.ts, apps/server/src/projects/local-preview.ts, docs/setup/local.md]
 ---
@@ -17,3 +17,5 @@ owns: [apps/server/src/main.ts, apps/server/src/projects/local-preview.ts, docs/
 通常の HTTP 経路で初版ADVの拠点を作り、物語を完成させ、本人だけが本文を読める。既存の通常起動と外部接続は維持する。
 
 ## 報告
+
+- 明示した開発モードに専用DB、偽の提供元、制作ジョブ、本文の配信を接続した。通常の起動コマンドでH14の拠点作成から物語の完成と書店への発表までを確認し、別の利用者番号から本文を取得できないことを確認した。gate通過。本編画面・外部の生成先は別途。
