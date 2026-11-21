@@ -8,6 +8,7 @@ import type { Db } from "../db/types.ts";
 import { appendEvent } from "../events/store.ts";
 import { readHomes } from "../homes/records.ts";
 import { createLedger } from "../ledger/index.ts";
+import { createMarket, loadMarket } from "../market/reactions.ts";
 import { createFakePorts } from "../providers/fakes.ts";
 import { createDiskStorage } from "../providers/storage.ts";
 import { createProjects } from "./index.ts";
@@ -42,11 +43,13 @@ export async function buildLocalStory(config: Config, db: Db, root: string) {
   if (!story) throw Error("ショートストーリーの品目がありません。");
   const ports = createFakePorts({ delayMs: 250 });
   ports.storage = createDiskStorage(join(root, "media"));
+  const market = createMarket(db, ledger, await loadMarket());
   const projects = createProjects({
     db,
     ledger,
     ports,
     recipes: [story],
+    onRelease: market.schedule,
     prices: { story: { standard: 2000 } },
     models: { text: "local-preview", image: "local-preview" },
     quote: () => ({
@@ -108,6 +111,9 @@ export async function buildLocalStory(config: Config, db: Db, root: string) {
     if (pending) return;
     pending = projects
       .workOne()
+      .then(async () => {
+        await market.workOne();
+      })
       .catch((err: unknown) => app.log.error({ err }, "制作処理に失敗しました"))
       .finally(() => {
         pending = undefined;

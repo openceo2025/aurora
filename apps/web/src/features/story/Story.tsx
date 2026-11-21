@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { findLaunchCharacter, loadLaunchActor } from "../../lab/launch-cast.ts";
 import { createHttpTransport, createWorldStore, prepareCommand } from "../../net/index.ts";
 import type { StageActor } from "../../stage/assets.ts";
-import type { StageState } from "../../stage/director.ts";
+import type { StageReaction, StageState } from "../../stage/director.ts";
 import { roomArt } from "../../stage/placeholder-art.ts";
 import { Stage } from "../../stage/Stage.tsx";
 import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
@@ -18,9 +18,16 @@ const background = roomArt("morning");
 export default function Story() {
   const [store] = useState(() => createWorldStore(transport));
   const { view, connection } = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const [reactions, setReactions] = useState<readonly StageReaction[]>([]);
   useEffect(() => {
+    const unsubscribe = store.onEvent(({ event }) => {
+      if (event.type === "market.reaction") setReactions((previous) => [...previous.slice(-49), event]);
+    });
     store.start();
-    return store.stop;
+    return () => {
+      unsubscribe();
+      store.stop();
+    };
   }, [store]);
 
   if (!view)
@@ -53,6 +60,8 @@ export default function Story() {
       character={character}
       connected={connection === "live"}
       serverTime={view.serverTime}
+      reactions={reactions}
+      wallet={view.wallet}
     />
   );
 }
@@ -62,11 +71,15 @@ function StoryRoom({
   character,
   connected,
   serverTime,
+  reactions,
+  wallet,
 }: {
   home: HomeView;
   character: NonNullable<ReturnType<typeof findLaunchCharacter>>;
   connected: boolean;
   serverTime: string;
+  reactions: readonly StageReaction[];
+  wallet: NonNullable<StageState["wallet"]>;
 }) {
   const [art, setArt] = useState<StageActor | false>();
   const [readReport, setReadReport] = useState<string>();
@@ -173,7 +186,8 @@ function StoryRoom({
       : undefined,
     work,
     released: work?.state === "released",
-    reactions: [],
+    reactions: reactions.filter(({ workId }) => workId === work?.id),
+    wallet,
     diagnostics: [],
     notice: !ready
       ? { level: "info", text: "物語の制作はローカル試用モードで利用できます。" }

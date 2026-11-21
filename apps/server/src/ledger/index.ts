@@ -128,6 +128,24 @@ export function createLedger({ db, now = () => new Date(), appendWalletChanged }
     return entry;
   }
 
+  async function applyCoins(tx: Queryable, userId: UserId, at: IsoTime, key: string, input: CoinChange) {
+    const operation = CoinChange.parse(input);
+    const idempotencyKey = IdempotencyKey.parse(key);
+    const request = JSON.stringify(operation);
+    const previous = await findCoin(tx, userId, idempotencyKey);
+    if (previous) {
+      assertSameRequest(previous.request, request);
+      return previous.entry;
+    }
+
+    const coins = await readCoins(tx, userId, operation.coins);
+    const milliEnergy = projectEnergy((await energyHistory(tx, userId)).map(({ entry }) => entry)).balance(at);
+    const entry: CoinEntry = { ...operation, id: randomUUID(), userId, idempotencyKey, at };
+    await appendCoin(tx, entry, request);
+    await appendWalletChanged(tx, userId, { type: "wallet.changed", coins, milliEnergy, reason: entry.kind });
+    return entry;
+  }
+
   return {
     async getBalance(id: UserId) {
       return inWallet(id, async (tx, userId, at) => ({
@@ -181,23 +199,13 @@ export function createLedger({ db, now = () => new Date(), appendWalletChanged }
     },
 
     async changeCoins(id: UserId, key: string, input: CoinChange) {
-      const operation = CoinChange.parse(input);
-      const idempotencyKey = IdempotencyKey.parse(key);
-      const request = JSON.stringify(operation);
-      return inWallet(id, async (tx, userId, at) => {
-        const previous = await findCoin(tx, userId, idempotencyKey);
-        if (previous) {
-          assertSameRequest(previous.request, request);
-          return previous.entry;
-        }
+      return inWallet(id, (tx, userId, at) => applyCoins(tx, userId, at, key, input));
+    },
 
-        const coins = await readCoins(tx, userId, operation.coins);
-        const milliEnergy = projectEnergy((await energyHistory(tx, userId)).map(({ entry }) => entry)).balance(at);
-        const entry: CoinEntry = { ...operation, id: randomUUID(), userId, idempotencyKey, at };
-        await appendCoin(tx, entry, request);
-        await appendWalletChanged(tx, userId, { type: "wallet.changed", coins, milliEnergy, reason: entry.kind });
-        return entry;
-      });
+    async changeCoinsIn(tx: Queryable, id: UserId, at: IsoTime, key: string, input: CoinChange) {
+      const userId = LedgerUser.parse(id);
+      await lockWallet(tx, userId);
+      return applyCoins(tx, userId, at, key, input);
     },
 
     /** 確定原価に次の見込みを足して判定する。進行中の仕事の原価枠は生成の関門が管理する。 */

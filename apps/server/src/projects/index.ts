@@ -36,6 +36,7 @@ export interface ProjectOptions {
   models: MediaModels;
   quote: GatewayOptions["quote"];
   isStopped?: GatewayOptions["isStopped"];
+  onRelease?(context: CommandContext, work: WorkView, recipe: Recipe): Promise<void>;
   isFirstSession?(context: CommandContext): boolean | Promise<boolean>;
   readPrompt?(file: string): Promise<string>;
   now?: () => Date;
@@ -66,6 +67,7 @@ export function createProjects({
   quote,
   isStopped,
   isFirstSession,
+  onRelease,
   readPrompt,
   now = () => new Date(),
 }: ProjectOptions) {
@@ -345,7 +347,7 @@ export function createProjects({
   }
 
   return {
-    commands: projectCommands({ ledger, recipes, prices, isFirstSession }),
+    commands: projectCommands({ ledger, recipes, prices, isFirstSession, onRelease }),
     async workOne(): Promise<boolean> {
       const generated = await gateway.workOne();
       const active = await db.query<{ id: string }>(
