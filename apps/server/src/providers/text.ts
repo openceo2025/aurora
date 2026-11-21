@@ -3,6 +3,8 @@ import { z } from "zod";
 import { ProviderRejected } from "./errors.ts";
 import { TokenPrice, priceTokenUsage } from "./prices.ts";
 
+export const deepInfraBaseUrl = "https://api.deepinfra.com/v1/openai";
+
 const count = z.number().int().nonnegative();
 const Chunk = z.object({
   error: z.unknown().optional(),

@@ -8,7 +8,7 @@ import { ProviderRejected } from "../providers/errors.ts";
 import { createModerationPort } from "../providers/moderation.ts";
 import { loadPrices, textPrice } from "../providers/prices.ts";
 import { createDiskStorage } from "../providers/storage.ts";
-import { createCompatibleTextPort } from "../providers/text.ts";
+import { createCompatibleTextPort, deepInfraBaseUrl } from "../providers/text.ts";
 import { buildStoryRuntime } from "./story-runtime.ts";
 
 const positive = z
@@ -26,7 +26,6 @@ const Settings = z.object({
   STORY_USER_CAP_MICRO_USD: positive,
   STORY_GLOBAL_CAP_MICRO_USD: positive,
 });
-const baseUrl = "https://api.deepinfra.com/v1/openai";
 
 export function loadStorySettings(env: NodeJS.ProcessEnv, config: Config) {
   if (!env.AURORA_LIVE_STORY || env.AURORA_LIVE_STORY === "0") return undefined;
@@ -80,7 +79,12 @@ export async function prepareStoryRuntime(
     model,
     price: textPrice(book, "deepinfra", model),
   }));
-  const house = createCompatibleTextPort({ baseUrl, apiKey: settings.TEXT_HOUSE_API_KEY, routes, request });
+  const house = createCompatibleTextPort({
+    baseUrl: deepInfraBaseUrl,
+    apiKey: settings.TEXT_HOUSE_API_KEY,
+    routes,
+    request,
+  });
   const ports: Ports = {
     text: {
       house,
