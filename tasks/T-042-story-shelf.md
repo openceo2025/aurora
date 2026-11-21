@@ -3,7 +3,7 @@ id: T-042
 title: ADVの作品棚から過去の物語を読み返す
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-041]
 owns: [apps/server/src/projects/local-preview.ts, apps/server/src/projects/shelf.ts, apps/web/src/features/story/**, apps/web/src/stage/**]
 ---
