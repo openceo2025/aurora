@@ -3,7 +3,7 @@ id: T-053
 title: 一般の安全審査の接続部品を追加する
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-052]
 owns: [apps/server/src/providers/safety-moderation.ts, apps/server/src/providers/safety-moderation.test.ts, apps/server/src/providers/README.md]
 ---
