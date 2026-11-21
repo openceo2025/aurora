@@ -3,7 +3,7 @@ id: T-051
 title: 文章の公開前審査を評価できるようにする
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-045, T-048]
 owns: [apps/server/src/providers/moderation-eval.ts, apps/server/src/providers/moderation-eval.test.ts, apps/server/src/providers/README.md]
 ---
