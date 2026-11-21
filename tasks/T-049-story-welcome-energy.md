@@ -3,7 +3,7 @@ id: T-049
 title: ADVの初回エネルギーを同意と台帳につなぐ
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-048]
 owns: [apps/server/src/users/accept.ts, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/story-startup.ts, apps/server/src/projects/story-startup.test.ts, docs/setup/local.md]
 ---
