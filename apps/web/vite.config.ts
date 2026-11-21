@@ -9,15 +9,17 @@ const host = process.env.WEB_HOST ?? "127.0.0.1";
 const port = Number(process.env.WEB_PORT ?? 5273);
 const serverOrigin = process.env.AURORA_SERVER_ORIGIN ?? `http://127.0.0.1:${process.env.PORT ?? 4310}`;
 
+const proxy = { "/api": { target: serverOrigin }, "/media": { target: serverOrigin } };
+
 export default defineConfig({
   plugins: [react()],
   server: {
     host,
     port,
     strictPort: true,
-    proxy: { "/api": { target: serverOrigin } },
+    proxy,
   },
-  preview: { host, port, strictPort: true, proxy: { "/api": { target: serverOrigin } } },
+  preview: { host, port, strictPort: true, proxy },
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],

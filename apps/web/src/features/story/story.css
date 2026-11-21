@@ -1,0 +1,33 @@
+.story-room {
+  position: relative;
+  height: 100%;
+}
+.story-return {
+  position: absolute;
+  top: var(--ui-space-xs);
+  right: var(--ui-space-s);
+  z-index: 3;
+  padding: var(--ui-space-xs);
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border-radius: var(--ui-radius-s);
+}
+.story-brief,
+.story-brief label,
+.story-loading {
+  display: grid;
+  gap: var(--ui-space-s);
+}
+.story-loading {
+  justify-items: center;
+  padding: var(--ui-space-l);
+}
+.story-brief input {
+  width: 100%;
+  padding: var(--ui-space-s);
+  font: inherit;
+  color: var(--ui-ink);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-s);
+}
