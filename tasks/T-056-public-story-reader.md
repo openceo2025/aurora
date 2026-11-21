@@ -3,7 +3,7 @@ id: T-056
 title: 発表した物語を作品用URLで読めるようにする
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-055]
 owns: [apps/server/src/projects/**, apps/web/src/stage/WorkDetails.tsx, .env.example, docs/setup/local.md]
 ---
