@@ -11,3 +11,5 @@
 `evaluateModeration(port)` に検査口を渡すと、日本語の合成20件を順に評価する。結果はケースID、誤許可・誤拒否・危機・理由・判定不能の差分、取得できた原価。試験では偽の検査口を使う。実サービスを渡す評価は別途了承が必要で、結果は画像の精度や本番全体の合格を示さない。
 
 オーナーが実接続を了承した場合は、`TEXT_HOUSE_API_KEY` と `STORY_MODERATION_MODEL` を設定して `corepack pnpm --filter @aurora/server run live:moderation --run` を実行する。1回で合成文20件をDeepInfraへ送り、判定差分または判定不能が1件でもあれば終了コード1を返す。通常起動やgateからは実行しない。
+
+`createSafetyModerationPort` はOpenAIの一般安全審査を既存の検査口に変換する部品。作品固有の判定と組み合わせて使う。実際の接続や起動時の組み込みは別の作業。[審査のAPI仕様](https://developers.openai.com/api/docs/guides/moderation)
