@@ -206,6 +206,7 @@ export function Entry({
         </div>
         <div className="entry-actions">
           {action}
+          {!preview && status?.step === "ready" && <Link to="/home">Auroraを始める</Link>}
           {busy && <span role="status">確認しています…</span>}
           {status && status.step !== "login" && (
             <Button onClick={logout} disabled={busy}>

@@ -3,7 +3,7 @@ id: T-035
 title: ログイン後に入口と人物を選ぶ
 model: gpt
 wave: 2
-status: in_progress
+status: done
 deps: [T-034]
 owns: [apps/web/src/app/AppRoutes.tsx, apps/web/src/features/entry/Entry.tsx, apps/web/src/features/home/**]
 ---
@@ -23,3 +23,7 @@ owns: [apps/web/src/app/AppRoutes.tsx, apps/web/src/features/entry/Entry.tsx, ap
 - 最初の人物選択から実制作までの接続は別の票。手元では試しの部屋で制作を体験できる。
 
 ## 報告
+
+- ログイン・同意後から、アカウントに保存する拠点選択へ進める。H14とG12を同じ候補データから出し、事務所を作ったあとも秘書を交代できる。
+- 390×844のChromeで、実WebPを使い、拠点の開設、H14とG12の交代、再読み込み、2拠点の切り替えを確認した。640×360でも候補のボタンが画面内に入ることを確認した。認証にはローカルの試験用利用者、保存には埋め込みDBを使用した。全体ゲートを確認。
+- 既定の性格はADVが「gentle」、事務所が「orderly」。ADVの初期分野は物語。声は収録前のため未収録として登録する。本編の制作・発表、録りおろしの声、公開は別途。

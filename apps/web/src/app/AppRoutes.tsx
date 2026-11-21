@@ -8,6 +8,7 @@ import { Loading, Screen } from "../ui/index.ts";
 
 // 試しの部屋は、それぞれの票が自分のフォルダの index.tsx を書き換える（default export で、画面の部品を返す）。
 // ここ（経路の表）は、書き換えなくてよい。
+const Home = lazy(() => import("../features/home/Home.tsx"));
 const LabStage = lazy(() => import("../lab/stage/index.tsx"));
 const LabOffice = lazy(() => import("../lab/office/index.tsx"));
 const LabUi = lazy(() => import("../lab/ui/index.tsx"));
@@ -25,6 +26,7 @@ export function AppRoutes() {
       >
         <Routes>
           <Route path="/" element={<Door />} />
+          <Route path="/home" element={<Home />} />
           <Route path="/terms" element={<LegalPlaceholder title="利用規約" />} />
           <Route path="/privacy" element={<LegalPlaceholder title="プライバシーの説明" />} />
           <Route path="/lab" element={<LabIndex />} />
