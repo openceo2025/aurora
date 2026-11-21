@@ -3,7 +3,7 @@ id: T-040
 title: ローカルの街で発表した作品にAI住民が反応する
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-011, T-037, T-039]
 owns: [apps/server/migrations/0080_market_reactions.sql, apps/server/src/market/**, apps/server/src/ledger/index.ts, apps/server/src/projects/commands.ts, apps/server/src/projects/index.ts, apps/server/src/projects/local-preview.ts, apps/web/src/features/story/Story.tsx]
 ---
