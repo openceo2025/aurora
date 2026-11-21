@@ -3,7 +3,7 @@ id: T-043
 title: ADVの最初の物語に一度だけ分かれ道を出す
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-036, T-038]
 owns: [packages/contracts/src/catalogue.ts, content/recipes/story.json, content/recipes/prompts/story/write.md, apps/server/src/projects/**, apps/web/src/features/story/Story.tsx, apps/web/src/stage/Stage.tsx]
 ---
