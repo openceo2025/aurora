@@ -3,7 +3,7 @@ id: T-055
 title: 発表済みの物語を拠点へ戻す
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-054]
 owns: [apps/server/src/projects/commands.ts, apps/server/src/projects/projects.test.ts, apps/web/src/features/story/Story.tsx, apps/web/src/stage/Stage.tsx]
 ---
