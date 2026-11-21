@@ -3,7 +3,7 @@ id: T-054
 title: ADVで一般安全審査と作品審査を組み合わせる
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-053]
 owns: [apps/server/src/providers/safety-moderation.ts, apps/server/src/providers/live-moderation.ts, apps/server/src/providers/live-moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/projects/story-startup.ts, apps/server/src/projects/story-startup.test.ts, docs/setup/local.md, .env.example]
 ---
