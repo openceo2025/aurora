@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 34,
-    "hair": "濃い茶のロング。",
-    "eyes": "茶色。",
+    "hair": "濃い茶のロング。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "茶色。目尻が下がる形。",
     "build": "中背。",
     "outfit": "白いブラウス。薄い茶のジャケット。濃い茶のスカート。茶色の革靴。",
     "props": "胸ポケットからのぞく小さな手帳",
     "stance": "静かに立つ。",
-    "habit": "話を聞くとき、うなずく。"
+    "habit": "話を聞くとき、うなずく。",
+    "face": "卵形の輪郭。眉は幅広で眉山が低い。目尻が下がる目元。丸い鼻先。唇の山がはっきり。肌は明るい砂色。右の目尻近くのほくろが目印。"
   },
-  "prompt": "A 34-year-old woman of medium height. Long dark brown hair. Brown eyes. A white blouse under a light brown jacket, a dark brown skirt, brown leather shoes. A small notebook peeking out of a front pocket.",
+  "prompt": "A 34-year-old woman of medium height. A soft oval face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, light sand skin and a mole beside the right eye. Long dark brown hair, with a rounded hairline and finely separated tips. Brown eyes, downturned. A white blouse under a light brown jacket, a dark brown skirt, brown leather shoes. A small notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -37,5 +38,19 @@
         "reading": "ちず"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "丸首の上着と膝下丈のプリーツスカート。襟の縁に青を入れる。",
+      "prompt": "A 34-year-old woman of medium height. A soft oval face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, light sand skin and a mole beside the right eye. Long dark brown hair, with a rounded hairline and finely separated tips. Brown eyes, downturned. A collarless jacket and a below-knee pleated skirt, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青を入れる。",
+      "prompt": "A 34-year-old woman of medium height. A soft oval face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, light sand skin and a mole beside the right eye. Long dark brown hair, with a rounded hairline and finely separated tips. Brown eyes, downturned. A long-sleeve mock neck and roomy cuffed track trousers, with blue on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 34-year-old woman of medium height. A soft oval face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, light sand skin and a mole beside the right eye. Long dark brown hair, with a rounded hairline and finely separated tips. Brown eyes, downturned. A crew-neck sweatshirt and relaxed cotton trousers, with blue on the plain undershirt."
+    }
   }
 }

@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 27,
-    "hair": "茶色の肩までの髪。",
-    "eyes": "茶色。",
+    "hair": "茶色の肩までの髪。表面に細い毛束が重なり、毛先は柔らかい。",
+    "eyes": "茶色。丸く開いた二重形。",
     "build": "中背。",
     "outfit": "白いシャツ。赤茶のカーディガン。藍のジーンズ。白いスニーカー。",
     "stance": "片手を腰に当てて立つ。",
-    "habit": "よく笑う。"
+    "habit": "よく笑う。",
+    "face": "卵形の輪郭。眉は幅広で眉山が低い。丸く開いた二重目元。鼻筋が広い。唇の山がはっきり。肌は淡い桃色。右頬のえくぼが目印。"
   },
-  "prompt": "A 27-year-old woman of medium height. Shoulder-length brown hair. Brown eyes. A white shirt under a reddish-brown cardigan, indigo jeans, white sneakers.",
+  "prompt": "A 27-year-old woman of medium height. A soft oval face with broad low-set brows, a broad bridge, a defined cupid’s bow, soft peach skin and a dimple on the right cheek. Shoulder-length brown hair, with fine overlapping strands and soft ends. Brown eyes, round double-lidded. A white shirt under a reddish-brown cardigan, indigo jeans, white sneakers, in opaque fabric with plain seams.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -36,5 +37,19 @@
         "reading": "ともみ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に橙を入れる。",
+      "prompt": "A 27-year-old woman of medium height. A soft oval face with broad low-set brows, a broad bridge, a defined cupid’s bow, soft peach skin and a dimple on the right cheek. Shoulder-length brown hair, with fine overlapping strands and soft ends. Brown eyes, round double-lidded. A three-button jacket and relaxed tailored trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口に橙を入れる。",
+      "prompt": "A 27-year-old woman of medium height. A soft oval face with broad low-set brows, a broad bridge, a defined cupid’s bow, soft peach skin and a dimple on the right cheek. Shoulder-length brown hair, with fine overlapping strands and soft ends. Brown eyes, round double-lidded. A lightweight training hoodie and straight athletic trousers, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 27-year-old woman of medium height. A soft oval face with broad low-set brows, a broad bridge, a defined cupid’s bow, soft peach skin and a dimple on the right cheek. Shoulder-length brown hair, with fine overlapping strands and soft ends. Brown eyes, round double-lidded. A crew-neck sweatshirt and relaxed cotton trousers, with ochre on the plain undershirt."
+    }
   }
 }

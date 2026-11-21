@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 22,
-    "hair": "栗色のショート。",
-    "eyes": "茶色。",
+    "hair": "栗色のショート。表面に細い毛束が重なり、毛先は柔らかい。",
+    "eyes": "茶色。目尻が下がる形。",
     "build": "細身。",
     "outfit": "白いパーカー。黒いTシャツ。灰のワイドパンツ。白黒のスニーカー。",
     "props": "銀の腕輪",
     "stance": "軽く首を傾けて立つ。",
-    "habit": "笑うと片目を閉じる。"
+    "habit": "笑うと片目を閉じる。",
+    "face": "逆三角形の輪郭。眉は幅広で眉山が低い。目尻が下がる目元。鼻筋が細い。唇の山がはっきり。肌は明るい象牙色。片側の高い眉山が目印。"
   },
-  "prompt": "A 22-year-old woman with a lean build. Short chestnut brown hair. Brown eyes. A white hooded sweatshirt over a black T-shirt, gray wide trousers, black and white sneakers. A silver bracelet on one wrist.",
+  "prompt": "A 22-year-old woman with a lean build. An inverted triangle face with broad low-set brows, a narrow bridge, a defined cupid’s bow, fair ivory skin and a higher arch in one brow. Short chestnut brown hair, with fine overlapping strands and soft ends. Brown eyes, downturned. A white hooded sweatshirt over a black T-shirt, gray wide trousers, black and white sneakers. A silver bracelet on one wrist.",
   "recommend": {
     "personalities": {
       "oshi": "playful",
@@ -37,5 +38,19 @@
         "reading": "みずき"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に青緑を入れる。",
+      "prompt": "A 22-year-old woman with a lean build. An inverted triangle face with broad low-set brows, a narrow bridge, a defined cupid’s bow, fair ivory skin and a higher arch in one brow. Short chestnut brown hair, with fine overlapping strands and soft ends. Brown eyes, downturned. A concealed-button jacket and straight trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青緑を入れる。",
+      "prompt": "A 22-year-old woman with a lean build. An inverted triangle face with broad low-set brows, a narrow bridge, a defined cupid’s bow, fair ivory skin and a higher arch in one brow. Short chestnut brown hair, with fine overlapping strands and soft ends. Brown eyes, downturned. A paneled zip track jacket and loose track pants, with teal on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 22-year-old woman with a lean build. An inverted triangle face with broad low-set brows, a narrow bridge, a defined cupid’s bow, fair ivory skin and a higher arch in one brow. Short chestnut brown hair, with fine overlapping strands and soft ends. Brown eyes, downturned. A crew-neck sweatshirt and relaxed cotton trousers, with teal on the plain undershirt."
+    }
   }
 }

@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 20,
-    "hair": "明るい茶のショート。",
-    "eyes": "茶色。",
+    "hair": "明るい茶のショート。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "茶色。幅の広い一重形。",
     "build": "細身で、動きが軽い。",
     "outfit": "白いTシャツ。黄のジャケット。紺のジャージのパンツ。白いスニーカー。",
     "props": "首から下げた小さなイヤホン",
     "stance": "片足に重心をかけて立つ。",
-    "habit": "笑うと目がきらきらする。"
+    "habit": "笑うと目がきらきらする。",
+    "face": "卵形の輪郭。眉は細めでなだらか。幅の広い一重目元。鼻筋が広い。上唇が薄い。肌は薄いオリーブ色。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 20-year-old woman with a lean build and light movement. Short bright brown hair. Brown eyes. A white T-shirt under a yellow jacket, navy track trousers, white sneakers. Small earphones hanging around her neck.",
+  "prompt": "A 20-year-old woman with a lean build and light movement. A soft oval face with fine arched brows, a broad bridge, a thin upper lip, light olive skin and faint freckles across the nose. Short bright brown hair, with smooth texture and fine temple strands. Brown eyes, wide monolid. A white T-shirt under a yellow jacket, navy track trousers, white sneakers. Small earphones hanging around her neck.",
   "recommend": {
     "personalities": {
       "oshi": "playful",
@@ -37,5 +38,19 @@
         "reading": "みやこ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に橙を入れる。",
+      "prompt": "A 20-year-old woman with a lean build and light movement. A soft oval face with fine arched brows, a broad bridge, a thin upper lip, light olive skin and faint freckles across the nose. Short bright brown hair, with smooth texture and fine temple strands. Brown eyes, wide monolid. A concealed-button jacket and straight trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に橙を入れる。",
+      "prompt": "A 20-year-old woman with a lean build and light movement. A soft oval face with fine arched brows, a broad bridge, a thin upper lip, light olive skin and faint freckles across the nose. Short bright brown hair, with smooth texture and fine temple strands. Brown eyes, wide monolid. A paneled zip track jacket and loose track pants, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 20-year-old woman with a lean build and light movement. A soft oval face with fine arched brows, a broad bridge, a thin upper lip, light olive skin and faint freckles across the nose. Short bright brown hair, with smooth texture and fine temple strands. Brown eyes, wide monolid. A brushed overshirt and soft wide-leg trousers, with ochre on the plain undershirt."
+    }
   }
 }

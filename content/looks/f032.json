@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 23,
-    "hair": "明るい茶のボブ。",
-    "eyes": "茶色。",
+    "hair": "明るい茶のボブ。表面に細い毛束が重なり、毛先は柔らかい。",
+    "eyes": "茶色。目尻が上がる形。",
     "build": "中背で、筋肉質。",
     "outfit": "白いスポーツシャツ。橙のジャケット。黒いジャージのパンツ。白いスニーカー。",
     "props": "首にかけたスポーツタオル",
     "stance": "片足に重心。",
-    "habit": "声を出して笑う。"
+    "habit": "声を出して笑う。",
+    "face": "ひし形の輪郭。眉は細めでなだらか。目尻が上がる目元。丸い鼻先。下唇がふっくら。肌は温かいベージュ。目の下の細い線が目印。"
   },
-  "prompt": "A 23-year-old woman of medium height with an athletic build. Bright brown bob. Brown eyes. A white sports shirt under an orange jacket, black track trousers, white sneakers. A sports towel around her neck.",
+  "prompt": "A 23-year-old woman of medium height with an athletic build. A diamond face with fine arched brows, a rounded nose tip, a fuller lower lip, warm beige skin and fine lines under the eyes. Bright brown bob, with fine overlapping strands and soft ends. Brown eyes, upturned. A white sports shirt under an orange jacket, black track trousers, white sneakers. A sports towel around her neck.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "みく"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に橙を入れる。",
+      "prompt": "A 23-year-old woman of medium height with an athletic build. A diamond face with fine arched brows, a rounded nose tip, a fuller lower lip, warm beige skin and fine lines under the eyes. Bright brown bob, with fine overlapping strands and soft ends. Brown eyes, upturned. A narrow-lapel jacket and full-length tailored trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に橙を入れる。",
+      "prompt": "A 23-year-old woman of medium height with an athletic build. A diamond face with fine arched brows, a rounded nose tip, a fuller lower lip, warm beige skin and fine lines under the eyes. Bright brown bob, with fine overlapping strands and soft ends. Brown eyes, upturned. A long-sleeve mock neck and roomy cuffed track trousers, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 23-year-old woman of medium height with an athletic build. A diamond face with fine arched brows, a rounded nose tip, a fuller lower lip, warm beige skin and fine lines under the eyes. Bright brown bob, with fine overlapping strands and soft ends. Brown eyes, upturned. A brushed overshirt and soft wide-leg trousers, with ochre on the plain undershirt."
+    }
   }
 }

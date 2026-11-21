@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 28,
-    "hair": "赤みのある茶色の、やわらかなショート。",
-    "eyes": "茶色。",
+    "hair": "赤みのある茶色の、やわらかなショート。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "茶色。目尻が下がる形。",
     "build": "がっしりした肩と、厚い胸。",
     "outfit": "生成りの厚手のシャツ。深緑のベスト。茶色のパンツ。編み上げのブーツ。",
     "props": "腰に下げた小さな水筒",
     "stance": "両足を広げて立つ。",
-    "habit": "話すとき、頬をかく。"
+    "habit": "話すとき、頬をかく。",
+    "face": "角の丸い長方形の輪郭。眉は細めでなだらか。目尻が下がる目元。鼻筋が広い。唇の山がはっきり。肌は温かいベージュ。右頬のえくぼが目印。"
   },
-  "prompt": "A 28-year-old man with sturdy shoulders and a broad chest. Soft reddish-brown short hair. Brown eyes. A thick natural cotton shirt under a dark green vest, brown trousers, lace-up boots. A small water bottle hanging at the hip from a strap.",
+  "prompt": "A 28-year-old man with sturdy shoulders and a broad chest. A rounded rectangular face with fine arched brows, a broad bridge, a defined cupid’s bow, warm beige skin and a dimple on the right cheek. Soft reddish-brown short hair, with dense roots and softly tapered ends. Brown eyes, downturned. A thick natural cotton shirt under a dark green vest, brown trousers, lace-up boots. A small water bottle hanging at the hip from a strap.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "がくと"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に青を入れる。",
+      "prompt": "A 28-year-old man with sturdy shoulders and a broad chest. A rounded rectangular face with fine arched brows, a broad bridge, a defined cupid’s bow, warm beige skin and a dimple on the right cheek. Soft reddish-brown short hair, with dense roots and softly tapered ends. Brown eyes, downturned. A three-button jacket and relaxed tailored trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青を入れる。",
+      "prompt": "A 28-year-old man with sturdy shoulders and a broad chest. A rounded rectangular face with fine arched brows, a broad bridge, a defined cupid’s bow, warm beige skin and a dimple on the right cheek. Soft reddish-brown short hair, with dense roots and softly tapered ends. Brown eyes, downturned. A long-sleeve mock neck and roomy cuffed track trousers, with blue on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 28-year-old man with sturdy shoulders and a broad chest. A rounded rectangular face with fine arched brows, a broad bridge, a defined cupid’s bow, warm beige skin and a dimple on the right cheek. Soft reddish-brown short hair, with dense roots and softly tapered ends. Brown eyes, downturned. A brushed overshirt and soft wide-leg trousers, with blue on the plain undershirt."
+    }
   }
 }

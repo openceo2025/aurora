@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 26,
-    "hair": "銀がかった灰色のミディアム。片側に流している。",
-    "eyes": "灰青。切れ長。",
+    "hair": "銀がかった灰色のミディアム。片側に流している。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "灰青。切れ長。幅の広い一重形。",
     "build": "背が高く、ほっそりしている。",
     "outfit": "黒の細身のジャケット。白いシャツ。黒のパンツ。黒いブーツ。",
     "props": "細い銀の指輪",
     "stance": "壁に寄りかからず、まっすぐ立つ。",
-    "habit": "考えるとき、指先で髪を耳にかける。"
+    "habit": "考えるとき、指先で髪を耳にかける。",
+    "face": "ひし形の輪郭。眉は細めでなだらか。幅の広い一重目元。鼻筋が細い。下唇がふっくら。肌は薄いオリーブ色。高い頬骨が目印。"
   },
-  "prompt": "A 26-year-old man, tall and lean. Silver-gray hair of medium length, swept to one side. Gray-blue, narrow eyes. A slim black jacket over a white shirt, black trousers, black boots. A thin silver ring on one hand.",
+  "prompt": "A 26-year-old man, tall and lean. A diamond face with fine arched brows, a narrow bridge, a fuller lower lip, light olive skin and high cheekbones. Silver-gray hair of medium length, swept to one side, with a rounded hairline and finely separated tips. Gray-blue, narrow eyes, wide monolid. A slim black jacket over a white shirt, black trousers, black boots. A thin silver ring on one hand.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "けい"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に紫を入れる。",
+      "prompt": "A 26-year-old man, tall and lean. A diamond face with fine arched brows, a narrow bridge, a fuller lower lip, light olive skin and high cheekbones. Silver-gray hair of medium length, swept to one side, with a rounded hairline and finely separated tips. Gray-blue, narrow eyes, wide monolid. A twill jacket and deep-pleated trousers, with plum on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に紫を入れる。",
+      "prompt": "A 26-year-old man, tall and lean. A diamond face with fine arched brows, a narrow bridge, a fuller lower lip, light olive skin and high cheekbones. Silver-gray hair of medium length, swept to one side, with a rounded hairline and finely separated tips. Gray-blue, narrow eyes, wide monolid. A paneled zip track jacket and loose track pants, with plum on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに紫を入れる。",
+      "prompt": "A 26-year-old man, tall and lean. A diamond face with fine arched brows, a narrow bridge, a fuller lower lip, light olive skin and high cheekbones. Silver-gray hair of medium length, swept to one side, with a rounded hairline and finely separated tips. Gray-blue, narrow eyes, wide monolid. A brushed overshirt and soft wide-leg trousers, with plum on the plain undershirt."
+    }
   }
 }

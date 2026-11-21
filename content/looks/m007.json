@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 41,
-    "hair": "黒のごく短い髪。",
-    "eyes": "焦げ茶。落ち着いたまなざし。",
+    "hair": "黒のごく短い髪。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "焦げ茶。落ち着いたまなざし。穏やかな切れ長形。",
     "build": "がっしりした体つき。",
     "outfit": "濃紺のジャケット。白いシャツ。えんじ色の細いネクタイ。黒いスラックス。黒い革靴。",
     "props": "ポケットから下がる金の懐中時計の鎖",
     "stance": "背筋を伸ばして立つ。",
-    "habit": "話す前に、一度うなずく。"
+    "habit": "話す前に、一度うなずく。",
+    "face": "面長の輪郭。眉は幅広で眉山が低い。穏やかな切れ長目元。鼻筋が細い。唇の山がはっきり。肌は明るい砂色。片側の高い眉山が目印。"
   },
-  "prompt": "A 41-year-old man with a solid build. Very short black hair. Dark brown eyes with a steady gaze. A navy jacket over a white shirt with a thin burgundy tie, black slacks, black leather shoes. A gold pocket watch chain looped from a pocket.",
+  "prompt": "A 41-year-old man with a solid build. A long oval face with broad low-set brows, a narrow bridge, a defined cupid’s bow, light sand skin and a higher arch in one brow. Very short black hair, with smooth texture and fine temple strands. Dark brown eyes, narrow almond-shaped. A navy jacket over a white shirt with a thin burgundy tie, black slacks, black leather shoes. A gold pocket watch chain looped from a pocket.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "いちろう"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に黄を入れる。",
+      "prompt": "A 41-year-old man with a solid build. A long oval face with broad low-set brows, a narrow bridge, a defined cupid’s bow, light sand skin and a higher arch in one brow. Very short black hair, with smooth texture and fine temple strands. Dark brown eyes, narrow almond-shaped. A three-button jacket and relaxed tailored trousers, with gold on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に黄を入れる。",
+      "prompt": "A 41-year-old man with a solid build. A long oval face with broad low-set brows, a narrow bridge, a defined cupid’s bow, light sand skin and a higher arch in one brow. Very short black hair, with smooth texture and fine temple strands. Dark brown eyes, narrow almond-shaped. A long-sleeve mock neck and roomy cuffed track trousers, with gold on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに黄を入れる。",
+      "prompt": "A 41-year-old man with a solid build. A long oval face with broad low-set brows, a narrow bridge, a defined cupid’s bow, light sand skin and a higher arch in one brow. Very short black hair, with smooth texture and fine temple strands. Dark brown eyes, narrow almond-shaped. A crew-neck sweatshirt and relaxed cotton trousers, with gold on the plain undershirt."
+    }
   }
 }

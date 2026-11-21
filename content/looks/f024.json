@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 31,
-    "hair": "濃い茶の肩までの髪。",
-    "eyes": "緑がかった茶。",
+    "hair": "濃い茶の肩までの髪。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "緑がかった茶。奥行きのある形。",
     "build": "中背で、ゆったりした体つき。",
     "outfit": "白いブラウス。深緑のジャケット。黒いパンツ。黒い革靴。",
     "props": "腰に下げた小さな布のポーチ",
     "stance": "静かに立つ。",
-    "habit": "笑うと目尻が下がる。"
+    "habit": "笑うと目尻が下がる。",
+    "face": "ひし形の輪郭。眉は幅広で眉山が低い。奥行きのある目元。丸い鼻先。上唇が薄い。肌は明るい象牙色。片側の高い眉山が目印。"
   },
-  "prompt": "A 31-year-old woman of medium height with a relaxed build. Dark brown hair reaching her shoulders. Green-brown eyes. A white blouse under a dark green jacket, black trousers, black leather shoes. A small cloth pouch hanging at the hip.",
+  "prompt": "A 31-year-old woman of medium height with a relaxed build. A diamond face with broad low-set brows, a rounded nose tip, a thin upper lip, fair ivory skin and a higher arch in one brow. Dark brown hair reaching her shoulders, with a rounded hairline and finely separated tips. Green-brown eyes, deep-set. A white blouse under a dark green jacket, black trousers, black leather shoes. A small cloth pouch hanging at the hip.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -37,5 +38,19 @@
         "reading": "ななみ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青緑を入れる。",
+      "prompt": "A 31-year-old woman of medium height with a relaxed build. A diamond face with broad low-set brows, a rounded nose tip, a thin upper lip, fair ivory skin and a higher arch in one brow. Dark brown hair reaching her shoulders, with a rounded hairline and finely separated tips. Green-brown eyes, deep-set. A twill jacket and deep-pleated trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青緑を入れる。",
+      "prompt": "A 31-year-old woman of medium height with a relaxed build. A diamond face with broad low-set brows, a rounded nose tip, a thin upper lip, fair ivory skin and a higher arch in one brow. Dark brown hair reaching her shoulders, with a rounded hairline and finely separated tips. Green-brown eyes, deep-set. A paneled zip track jacket and loose track pants, with teal on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 31-year-old woman of medium height with a relaxed build. A diamond face with broad low-set brows, a rounded nose tip, a thin upper lip, fair ivory skin and a higher arch in one brow. Dark brown hair reaching her shoulders, with a rounded hairline and finely separated tips. Green-brown eyes, deep-set. A crew-neck sweatshirt and relaxed cotton trousers, with teal on the plain undershirt."
+    }
   }
 }

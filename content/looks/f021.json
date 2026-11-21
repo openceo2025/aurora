@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 29,
-    "hair": "黒のミディアム。後ろで一つにまとめている。",
-    "eyes": "黒。",
+    "hair": "黒のミディアム。後ろで一つにまとめている。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "黒。穏やかな切れ長形。",
     "build": "中背、背筋が伸びている。",
     "outfit": "白いシャツ。紺のジャケット。紺のパンツ。黒い低い靴。",
     "props": "胸ポケットからのぞく小さな手帳",
     "stance": "まっすぐ立つ。",
-    "habit": "話す前に息を吸う。"
+    "habit": "話す前に息を吸う。",
+    "face": "四角形の輪郭。眉は幅広で眉山が低い。穏やかな切れ長目元。鼻筋が細い。唇の山がはっきり。肌は温かいベージュ。目の下の細い線が目印。"
   },
-  "prompt": "A 29-year-old woman of medium height with a straight posture. Medium-length black hair tied back. Black eyes. A white shirt under a navy jacket, navy trousers, low black shoes. A small notebook peeking out of a front pocket.",
+  "prompt": "A 29-year-old woman of medium height. A square face with broad low-set brows, a narrow bridge, a defined cupid’s bow, warm beige skin and fine lines under the eyes. Medium-length black hair tied back, with a rounded hairline and finely separated tips. Black eyes, narrow almond-shaped. A white shirt under a navy jacket, navy trousers, low black shoes. A small notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "りょうこ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青緑を入れる。",
+      "prompt": "A 29-year-old woman of medium height. A square face with broad low-set brows, a narrow bridge, a defined cupid’s bow, warm beige skin and fine lines under the eyes. Medium-length black hair tied back, with a rounded hairline and finely separated tips. Black eyes, narrow almond-shaped. A twill jacket and deep-pleated trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青緑を入れる。",
+      "prompt": "A 29-year-old woman of medium height. A square face with broad low-set brows, a narrow bridge, a defined cupid’s bow, warm beige skin and fine lines under the eyes. Medium-length black hair tied back, with a rounded hairline and finely separated tips. Black eyes, narrow almond-shaped. A paneled zip track jacket and loose track pants, with teal on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 29-year-old woman of medium height. A square face with broad low-set brows, a narrow bridge, a defined cupid’s bow, warm beige skin and fine lines under the eyes. Medium-length black hair tied back, with a rounded hairline and finely separated tips. Black eyes, narrow almond-shaped. A crew-neck sweatshirt and relaxed cotton trousers, with teal on the plain undershirt."
+    }
   }
 }

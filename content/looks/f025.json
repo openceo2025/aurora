@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 47,
-    "hair": "銀のミディアム。",
-    "eyes": "灰青。",
+    "hair": "銀のミディアム。表面に細い毛束が重なり、毛先は柔らかい。",
+    "eyes": "灰青。目尻が上がる形。",
     "build": "中背で細身。",
     "outfit": "濃紺のジャケット。白いブラウス。黒いスラックス。黒い革靴。",
     "props": "細い銀の腕時計",
     "stance": "背筋を伸ばして立つ。",
-    "habit": "ゆっくり笑う。"
+    "habit": "ゆっくり笑う。",
+    "face": "面長の輪郭。眉は太めでまっすぐ。目尻が上がる目元。鼻筋が広い。上唇が薄い。肌は淡い桃色。目の下の細い線が目印。"
   },
-  "prompt": "A 47-year-old woman of medium height and slim build. Medium-length silver hair. Gray-blue eyes. A navy jacket over a white blouse, black slacks, black leather shoes. A small silver watch on one wrist.",
+  "prompt": "A 47-year-old woman of medium height and slim build. A long oval face with thick straight brows, a broad bridge, a thin upper lip, soft peach skin and fine lines under the eyes. Medium-length silver hair, with fine overlapping strands and soft ends. Gray-blue eyes, upturned. A navy jacket over a white blouse, black slacks, black leather shoes. A small silver watch on one wrist.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "ときこ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青を入れる。",
+      "prompt": "A 47-year-old woman of medium height and slim build. A long oval face with thick straight brows, a broad bridge, a thin upper lip, soft peach skin and fine lines under the eyes. Medium-length silver hair, with fine overlapping strands and soft ends. Gray-blue eyes, upturned. A twill jacket and deep-pleated trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青を入れる。",
+      "prompt": "A 47-year-old woman of medium height and slim build. A long oval face with thick straight brows, a broad bridge, a thin upper lip, soft peach skin and fine lines under the eyes. Medium-length silver hair, with fine overlapping strands and soft ends. Gray-blue eyes, upturned. A long-sleeve mock neck and roomy cuffed track trousers, with blue on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 47-year-old woman of medium height and slim build. A long oval face with thick straight brows, a broad bridge, a thin upper lip, soft peach skin and fine lines under the eyes. Medium-length silver hair, with fine overlapping strands and soft ends. Gray-blue eyes, upturned. A wide-rib cardigan and cotton drawstring trousers, with blue on the plain undershirt."
+    }
   }
 }

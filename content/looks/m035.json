@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 30,
-    "hair": "焦げ茶の長めの髪を、後ろで結んでいる。",
-    "eyes": "黒。",
+    "hair": "焦げ茶の長めの髪を、後ろで結んでいる。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "黒。目尻が下がる形。",
     "build": "がっしりしている。",
     "outfit": "濃紺の作業ジャケット。白いTシャツ。黒い作業パンツ。黒い作業靴。",
     "props": "腰に下げた小さな工具袋",
     "stance": "両足を広げて立つ。",
-    "habit": "黙って笑う。"
+    "habit": "黙って笑う。",
+    "face": "四角形の輪郭。眉は太めでまっすぐ。目尻が下がる目元。丸い鼻先。上唇が薄い。肌は淡い桃色。左頬の小さなほくろが目印。"
   },
-  "prompt": "A 30-year-old man with a sturdy build. Long dark brown hair tied back. Black eyes. A dark indigo work jacket over a white T-shirt, black work trousers, black work shoes. A small tool pouch at his waist.",
+  "prompt": "A 30-year-old man with a sturdy build. A square face with thick straight brows, a rounded nose tip, a thin upper lip, soft peach skin and a tiny mole on the left cheek. Long dark brown hair tied back, with smooth texture and fine temple strands. Black eyes, downturned. A dark indigo work jacket over a white T-shirt, black work trousers, black work shoes. A small tool pouch at his waist.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "たけし"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に赤を入れる。",
+      "prompt": "A 30-year-old man with a sturdy build. A square face with thick straight brows, a rounded nose tip, a thin upper lip, soft peach skin and a tiny mole on the left cheek. Long dark brown hair tied back, with smooth texture and fine temple strands. Black eyes, downturned. A twill jacket and deep-pleated trousers, with red on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に赤を入れる。",
+      "prompt": "A 30-year-old man with a sturdy build. A square face with thick straight brows, a rounded nose tip, a thin upper lip, soft peach skin and a tiny mole on the left cheek. Long dark brown hair tied back, with smooth texture and fine temple strands. Black eyes, downturned. A long-sleeve mock neck and roomy cuffed track trousers, with red on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに赤を入れる。",
+      "prompt": "A 30-year-old man with a sturdy build. A square face with thick straight brows, a rounded nose tip, a thin upper lip, soft peach skin and a tiny mole on the left cheek. Long dark brown hair tied back, with smooth texture and fine temple strands. Black eyes, downturned. A wide-rib cardigan and cotton drawstring trousers, with red on the plain undershirt."
+    }
   }
 }

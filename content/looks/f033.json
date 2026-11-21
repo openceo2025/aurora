@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 28,
-    "hair": "青みがかった黒のボブ。",
-    "eyes": "黒。",
+    "hair": "青みがかった黒のボブ。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "黒。上まぶたが重なる形。",
     "build": "細身。",
     "outfit": "白いTシャツ。青のシャツ。黒いパンツ。白いスニーカー。",
     "props": "首から下げた小さなカメラ",
     "stance": "両足に体重をかけて立つ。",
-    "habit": "笑うと口が大きく開く。"
+    "habit": "笑うと口が大きく開く。",
+    "face": "面長の輪郭。眉は幅広で眉山が低い。上まぶたが重なる目元。丸い鼻先。下唇がふっくら。肌は淡い桃色。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 28-year-old woman with a lean build. Blue-black bob. Black eyes. A white T-shirt under a blue shirt, black trousers, white sneakers. A small camera hanging from a strap around the neck.",
+  "prompt": "A 28-year-old woman with a lean build. A long oval face with broad low-set brows, a rounded nose tip, a fuller lower lip, soft peach skin and faint freckles across the nose. Blue-black bob, with smooth texture and fine temple strands. Black eyes, hooded. A white T-shirt under a blue shirt, black trousers, white sneakers. A small camera hanging from a strap around the neck.",
   "recommend": {
     "personalities": {
       "oshi": "playful",
@@ -37,5 +38,19 @@
         "reading": "まほ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青を入れる。",
+      "prompt": "A 28-year-old woman with a lean build. A long oval face with broad low-set brows, a rounded nose tip, a fuller lower lip, soft peach skin and faint freckles across the nose. Blue-black bob, with smooth texture and fine temple strands. Black eyes, hooded. A twill jacket and deep-pleated trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口に青を入れる。",
+      "prompt": "A 28-year-old woman with a lean build. A long oval face with broad low-set brows, a rounded nose tip, a fuller lower lip, soft peach skin and faint freckles across the nose. Blue-black bob, with smooth texture and fine temple strands. Black eyes, hooded. A lightweight training hoodie and straight athletic trousers, with blue on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 28-year-old woman with a lean build. A long oval face with broad low-set brows, a rounded nose tip, a fuller lower lip, soft peach skin and faint freckles across the nose. Blue-black bob, with smooth texture and fine temple strands. Black eyes, hooded. A crew-neck sweatshirt and relaxed cotton trousers, with blue on the plain undershirt."
+    }
   }
 }

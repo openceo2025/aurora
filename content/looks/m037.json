@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 33,
-    "hair": "栗色の短い髪。",
-    "eyes": "茶色。",
+    "hair": "栗色の短い髪。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "茶色。穏やかな切れ長形。",
     "build": "中背で、幅のある肩。",
     "outfit": "白いTシャツ。藍のシャツ。茶色のチノパン。白いスニーカー。",
     "props": "胸ポケットからのぞく小さな手帳",
     "stance": "片手をポケットに入れて立つ。",
-    "habit": "よく笑う。"
+    "habit": "よく笑う。",
+    "face": "逆三角形の輪郭。眉は幅広で眉山が低い。穏やかな切れ長目元。丸い鼻先。上唇が薄い。肌は明るい砂色。目の下の細い線が目印。"
   },
-  "prompt": "A 33-year-old man of medium height with broad shoulders. Short chestnut brown hair. Brown eyes. A white T-shirt under an indigo shirt, brown chinos, white sneakers. A small notebook peeking out of a front pocket.",
+  "prompt": "A 33-year-old man of medium height with broad shoulders. An inverted triangle face with broad low-set brows, a rounded nose tip, a thin upper lip, light sand skin and fine lines under the eyes. Short chestnut brown hair, with a rounded hairline and finely separated tips. Brown eyes, narrow almond-shaped. A white T-shirt under an indigo shirt, brown chinos, white sneakers. A small notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "りょうた"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に黄を入れる。",
+      "prompt": "A 33-year-old man of medium height with broad shoulders. An inverted triangle face with broad low-set brows, a rounded nose tip, a thin upper lip, light sand skin and fine lines under the eyes. Short chestnut brown hair, with a rounded hairline and finely separated tips. Brown eyes, narrow almond-shaped. A concealed-button jacket and straight trousers, with gold on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に黄を入れる。",
+      "prompt": "A 33-year-old man of medium height with broad shoulders. An inverted triangle face with broad low-set brows, a rounded nose tip, a thin upper lip, light sand skin and fine lines under the eyes. Short chestnut brown hair, with a rounded hairline and finely separated tips. Brown eyes, narrow almond-shaped. A long-sleeve mock neck and roomy cuffed track trousers, with gold on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに黄を入れる。",
+      "prompt": "A 33-year-old man of medium height with broad shoulders. An inverted triangle face with broad low-set brows, a rounded nose tip, a thin upper lip, light sand skin and fine lines under the eyes. Short chestnut brown hair, with a rounded hairline and finely separated tips. Brown eyes, narrow almond-shaped. A crew-neck sweatshirt and relaxed cotton trousers, with gold on the plain undershirt."
+    }
   }
 }

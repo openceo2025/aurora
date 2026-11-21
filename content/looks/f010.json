@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 41,
-    "hair": "茶色のロング。後ろでゆるくまとめている。",
-    "eyes": "緑がかった茶。",
+    "hair": "茶色のロング。後ろでゆるくまとめている。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "緑がかった茶。上まぶたが重なる形。",
     "build": "ゆったりした体つき。",
     "outfit": "生成りのリネンのワンピース。革のサンダル。",
     "stance": "ゆったり立つ。",
-    "habit": "話を聞くとき、目を細める。"
+    "habit": "話を聞くとき、目を細める。",
+    "face": "卵形の輪郭。眉は太めでまっすぐ。上まぶたが重なる目元。鼻筋が細い。下唇がふっくら。肌は淡い桃色。目の下の細い線が目印。"
   },
-  "prompt": "A 41-year-old woman with a relaxed, ample build. Long brown hair loosely gathered at the back. Green-brown eyes. A natural linen dress, leather sandals.",
+  "prompt": "A 41-year-old woman with a relaxed, ample build. A soft oval face with thick straight brows, a narrow bridge, a fuller lower lip, soft peach skin and fine lines under the eyes. Long brown hair loosely gathered at the back, with a rounded hairline and finely separated tips. Green-brown eyes, hooded. A natural linen dress, leather sandals, in opaque fabric with plain seams.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -36,5 +37,19 @@
         "reading": "きぬこ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に緑を入れる。",
+      "prompt": "A 41-year-old woman with a relaxed, ample build. A soft oval face with thick straight brows, a narrow bridge, a fuller lower lip, soft peach skin and fine lines under the eyes. Long brown hair loosely gathered at the back, with a rounded hairline and finely separated tips. Green-brown eyes, hooded. A narrow-lapel jacket and full-length tailored trousers, with green on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に緑を入れる。",
+      "prompt": "A 41-year-old woman with a relaxed, ample build. A soft oval face with thick straight brows, a narrow bridge, a fuller lower lip, soft peach skin and fine lines under the eyes. Long brown hair loosely gathered at the back, with a rounded hairline and finely separated tips. Green-brown eyes, hooded. A long-sleeve mock neck and roomy cuffed track trousers, with green on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに緑を入れる。",
+      "prompt": "A 41-year-old woman with a relaxed, ample build. A soft oval face with thick straight brows, a narrow bridge, a fuller lower lip, soft peach skin and fine lines under the eyes. Long brown hair loosely gathered at the back, with a rounded hairline and finely separated tips. Green-brown eyes, hooded. A wide-rib cardigan and cotton drawstring trousers, with green on the plain undershirt."
+    }
   }
 }

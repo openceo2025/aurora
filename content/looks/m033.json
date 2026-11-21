@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 38,
-    "hair": "灰色の短い髪。",
-    "eyes": "灰色。",
+    "hair": "灰色の短い髪。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "灰色。奥行きのある形。",
     "build": "細身。",
     "outfit": "黒いパーカー。灰のTシャツ。黒いパンツ。黒いスニーカー。",
     "props": "首にかけた黒いイヤホン",
     "stance": "うつむき加減で立つ。",
-    "habit": "話すとき、目を合わせない。"
+    "habit": "話すとき、目を合わせない。",
+    "face": "台形の輪郭。眉は細めでなだらか。奥行きのある目元。鼻筋が細い。唇の山がはっきり。肌は明るい砂色。目の下の細い線が目印。"
   },
-  "prompt": "A 38-year-old man with a lean build. Short gray hair. Gray eyes. A black hooded sweatshirt over a gray T-shirt, black trousers, black sneakers. Black earphones resting around his neck.",
+  "prompt": "A 38-year-old man with a lean build. A trapezoid face with fine arched brows, a narrow bridge, a defined cupid’s bow, light sand skin and fine lines under the eyes. Short gray hair, with dense roots and softly tapered ends. Gray eyes, deep-set. A black hooded sweatshirt over a gray T-shirt, black trousers, black sneakers. Black earphones resting around his neck.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "あつし"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に橙を入れる。",
+      "prompt": "A 38-year-old man with a lean build. A trapezoid face with fine arched brows, a narrow bridge, a defined cupid’s bow, light sand skin and fine lines under the eyes. Short gray hair, with dense roots and softly tapered ends. Gray eyes, deep-set. A concealed-button jacket and straight trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口に橙を入れる。",
+      "prompt": "A 38-year-old man with a lean build. A trapezoid face with fine arched brows, a narrow bridge, a defined cupid’s bow, light sand skin and fine lines under the eyes. Short gray hair, with dense roots and softly tapered ends. Gray eyes, deep-set. A lightweight training hoodie and straight athletic trousers, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 38-year-old man with a lean build. A trapezoid face with fine arched brows, a narrow bridge, a defined cupid’s bow, light sand skin and fine lines under the eyes. Short gray hair, with dense roots and softly tapered ends. Gray eyes, deep-set. A brushed overshirt and soft wide-leg trousers, with ochre on the plain undershirt."
+    }
   }
 }

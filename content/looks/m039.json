@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 24,
-    "hair": "明るい茶のミディアム。",
-    "eyes": "茶色。",
+    "hair": "明るい茶のミディアム。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "茶色。上まぶたが重なる形。",
     "build": "細身。",
     "outfit": "白いパーカー。黒いTシャツ。灰のワイドパンツ。白黒のスニーカー。",
     "props": "銀の腕輪",
     "stance": "軽く首を傾けて立つ。",
-    "habit": "笑うと片目を閉じる。"
+    "habit": "笑うと片目を閉じる。",
+    "face": "面長の輪郭。眉は細めでなだらか。上まぶたが重なる目元。鼻筋が広い。上唇が薄い。肌は淡い桃色。高い頬骨が目印。"
   },
-  "prompt": "A 24-year-old man with a lean build. Medium-length bright brown hair. Brown eyes. A white hooded sweatshirt over a black T-shirt, gray wide trousers, black and white sneakers. A silver bracelet on one wrist.",
+  "prompt": "A 24-year-old man with a lean build. A long oval face with fine arched brows, a broad bridge, a thin upper lip, soft peach skin and high cheekbones. Medium-length bright brown hair, with smooth texture and fine temple strands. Brown eyes, hooded. A white hooded sweatshirt over a black T-shirt, gray wide trousers, black and white sneakers. A silver bracelet on one wrist.",
   "recommend": {
     "personalities": {
       "oshi": "playful",
@@ -37,5 +38,19 @@
         "reading": "りょう"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に青緑を入れる。",
+      "prompt": "A 24-year-old man with a lean build. A long oval face with fine arched brows, a broad bridge, a thin upper lip, soft peach skin and high cheekbones. Medium-length bright brown hair, with smooth texture and fine temple strands. Brown eyes, hooded. A narrow-lapel jacket and full-length tailored trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青緑を入れる。",
+      "prompt": "A 24-year-old man with a lean build. A long oval face with fine arched brows, a broad bridge, a thin upper lip, soft peach skin and high cheekbones. Medium-length bright brown hair, with smooth texture and fine temple strands. Brown eyes, hooded. A paneled zip track jacket and loose track pants, with teal on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 24-year-old man with a lean build. A long oval face with fine arched brows, a broad bridge, a thin upper lip, soft peach skin and high cheekbones. Medium-length bright brown hair, with smooth texture and fine temple strands. Brown eyes, hooded. A brushed overshirt and soft wide-leg trousers, with teal on the plain undershirt."
+    }
   }
 }

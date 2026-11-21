@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 45,
-    "hair": "白髪の交じる黒の短髪。",
-    "eyes": "濃い茶。",
+    "hair": "白髪の交じる黒の短髪。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "濃い茶。上まぶたが重なる形。",
     "build": "がっしりして、背が高い。",
     "outfit": "濃い灰色のジャケット。白いシャツ。黒のネクタイ。黒いスラックス。黒い革靴。",
     "props": "胸ポケットからのぞく小さな革の手帳",
     "stance": "両手を軽く組んで立つ。",
-    "habit": "目を細めて笑う。"
+    "habit": "目を細めて笑う。",
+    "face": "卵形の輪郭。眉は幅広で眉山が低い。上まぶたが重なる目元。鼻筋が細い。上唇が薄い。肌は温かいベージュ。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 45-year-old man, tall with a sturdy build. Short black hair mixed with gray. Deep brown eyes. A dark gray jacket over a white shirt with a black tie, black slacks, black leather shoes. A small leather notebook peeking out of a front pocket.",
+  "prompt": "A 45-year-old man, tall with a sturdy build. A soft oval face with broad low-set brows, a narrow bridge, a thin upper lip, warm beige skin and faint freckles across the nose. Short black hair mixed with gray, with a rounded hairline and finely separated tips. Deep brown eyes, hooded. A dark gray jacket over a white shirt with a black tie, black slacks, black leather shoes. A small leather notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "としお"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に橙を入れる。",
+      "prompt": "A 45-year-old man, tall with a sturdy build. A soft oval face with broad low-set brows, a narrow bridge, a thin upper lip, warm beige skin and faint freckles across the nose. Short black hair mixed with gray, with a rounded hairline and finely separated tips. Deep brown eyes, hooded. A three-button jacket and relaxed tailored trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に橙を入れる。",
+      "prompt": "A 45-year-old man, tall with a sturdy build. A soft oval face with broad low-set brows, a narrow bridge, a thin upper lip, warm beige skin and faint freckles across the nose. Short black hair mixed with gray, with a rounded hairline and finely separated tips. Deep brown eyes, hooded. A paneled zip track jacket and loose track pants, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 45-year-old man, tall with a sturdy build. A soft oval face with broad low-set brows, a narrow bridge, a thin upper lip, warm beige skin and faint freckles across the nose. Short black hair mixed with gray, with a rounded hairline and finely separated tips. Deep brown eyes, hooded. A crew-neck sweatshirt and relaxed cotton trousers, with ochre on the plain undershirt."
+    }
   }
 }

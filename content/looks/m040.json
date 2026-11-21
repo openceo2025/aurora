@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 46,
-    "hair": "灰の短い髪。",
-    "eyes": "灰青。",
+    "hair": "灰の短い髪。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "灰青。穏やかな切れ長形。",
     "build": "中背で、落ち着いた体つき。",
     "outfit": "濃い灰のジャケット。白いシャツ。紺のネクタイ。黒いスラックス。黒い革靴。",
     "props": "胸ポケットからのぞく小さな革の手帳",
     "stance": "背筋を伸ばして立つ。",
-    "habit": "静かに笑う。"
+    "habit": "静かに笑う。",
+    "face": "卵形の輪郭。眉は幅広で眉山が低い。穏やかな切れ長目元。鼻筋が広い。上唇が薄い。肌は薄いオリーブ色。片側の高い眉山が目印。"
   },
-  "prompt": "A 46-year-old man of medium height with a settled build. Short gray hair. Gray-blue eyes. A dark gray jacket over a white shirt with a navy tie, black slacks, black leather shoes. A small leather notebook peeking out of a front pocket.",
+  "prompt": "A 46-year-old man of medium height with a settled build. A soft oval face with broad low-set brows, a broad bridge, a thin upper lip, light olive skin and a higher arch in one brow. Short gray hair, with dense roots and softly tapered ends. Gray-blue eyes, narrow almond-shaped. A dark gray jacket over a white shirt with a navy tie, black slacks, black leather shoes. A small leather notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -37,5 +38,19 @@
         "reading": "りゅういち"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に橙を入れる。",
+      "prompt": "A 46-year-old man of medium height with a settled build. A soft oval face with broad low-set brows, a broad bridge, a thin upper lip, light olive skin and a higher arch in one brow. Short gray hair, with dense roots and softly tapered ends. Gray-blue eyes, narrow almond-shaped. A twill jacket and deep-pleated trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に橙を入れる。",
+      "prompt": "A 46-year-old man of medium height with a settled build. A soft oval face with broad low-set brows, a broad bridge, a thin upper lip, light olive skin and a higher arch in one brow. Short gray hair, with dense roots and softly tapered ends. Gray-blue eyes, narrow almond-shaped. A long-sleeve mock neck and roomy cuffed track trousers, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 46-year-old man of medium height with a settled build. A soft oval face with broad low-set brows, a broad bridge, a thin upper lip, light olive skin and a higher arch in one brow. Short gray hair, with dense roots and softly tapered ends. Gray-blue eyes, narrow almond-shaped. A crew-neck sweatshirt and relaxed cotton trousers, with ochre on the plain undershirt."
+    }
   }
 }

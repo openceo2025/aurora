@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 29,
-    "hair": "濃い茶の短髪。きちんと整えてある。",
-    "eyes": "深い緑。細めで、目尻に笑いじわ。",
+    "hair": "濃い茶の短髪。きちんと整えてある。表面に細い毛束が重なり、毛先は柔らかい。",
+    "eyes": "深い緑。細めで、目尻に笑いじわ。穏やかな切れ長形。",
     "build": "29歳の男性。中背で、肩の力が抜けている。",
     "outfit": "白いシャツの袖を、ひじまでまくっている。深緑のベスト。濃い灰色のパンツ。茶色の革靴。",
     "props": "胸のポケットにペンが2本と、薄い帳面。",
     "stance": "楽に立つ。",
-    "habit": "いつも少し笑っている。考えるとき、ペンの頭であごを軽く叩く。驚いても、眉が上がるだけ。"
+    "habit": "いつも少し笑っている。考えるとき、ペンの頭であごを軽く叩く。驚いても、眉が上がるだけ。",
+    "face": "ひし形の輪郭。眉は細めでなだらか。穏やかな切れ長目元。鼻筋が広い。下唇がふっくら。肌は明るい砂色。右の目尻近くのほくろが目印。"
   },
-  "prompt": "A 29-year-old man of medium height with relaxed shoulders. Neatly combed short dark brown hair. Deep green eyes, narrow, with laugh lines at the outer corners. A white shirt with sleeves rolled to the elbows under a dark green vest, dark gray trousers, brown leather shoes. Two pens and a thin notebook in his chest pocket.",
+  "prompt": "A 29-year-old man of medium height. A diamond face with fine arched brows, a broad bridge, a fuller lower lip, light sand skin and a mole beside the right eye. Neatly combed short dark brown hair, with fine overlapping strands and soft ends. Deep green eyes, narrow, with laugh lines at the outer corners. A white shirt with sleeves rolled to the elbows under a dark green vest, dark gray trousers, brown leather shoes. Two pens and a thin notebook in his chest pocket.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -37,5 +38,19 @@
         "reading": "こうへい"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に青緑を入れる。",
+      "prompt": "A 29-year-old man of medium height. A diamond face with fine arched brows, a broad bridge, a fuller lower lip, light sand skin and a mole beside the right eye. Neatly combed short dark brown hair, with fine overlapping strands and soft ends. Deep green eyes, narrow, with laugh lines at the outer corners. A three-button jacket and relaxed tailored trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口に青緑を入れる。",
+      "prompt": "A 29-year-old man of medium height. A diamond face with fine arched brows, a broad bridge, a fuller lower lip, light sand skin and a mole beside the right eye. Neatly combed short dark brown hair, with fine overlapping strands and soft ends. Deep green eyes, narrow, with laugh lines at the outer corners. A lightweight training hoodie and straight athletic trousers, with teal on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 29-year-old man of medium height. A diamond face with fine arched brows, a broad bridge, a fuller lower lip, light sand skin and a mole beside the right eye. Neatly combed short dark brown hair, with fine overlapping strands and soft ends. Deep green eyes, narrow, with laugh lines at the outer corners. A brushed overshirt and soft wide-leg trousers, with teal on the plain undershirt."
+    }
   }
 }

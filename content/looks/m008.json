@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 23,
-    "hair": "明るい茶の、やわらかいショート。",
-    "eyes": "茶色で明るい。",
+    "hair": "明るい茶の、やわらかいショート。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "茶色で明るい。目尻が上がる形。",
     "build": "中背。細身だが、肩幅はある。",
     "outfit": "生成りのTシャツ。薄い藍のシャツ。茶色のチノパン。白いスニーカー。",
     "props": "首から下げた小さなカメラ",
     "stance": "片足を軽く前に出して立つ。",
-    "habit": "笑うと歯が見える。話すとき、手を動かす。"
+    "habit": "笑うと歯が見える。話すとき、手を動かす。",
+    "face": "卵形の輪郭。眉は太めでまっすぐ。目尻が上がる目元。丸い鼻先。唇の山がはっきり。肌は温かいベージュ。右頬のえくぼが目印。"
   },
-  "prompt": "A 23-year-old man of medium height, slim with slightly broad shoulders. Soft, bright brown short hair. Bright brown eyes. A natural cotton T-shirt under a light indigo shirt, brown chinos, white sneakers. A small camera hanging from a strap around his neck.",
+  "prompt": "A 23-year-old man of medium height, slim with slightly broad shoulders. A soft oval face with thick straight brows, a rounded nose tip, a defined cupid’s bow, warm beige skin and a dimple on the right cheek. Soft, bright brown short hair, with dense roots and softly tapered ends. Bright brown eyes, upturned. A natural cotton T-shirt under a light indigo shirt, brown chinos, white sneakers. A small camera hanging from a strap around his neck.",
   "recommend": {
     "personalities": {
       "oshi": "playful",
@@ -37,5 +38,19 @@
         "reading": "かい"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に青緑を入れる。",
+      "prompt": "A 23-year-old man of medium height, slim with slightly broad shoulders. A soft oval face with thick straight brows, a rounded nose tip, a defined cupid’s bow, warm beige skin and a dimple on the right cheek. Soft, bright brown short hair, with dense roots and softly tapered ends. Bright brown eyes, upturned. A narrow-lapel jacket and full-length tailored trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口に青緑を入れる。",
+      "prompt": "A 23-year-old man of medium height, slim with slightly broad shoulders. A soft oval face with thick straight brows, a rounded nose tip, a defined cupid’s bow, warm beige skin and a dimple on the right cheek. Soft, bright brown short hair, with dense roots and softly tapered ends. Bright brown eyes, upturned. A lightweight training hoodie and straight athletic trousers, with teal on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 23-year-old man of medium height, slim with slightly broad shoulders. A soft oval face with thick straight brows, a rounded nose tip, a defined cupid’s bow, warm beige skin and a dimple on the right cheek. Soft, bright brown short hair, with dense roots and softly tapered ends. Bright brown eyes, upturned. A wide-rib cardigan and cotton drawstring trousers, with teal on the plain undershirt."
+    }
   }
 }

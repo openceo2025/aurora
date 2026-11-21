@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 20,
-    "hair": "青みがかった黒の肩までの髪。",
-    "eyes": "黒。",
+    "hair": "青みがかった黒の肩までの髪。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "黒。穏やかな切れ長形。",
     "build": "細身。",
     "outfit": "白いシャツ。水色のカーディガン。生成りのパンツ。白いスニーカー。",
     "props": "首から下げた小さなイヤホン",
     "stance": "軽く首を傾けて立つ。",
-    "habit": "よく笑う。"
+    "habit": "よく笑う。",
+    "face": "丸形の輪郭。眉は細めでなだらか。穏やかな切れ長目元。鼻筋が広い。上唇が薄い。肌は淡い桃色。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 20-year-old woman with a lean build. Shoulder-length blue-black hair. Black eyes. A white shirt under a light blue cardigan, natural cotton trousers, white sneakers. Small earphones hanging around her neck.",
+  "prompt": "A 20-year-old woman with a lean build. A round face with fine arched brows, a broad bridge, a thin upper lip, soft peach skin and faint freckles across the nose. Shoulder-length blue-black hair, with dense roots and softly tapered ends. Black eyes, narrow almond-shaped. A white shirt under a light blue cardigan, natural cotton trousers, white sneakers. Small earphones hanging around her neck.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "みそら"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に青緑を入れる。",
+      "prompt": "A 20-year-old woman with a lean build. A round face with fine arched brows, a broad bridge, a thin upper lip, soft peach skin and faint freckles across the nose. Shoulder-length blue-black hair, with dense roots and softly tapered ends. Black eyes, narrow almond-shaped. A three-button jacket and relaxed tailored trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青緑を入れる。",
+      "prompt": "A 20-year-old woman with a lean build. A round face with fine arched brows, a broad bridge, a thin upper lip, soft peach skin and faint freckles across the nose. Shoulder-length blue-black hair, with dense roots and softly tapered ends. Black eyes, narrow almond-shaped. A paneled zip track jacket and loose track pants, with teal on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 20-year-old woman with a lean build. A round face with fine arched brows, a broad bridge, a thin upper lip, soft peach skin and faint freckles across the nose. Shoulder-length blue-black hair, with dense roots and softly tapered ends. Black eyes, narrow almond-shaped. A brushed overshirt and soft wide-leg trousers, with teal on the plain undershirt."
+    }
   }
 }

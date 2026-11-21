@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 46,
-    "hair": "白髪の交じる黒のミディアム。",
-    "eyes": "濃い茶。",
+    "hair": "白髪の交じる黒のミディアム。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "濃い茶。目尻が下がる形。",
     "build": "中背で、落ち着いた体つき。",
     "outfit": "濃紺のジャケット。白いブラウス。黒いスラックス。黒い革靴。",
     "props": "胸ポケットからのぞく小さな革の手帳",
     "stance": "両手を軽く組んで立つ。",
-    "habit": "静かに笑う。"
+    "habit": "静かに笑う。",
+    "face": "ひし形の輪郭。眉は太めでまっすぐ。目尻が下がる目元。鼻筋が広い。唇の山がはっきり。肌は明るい象牙色。高い頬骨が目印。"
   },
-  "prompt": "A 46-year-old woman of medium height with a settled build. Medium-length black hair mixed with gray. Deep brown eyes. A navy jacket over a white blouse, black slacks, black leather shoes. A small leather notebook peeking out of a front pocket.",
+  "prompt": "A 46-year-old woman of medium height with a settled build. A diamond face with thick straight brows, a broad bridge, a defined cupid’s bow, fair ivory skin and high cheekbones. Medium-length black hair mixed with gray, with dense roots and softly tapered ends. Deep brown eyes, downturned. A navy jacket over a white blouse, black slacks, black leather shoes. A small leather notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "ふみこ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に赤を入れる。",
+      "prompt": "A 46-year-old woman of medium height with a settled build. A diamond face with thick straight brows, a broad bridge, a defined cupid’s bow, fair ivory skin and high cheekbones. Medium-length black hair mixed with gray, with dense roots and softly tapered ends. Deep brown eyes, downturned. A twill jacket and deep-pleated trousers, with red on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に赤を入れる。",
+      "prompt": "A 46-year-old woman of medium height with a settled build. A diamond face with thick straight brows, a broad bridge, a defined cupid’s bow, fair ivory skin and high cheekbones. Medium-length black hair mixed with gray, with dense roots and softly tapered ends. Deep brown eyes, downturned. A paneled zip track jacket and loose track pants, with red on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに赤を入れる。",
+      "prompt": "A 46-year-old woman of medium height with a settled build. A diamond face with thick straight brows, a broad bridge, a defined cupid’s bow, fair ivory skin and high cheekbones. Medium-length black hair mixed with gray, with dense roots and softly tapered ends. Deep brown eyes, downturned. A wide-rib cardigan and cotton drawstring trousers, with red on the plain undershirt."
+    }
   }
 }

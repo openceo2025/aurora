@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 22,
-    "hair": "青みがかった黒の短い髪。",
-    "eyes": "黒。",
+    "hair": "青みがかった黒の短い髪。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "黒。上まぶたが重なる形。",
     "build": "筋肉質。",
     "outfit": "白いスポーツシャツ。紺のジャケット。黒いジャージのパンツ。白いスニーカー。",
     "props": "白いリストバンド",
     "stance": "片足に重心をかけて立つ。",
-    "habit": "笑うと目がきらきらする。"
+    "habit": "笑うと目がきらきらする。",
+    "face": "台形の輪郭。眉は幅広で眉山が低い。上まぶたが重なる目元。鼻筋が広い。唇の山がはっきり。肌は明るい象牙色。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 22-year-old man with an athletic, muscular build. Short blue-black hair. Black eyes. A white sports shirt under a navy jacket, black track trousers, white sneakers. White wristbands.",
+  "prompt": "A 22-year-old man with an athletic, muscular build. A trapezoid face with broad low-set brows, a broad bridge, a defined cupid’s bow, fair ivory skin and faint freckles across the nose. Short blue-black hair, with smooth texture and fine temple strands. Black eyes, hooded. A white sports shirt under a navy jacket, black track trousers, white sneakers. White wristbands, in opaque fabric with plain seams.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "しゅん"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青緑を入れる。",
+      "prompt": "A 22-year-old man with an athletic, muscular build. A trapezoid face with broad low-set brows, a broad bridge, a defined cupid’s bow, fair ivory skin and faint freckles across the nose. Short blue-black hair, with smooth texture and fine temple strands. Black eyes, hooded. A twill jacket and deep-pleated trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青緑を入れる。",
+      "prompt": "A 22-year-old man with an athletic, muscular build. A trapezoid face with broad low-set brows, a broad bridge, a defined cupid’s bow, fair ivory skin and faint freckles across the nose. Short blue-black hair, with smooth texture and fine temple strands. Black eyes, hooded. A paneled zip track jacket and loose track pants, with teal on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 22-year-old man with an athletic, muscular build. A trapezoid face with broad low-set brows, a broad bridge, a defined cupid’s bow, fair ivory skin and faint freckles across the nose. Short blue-black hair, with smooth texture and fine temple strands. Black eyes, hooded. A crew-neck sweatshirt and relaxed cotton trousers, with teal on the plain undershirt."
+    }
   }
 }

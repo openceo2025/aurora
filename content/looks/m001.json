@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 22,
-    "hair": "黒に近い濃紺のショート。前髪が少し跳ねている。",
-    "eyes": "青緑。目尻が少し下がり、まっすぐこちらを見る。",
+    "hair": "黒に近い濃紺のショート。前髪が少し跳ねている。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "青緑。目尻が少し下がり、まっすぐこちらを見る。目尻が下がる形。",
     "build": "22歳の男性。細身で姿勢がいい。背は平均より少し高い。",
     "outfit": "白い無地のTシャツ。その上に、青緑のゆったりしたシャツジャケット。黒の細いパンツ。白いスニーカー。",
     "props": "首にかけた白いヘッドホン。左手首に細い布のバンド。",
     "stance": "少し前のめり。片手でヘッドホンに触れている。",
-    "habit": "笑うと目が細くなる。照れると目をそらして、首の後ろを触る。考えるとき、指で小さく拍を取る。"
+    "habit": "笑うと目が細くなる。照れると目をそらして、首の後ろを触る。考えるとき、指で小さく拍を取る。",
+    "face": "卵形の輪郭。眉は幅広で眉山が低い。目尻が下がる目元。丸い鼻先。下唇がふっくら。肌は温かいベージュ。右頬のえくぼが目印。"
   },
-  "prompt": "A 22-year-old man of slim build and good posture, a little above average height. Short dark navy-black hair with a few strands flicking up at the front. Teal eyes with slightly downturned outer corners, looking straight ahead. A plain white T-shirt under a loose teal shirt jacket, slim black trousers, white sneakers. White headphones around his neck, a thin cloth band on his left wrist.",
+  "prompt": "A 22-year-old man of slim build, a little above average height. A soft oval face with broad low-set brows, a rounded nose tip, a fuller lower lip, warm beige skin and a dimple on the right cheek. Short dark navy-black hair with a few strands flicking up at the front, with dense roots and softly tapered ends. Teal eyes with slightly downturned outer corners. A plain white T-shirt under a loose teal shirt jacket, slim black trousers, white sneakers. White headphones around his neck, a thin cloth band on his left wrist.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "とおる"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青緑を入れる。",
+      "prompt": "A 22-year-old man of slim build, a little above average height. A soft oval face with broad low-set brows, a rounded nose tip, a fuller lower lip, warm beige skin and a dimple on the right cheek. Short dark navy-black hair with a few strands flicking up at the front, with dense roots and softly tapered ends. Teal eyes with slightly downturned outer corners. A twill jacket and deep-pleated trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青緑を入れる。",
+      "prompt": "A 22-year-old man of slim build, a little above average height. A soft oval face with broad low-set brows, a rounded nose tip, a fuller lower lip, warm beige skin and a dimple on the right cheek. Short dark navy-black hair with a few strands flicking up at the front, with dense roots and softly tapered ends. Teal eyes with slightly downturned outer corners. A paneled zip track jacket and loose track pants, with teal on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 22-year-old man of slim build, a little above average height. A soft oval face with broad low-set brows, a rounded nose tip, a fuller lower lip, warm beige skin and a dimple on the right cheek. Short dark navy-black hair with a few strands flicking up at the front, with dense roots and softly tapered ends. Teal eyes with slightly downturned outer corners. A crew-neck sweatshirt and relaxed cotton trousers, with teal on the plain undershirt."
+    }
   }
 }

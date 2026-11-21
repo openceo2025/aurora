@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 37,
-    "hair": "栗色のロング。",
-    "eyes": "灰。",
+    "hair": "栗色のロング。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "灰。丸く開いた二重形。",
     "build": "中背。",
     "outfit": "濃い灰のジャケット。白いブラウス。黒いスカート。黒い革靴。",
     "stance": "背筋を伸ばして立つ。",
-    "habit": "目を細めて笑う。"
+    "habit": "目を細めて笑う。",
+    "face": "ひし形の輪郭。眉は幅広で眉山が低い。丸く開いた二重目元。鼻筋が細い。上唇が薄い。肌は淡い桃色。左頬の小さなほくろが目印。"
   },
-  "prompt": "A 37-year-old woman of medium height. Long chestnut brown hair. Gray eyes. A dark gray jacket over a white blouse, a black skirt, black leather shoes.",
+  "prompt": "A 37-year-old woman of medium height. A diamond face with broad low-set brows, a narrow bridge, a thin upper lip, soft peach skin and a tiny mole on the left cheek. Long chestnut brown hair, with dense roots and softly tapered ends. Gray eyes, round double-lidded. A dark gray jacket over a white blouse, a black skirt, black leather shoes.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -36,5 +37,19 @@
         "reading": "かよ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に赤を入れる。",
+      "prompt": "A 37-year-old woman of medium height. A diamond face with broad low-set brows, a narrow bridge, a thin upper lip, soft peach skin and a tiny mole on the left cheek. Long chestnut brown hair, with dense roots and softly tapered ends. Gray eyes, round double-lidded. A concealed-button jacket and straight trousers, with red on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口に赤を入れる。",
+      "prompt": "A 37-year-old woman of medium height. A diamond face with broad low-set brows, a narrow bridge, a thin upper lip, soft peach skin and a tiny mole on the left cheek. Long chestnut brown hair, with dense roots and softly tapered ends. Gray eyes, round double-lidded. A lightweight training hoodie and straight athletic trousers, with red on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに赤を入れる。",
+      "prompt": "A 37-year-old woman of medium height. A diamond face with broad low-set brows, a narrow bridge, a thin upper lip, soft peach skin and a tiny mole on the left cheek. Long chestnut brown hair, with dense roots and softly tapered ends. Gray eyes, round double-lidded. A crew-neck sweatshirt and relaxed cotton trousers, with red on the plain undershirt."
+    }
   }
 }

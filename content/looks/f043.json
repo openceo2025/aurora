@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 39,
-    "hair": "茶色のミディアム。",
-    "eyes": "濃い茶。",
+    "hair": "茶色のミディアム。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "濃い茶。上まぶたが重なる形。",
     "build": "がっしりしている。",
     "outfit": "紺のジャケット。白いブラウス。灰のスカート。黒い革靴。",
     "props": "銀の腕時計",
     "stance": "背筋を伸ばして立つ。",
-    "habit": "笑うと目尻にしわが寄る。"
+    "habit": "笑うと目尻にしわが寄る。",
+    "face": "台形の輪郭。眉は太めでまっすぐ。上まぶたが重なる目元。鼻筋が広い。上唇が薄い。肌は温かいベージュ。目の下の細い線が目印。"
   },
-  "prompt": "A 39-year-old woman with a sturdy build. Medium-length brown hair. Deep brown eyes. A navy jacket over a white blouse, a gray skirt, black leather shoes. A silver watch on one wrist.",
+  "prompt": "A 39-year-old woman with a sturdy build. A trapezoid face with thick straight brows, a broad bridge, a thin upper lip, warm beige skin and fine lines under the eyes. Medium-length brown hair, with smooth texture and fine temple strands. Deep brown eyes, hooded. A navy jacket over a white blouse, a gray skirt, black leather shoes. A silver watch on one wrist.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "えりこ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に橙を入れる。",
+      "prompt": "A 39-year-old woman with a sturdy build. A trapezoid face with thick straight brows, a broad bridge, a thin upper lip, warm beige skin and fine lines under the eyes. Medium-length brown hair, with smooth texture and fine temple strands. Deep brown eyes, hooded. A concealed-button jacket and straight trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口に橙を入れる。",
+      "prompt": "A 39-year-old woman with a sturdy build. A trapezoid face with thick straight brows, a broad bridge, a thin upper lip, warm beige skin and fine lines under the eyes. Medium-length brown hair, with smooth texture and fine temple strands. Deep brown eyes, hooded. A lightweight training hoodie and straight athletic trousers, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 39-year-old woman with a sturdy build. A trapezoid face with thick straight brows, a broad bridge, a thin upper lip, warm beige skin and fine lines under the eyes. Medium-length brown hair, with smooth texture and fine temple strands. Deep brown eyes, hooded. A wide-rib cardigan and cotton drawstring trousers, with ochre on the plain undershirt."
+    }
   }
 }

@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 25,
-    "hair": "黒のミディアムを、顔の横に垂らしている。",
-    "eyes": "黒。",
+    "hair": "黒のミディアムを、顔の横に垂らしている。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "黒。目尻が下がる形。",
     "build": "細身で、背が高い。",
     "outfit": "黒いロングコート。黒いシャツ。黒い細身のパンツ。黒いブーツ。",
     "props": "銀のチェーンのネックレス",
     "stance": "まっすぐ立つ。",
-    "habit": "人を見るとき、目を細める。"
+    "habit": "人を見るとき、目を細める。",
+    "face": "ひし形の輪郭。眉は幅広で眉山が低い。目尻が下がる目元。鼻筋が広い。下唇がふっくら。肌は明るい砂色。目の下の細い線が目印。"
   },
-  "prompt": "A 25-year-old man, tall and lean. Medium-length black hair falling beside his face. Black eyes. A long black coat over a black shirt, slim black trousers, black boots. A silver chain necklace.",
+  "prompt": "A 25-year-old man, tall and lean. A diamond face with broad low-set brows, a broad bridge, a fuller lower lip, light sand skin and fine lines under the eyes. Medium-length black hair falling beside his face, with dense roots and softly tapered ends. Black eyes, downturned. A long black coat over a black shirt, slim black trousers, black boots. A silver chain necklace.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "ちから"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁にくすみピンクを入れる。",
+      "prompt": "A 25-year-old man, tall and lean. A diamond face with broad low-set brows, a broad bridge, a fuller lower lip, light sand skin and fine lines under the eyes. Medium-length black hair falling beside his face, with dense roots and softly tapered ends. Black eyes, downturned. A twill jacket and deep-pleated trousers, with dusty rose on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口にくすみピンクを入れる。",
+      "prompt": "A 25-year-old man, tall and lean. A diamond face with broad low-set brows, a broad bridge, a fuller lower lip, light sand skin and fine lines under the eyes. Medium-length black hair falling beside his face, with dense roots and softly tapered ends. Black eyes, downturned. A long-sleeve mock neck and roomy cuffed track trousers, with dusty rose on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーにくすみピンクを入れる。",
+      "prompt": "A 25-year-old man, tall and lean. A diamond face with broad low-set brows, a broad bridge, a fuller lower lip, light sand skin and fine lines under the eyes. Medium-length black hair falling beside his face, with dense roots and softly tapered ends. Black eyes, downturned. A crew-neck sweatshirt and relaxed cotton trousers, with dusty rose on the plain undershirt."
+    }
   }
 }

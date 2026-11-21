@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 29,
-    "hair": "黒の短髪を、清潔に整えている。",
-    "eyes": "黒。",
+    "hair": "黒の短髪を、清潔に整えている。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "黒。上まぶたが重なる形。",
     "build": "中背で細身。",
     "outfit": "白いシャツに灰の細いジャケット。黒のパンツ。黒い革靴。",
     "props": "胸ポケットからのぞく小さな手帳",
     "stance": "まっすぐ立つ。",
-    "habit": "話す前に、小さく息を吸う。"
+    "habit": "話す前に、小さく息を吸う。",
+    "face": "丸形の輪郭。眉は太めでまっすぐ。上まぶたが重なる目元。丸い鼻先。下唇がふっくら。肌は明るい象牙色。目の下の細い線が目印。"
   },
-  "prompt": "A 29-year-old man of medium height and slim build. Neatly trimmed short black hair. Black eyes. A white shirt under a slim gray jacket, black trousers, black leather shoes. A small notebook peeking out of a front pocket.",
+  "prompt": "A 29-year-old man of medium height and slim build. A round face with thick straight brows, a rounded nose tip, a fuller lower lip, fair ivory skin and fine lines under the eyes. Neatly trimmed short black hair, with dense roots and softly tapered ends. Black eyes, hooded. A white shirt under a slim gray jacket, black trousers, black leather shoes. A small notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "せいじ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に緑を入れる。",
+      "prompt": "A 29-year-old man of medium height and slim build. A round face with thick straight brows, a rounded nose tip, a fuller lower lip, fair ivory skin and fine lines under the eyes. Neatly trimmed short black hair, with dense roots and softly tapered ends. Black eyes, hooded. A narrow-lapel jacket and full-length tailored trousers, with green on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に緑を入れる。",
+      "prompt": "A 29-year-old man of medium height and slim build. A round face with thick straight brows, a rounded nose tip, a fuller lower lip, fair ivory skin and fine lines under the eyes. Neatly trimmed short black hair, with dense roots and softly tapered ends. Black eyes, hooded. A paneled zip track jacket and loose track pants, with green on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに緑を入れる。",
+      "prompt": "A 29-year-old man of medium height and slim build. A round face with thick straight brows, a rounded nose tip, a fuller lower lip, fair ivory skin and fine lines under the eyes. Neatly trimmed short black hair, with dense roots and softly tapered ends. Black eyes, hooded. A wide-rib cardigan and cotton drawstring trousers, with green on the plain undershirt."
+    }
   }
 }

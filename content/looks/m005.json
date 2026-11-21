@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 29,
-    "hair": "栗色のショートを、丁寧に分けている。",
-    "eyes": "琥珀色で、やわらかい。",
+    "hair": "栗色のショートを、丁寧に分けている。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "琥珀色で、やわらかい。目尻が上がる形。",
     "build": "中背で細身。肩の力が抜けている。",
     "outfit": "白いシャツに薄い灰のカーディガン。濃い灰色のスラックス。茶色の革靴。",
     "stance": "静かに立つ。片手はポケット。",
-    "habit": "話を聞くとき、少し首をかしげる。"
+    "habit": "話を聞くとき、少し首をかしげる。",
+    "face": "逆三角形の輪郭。眉は太めでまっすぐ。目尻が上がる目元。鼻筋が細い。下唇がふっくら。肌は淡い桃色。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 29-year-old man of medium height with a slender, relaxed build. Short chestnut brown hair, neatly parted. Soft amber eyes. A white shirt under a light gray cardigan, dark gray slacks, brown leather shoes.",
+  "prompt": "A 29-year-old man of medium height with a slender, relaxed build. An inverted triangle face with thick straight brows, a narrow bridge, a fuller lower lip, soft peach skin and faint freckles across the nose. Short chestnut brown hair, neatly parted, with dense roots and softly tapered ends. Soft amber eyes, upturned. A white shirt under a light gray cardigan, dark gray slacks, brown leather shoes.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -36,5 +37,19 @@
         "reading": "やすなり"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青を入れる。",
+      "prompt": "A 29-year-old man of medium height with a slender, relaxed build. An inverted triangle face with thick straight brows, a narrow bridge, a fuller lower lip, soft peach skin and faint freckles across the nose. Short chestnut brown hair, neatly parted, with dense roots and softly tapered ends. Soft amber eyes, upturned. A twill jacket and deep-pleated trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青を入れる。",
+      "prompt": "A 29-year-old man of medium height with a slender, relaxed build. An inverted triangle face with thick straight brows, a narrow bridge, a fuller lower lip, soft peach skin and faint freckles across the nose. Short chestnut brown hair, neatly parted, with dense roots and softly tapered ends. Soft amber eyes, upturned. A long-sleeve mock neck and roomy cuffed track trousers, with blue on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 29-year-old man of medium height with a slender, relaxed build. An inverted triangle face with thick straight brows, a narrow bridge, a fuller lower lip, soft peach skin and faint freckles across the nose. Short chestnut brown hair, neatly parted, with dense roots and softly tapered ends. Soft amber eyes, upturned. A wide-rib cardigan and cotton drawstring trousers, with blue on the plain undershirt."
+    }
   }
 }

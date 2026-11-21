@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 38,
-    "hair": "茶色のロング。",
-    "eyes": "茶色。",
+    "hair": "茶色のロング。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "茶色。上まぶたが重なる形。",
     "build": "ゆったりした体つき。",
     "outfit": "生成りのシャツ。茶の羽織のような上着。黒いパンツ。布の履物。",
     "props": "腰に差した小さな扇子",
     "stance": "静かに立つ。",
-    "habit": "目を伏せて笑う。"
+    "habit": "目を伏せて笑う。",
+    "face": "角の丸い長方形の輪郭。眉は幅広で眉山が低い。上まぶたが重なる目元。鼻筋が細い。下唇がふっくら。肌は薄いオリーブ色。左頬の小さなほくろが目印。"
   },
-  "prompt": "A 38-year-old woman with a relaxed build. Long brown hair. Brown eyes. A natural cotton shirt under a brown jacket with a quiet traditional cut, black trousers, cloth shoes. A small folding fan tucked into the waistband.",
+  "prompt": "A 38-year-old woman with a relaxed build. A rounded rectangular face with broad low-set brows, a narrow bridge, a fuller lower lip, light olive skin and a tiny mole on the left cheek. Long brown hair, with dense roots and softly tapered ends. Brown eyes, hooded. A natural cotton shirt under a brown jacket with a quiet traditional cut, black trousers, cloth shoes. A small folding fan tucked into the waistband.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -37,5 +38,19 @@
         "reading": "ふみ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁にくすみピンクを入れる。",
+      "prompt": "A 38-year-old woman with a relaxed build. A rounded rectangular face with broad low-set brows, a narrow bridge, a fuller lower lip, light olive skin and a tiny mole on the left cheek. Long brown hair, with dense roots and softly tapered ends. Brown eyes, hooded. A concealed-button jacket and straight trousers, with dusty rose on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口にくすみピンクを入れる。",
+      "prompt": "A 38-year-old woman with a relaxed build. A rounded rectangular face with broad low-set brows, a narrow bridge, a fuller lower lip, light olive skin and a tiny mole on the left cheek. Long brown hair, with dense roots and softly tapered ends. Brown eyes, hooded. A long-sleeve mock neck and roomy cuffed track trousers, with dusty rose on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーにくすみピンクを入れる。",
+      "prompt": "A 38-year-old woman with a relaxed build. A rounded rectangular face with broad low-set brows, a narrow bridge, a fuller lower lip, light olive skin and a tiny mole on the left cheek. Long brown hair, with dense roots and softly tapered ends. Brown eyes, hooded. A crew-neck sweatshirt and relaxed cotton trousers, with dusty rose on the plain undershirt."
+    }
   }
 }

@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 24,
-    "hair": "茶色の短い髪。",
-    "eyes": "黒に近い茶。",
+    "hair": "茶色の短い髪。表面に細い毛束が重なり、毛先は柔らかい。",
+    "eyes": "黒に近い茶。穏やかな切れ長形。",
     "build": "がっしりした体格。",
     "outfit": "濃い茶の作業ジャケット。灰のTシャツ。黒い作業パンツ。底の厚い作業靴。",
     "props": "腰に下げた小さな工具袋",
     "stance": "両足を広げて立つ。",
-    "habit": "考えるとき、腕を組む。"
+    "habit": "考えるとき、腕を組む。",
+    "face": "台形の輪郭。眉は太めでまっすぐ。穏やかな切れ長目元。丸い鼻先。上唇が薄い。肌は薄いオリーブ色。高い頬骨が目印。"
   },
-  "prompt": "A 24-year-old man with a sturdy, broad build. Short brown hair. Dark brown eyes. A dark brown work jacket over a gray T-shirt, black work trousers, thick-soled work boots. A small tool pouch at his waist.",
+  "prompt": "A 24-year-old man with a sturdy, broad build. A trapezoid face with thick straight brows, a rounded nose tip, a thin upper lip, light olive skin and high cheekbones. Short brown hair, with fine overlapping strands and soft ends. Dark brown eyes, narrow almond-shaped. A dark brown work jacket over a gray T-shirt, black work trousers, thick-soled work boots. A small tool pouch at his waist.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "りきや"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に赤を入れる。",
+      "prompt": "A 24-year-old man with a sturdy, broad build. A trapezoid face with thick straight brows, a rounded nose tip, a thin upper lip, light olive skin and high cheekbones. Short brown hair, with fine overlapping strands and soft ends. Dark brown eyes, narrow almond-shaped. A narrow-lapel jacket and full-length tailored trousers, with red on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に赤を入れる。",
+      "prompt": "A 24-year-old man with a sturdy, broad build. A trapezoid face with thick straight brows, a rounded nose tip, a thin upper lip, light olive skin and high cheekbones. Short brown hair, with fine overlapping strands and soft ends. Dark brown eyes, narrow almond-shaped. A long-sleeve mock neck and roomy cuffed track trousers, with red on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに赤を入れる。",
+      "prompt": "A 24-year-old man with a sturdy, broad build. A trapezoid face with thick straight brows, a rounded nose tip, a thin upper lip, light olive skin and high cheekbones. Short brown hair, with fine overlapping strands and soft ends. Dark brown eyes, narrow almond-shaped. A wide-rib cardigan and cotton drawstring trousers, with red on the plain undershirt."
+    }
   }
 }

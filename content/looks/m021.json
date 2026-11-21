@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 36,
-    "hair": "灰茶の短い髪。",
-    "eyes": "灰色。",
+    "hair": "灰茶の短い髪。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "灰色。丸く開いた二重形。",
     "build": "中背で細身。",
     "outfit": "灰のパーカー。黒いTシャツ。藍のジーンズ。白黒のスニーカー。",
     "props": "肩にかけた小さな布のバッグ",
     "stance": "片肩を下げて立つ。",
-    "habit": "笑うと首をすくめる。"
+    "habit": "笑うと首をすくめる。",
+    "face": "逆三角形の輪郭。眉は細めでなだらか。丸く開いた二重目元。鼻筋が広い。下唇がふっくら。肌は薄いオリーブ色。右の目尻近くのほくろが目印。"
   },
-  "prompt": "A 36-year-old man of medium height and slim build. Short gray-brown hair. Gray eyes. A gray hooded sweatshirt over a black T-shirt, indigo jeans, black and white sneakers. A small cloth bag over one shoulder.",
+  "prompt": "A 36-year-old man of medium height and slim build. An inverted triangle face with fine arched brows, a broad bridge, a fuller lower lip, light olive skin and a mole beside the right eye. Short gray-brown hair, with smooth texture and fine temple strands. Gray eyes, round double-lidded. A gray hooded sweatshirt over a black T-shirt, indigo jeans, black and white sneakers. A small cloth bag over one shoulder.",
   "recommend": {
     "personalities": {
       "oshi": "languid",
@@ -37,5 +38,19 @@
         "reading": "じん"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に青を入れる。",
+      "prompt": "A 36-year-old man of medium height and slim build. An inverted triangle face with fine arched brows, a broad bridge, a fuller lower lip, light olive skin and a mole beside the right eye. Short gray-brown hair, with smooth texture and fine temple strands. Gray eyes, round double-lidded. A narrow-lapel jacket and full-length tailored trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青を入れる。",
+      "prompt": "A 36-year-old man of medium height and slim build. An inverted triangle face with fine arched brows, a broad bridge, a fuller lower lip, light olive skin and a mole beside the right eye. Short gray-brown hair, with smooth texture and fine temple strands. Gray eyes, round double-lidded. A paneled zip track jacket and loose track pants, with blue on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 36-year-old man of medium height and slim build. An inverted triangle face with fine arched brows, a broad bridge, a fuller lower lip, light olive skin and a mole beside the right eye. Short gray-brown hair, with smooth texture and fine temple strands. Gray eyes, round double-lidded. A brushed overshirt and soft wide-leg trousers, with blue on the plain undershirt."
+    }
   }
 }

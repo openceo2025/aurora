@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 30,
-    "hair": "黒のロング。",
-    "eyes": "濃い茶。",
+    "hair": "黒のロング。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "濃い茶。奥行きのある形。",
     "build": "中背で細身。",
     "outfit": "濃紺の羽織のような上着。白いシャツ。黒いパンツ。布の履物。",
     "props": "腰に下げた小さな巾着",
     "stance": "静かに立つ。",
-    "habit": "目を伏せて笑う。"
+    "habit": "目を伏せて笑う。",
+    "face": "逆三角形の輪郭。眉は細めでなだらか。奥行きのある目元。鼻筋が細い。上唇が薄い。肌は温かいベージュ。右頬のえくぼが目印。"
   },
-  "prompt": "A 30-year-old woman of medium height and slim build. Long black hair. Deep brown eyes. A dark indigo jacket with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small drawstring pouch hanging at the hip.",
+  "prompt": "A 30-year-old woman of medium height and slim build. An inverted triangle face with fine arched brows, a narrow bridge, a thin upper lip, warm beige skin and a dimple on the right cheek. Long black hair, with smooth texture and fine temple strands. Deep brown eyes, deep-set. A dark indigo jacket with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small drawstring pouch hanging at the hip.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -37,5 +38,19 @@
         "reading": "みすず"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青を入れる。",
+      "prompt": "A 30-year-old woman of medium height and slim build. An inverted triangle face with fine arched brows, a narrow bridge, a thin upper lip, warm beige skin and a dimple on the right cheek. Long black hair, with smooth texture and fine temple strands. Deep brown eyes, deep-set. A twill jacket and deep-pleated trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青を入れる。",
+      "prompt": "A 30-year-old woman of medium height and slim build. An inverted triangle face with fine arched brows, a narrow bridge, a thin upper lip, warm beige skin and a dimple on the right cheek. Long black hair, with smooth texture and fine temple strands. Deep brown eyes, deep-set. A long-sleeve mock neck and roomy cuffed track trousers, with blue on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 30-year-old woman of medium height and slim build. An inverted triangle face with fine arched brows, a narrow bridge, a thin upper lip, warm beige skin and a dimple on the right cheek. Long black hair, with smooth texture and fine temple strands. Deep brown eyes, deep-set. A brushed overshirt and soft wide-leg trousers, with blue on the plain undershirt."
+    }
   }
 }

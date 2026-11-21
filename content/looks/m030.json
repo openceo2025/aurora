@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 33,
-    "hair": "薄紫がかった灰の短い髪。",
-    "eyes": "紫。",
+    "hair": "薄紫がかった灰の短い髪。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "紫。奥行きのある形。",
     "build": "細身で、背が高い。",
     "outfit": "黒いタートルネック。紫の細いジャケット。黒いパンツ。黒い革靴。",
     "props": "細い銀の指輪",
     "stance": "静かに立つ。",
-    "habit": "笑うと口の端だけ動かす。"
+    "habit": "笑うと口の端だけ動かす。",
+    "face": "ひし形の輪郭。眉は細めでなだらか。奥行きのある目元。鼻筋が広い。唇の山がはっきり。肌は明るい象牙色。右頬のえくぼが目印。"
   },
-  "prompt": "A 33-year-old man, tall and slim. Short gray hair with a pale purple tint. Purple eyes. A black turtleneck under a slim purple jacket, black trousers, black leather shoes. A thin silver ring on one hand.",
+  "prompt": "A 33-year-old man, tall and slim. A diamond face with fine arched brows, a broad bridge, a defined cupid’s bow, fair ivory skin and a dimple on the right cheek. Short gray hair with a pale purple tint, with a rounded hairline and finely separated tips. Purple eyes, deep-set. A black turtleneck under a slim purple jacket, black trousers, black leather shoes. A thin silver ring on one hand.",
   "recommend": {
     "personalities": {
       "oshi": "languid",
@@ -37,5 +38,19 @@
         "reading": "そう"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に緑を入れる。",
+      "prompt": "A 33-year-old man, tall and slim. A diamond face with fine arched brows, a broad bridge, a defined cupid’s bow, fair ivory skin and a dimple on the right cheek. Short gray hair with a pale purple tint, with a rounded hairline and finely separated tips. Purple eyes, deep-set. A narrow-lapel jacket and full-length tailored trousers, with green on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に緑を入れる。",
+      "prompt": "A 33-year-old man, tall and slim. A diamond face with fine arched brows, a broad bridge, a defined cupid’s bow, fair ivory skin and a dimple on the right cheek. Short gray hair with a pale purple tint, with a rounded hairline and finely separated tips. Purple eyes, deep-set. A long-sleeve mock neck and roomy cuffed track trousers, with green on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに緑を入れる。",
+      "prompt": "A 33-year-old man, tall and slim. A diamond face with fine arched brows, a broad bridge, a defined cupid’s bow, fair ivory skin and a dimple on the right cheek. Short gray hair with a pale purple tint, with a rounded hairline and finely separated tips. Purple eyes, deep-set. A brushed overshirt and soft wide-leg trousers, with green on the plain undershirt."
+    }
   }
 }

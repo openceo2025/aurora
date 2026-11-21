@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 20,
-    "hair": "白金のショート。毛先を遊ばせている。",
-    "eyes": "灰色。",
+    "hair": "白金のショート。毛先を遊ばせている。表面に細い毛束が重なり、毛先は柔らかい。",
+    "eyes": "灰色。奥行きのある形。",
     "build": "細身で小柄だが、大人の体つき。",
     "outfit": "白いオーバーサイズのTシャツ。黒のワイドパンツ。厚底のスニーカー。細い銀のチェーン。",
     "props": "首にかけた黒いヘッドホン",
     "stance": "片手をポケットに、軽く首を傾ける。",
-    "habit": "笑うと片目を細める。"
+    "habit": "笑うと片目を細める。",
+    "face": "丸形の輪郭。眉は幅広で眉山が低い。奥行きのある目元。丸い鼻先。唇の山がはっきり。肌は薄いオリーブ色。右の目尻近くのほくろが目印。"
   },
-  "prompt": "A 20-year-old man with a lean adult build, slightly short in height. Platinum blond short hair with loosely textured ends. Gray eyes. An oversized white T-shirt, black wide trousers, thick-soled sneakers, a thin silver chain. Black headphones resting around his neck.",
+  "prompt": "A 20-year-old man with a lean adult build, slightly short in height. A round face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, light olive skin and a mole beside the right eye. Platinum blond short hair with loosely textured ends, with fine overlapping strands and soft ends. Gray eyes, deep-set. An oversized white T-shirt, black wide trousers, thick-soled sneakers, a thin silver chain. Black headphones resting around his neck.",
   "recommend": {
     "personalities": {
       "oshi": "playful",
@@ -37,5 +38,19 @@
         "reading": "とら"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁にくすみピンクを入れる。",
+      "prompt": "A 20-year-old man with a lean adult build, slightly short in height. A round face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, light olive skin and a mole beside the right eye. Platinum blond short hair with loosely textured ends, with fine overlapping strands and soft ends. Gray eyes, deep-set. A twill jacket and deep-pleated trousers, with dusty rose on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口にくすみピンクを入れる。",
+      "prompt": "A 20-year-old man with a lean adult build, slightly short in height. A round face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, light olive skin and a mole beside the right eye. Platinum blond short hair with loosely textured ends, with fine overlapping strands and soft ends. Gray eyes, deep-set. A long-sleeve mock neck and roomy cuffed track trousers, with dusty rose on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーにくすみピンクを入れる。",
+      "prompt": "A 20-year-old man with a lean adult build, slightly short in height. A round face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, light olive skin and a mole beside the right eye. Platinum blond short hair with loosely textured ends, with fine overlapping strands and soft ends. Gray eyes, deep-set. A crew-neck sweatshirt and relaxed cotton trousers, with dusty rose on the plain undershirt."
+    }
   }
 }

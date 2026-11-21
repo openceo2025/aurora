@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 24,
-    "hair": "濃い茶のボブ。",
-    "eyes": "茶色。",
+    "hair": "濃い茶のボブ。表面に細い毛束が重なり、毛先は柔らかい。",
+    "eyes": "茶色。幅の広い一重形。",
     "build": "細身。",
     "outfit": "黒いジャケット。黒いTシャツ。黒い細身のパンツ。黒いブーツ。",
     "stance": "壁にもたれて立つ。",
-    "habit": "目を細める。"
+    "habit": "目を細める。",
+    "face": "角の丸い長方形の輪郭。眉は太めでまっすぐ。幅の広い一重目元。鼻筋が細い。上唇が薄い。肌は明るい象牙色。片側の高い眉山が目印。"
   },
-  "prompt": "A 24-year-old woman with a lean build. Dark brown bob. Brown eyes. A black jacket over a black T-shirt, slim black trousers, black boots.",
+  "prompt": "A 24-year-old woman with a lean build. A rounded rectangular face with thick straight brows, a narrow bridge, a thin upper lip, fair ivory skin and a higher arch in one brow. Dark brown bob, with fine overlapping strands and soft ends. Brown eyes, wide monolid. A black jacket over a black T-shirt, slim black trousers, black boots, in opaque fabric with plain seams.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -36,5 +37,19 @@
         "reading": "ふゆか"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁にくすみピンクを入れる。",
+      "prompt": "A 24-year-old woman with a lean build. A rounded rectangular face with thick straight brows, a narrow bridge, a thin upper lip, fair ivory skin and a higher arch in one brow. Dark brown bob, with fine overlapping strands and soft ends. Brown eyes, wide monolid. A twill jacket and deep-pleated trousers, with dusty rose on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口にくすみピンクを入れる。",
+      "prompt": "A 24-year-old woman with a lean build. A rounded rectangular face with thick straight brows, a narrow bridge, a thin upper lip, fair ivory skin and a higher arch in one brow. Dark brown bob, with fine overlapping strands and soft ends. Brown eyes, wide monolid. A paneled zip track jacket and loose track pants, with dusty rose on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーにくすみピンクを入れる。",
+      "prompt": "A 24-year-old woman with a lean build. A rounded rectangular face with thick straight brows, a narrow bridge, a thin upper lip, fair ivory skin and a higher arch in one brow. Dark brown bob, with fine overlapping strands and soft ends. Brown eyes, wide monolid. A wide-rib cardigan and cotton drawstring trousers, with dusty rose on the plain undershirt."
+    }
   }
 }

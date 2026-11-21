@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 31,
-    "hair": "白金のミディアム。",
-    "eyes": "青。",
+    "hair": "白金のミディアム。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "青。目尻が上がる形。",
     "build": "細身で、背が高い。",
     "outfit": "白いブラウス。灰のジャケット。黒いパンツ。黒い靴。",
     "props": "胸ポケットに差した細い銀のペン",
     "stance": "静かに立つ。",
-    "habit": "笑うと目を細める。"
+    "habit": "笑うと目を細める。",
+    "face": "台形の輪郭。眉は細めでなだらか。目尻が上がる目元。鼻筋が広い。下唇がふっくら。肌は明るい象牙色。片側の高い眉山が目印。"
   },
-  "prompt": "A 31-year-old woman, tall and slim. Medium-length platinum blond hair. Blue eyes. A white blouse under a gray jacket, black trousers, black shoes. A thin silver pen clipped to a front pocket.",
+  "prompt": "A 31-year-old woman, tall and slim. A trapezoid face with fine arched brows, a broad bridge, a fuller lower lip, fair ivory skin and a higher arch in one brow. Medium-length platinum blond hair, with a rounded hairline and finely separated tips. Blue eyes, upturned. A white blouse under a gray jacket, black trousers, black shoes. A thin silver pen clipped to a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "まどか"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に紫を入れる。",
+      "prompt": "A 31-year-old woman, tall and slim. A trapezoid face with fine arched brows, a broad bridge, a fuller lower lip, fair ivory skin and a higher arch in one brow. Medium-length platinum blond hair, with a rounded hairline and finely separated tips. Blue eyes, upturned. A concealed-button jacket and straight trousers, with plum on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に紫を入れる。",
+      "prompt": "A 31-year-old woman, tall and slim. A trapezoid face with fine arched brows, a broad bridge, a fuller lower lip, fair ivory skin and a higher arch in one brow. Medium-length platinum blond hair, with a rounded hairline and finely separated tips. Blue eyes, upturned. A long-sleeve mock neck and roomy cuffed track trousers, with plum on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに紫を入れる。",
+      "prompt": "A 31-year-old woman, tall and slim. A trapezoid face with fine arched brows, a broad bridge, a fuller lower lip, fair ivory skin and a higher arch in one brow. Medium-length platinum blond hair, with a rounded hairline and finely separated tips. Blue eyes, upturned. A brushed overshirt and soft wide-leg trousers, with plum on the plain undershirt."
+    }
   }
 }

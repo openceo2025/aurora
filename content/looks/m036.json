@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 26,
-    "hair": "黒の短い髪。",
-    "eyes": "黒。",
+    "hair": "黒の短い髪。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "黒。上まぶたが重なる形。",
     "build": "中背で細身。",
     "outfit": "白い無地のシャツ。生成りのパンツ。革のサンダル。",
     "stance": "ゆったりと立つ。",
-    "habit": "笑うと目尻が下がる。"
+    "habit": "笑うと目尻が下がる。",
+    "face": "角の丸い長方形の輪郭。眉は細めでなだらか。上まぶたが重なる目元。丸い鼻先。上唇が薄い。肌は薄いオリーブ色。右の目尻近くのほくろが目印。"
   },
-  "prompt": "A 26-year-old man of medium height and slim build. Short black hair. Black eyes. A plain white shirt, natural cotton trousers, leather sandals.",
+  "prompt": "A 26-year-old man of medium height and slim build. A rounded rectangular face with fine arched brows, a rounded nose tip, a thin upper lip, light olive skin and a mole beside the right eye. Short black hair, with dense roots and softly tapered ends. Black eyes, hooded. A plain white shirt, natural cotton trousers, leather sandals, in opaque fabric with plain seams.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -36,5 +37,19 @@
         "reading": "はると"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青を入れる。",
+      "prompt": "A 26-year-old man of medium height and slim build. A rounded rectangular face with fine arched brows, a rounded nose tip, a thin upper lip, light olive skin and a mole beside the right eye. Short black hair, with dense roots and softly tapered ends. Black eyes, hooded. A twill jacket and deep-pleated trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青を入れる。",
+      "prompt": "A 26-year-old man of medium height and slim build. A rounded rectangular face with fine arched brows, a rounded nose tip, a thin upper lip, light olive skin and a mole beside the right eye. Short black hair, with dense roots and softly tapered ends. Black eyes, hooded. A paneled zip track jacket and loose track pants, with blue on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 26-year-old man of medium height and slim build. A rounded rectangular face with fine arched brows, a rounded nose tip, a thin upper lip, light olive skin and a mole beside the right eye. Short black hair, with dense roots and softly tapered ends. Black eyes, hooded. A brushed overshirt and soft wide-leg trousers, with blue on the plain undershirt."
+    }
   }
 }

@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 26,
-    "hair": "黒のミディアム。",
-    "eyes": "黒。",
+    "hair": "黒のミディアム。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "黒。幅の広い一重形。",
     "build": "筋肉質。",
     "outfit": "白いスポーツシャツ。青のジャケット。黒いジャージのパンツ。白いスニーカー。",
     "props": "白いリストバンド",
     "stance": "片足に重心をかけて立つ。",
-    "habit": "笑うと目がきらきらする。"
+    "habit": "笑うと目がきらきらする。",
+    "face": "面長の輪郭。眉は太めでまっすぐ。幅の広い一重目元。丸い鼻先。上唇が薄い。肌は明るい砂色。高い頬骨が目印。"
   },
-  "prompt": "A 26-year-old woman with an athletic build. Medium-length black hair. Black eyes. A white sports shirt under a blue jacket, black track trousers, white sneakers. White wristbands.",
+  "prompt": "A 26-year-old woman with an athletic build. A long oval face with thick straight brows, a rounded nose tip, a thin upper lip, light sand skin and high cheekbones. Medium-length black hair, with a rounded hairline and finely separated tips. Black eyes, wide monolid. A white sports shirt under a blue jacket, black track trousers, white sneakers. White wristbands, in opaque fabric with plain seams.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "みか"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に青緑を入れる。",
+      "prompt": "A 26-year-old woman with an athletic build. A long oval face with thick straight brows, a rounded nose tip, a thin upper lip, light sand skin and high cheekbones. Medium-length black hair, with a rounded hairline and finely separated tips. Black eyes, wide monolid. A three-button jacket and relaxed tailored trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青緑を入れる。",
+      "prompt": "A 26-year-old woman with an athletic build. A long oval face with thick straight brows, a rounded nose tip, a thin upper lip, light sand skin and high cheekbones. Medium-length black hair, with a rounded hairline and finely separated tips. Black eyes, wide monolid. A paneled zip track jacket and loose track pants, with teal on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 26-year-old woman with an athletic build. A long oval face with thick straight brows, a rounded nose tip, a thin upper lip, light sand skin and high cheekbones. Medium-length black hair, with a rounded hairline and finely separated tips. Black eyes, wide monolid. A wide-rib cardigan and cotton drawstring trousers, with teal on the plain undershirt."
+    }
   }
 }

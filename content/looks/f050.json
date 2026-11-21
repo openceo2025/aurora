@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 42,
-    "hair": "濃い茶の肩までの髪。",
-    "eyes": "茶色。",
+    "hair": "濃い茶の肩までの髪。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "茶色。奥行きのある形。",
     "build": "がっしりしている。",
     "outfit": "濃い茶のジャケット。白いブラウス。灰のスラックス。茶色の革靴。",
     "props": "胸ポケットからのぞく小さな革の手帳",
     "stance": "両手を軽く組んで立つ。",
-    "habit": "目を細めて笑う。"
+    "habit": "目を細めて笑う。",
+    "face": "卵形の輪郭。眉は細めでなだらか。奥行きのある目元。丸い鼻先。下唇がふっくら。肌は明るい象牙色。片側の高い眉山が目印。"
   },
-  "prompt": "A 42-year-old woman with a sturdy build. Shoulder-length dark brown hair. Brown eyes. A dark brown jacket over a white blouse, gray slacks, brown leather shoes. A small leather notebook peeking out of a front pocket.",
+  "prompt": "A 42-year-old woman with a sturdy build. A soft oval face with fine arched brows, a rounded nose tip, a fuller lower lip, fair ivory skin and a higher arch in one brow. Shoulder-length dark brown hair, with smooth texture and fine temple strands. Brown eyes, deep-set. A dark brown jacket over a white blouse, gray slacks, brown leather shoes. A small leather notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "さちえ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁にくすみピンクを入れる。",
+      "prompt": "A 42-year-old woman with a sturdy build. A soft oval face with fine arched brows, a rounded nose tip, a fuller lower lip, fair ivory skin and a higher arch in one brow. Shoulder-length dark brown hair, with smooth texture and fine temple strands. Brown eyes, deep-set. A twill jacket and deep-pleated trousers, with dusty rose on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口にくすみピンクを入れる。",
+      "prompt": "A 42-year-old woman with a sturdy build. A soft oval face with fine arched brows, a rounded nose tip, a fuller lower lip, fair ivory skin and a higher arch in one brow. Shoulder-length dark brown hair, with smooth texture and fine temple strands. Brown eyes, deep-set. A long-sleeve mock neck and roomy cuffed track trousers, with dusty rose on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーにくすみピンクを入れる。",
+      "prompt": "A 42-year-old woman with a sturdy build. A soft oval face with fine arched brows, a rounded nose tip, a fuller lower lip, fair ivory skin and a higher arch in one brow. Shoulder-length dark brown hair, with smooth texture and fine temple strands. Brown eyes, deep-set. A brushed overshirt and soft wide-leg trousers, with dusty rose on the plain undershirt."
+    }
   }
 }

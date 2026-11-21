@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 44,
-    "hair": "黒のごく短い髪。",
-    "eyes": "黒。",
+    "hair": "黒のごく短い髪。表面に細い毛束が重なり、毛先は柔らかい。",
+    "eyes": "黒。目尻が下がる形。",
     "build": "がっしりして、肩が厚い。",
     "outfit": "濃い灰の作業ジャケット。白いTシャツ。黒い作業パンツ。黒い作業靴。",
     "props": "ベルトに差した小さな工具",
     "stance": "両足を広げて立つ。",
-    "habit": "黙ってうなずく。"
+    "habit": "黙ってうなずく。",
+    "face": "逆三角形の輪郭。眉は細めでなだらか。目尻が下がる目元。丸い鼻先。下唇がふっくら。肌は明るい象牙色。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 44-year-old man with a sturdy build and thick shoulders. Very short black hair. Black eyes. A dark gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool tucked into a belt loop.",
+  "prompt": "A 44-year-old man with a sturdy build and thick shoulders. An inverted triangle face with fine arched brows, a rounded nose tip, a fuller lower lip, fair ivory skin and faint freckles across the nose. Very short black hair, with fine overlapping strands and soft ends. Black eyes, downturned. A dark gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool tucked into a belt loop.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "まもる"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青緑を入れる。",
+      "prompt": "A 44-year-old man with a sturdy build and thick shoulders. An inverted triangle face with fine arched brows, a rounded nose tip, a fuller lower lip, fair ivory skin and faint freckles across the nose. Very short black hair, with fine overlapping strands and soft ends. Black eyes, downturned. A twill jacket and deep-pleated trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青緑を入れる。",
+      "prompt": "A 44-year-old man with a sturdy build and thick shoulders. An inverted triangle face with fine arched brows, a rounded nose tip, a fuller lower lip, fair ivory skin and faint freckles across the nose. Very short black hair, with fine overlapping strands and soft ends. Black eyes, downturned. A long-sleeve mock neck and roomy cuffed track trousers, with teal on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 44-year-old man with a sturdy build and thick shoulders. An inverted triangle face with fine arched brows, a rounded nose tip, a fuller lower lip, fair ivory skin and faint freckles across the nose. Very short black hair, with fine overlapping strands and soft ends. Black eyes, downturned. A brushed overshirt and soft wide-leg trousers, with teal on the plain undershirt."
+    }
   }
 }

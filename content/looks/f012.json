@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 26,
-    "hair": "黒のロング。まっすぐ。",
-    "eyes": "黒。",
+    "hair": "黒のロング。まっすぐ。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "黒。目尻が上がる形。",
     "build": "細身。",
     "outfit": "白いTシャツ。水色のシャツ。藍のジーンズ。白いスニーカー。",
     "props": "首から下げた小さなカメラ",
     "stance": "片手をポケットに。",
-    "habit": "笑うと目が細くなる。"
+    "habit": "笑うと目が細くなる。",
+    "face": "丸形の輪郭。眉は幅広で眉山が低い。目尻が上がる目元。鼻筋が細い。下唇がふっくら。肌は明るい砂色。高い頬骨が目印。"
   },
-  "prompt": "A 26-year-old woman with a slim build. Long straight black hair. Black eyes. A white T-shirt under a light blue shirt, indigo jeans, white sneakers. A small camera hanging from a strap around her neck.",
+  "prompt": "A 26-year-old woman with a slim build. A round face with broad low-set brows, a narrow bridge, a fuller lower lip, light sand skin and high cheekbones. Long straight black hair, with smooth texture and fine temple strands. Black eyes, upturned. A white T-shirt under a light blue shirt, indigo jeans, white sneakers. A small camera hanging from a strap around her neck.",
   "recommend": {
     "personalities": {
       "oshi": "playful",
@@ -37,5 +38,19 @@
         "reading": "みこと"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青を入れる。",
+      "prompt": "A 26-year-old woman with a slim build. A round face with broad low-set brows, a narrow bridge, a fuller lower lip, light sand skin and high cheekbones. Long straight black hair, with smooth texture and fine temple strands. Black eyes, upturned. A twill jacket and deep-pleated trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青を入れる。",
+      "prompt": "A 26-year-old woman with a slim build. A round face with broad low-set brows, a narrow bridge, a fuller lower lip, light sand skin and high cheekbones. Long straight black hair, with smooth texture and fine temple strands. Black eyes, upturned. A long-sleeve mock neck and roomy cuffed track trousers, with blue on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 26-year-old woman with a slim build. A round face with broad low-set brows, a narrow bridge, a fuller lower lip, light sand skin and high cheekbones. Long straight black hair, with smooth texture and fine temple strands. Black eyes, upturned. A crew-neck sweatshirt and relaxed cotton trousers, with blue on the plain undershirt."
+    }
   }
 }

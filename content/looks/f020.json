@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 40,
-    "hair": "栗色のロング。",
-    "eyes": "茶色。",
+    "hair": "栗色のロング。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "茶色。上まぶたが重なる形。",
     "build": "ゆったりした体つき。",
     "outfit": "生成りのシャツ。茶色のロングスカート。革のサンダル。",
     "stance": "ゆったり立つ。",
-    "habit": "ゆっくり笑う。"
+    "habit": "ゆっくり笑う。",
+    "face": "丸形の輪郭。眉は細めでなだらか。上まぶたが重なる目元。鼻筋が細い。唇の山がはっきり。肌は明るい象牙色。右の目尻近くのほくろが目印。"
   },
-  "prompt": "A 40-year-old woman with a relaxed build. Long chestnut brown hair. Brown eyes. A natural cotton shirt, a long brown skirt, leather sandals.",
+  "prompt": "A 40-year-old woman with a relaxed build. A round face with fine arched brows, a narrow bridge, a defined cupid’s bow, fair ivory skin and a mole beside the right eye. Long chestnut brown hair, with dense roots and softly tapered ends. Brown eyes, hooded. A natural cotton shirt, a long brown skirt, leather sandals, in opaque fabric with plain seams.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -36,5 +37,19 @@
         "reading": "いくこ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "丸首の上着と膝下丈のプリーツスカート。襟の縁に黄を入れる。",
+      "prompt": "A 40-year-old woman with a relaxed build. A round face with fine arched brows, a narrow bridge, a defined cupid’s bow, fair ivory skin and a mole beside the right eye. Long chestnut brown hair, with dense roots and softly tapered ends. Brown eyes, hooded. A collarless jacket and a below-knee pleated skirt, with gold on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に黄を入れる。",
+      "prompt": "A 40-year-old woman with a relaxed build. A round face with fine arched brows, a narrow bridge, a defined cupid’s bow, fair ivory skin and a mole beside the right eye. Long chestnut brown hair, with dense roots and softly tapered ends. Brown eyes, hooded. A long-sleeve mock neck and roomy cuffed track trousers, with gold on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに黄を入れる。",
+      "prompt": "A 40-year-old woman with a relaxed build. A round face with fine arched brows, a narrow bridge, a defined cupid’s bow, fair ivory skin and a mole beside the right eye. Long chestnut brown hair, with dense roots and softly tapered ends. Brown eyes, hooded. A brushed overshirt and soft wide-leg trousers, with gold on the plain undershirt."
+    }
   }
 }

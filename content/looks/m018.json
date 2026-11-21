@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 27,
-    "hair": "黒の短髪を、後ろへきっちり流している。",
-    "eyes": "焦げ茶。",
+    "hair": "黒の短髪を、後ろへきっちり流している。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "焦げ茶。目尻が上がる形。",
     "build": "中背で細身。",
     "outfit": "紺のジャケット。白いシャツ。紺のネクタイ。灰色のスラックス。黒い革靴。",
     "stance": "背筋を伸ばして立つ。",
-    "habit": "話すとき、指先をそろえる。"
+    "habit": "話すとき、指先をそろえる。",
+    "face": "丸形の輪郭。眉は細めでなだらか。目尻が上がる目元。丸い鼻先。上唇が薄い。肌は明るい砂色。片側の高い眉山が目印。"
   },
-  "prompt": "A 27-year-old man of medium height and slim build. Short black hair combed neatly back. Dark brown eyes. A navy jacket over a white shirt with a navy tie, gray slacks, black leather shoes.",
+  "prompt": "A 27-year-old man of medium height and slim build. A round face with fine arched brows, a rounded nose tip, a thin upper lip, light sand skin and a higher arch in one brow. Short black hair combed neatly back, with smooth texture and fine temple strands. Dark brown eyes, upturned. A navy jacket over a white shirt with a navy tie, gray slacks, black leather shoes.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -36,5 +37,19 @@
         "reading": "けんたろう"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青緑を入れる。",
+      "prompt": "A 27-year-old man of medium height and slim build. A round face with fine arched brows, a rounded nose tip, a thin upper lip, light sand skin and a higher arch in one brow. Short black hair combed neatly back, with smooth texture and fine temple strands. Dark brown eyes, upturned. A twill jacket and deep-pleated trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口に青緑を入れる。",
+      "prompt": "A 27-year-old man of medium height and slim build. A round face with fine arched brows, a rounded nose tip, a thin upper lip, light sand skin and a higher arch in one brow. Short black hair combed neatly back, with smooth texture and fine temple strands. Dark brown eyes, upturned. A lightweight training hoodie and straight athletic trousers, with teal on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 27-year-old man of medium height and slim build. A round face with fine arched brows, a rounded nose tip, a thin upper lip, light sand skin and a higher arch in one brow. Short black hair combed neatly back, with smooth texture and fine temple strands. Dark brown eyes, upturned. A brushed overshirt and soft wide-leg trousers, with teal on the plain undershirt."
+    }
   }
 }

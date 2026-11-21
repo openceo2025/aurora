@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 25,
-    "hair": "濃い茶のミディアムを、無造作にしている。",
-    "eyes": "琥珀色。",
+    "hair": "濃い茶のミディアムを、無造作にしている。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "琥珀色。上まぶたが重なる形。",
     "build": "細身で、背が高い。",
     "outfit": "黒いジャケット。黒いTシャツ。黒い細身のパンツ。黒いブーツ。",
     "stance": "壁にもたれて立つ。",
-    "habit": "目を細める。"
+    "habit": "目を細める。",
+    "face": "ひし形の輪郭。眉は幅広で眉山が低い。上まぶたが重なる目元。丸い鼻先。下唇がふっくら。肌は温かいベージュ。高い頬骨が目印。"
   },
-  "prompt": "A 25-year-old man, tall and lean. Medium-length dark brown hair, loosely styled. Amber eyes. A black jacket over a black T-shirt, slim black trousers, black boots.",
+  "prompt": "A 25-year-old man, tall and lean. A diamond face with broad low-set brows, a rounded nose tip, a fuller lower lip, warm beige skin and high cheekbones. Medium-length dark brown hair, loosely styled, with smooth texture and fine temple strands. Amber eyes, hooded. A black jacket over a black T-shirt, slim black trousers, black boots, in opaque fabric with plain seams.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -36,5 +37,19 @@
         "reading": "だいご"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に橙を入れる。",
+      "prompt": "A 25-year-old man, tall and lean. A diamond face with broad low-set brows, a rounded nose tip, a fuller lower lip, warm beige skin and high cheekbones. Medium-length dark brown hair, loosely styled, with smooth texture and fine temple strands. Amber eyes, hooded. A concealed-button jacket and straight trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に橙を入れる。",
+      "prompt": "A 25-year-old man, tall and lean. A diamond face with broad low-set brows, a rounded nose tip, a fuller lower lip, warm beige skin and high cheekbones. Medium-length dark brown hair, loosely styled, with smooth texture and fine temple strands. Amber eyes, hooded. A paneled zip track jacket and loose track pants, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 25-year-old man, tall and lean. A diamond face with broad low-set brows, a rounded nose tip, a fuller lower lip, warm beige skin and high cheekbones. Medium-length dark brown hair, loosely styled, with smooth texture and fine temple strands. Amber eyes, hooded. A crew-neck sweatshirt and relaxed cotton trousers, with ochre on the plain undershirt."
+    }
   }
 }

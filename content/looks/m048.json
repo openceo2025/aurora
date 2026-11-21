@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 47,
-    "hair": "銀の短い髪。",
-    "eyes": "灰。",
+    "hair": "銀の短い髪。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "灰。目尻が下がる形。",
     "build": "中背で、落ち着いた体つき。",
     "outfit": "濃紺のジャケット。白いシャツ。黒いネクタイ。黒いスラックス。黒い革靴。",
     "props": "ポケットから下がる銀の懐中時計の鎖",
     "stance": "背筋を伸ばして立つ。",
-    "habit": "ゆっくり笑う。"
+    "habit": "ゆっくり笑う。",
+    "face": "卵形の輪郭。眉は細めでなだらか。目尻が下がる目元。鼻筋が広い。下唇がふっくら。肌は明るい砂色。目の下の細い線が目印。"
   },
-  "prompt": "A 47-year-old man of medium height with a settled build. Short silver hair. Gray eyes. A navy jacket over a white shirt with a black tie, black slacks, black leather shoes. A silver pocket watch chain looped from a pocket.",
+  "prompt": "A 47-year-old man of medium height with a settled build. A soft oval face with fine arched brows, a broad bridge, a fuller lower lip, light sand skin and fine lines under the eyes. Short silver hair, with a rounded hairline and finely separated tips. Gray eyes, downturned. A navy jacket over a white shirt with a black tie, black slacks, black leather shoes. A silver pocket watch chain looped from a pocket.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "たくや"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に橙を入れる。",
+      "prompt": "A 47-year-old man of medium height with a settled build. A soft oval face with fine arched brows, a broad bridge, a fuller lower lip, light sand skin and fine lines under the eyes. Short silver hair, with a rounded hairline and finely separated tips. Gray eyes, downturned. A narrow-lapel jacket and full-length tailored trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口に橙を入れる。",
+      "prompt": "A 47-year-old man of medium height with a settled build. A soft oval face with fine arched brows, a broad bridge, a fuller lower lip, light sand skin and fine lines under the eyes. Short silver hair, with a rounded hairline and finely separated tips. Gray eyes, downturned. A lightweight training hoodie and straight athletic trousers, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 47-year-old man of medium height with a settled build. A soft oval face with fine arched brows, a broad bridge, a fuller lower lip, light sand skin and fine lines under the eyes. Short silver hair, with a rounded hairline and finely separated tips. Gray eyes, downturned. A brushed overshirt and soft wide-leg trousers, with ochre on the plain undershirt."
+    }
   }
 }

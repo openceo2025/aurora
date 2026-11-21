@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 35,
-    "hair": "焦げ茶のミディアム。",
-    "eyes": "黒。",
+    "hair": "焦げ茶のミディアム。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "黒。奥行きのある形。",
     "build": "がっしりしている。",
     "outfit": "生成りのシャツ。茶色のベスト。濃い茶のパンツ。革の靴。",
     "stance": "両足を広げて立つ。",
-    "habit": "笑うと歯を見せる。"
+    "habit": "笑うと歯を見せる。",
+    "face": "台形の輪郭。眉は幅広で眉山が低い。奥行きのある目元。鼻筋が広い。上唇が薄い。肌は明るい砂色。高い頬骨が目印。"
   },
-  "prompt": "A 35-year-old woman with a sturdy build. Medium-length dark brown hair. Black eyes. A natural cotton shirt under a brown vest, dark brown trousers, leather shoes.",
+  "prompt": "A 35-year-old woman with a sturdy build. A trapezoid face with broad low-set brows, a broad bridge, a thin upper lip, light sand skin and high cheekbones. Medium-length dark brown hair, with dense roots and softly tapered ends. Black eyes, deep-set. A natural cotton shirt under a brown vest, dark brown trousers, leather shoes, in opaque fabric with plain seams.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -36,5 +37,19 @@
         "reading": "あや"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に橙を入れる。",
+      "prompt": "A 35-year-old woman with a sturdy build. A trapezoid face with broad low-set brows, a broad bridge, a thin upper lip, light sand skin and high cheekbones. Medium-length dark brown hair, with dense roots and softly tapered ends. Black eyes, deep-set. A three-button jacket and relaxed tailored trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に橙を入れる。",
+      "prompt": "A 35-year-old woman with a sturdy build. A trapezoid face with broad low-set brows, a broad bridge, a thin upper lip, light sand skin and high cheekbones. Medium-length dark brown hair, with dense roots and softly tapered ends. Black eyes, deep-set. A long-sleeve mock neck and roomy cuffed track trousers, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 35-year-old woman with a sturdy build. A trapezoid face with broad low-set brows, a broad bridge, a thin upper lip, light sand skin and high cheekbones. Medium-length dark brown hair, with dense roots and softly tapered ends. Black eyes, deep-set. A crew-neck sweatshirt and relaxed cotton trousers, with ochre on the plain undershirt."
+    }
   }
 }

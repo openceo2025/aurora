@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 35,
-    "hair": "栗色のショート。",
-    "eyes": "茶色。",
+    "hair": "栗色のショート。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "茶色。穏やかな切れ長形。",
     "build": "がっしりしている。",
     "outfit": "生成りの厚手シャツ。深緑のジャケット。茶色のパンツ。登山靴。",
     "props": "腰に下げた小さな水筒",
     "stance": "両足を広げて立つ。",
-    "habit": "笑うと歯を見せる。"
+    "habit": "笑うと歯を見せる。",
+    "face": "四角形の輪郭。眉は細めでなだらか。穏やかな切れ長目元。丸い鼻先。下唇がふっくら。肌は温かいベージュ。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 35-year-old man with a sturdy build. Short chestnut brown hair. Brown eyes. A thick natural cotton shirt under a dark green jacket, brown trousers, hiking boots. A small water bottle hanging at the hip from a strap.",
+  "prompt": "A 35-year-old man with a sturdy build. A square face with fine arched brows, a rounded nose tip, a fuller lower lip, warm beige skin and faint freckles across the nose. Short chestnut brown hair, with a rounded hairline and finely separated tips. Brown eyes, narrow almond-shaped. A thick natural cotton shirt under a dark green jacket, brown trousers, hiking boots. A small water bottle hanging at the hip from a strap.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "えい"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁にくすみピンクを入れる。",
+      "prompt": "A 35-year-old man with a sturdy build. A square face with fine arched brows, a rounded nose tip, a fuller lower lip, warm beige skin and faint freckles across the nose. Short chestnut brown hair, with a rounded hairline and finely separated tips. Brown eyes, narrow almond-shaped. A twill jacket and deep-pleated trousers, with dusty rose on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口にくすみピンクを入れる。",
+      "prompt": "A 35-year-old man with a sturdy build. A square face with fine arched brows, a rounded nose tip, a fuller lower lip, warm beige skin and faint freckles across the nose. Short chestnut brown hair, with a rounded hairline and finely separated tips. Brown eyes, narrow almond-shaped. A long-sleeve mock neck and roomy cuffed track trousers, with dusty rose on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーにくすみピンクを入れる。",
+      "prompt": "A 35-year-old man with a sturdy build. A square face with fine arched brows, a rounded nose tip, a fuller lower lip, warm beige skin and faint freckles across the nose. Short chestnut brown hair, with a rounded hairline and finely separated tips. Brown eyes, narrow almond-shaped. A brushed overshirt and soft wide-leg trousers, with dusty rose on the plain undershirt."
+    }
   }
 }

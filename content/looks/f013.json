@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 25,
-    "hair": "黒のショート。",
-    "eyes": "黒。",
+    "hair": "黒のショート。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "黒。幅の広い一重形。",
     "build": "細身で、肩が張っている。",
     "outfit": "黒い革のジャケット。黒いTシャツ。黒い細身のパンツ。重いブーツ。",
     "props": "片耳の小さな銀のピアス",
     "stance": "片手をポケットに、あごを上げる。",
-    "habit": "人を見るとき、まばたきが少ない。"
+    "habit": "人を見るとき、まばたきが少ない。",
+    "face": "四角形の輪郭。眉は太めでまっすぐ。幅の広い一重目元。丸い鼻先。下唇がふっくら。肌は温かいベージュ。右の目尻近くのほくろが目印。"
   },
-  "prompt": "A 25-year-old woman with a lean build and square shoulders. Short black hair. Black eyes. A black leather jacket over a black T-shirt, slim black trousers, heavy boots. A small silver earring in one ear.",
+  "prompt": "A 25-year-old woman with a lean build and square shoulders. A square face with thick straight brows, a rounded nose tip, a fuller lower lip, warm beige skin and a mole beside the right eye. Short black hair, with dense roots and softly tapered ends. Black eyes, wide monolid. A black leather jacket over a black T-shirt, slim black trousers, heavy boots. A small silver earring in one ear.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "ほたる"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に赤を入れる。",
+      "prompt": "A 25-year-old woman with a lean build and square shoulders. A square face with thick straight brows, a rounded nose tip, a fuller lower lip, warm beige skin and a mole beside the right eye. Short black hair, with dense roots and softly tapered ends. Black eyes, wide monolid. A concealed-button jacket and straight trousers, with red on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口に赤を入れる。",
+      "prompt": "A 25-year-old woman with a lean build and square shoulders. A square face with thick straight brows, a rounded nose tip, a fuller lower lip, warm beige skin and a mole beside the right eye. Short black hair, with dense roots and softly tapered ends. Black eyes, wide monolid. A lightweight training hoodie and straight athletic trousers, with red on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに赤を入れる。",
+      "prompt": "A 25-year-old woman with a lean build and square shoulders. A square face with thick straight brows, a rounded nose tip, a fuller lower lip, warm beige skin and a mole beside the right eye. Short black hair, with dense roots and softly tapered ends. Black eyes, wide monolid. A wide-rib cardigan and cotton drawstring trousers, with red on the plain undershirt."
+    }
   }
 }

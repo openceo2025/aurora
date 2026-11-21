@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 20,
-    "hair": "白金のショート。",
-    "eyes": "青。",
+    "hair": "白金のショート。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "青。丸く開いた二重形。",
     "build": "細身だが、筋肉質。",
     "outfit": "白いスポーツジャケット。青のTシャツ。黒いジャージのパンツ。白いスニーカー。",
     "props": "首にかけた小さなタオル",
     "stance": "片足に重心をかけて立つ。",
-    "habit": "笑うと目が細くなる。"
+    "habit": "笑うと目が細くなる。",
+    "face": "丸形の輪郭。眉は幅広で眉山が低い。丸く開いた二重目元。鼻筋が細い。唇の山がはっきり。肌は明るい象牙色。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 20-year-old man with a lean, athletic build. Short platinum blond hair. Blue eyes. A white sports jacket over a blue T-shirt, black track trousers, white sneakers. A small towel draped around the neck.",
+  "prompt": "A 20-year-old man with a lean, athletic build. A round face with broad low-set brows, a narrow bridge, a defined cupid’s bow, fair ivory skin and faint freckles across the nose. Short platinum blond hair, with a rounded hairline and finely separated tips. Blue eyes, round double-lidded. A white sports jacket over a blue T-shirt, black track trousers, white sneakers. A small towel draped around the neck.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "あお"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に青緑を入れる。",
+      "prompt": "A 20-year-old man with a lean, athletic build. A round face with broad low-set brows, a narrow bridge, a defined cupid’s bow, fair ivory skin and faint freckles across the nose. Short platinum blond hair, with a rounded hairline and finely separated tips. Blue eyes, round double-lidded. A three-button jacket and relaxed tailored trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青緑を入れる。",
+      "prompt": "A 20-year-old man with a lean, athletic build. A round face with broad low-set brows, a narrow bridge, a defined cupid’s bow, fair ivory skin and faint freckles across the nose. Short platinum blond hair, with a rounded hairline and finely separated tips. Blue eyes, round double-lidded. A paneled zip track jacket and loose track pants, with teal on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 20-year-old man with a lean, athletic build. A round face with broad low-set brows, a narrow bridge, a defined cupid’s bow, fair ivory skin and faint freckles across the nose. Short platinum blond hair, with a rounded hairline and finely separated tips. Blue eyes, round double-lidded. A crew-neck sweatshirt and relaxed cotton trousers, with teal on the plain undershirt."
+    }
   }
 }

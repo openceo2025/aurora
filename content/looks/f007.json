@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 42,
-    "hair": "銀がかった黒のボブ。",
-    "eyes": "灰。",
+    "hair": "銀がかった黒のボブ。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "灰。上まぶたが重なる形。",
     "build": "中背で、落ち着いた体つき。",
     "outfit": "濃い灰のジャケット。白いシャツ。黒いパンツ。黒い革靴。",
     "props": "胸ポケットに差した細い銀のペン",
     "stance": "背筋を伸ばして立つ。",
-    "habit": "目を細めて笑う。"
+    "habit": "目を細めて笑う。",
+    "face": "逆三角形の輪郭。眉は太めでまっすぐ。上まぶたが重なる目元。鼻筋が広い。上唇が薄い。肌は薄いオリーブ色。右頬のえくぼが目印。"
   },
-  "prompt": "A 42-year-old woman of medium height with a settled build. Black bob mixed with silver. Gray eyes. A dark gray jacket over a white shirt, black trousers, black leather shoes. A thin silver pen clipped to a front pocket.",
+  "prompt": "A 42-year-old woman of medium height with a settled build. An inverted triangle face with thick straight brows, a broad bridge, a thin upper lip, light olive skin and a dimple on the right cheek. Black bob mixed with silver, with a rounded hairline and finely separated tips. Gray eyes, hooded. A dark gray jacket over a white shirt, black trousers, black leather shoes. A thin silver pen clipped to a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "のりこ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青緑を入れる。",
+      "prompt": "A 42-year-old woman of medium height with a settled build. An inverted triangle face with thick straight brows, a broad bridge, a thin upper lip, light olive skin and a dimple on the right cheek. Black bob mixed with silver, with a rounded hairline and finely separated tips. Gray eyes, hooded. A twill jacket and deep-pleated trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青緑を入れる。",
+      "prompt": "A 42-year-old woman of medium height with a settled build. An inverted triangle face with thick straight brows, a broad bridge, a thin upper lip, light olive skin and a dimple on the right cheek. Black bob mixed with silver, with a rounded hairline and finely separated tips. Gray eyes, hooded. A long-sleeve mock neck and roomy cuffed track trousers, with teal on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 42-year-old woman of medium height with a settled build. An inverted triangle face with thick straight brows, a broad bridge, a thin upper lip, light olive skin and a dimple on the right cheek. Black bob mixed with silver, with a rounded hairline and finely separated tips. Gray eyes, hooded. A wide-rib cardigan and cotton drawstring trousers, with teal on the plain undershirt."
+    }
   }
 }

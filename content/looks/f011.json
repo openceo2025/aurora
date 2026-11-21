@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 28,
-    "hair": "赤茶のボブ。",
-    "eyes": "茶色。",
+    "hair": "赤茶のボブ。表面に細い毛束が重なり、毛先は柔らかい。",
+    "eyes": "茶色。穏やかな切れ長形。",
     "build": "中背。",
     "outfit": "白いシャツ。茶色のベスト。生成りのパンツ。編み上げのブーツ。",
     "props": "腰に下げた小さな水筒",
     "stance": "両足を広げて立つ。",
-    "habit": "話すとき、頬をかく。"
+    "habit": "話すとき、頬をかく。",
+    "face": "台形の輪郭。眉は細めでなだらか。穏やかな切れ長目元。鼻筋が細い。下唇がふっくら。肌は薄いオリーブ色。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 28-year-old woman of medium height. Reddish-brown bob. Brown eyes. A white shirt under a brown vest, natural cotton trousers, lace-up boots. A small water bottle hanging at the hip from a strap.",
+  "prompt": "A 28-year-old woman of medium height. A trapezoid face with fine arched brows, a narrow bridge, a fuller lower lip, light olive skin and faint freckles across the nose. Reddish-brown bob, with fine overlapping strands and soft ends. Brown eyes, narrow almond-shaped. A white shirt under a brown vest, natural cotton trousers, lace-up boots. A small water bottle hanging at the hip from a strap.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "ゆき"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に赤を入れる。",
+      "prompt": "A 28-year-old woman of medium height. A trapezoid face with fine arched brows, a narrow bridge, a fuller lower lip, light olive skin and faint freckles across the nose. Reddish-brown bob, with fine overlapping strands and soft ends. Brown eyes, narrow almond-shaped. A twill jacket and deep-pleated trousers, with red on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に赤を入れる。",
+      "prompt": "A 28-year-old woman of medium height. A trapezoid face with fine arched brows, a narrow bridge, a fuller lower lip, light olive skin and faint freckles across the nose. Reddish-brown bob, with fine overlapping strands and soft ends. Brown eyes, narrow almond-shaped. A paneled zip track jacket and loose track pants, with red on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに赤を入れる。",
+      "prompt": "A 28-year-old woman of medium height. A trapezoid face with fine arched brows, a narrow bridge, a fuller lower lip, light olive skin and faint freckles across the nose. Reddish-brown bob, with fine overlapping strands and soft ends. Brown eyes, narrow almond-shaped. A brushed overshirt and soft wide-leg trousers, with red on the plain undershirt."
+    }
   }
 }

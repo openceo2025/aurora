@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 44,
-    "hair": "灰のロング。",
-    "eyes": "灰青。",
+    "hair": "灰のロング。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "灰青。目尻が上がる形。",
     "build": "中背。",
     "outfit": "濃い灰のジャケット。白いブラウス。黒いスカート。黒い革靴。",
     "stance": "静かに立つ。",
-    "habit": "目を細めて笑う。"
+    "habit": "目を細めて笑う。",
+    "face": "角の丸い長方形の輪郭。眉は太めでまっすぐ。目尻が上がる目元。丸い鼻先。上唇が薄い。肌は薄いオリーブ色。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 44-year-old woman of medium height. Long gray hair. Gray-blue eyes. A dark gray jacket over a white blouse, a black skirt, black leather shoes.",
+  "prompt": "A 44-year-old woman of medium height. A rounded rectangular face with thick straight brows, a rounded nose tip, a thin upper lip, light olive skin and faint freckles across the nose. Long gray hair, with smooth texture and fine temple strands. Gray-blue eyes, upturned. A dark gray jacket over a white blouse, a black skirt, black leather shoes, in opaque fabric with plain seams.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -36,5 +37,19 @@
         "reading": "じゅんこ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁にくすみピンクを入れる。",
+      "prompt": "A 44-year-old woman of medium height. A rounded rectangular face with thick straight brows, a rounded nose tip, a thin upper lip, light olive skin and faint freckles across the nose. Long gray hair, with smooth texture and fine temple strands. Gray-blue eyes, upturned. A three-button jacket and relaxed tailored trousers, with dusty rose on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口にくすみピンクを入れる。",
+      "prompt": "A 44-year-old woman of medium height. A rounded rectangular face with thick straight brows, a rounded nose tip, a thin upper lip, light olive skin and faint freckles across the nose. Long gray hair, with smooth texture and fine temple strands. Gray-blue eyes, upturned. A long-sleeve mock neck and roomy cuffed track trousers, with dusty rose on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーにくすみピンクを入れる。",
+      "prompt": "A 44-year-old woman of medium height. A rounded rectangular face with thick straight brows, a rounded nose tip, a thin upper lip, light olive skin and faint freckles across the nose. Long gray hair, with smooth texture and fine temple strands. Gray-blue eyes, upturned. A wide-rib cardigan and cotton drawstring trousers, with dusty rose on the plain undershirt."
+    }
   }
 }

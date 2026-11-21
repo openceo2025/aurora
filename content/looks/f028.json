@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 22,
-    "hair": "黒のミディアム。",
-    "eyes": "黒。",
+    "hair": "黒のミディアム。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "黒。丸く開いた二重形。",
     "build": "細身。",
     "outfit": "黒いタートルネック。紫のジャケット。黒いパンツ。黒い靴。",
     "props": "細い銀のペンダント",
     "stance": "静かに立つ。",
-    "habit": "笑うと口元だけ動かす。"
+    "habit": "笑うと口元だけ動かす。",
+    "face": "丸形の輪郭。眉は太めでまっすぐ。丸く開いた二重目元。鼻筋が細い。上唇が薄い。肌は温かいベージュ。片側の高い眉山が目印。"
   },
-  "prompt": "A 22-year-old woman with a slim build. Medium-length black hair. Black eyes. A black turtleneck under a purple jacket, black trousers, black shoes. A thin silver pendant.",
+  "prompt": "A 22-year-old woman with a slim build. A round face with thick straight brows, a narrow bridge, a thin upper lip, warm beige skin and a higher arch in one brow. Medium-length black hair, with a rounded hairline and finely separated tips. Black eyes, round double-lidded. A black turtleneck under a purple jacket, black trousers, black shoes. A thin silver pendant.",
   "recommend": {
     "personalities": {
       "oshi": "languid",
@@ -37,5 +38,19 @@
         "reading": "こと"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に紫を入れる。",
+      "prompt": "A 22-year-old woman with a slim build. A round face with thick straight brows, a narrow bridge, a thin upper lip, warm beige skin and a higher arch in one brow. Medium-length black hair, with a rounded hairline and finely separated tips. Black eyes, round double-lidded. A narrow-lapel jacket and full-length tailored trousers, with plum on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口に紫を入れる。",
+      "prompt": "A 22-year-old woman with a slim build. A round face with thick straight brows, a narrow bridge, a thin upper lip, warm beige skin and a higher arch in one brow. Medium-length black hair, with a rounded hairline and finely separated tips. Black eyes, round double-lidded. A lightweight training hoodie and straight athletic trousers, with plum on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに紫を入れる。",
+      "prompt": "A 22-year-old woman with a slim build. A round face with thick straight brows, a narrow bridge, a thin upper lip, warm beige skin and a higher arch in one brow. Medium-length black hair, with a rounded hairline and finely separated tips. Black eyes, round double-lidded. A wide-rib cardigan and cotton drawstring trousers, with plum on the plain undershirt."
+    }
   }
 }

@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 31,
-    "hair": "茶色の短い髪を、きちんと整えている。",
-    "eyes": "茶色。",
+    "hair": "茶色の短い髪を、きちんと整えている。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "茶色。幅の広い一重形。",
     "build": "中背。",
     "outfit": "白いシャツ。薄い茶のジャケット。濃い茶のパンツ。茶色の革靴。",
     "props": "胸ポケットからのぞく小さな手帳",
     "stance": "静かに立つ。",
-    "habit": "話を聞くとき、うなずく。"
+    "habit": "話を聞くとき、うなずく。",
+    "face": "丸形の輪郭。眉は細めでなだらか。幅の広い一重目元。鼻筋が細い。下唇がふっくら。肌は温かいベージュ。左頬の小さなほくろが目印。"
   },
-  "prompt": "A 31-year-old man of medium height. Neatly trimmed short brown hair. Brown eyes. A white shirt under a light brown jacket, dark brown trousers, brown leather shoes. A small notebook peeking out of a front pocket.",
+  "prompt": "A 31-year-old man of medium height. A round face with fine arched brows, a narrow bridge, a fuller lower lip, warm beige skin and a tiny mole on the left cheek. Neatly trimmed short brown hair, with smooth texture and fine temple strands. Brown eyes, wide monolid. A white shirt under a light brown jacket, dark brown trousers, brown leather shoes. A small notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -37,5 +38,19 @@
         "reading": "かずなり"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に青を入れる。",
+      "prompt": "A 31-year-old man of medium height. A round face with fine arched brows, a narrow bridge, a fuller lower lip, warm beige skin and a tiny mole on the left cheek. Neatly trimmed short brown hair, with smooth texture and fine temple strands. Brown eyes, wide monolid. A three-button jacket and relaxed tailored trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青を入れる。",
+      "prompt": "A 31-year-old man of medium height. A round face with fine arched brows, a narrow bridge, a fuller lower lip, warm beige skin and a tiny mole on the left cheek. Neatly trimmed short brown hair, with smooth texture and fine temple strands. Brown eyes, wide monolid. A long-sleeve mock neck and roomy cuffed track trousers, with blue on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 31-year-old man of medium height. A round face with fine arched brows, a narrow bridge, a fuller lower lip, warm beige skin and a tiny mole on the left cheek. Neatly trimmed short brown hair, with smooth texture and fine temple strands. Brown eyes, wide monolid. A brushed overshirt and soft wide-leg trousers, with blue on the plain undershirt."
+    }
   }
 }

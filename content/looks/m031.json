@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 22,
-    "hair": "黒の短い髪。",
-    "eyes": "黒。",
+    "hair": "黒の短い髪。表面に細い毛束が重なり、毛先は柔らかい。",
+    "eyes": "黒。目尻が上がる形。",
     "build": "中背で、がっしりしている。",
     "outfit": "白いTシャツ。青のシャツ。黒いパンツ。白いスニーカー。",
     "props": "首から下げた小さなカメラ",
     "stance": "両足に体重をかけて立つ。",
-    "habit": "笑うと口が大きく開く。"
+    "habit": "笑うと口が大きく開く。",
+    "face": "面長の輪郭。眉は幅広で眉山が低い。目尻が上がる目元。鼻筋が広い。唇の山がはっきり。肌は温かいベージュ。左頬の小さなほくろが目印。"
   },
-  "prompt": "A 22-year-old man of medium height with a solid build. Short black hair. Black eyes. A white T-shirt under a blue shirt, black trousers, white sneakers. A small camera hanging from a strap around the neck.",
+  "prompt": "A 22-year-old man of medium height with a solid build. A long oval face with broad low-set brows, a broad bridge, a defined cupid’s bow, warm beige skin and a tiny mole on the left cheek. Short black hair, with fine overlapping strands and soft ends. Black eyes, upturned. A white T-shirt under a blue shirt, black trousers, white sneakers. A small camera hanging from a strap around the neck.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "こうへい"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁にくすみピンクを入れる。",
+      "prompt": "A 22-year-old man of medium height with a solid build. A long oval face with broad low-set brows, a broad bridge, a defined cupid’s bow, warm beige skin and a tiny mole on the left cheek. Short black hair, with fine overlapping strands and soft ends. Black eyes, upturned. A twill jacket and deep-pleated trousers, with dusty rose on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口にくすみピンクを入れる。",
+      "prompt": "A 22-year-old man of medium height with a solid build. A long oval face with broad low-set brows, a broad bridge, a defined cupid’s bow, warm beige skin and a tiny mole on the left cheek. Short black hair, with fine overlapping strands and soft ends. Black eyes, upturned. A paneled zip track jacket and loose track pants, with dusty rose on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーにくすみピンクを入れる。",
+      "prompt": "A 22-year-old man of medium height with a solid build. A long oval face with broad low-set brows, a broad bridge, a defined cupid’s bow, warm beige skin and a tiny mole on the left cheek. Short black hair, with fine overlapping strands and soft ends. Black eyes, upturned. A crew-neck sweatshirt and relaxed cotton trousers, with dusty rose on the plain undershirt."
+    }
   }
 }

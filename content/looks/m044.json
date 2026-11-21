@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 20,
-    "hair": "金のミディアム。",
-    "eyes": "青。",
+    "hair": "金のミディアム。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "青。丸く開いた二重形。",
     "build": "中背。",
     "outfit": "白いシャツ。水色のカーディガン。生成りのパンツ。白いスニーカー。",
     "props": "首から下げた小さなイヤホン",
     "stance": "軽く首を傾けて立つ。",
-    "habit": "よく笑う。"
+    "habit": "よく笑う。",
+    "face": "角の丸い長方形の輪郭。眉は太めでまっすぐ。丸く開いた二重目元。丸い鼻先。下唇がふっくら。肌は明るい砂色。目の下の細い線が目印。"
   },
-  "prompt": "A 20-year-old man of medium height. Medium-length blond hair. Blue eyes. A white shirt under a light blue cardigan, natural cotton trousers, white sneakers. Small earphones hanging around his neck.",
+  "prompt": "A 20-year-old man of medium height. A rounded rectangular face with thick straight brows, a rounded nose tip, a fuller lower lip, light sand skin and fine lines under the eyes. Medium-length blond hair, with a rounded hairline and finely separated tips. Blue eyes, round double-lidded. A white shirt under a light blue cardigan, natural cotton trousers, white sneakers. Small earphones hanging around his neck.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "ゆうま"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁にくすみピンクを入れる。",
+      "prompt": "A 20-year-old man of medium height. A rounded rectangular face with thick straight brows, a rounded nose tip, a fuller lower lip, light sand skin and fine lines under the eyes. Medium-length blond hair, with a rounded hairline and finely separated tips. Blue eyes, round double-lidded. A twill jacket and deep-pleated trousers, with dusty rose on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口にくすみピンクを入れる。",
+      "prompt": "A 20-year-old man of medium height. A rounded rectangular face with thick straight brows, a rounded nose tip, a fuller lower lip, light sand skin and fine lines under the eyes. Medium-length blond hair, with a rounded hairline and finely separated tips. Blue eyes, round double-lidded. A paneled zip track jacket and loose track pants, with dusty rose on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーにくすみピンクを入れる。",
+      "prompt": "A 20-year-old man of medium height. A rounded rectangular face with thick straight brows, a rounded nose tip, a fuller lower lip, light sand skin and fine lines under the eyes. Medium-length blond hair, with a rounded hairline and finely separated tips. Blue eyes, round double-lidded. A wide-rib cardigan and cotton drawstring trousers, with dusty rose on the plain undershirt."
+    }
   }
 }

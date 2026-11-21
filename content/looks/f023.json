@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 26,
-    "hair": "黒のロング。まっすぐ。",
-    "eyes": "黒。",
+    "hair": "黒のロング。まっすぐ。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "黒。幅の広い一重形。",
     "build": "細身で、背が高い。",
     "outfit": "黒いロングコート。黒いシャツ。黒い細身のパンツ。黒いブーツ。",
     "props": "銀のチェーンのネックレス",
     "stance": "まっすぐ立つ。",
-    "habit": "人を見るとき、目を細める。"
+    "habit": "人を見るとき、目を細める。",
+    "face": "逆三角形の輪郭。眉は細めでなだらか。幅の広い一重目元。丸い鼻先。上唇が薄い。肌は明るい砂色。高い頬骨が目印。"
   },
-  "prompt": "A 26-year-old woman, tall and lean. Long straight black hair. Black eyes. A long black coat over a black shirt, slim black trousers, black boots. A silver chain necklace.",
+  "prompt": "A 26-year-old woman, tall and lean. An inverted triangle face with fine arched brows, a rounded nose tip, a thin upper lip, light sand skin and high cheekbones. Long straight black hair, with dense roots and softly tapered ends. Black eyes, wide monolid. A long black coat over a black shirt, slim black trousers, black boots. A silver chain necklace.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "すみれ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁にくすみピンクを入れる。",
+      "prompt": "A 26-year-old woman, tall and lean. An inverted triangle face with fine arched brows, a rounded nose tip, a thin upper lip, light sand skin and high cheekbones. Long straight black hair, with dense roots and softly tapered ends. Black eyes, wide monolid. A narrow-lapel jacket and full-length tailored trousers, with dusty rose on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口にくすみピンクを入れる。",
+      "prompt": "A 26-year-old woman, tall and lean. An inverted triangle face with fine arched brows, a rounded nose tip, a thin upper lip, light sand skin and high cheekbones. Long straight black hair, with dense roots and softly tapered ends. Black eyes, wide monolid. A lightweight training hoodie and straight athletic trousers, with dusty rose on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーにくすみピンクを入れる。",
+      "prompt": "A 26-year-old woman, tall and lean. An inverted triangle face with fine arched brows, a rounded nose tip, a thin upper lip, light sand skin and high cheekbones. Long straight black hair, with dense roots and softly tapered ends. Black eyes, wide monolid. A brushed overshirt and soft wide-leg trousers, with dusty rose on the plain undershirt."
+    }
   }
 }

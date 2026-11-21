@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 23,
-    "hair": "薄紫がかった黒のミディアム。",
-    "eyes": "紫。",
+    "hair": "薄紫がかった黒のミディアム。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "紫。目尻が下がる形。",
     "build": "細身。",
     "outfit": "黒いタートルネック。灰のジャケット。黒いパンツ。黒い靴。",
     "props": "細い銀の指輪",
     "stance": "静かに立つ。",
-    "habit": "笑うと口の端だけ動かす。"
+    "habit": "笑うと口の端だけ動かす。",
+    "face": "面長の輪郭。眉は幅広で眉山が低い。目尻が下がる目元。鼻筋が広い。下唇がふっくら。肌は明るい象牙色。右の目尻近くのほくろが目印。"
   },
-  "prompt": "A 23-year-old woman with a slim build. Medium-length black hair with a pale purple tint. Purple eyes. A black turtleneck under a gray jacket, black trousers, black shoes. A thin silver ring on one hand.",
+  "prompt": "A 23-year-old woman with a slim build. A long oval face with broad low-set brows, a broad bridge, a fuller lower lip, fair ivory skin and a mole beside the right eye. Medium-length black hair with a pale purple tint, with dense roots and softly tapered ends. Purple eyes, downturned. A black turtleneck under a gray jacket, black trousers, black shoes. A thin silver ring on one hand.",
   "recommend": {
     "personalities": {
       "oshi": "languid",
@@ -37,5 +38,19 @@
         "reading": "みつき"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に紫を入れる。",
+      "prompt": "A 23-year-old woman with a slim build. A long oval face with broad low-set brows, a broad bridge, a fuller lower lip, fair ivory skin and a mole beside the right eye. Medium-length black hair with a pale purple tint, with dense roots and softly tapered ends. Purple eyes, downturned. A three-button jacket and relaxed tailored trousers, with plum on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に紫を入れる。",
+      "prompt": "A 23-year-old woman with a slim build. A long oval face with broad low-set brows, a broad bridge, a fuller lower lip, fair ivory skin and a mole beside the right eye. Medium-length black hair with a pale purple tint, with dense roots and softly tapered ends. Purple eyes, downturned. A paneled zip track jacket and loose track pants, with plum on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに紫を入れる。",
+      "prompt": "A 23-year-old woman with a slim build. A long oval face with broad low-set brows, a broad bridge, a fuller lower lip, fair ivory skin and a mole beside the right eye. Medium-length black hair with a pale purple tint, with dense roots and softly tapered ends. Purple eyes, downturned. A crew-neck sweatshirt and relaxed cotton trousers, with plum on the plain undershirt."
+    }
   }
 }

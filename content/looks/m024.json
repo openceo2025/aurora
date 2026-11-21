@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 47,
-    "hair": "銀の短い髪。",
-    "eyes": "灰青。",
+    "hair": "銀の短い髪。表面に細い毛束が重なり、毛先は柔らかい。",
+    "eyes": "灰青。丸く開いた二重形。",
     "build": "背が高く、細身。",
     "outfit": "黒のジャケット。灰のシャツ。黒のパンツ。黒い革靴。",
     "props": "銀の腕時計",
     "stance": "背筋を伸ばして立つ。",
-    "habit": "笑うと口元だけ動かす。"
+    "habit": "笑うと口元だけ動かす。",
+    "face": "卵形の輪郭。眉は細めでなだらか。丸く開いた二重目元。鼻筋が細い。下唇がふっくら。肌は淡い桃色。左頬の小さなほくろが目印。"
   },
-  "prompt": "A 47-year-old man, tall and slim. Short silver hair. Gray-blue eyes. A black jacket over a gray shirt, black trousers, black leather shoes. A silver watch on one wrist.",
+  "prompt": "A 47-year-old man, tall and slim. A soft oval face with fine arched brows, a narrow bridge, a fuller lower lip, soft peach skin and a tiny mole on the left cheek. Short silver hair, with fine overlapping strands and soft ends. Gray-blue eyes, round double-lidded. A black jacket over a gray shirt, black trousers, black leather shoes. A silver watch on one wrist.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "けいご"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に青を入れる。",
+      "prompt": "A 47-year-old man, tall and slim. A soft oval face with fine arched brows, a narrow bridge, a fuller lower lip, soft peach skin and a tiny mole on the left cheek. Short silver hair, with fine overlapping strands and soft ends. Gray-blue eyes, round double-lidded. A concealed-button jacket and straight trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青を入れる。",
+      "prompt": "A 47-year-old man, tall and slim. A soft oval face with fine arched brows, a narrow bridge, a fuller lower lip, soft peach skin and a tiny mole on the left cheek. Short silver hair, with fine overlapping strands and soft ends. Gray-blue eyes, round double-lidded. A paneled zip track jacket and loose track pants, with blue on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 47-year-old man, tall and slim. A soft oval face with fine arched brows, a narrow bridge, a fuller lower lip, soft peach skin and a tiny mole on the left cheek. Short silver hair, with fine overlapping strands and soft ends. Gray-blue eyes, round double-lidded. A brushed overshirt and soft wide-leg trousers, with blue on the plain undershirt."
+    }
   }
 }

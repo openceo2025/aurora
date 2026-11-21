@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 43,
-    "hair": "黒のミディアム。",
-    "eyes": "濃い茶。",
+    "hair": "黒のミディアム。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "濃い茶。丸く開いた二重形。",
     "build": "がっしりして、肩が厚い。",
     "outfit": "濃い緑のジャケット。生成りのシャツ。茶色のパンツ。編み上げのブーツ。",
     "stance": "両足を広げて立つ。",
-    "habit": "遠くを見るように笑う。"
+    "habit": "遠くを見るように笑う。",
+    "face": "角の丸い長方形の輪郭。眉は細めでなだらか。丸く開いた二重目元。鼻筋が細い。唇の山がはっきり。肌は明るい砂色。高い頬骨が目印。"
   },
-  "prompt": "A 43-year-old woman with a sturdy build and broad shoulders. Medium-length black hair. Deep brown eyes. A dark green jacket over a natural cotton shirt, brown trousers, lace-up boots.",
+  "prompt": "A 43-year-old woman with a sturdy build and broad shoulders. A rounded rectangular face with fine arched brows, a narrow bridge, a defined cupid’s bow, light sand skin and high cheekbones. Medium-length black hair, with a rounded hairline and finely separated tips. Deep brown eyes, round double-lidded. A dark green jacket over a natural cotton shirt, brown trousers, lace-up boots.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -36,5 +37,19 @@
         "reading": "みちこ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に赤を入れる。",
+      "prompt": "A 43-year-old woman with a sturdy build and broad shoulders. A rounded rectangular face with fine arched brows, a narrow bridge, a defined cupid’s bow, light sand skin and high cheekbones. Medium-length black hair, with a rounded hairline and finely separated tips. Deep brown eyes, round double-lidded. A twill jacket and deep-pleated trousers, with red on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口に赤を入れる。",
+      "prompt": "A 43-year-old woman with a sturdy build and broad shoulders. A rounded rectangular face with fine arched brows, a narrow bridge, a defined cupid’s bow, light sand skin and high cheekbones. Medium-length black hair, with a rounded hairline and finely separated tips. Deep brown eyes, round double-lidded. A lightweight training hoodie and straight athletic trousers, with red on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに赤を入れる。",
+      "prompt": "A 43-year-old woman with a sturdy build and broad shoulders. A rounded rectangular face with fine arched brows, a narrow bridge, a defined cupid’s bow, light sand skin and high cheekbones. Medium-length black hair, with a rounded hairline and finely separated tips. Deep brown eyes, round double-lidded. A brushed overshirt and soft wide-leg trousers, with red on the plain undershirt."
+    }
   }
 }

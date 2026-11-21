@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 32,
-    "hair": "栗色のロング。",
-    "eyes": "茶色。",
+    "hair": "栗色のロング。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "茶色。奥行きのある形。",
     "build": "中背で、幅のある肩。",
     "outfit": "白いTシャツ。藍のシャツ。茶色のチノパン。白いスニーカー。",
     "props": "胸ポケットからのぞく小さな手帳",
     "stance": "片手をポケットに。",
-    "habit": "よく笑う。"
+    "habit": "よく笑う。",
+    "face": "四角形の輪郭。眉は太めでまっすぐ。奥行きのある目元。鼻筋が細い。唇の山がはっきり。肌は薄いオリーブ色。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 32-year-old woman of medium height with broad shoulders. Long chestnut brown hair. Brown eyes. A white T-shirt under an indigo shirt, brown chinos, white sneakers. A small notebook peeking out of a front pocket.",
+  "prompt": "A 32-year-old woman of medium height with broad shoulders. A square face with thick straight brows, a narrow bridge, a defined cupid’s bow, light olive skin and faint freckles across the nose. Long chestnut brown hair, with dense roots and softly tapered ends. Brown eyes, deep-set. A white T-shirt under an indigo shirt, brown chinos, white sneakers. A small notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "ゆうか"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に橙を入れる。",
+      "prompt": "A 32-year-old woman of medium height with broad shoulders. A square face with thick straight brows, a narrow bridge, a defined cupid’s bow, light olive skin and faint freckles across the nose. Long chestnut brown hair, with dense roots and softly tapered ends. Brown eyes, deep-set. A twill jacket and deep-pleated trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に橙を入れる。",
+      "prompt": "A 32-year-old woman of medium height with broad shoulders. A square face with thick straight brows, a narrow bridge, a defined cupid’s bow, light olive skin and faint freckles across the nose. Long chestnut brown hair, with dense roots and softly tapered ends. Brown eyes, deep-set. A long-sleeve mock neck and roomy cuffed track trousers, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 32-year-old woman of medium height with broad shoulders. A square face with thick straight brows, a narrow bridge, a defined cupid’s bow, light olive skin and faint freckles across the nose. Long chestnut brown hair, with dense roots and softly tapered ends. Brown eyes, deep-set. A wide-rib cardigan and cotton drawstring trousers, with ochre on the plain undershirt."
+    }
   }
 }

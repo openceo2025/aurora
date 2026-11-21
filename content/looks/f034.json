@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 20,
-    "hair": "茶色のミディアム。",
-    "eyes": "茶色。",
+    "hair": "茶色のミディアム。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "茶色。穏やかな切れ長形。",
     "build": "中背。",
     "outfit": "生成りのシャツ。緑のベスト。濃い茶のパンツ。革の靴。",
     "props": "胸ポケットからのぞく小さな手帳",
     "stance": "ゆったり立つ。",
-    "habit": "笑うと目が細くなる。"
+    "habit": "笑うと目が細くなる。",
+    "face": "卵形の輪郭。眉は太めでまっすぐ。穏やかな切れ長目元。鼻筋が広い。下唇がふっくら。肌は明るい砂色。高い頬骨が目印。"
   },
-  "prompt": "A 20-year-old woman of medium height. Medium-length brown hair. Brown eyes. A natural cotton shirt under a green vest, dark brown trousers, leather shoes. A small notebook peeking out of a front pocket.",
+  "prompt": "A 20-year-old woman of medium height. A soft oval face with thick straight brows, a broad bridge, a fuller lower lip, light sand skin and high cheekbones. Medium-length brown hair, with dense roots and softly tapered ends. Brown eyes, narrow almond-shaped. A natural cotton shirt under a green vest, dark brown trousers, leather shoes. A small notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -37,5 +38,19 @@
         "reading": "のの"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に緑を入れる。",
+      "prompt": "A 20-year-old woman of medium height. A soft oval face with thick straight brows, a broad bridge, a fuller lower lip, light sand skin and high cheekbones. Medium-length brown hair, with dense roots and softly tapered ends. Brown eyes, narrow almond-shaped. A twill jacket and deep-pleated trousers, with green on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に緑を入れる。",
+      "prompt": "A 20-year-old woman of medium height. A soft oval face with thick straight brows, a broad bridge, a fuller lower lip, light sand skin and high cheekbones. Medium-length brown hair, with dense roots and softly tapered ends. Brown eyes, narrow almond-shaped. A paneled zip track jacket and loose track pants, with green on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに緑を入れる。",
+      "prompt": "A 20-year-old woman of medium height. A soft oval face with thick straight brows, a broad bridge, a fuller lower lip, light sand skin and high cheekbones. Medium-length brown hair, with dense roots and softly tapered ends. Brown eyes, narrow almond-shaped. A wide-rib cardigan and cotton drawstring trousers, with green on the plain undershirt."
+    }
   }
 }

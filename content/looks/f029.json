@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 25,
-    "hair": "栗色のボブ。",
-    "eyes": "茶色。",
+    "hair": "栗色のボブ。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "茶色。目尻が下がる形。",
     "build": "中背。",
     "outfit": "白いシャツ。灰のジャケット。黒いスカート。黒い靴。",
     "props": "胸ポケットからのぞく小さな手帳",
     "stance": "まっすぐ立つ。",
-    "habit": "話す前にうなずく。"
+    "habit": "話す前にうなずく。",
+    "face": "四角形の輪郭。眉は細めでなだらか。目尻が下がる目元。鼻筋が細い。下唇がふっくら。肌は淡い桃色。右頬のえくぼが目印。"
   },
-  "prompt": "A 25-year-old woman of medium height. Chestnut brown bob. Brown eyes. A white shirt under a gray jacket, a black skirt, black shoes. A small notebook peeking out of a front pocket.",
+  "prompt": "A 25-year-old woman of medium height. A square face with fine arched brows, a narrow bridge, a fuller lower lip, soft peach skin and a dimple on the right cheek. Chestnut brown bob, with smooth texture and fine temple strands. Brown eyes, downturned. A white shirt under a gray jacket, a black skirt, black shoes. A small notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "しほ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青を入れる。",
+      "prompt": "A 25-year-old woman of medium height. A square face with fine arched brows, a narrow bridge, a fuller lower lip, soft peach skin and a dimple on the right cheek. Chestnut brown bob, with smooth texture and fine temple strands. Brown eyes, downturned. A twill jacket and deep-pleated trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青を入れる。",
+      "prompt": "A 25-year-old woman of medium height. A square face with fine arched brows, a narrow bridge, a fuller lower lip, soft peach skin and a dimple on the right cheek. Chestnut brown bob, with smooth texture and fine temple strands. Brown eyes, downturned. A paneled zip track jacket and loose track pants, with blue on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 25-year-old woman of medium height. A square face with fine arched brows, a narrow bridge, a fuller lower lip, soft peach skin and a dimple on the right cheek. Chestnut brown bob, with smooth texture and fine temple strands. Brown eyes, downturned. A brushed overshirt and soft wide-leg trousers, with blue on the plain undershirt."
+    }
   }
 }

@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 27,
-    "hair": "濃い茶の短い髪を、後ろへ流している。",
-    "eyes": "灰色。",
+    "hair": "濃い茶の短い髪を、後ろへ流している。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "灰色。穏やかな切れ長形。",
     "build": "細身だが、肩が張っている。",
     "outfit": "黒い革のジャケット。黒いTシャツ。黒い細身のパンツ。重いブーツ。",
     "props": "片耳の小さな銀のピアス",
     "stance": "片手をポケットに、あごを上げる。",
-    "habit": "人を見るとき、まばたきが少ない。"
+    "habit": "人を見るとき、まばたきが少ない。",
+    "face": "ひし形の輪郭。眉は太めでまっすぐ。穏やかな切れ長目元。鼻筋が細い。上唇が薄い。肌は明るい砂色。高い頬骨が目印。"
   },
-  "prompt": "A 27-year-old man with a lean build and square shoulders. Short dark brown hair swept back. Gray eyes. A black leather jacket over a black T-shirt, slim black trousers, heavy boots. A small silver earring in one ear.",
+  "prompt": "A 27-year-old man with a lean build and square shoulders. A diamond face with thick straight brows, a narrow bridge, a thin upper lip, light sand skin and high cheekbones. Short dark brown hair swept back, with smooth texture and fine temple strands. Gray eyes, narrow almond-shaped. A black leather jacket over a black T-shirt, slim black trousers, heavy boots. A small silver earring in one ear.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "かつや"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁にくすみピンクを入れる。",
+      "prompt": "A 27-year-old man with a lean build and square shoulders. A diamond face with thick straight brows, a narrow bridge, a thin upper lip, light sand skin and high cheekbones. Short dark brown hair swept back, with smooth texture and fine temple strands. Gray eyes, narrow almond-shaped. A twill jacket and deep-pleated trousers, with dusty rose on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口にくすみピンクを入れる。",
+      "prompt": "A 27-year-old man with a lean build and square shoulders. A diamond face with thick straight brows, a narrow bridge, a thin upper lip, light sand skin and high cheekbones. Short dark brown hair swept back, with smooth texture and fine temple strands. Gray eyes, narrow almond-shaped. A paneled zip track jacket and loose track pants, with dusty rose on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーにくすみピンクを入れる。",
+      "prompt": "A 27-year-old man with a lean build and square shoulders. A diamond face with thick straight brows, a narrow bridge, a thin upper lip, light sand skin and high cheekbones. Short dark brown hair swept back, with smooth texture and fine temple strands. Gray eyes, narrow almond-shaped. A wide-rib cardigan and cotton drawstring trousers, with dusty rose on the plain undershirt."
+    }
   }
 }

@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 28,
-    "hair": "茶色のミディアム。",
-    "eyes": "茶色。",
+    "hair": "茶色のミディアム。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "茶色。幅の広い一重形。",
     "build": "中背。",
     "outfit": "灰の作業ジャケット。白いTシャツ。黒い作業パンツ。黒い作業靴。",
     "props": "腰に下げた小さな工具袋",
     "stance": "両足を広げて立つ。",
-    "habit": "顎をかく。"
+    "habit": "顎をかく。",
+    "face": "卵形の輪郭。眉は太めでまっすぐ。幅の広い一重目元。鼻筋が細い。唇の山がはっきり。肌は薄いオリーブ色。右の目尻近くのほくろが目印。"
   },
-  "prompt": "A 28-year-old man of medium height. Medium-length brown hair. Brown eyes. A gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool pouch at his waist.",
+  "prompt": "A 28-year-old man of medium height. A soft oval face with thick straight brows, a narrow bridge, a defined cupid’s bow, light olive skin and a mole beside the right eye. Medium-length brown hair, with smooth texture and fine temple strands. Brown eyes, wide monolid. A gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool pouch at his waist.",
   "recommend": {
     "personalities": {
       "oshi": "playful",
@@ -37,5 +38,19 @@
         "reading": "けん"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青を入れる。",
+      "prompt": "A 28-year-old man of medium height. A soft oval face with thick straight brows, a narrow bridge, a defined cupid’s bow, light olive skin and a mole beside the right eye. Medium-length brown hair, with smooth texture and fine temple strands. Brown eyes, wide monolid. A twill jacket and deep-pleated trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青を入れる。",
+      "prompt": "A 28-year-old man of medium height. A soft oval face with thick straight brows, a narrow bridge, a defined cupid’s bow, light olive skin and a mole beside the right eye. Medium-length brown hair, with smooth texture and fine temple strands. Brown eyes, wide monolid. A long-sleeve mock neck and roomy cuffed track trousers, with blue on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 28-year-old man of medium height. A soft oval face with thick straight brows, a narrow bridge, a defined cupid’s bow, light olive skin and a mole beside the right eye. Medium-length brown hair, with smooth texture and fine temple strands. Brown eyes, wide monolid. A wide-rib cardigan and cotton drawstring trousers, with blue on the plain undershirt."
+    }
   }
 }

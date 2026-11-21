@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 21,
-    "hair": "黒に近い焦げ茶のショート。毛先が跳ねている。",
-    "eyes": "黒。",
+    "hair": "黒に近い焦げ茶のショート。毛先が跳ねている。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "黒。奥行きのある形。",
     "build": "細身だが、筋肉質。",
     "outfit": "赤と白のスポーツジャケット。黒いTシャツ。黒いジャージのパンツ。赤いスニーカー。",
     "props": "首から下げた小さな笛",
     "stance": "つま先で軽くリズムを取る。",
-    "habit": "笑うと目がなくなる。"
+    "habit": "笑うと目がなくなる。",
+    "face": "角の丸い長方形の輪郭。眉は太めでまっすぐ。奥行きのある目元。鼻筋が広い。上唇が薄い。肌は淡い桃色。左頬の小さなほくろが目印。"
   },
-  "prompt": "A 21-year-old man with a lean, athletic build. Short dark brown hair with flicking ends. Black eyes. A red and white sports jacket over a black T-shirt, black track trousers, red sneakers. A small whistle on a cord around his neck.",
+  "prompt": "A 21-year-old man with a lean, athletic build. A rounded rectangular face with thick straight brows, a broad bridge, a thin upper lip, soft peach skin and a tiny mole on the left cheek. Short dark brown hair with flicking ends, with a rounded hairline and finely separated tips. Black eyes, deep-set. A red and white sports jacket over a black T-shirt, black track trousers, red sneakers. A small whistle on a cord around his neck.",
   "recommend": {
     "personalities": {
       "oshi": "playful",
@@ -37,5 +38,19 @@
         "reading": "こうた"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に赤を入れる。",
+      "prompt": "A 21-year-old man with a lean, athletic build. A rounded rectangular face with thick straight brows, a broad bridge, a thin upper lip, soft peach skin and a tiny mole on the left cheek. Short dark brown hair with flicking ends, with a rounded hairline and finely separated tips. Black eyes, deep-set. A concealed-button jacket and straight trousers, with red on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に赤を入れる。",
+      "prompt": "A 21-year-old man with a lean, athletic build. A rounded rectangular face with thick straight brows, a broad bridge, a thin upper lip, soft peach skin and a tiny mole on the left cheek. Short dark brown hair with flicking ends, with a rounded hairline and finely separated tips. Black eyes, deep-set. A long-sleeve mock neck and roomy cuffed track trousers, with red on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに赤を入れる。",
+      "prompt": "A 21-year-old man with a lean, athletic build. A rounded rectangular face with thick straight brows, a broad bridge, a thin upper lip, soft peach skin and a tiny mole on the left cheek. Short dark brown hair with flicking ends, with a rounded hairline and finely separated tips. Black eyes, deep-set. A wide-rib cardigan and cotton drawstring trousers, with red on the plain undershirt."
+    }
   }
 }

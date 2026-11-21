@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 40,
-    "hair": "灰がかった黒の長い髪を、後ろで束ねている。",
-    "eyes": "濃い茶。",
+    "hair": "灰がかった黒の長い髪を、後ろで束ねている。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "濃い茶。目尻が上がる形。",
     "build": "中背で、落ち着いた体つき。",
     "outfit": "濃紺のジャケット。白いシャツ。黒いパンツ。布の履物。",
     "props": "腰に差した小さな扇子",
     "stance": "静かに立つ。",
-    "habit": "笑うと目を細める。"
+    "habit": "笑うと目を細める。",
+    "face": "角の丸い長方形の輪郭。眉は幅広で眉山が低い。目尻が上がる目元。丸い鼻先。唇の山がはっきり。肌は淡い桃色。高い頬骨が目印。"
   },
-  "prompt": "A 40-year-old man of medium height with a settled build. Long gray-black hair tied back. Deep brown eyes. A dark indigo jacket over a white shirt, black trousers, cloth shoes. A small folding fan tucked into the waistband.",
+  "prompt": "A 40-year-old man of medium height with a settled build. A rounded rectangular face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, soft peach skin and high cheekbones. Long gray-black hair tied back, with smooth texture and fine temple strands. Deep brown eyes, upturned. A dark indigo jacket over a white shirt, black trousers, cloth shoes. A small folding fan tucked into the waistband.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -37,5 +38,19 @@
         "reading": "けんいち"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に青を入れる。",
+      "prompt": "A 40-year-old man of medium height with a settled build. A rounded rectangular face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, soft peach skin and high cheekbones. Long gray-black hair tied back, with smooth texture and fine temple strands. Deep brown eyes, upturned. A concealed-button jacket and straight trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "薄手のトレーニングパーカーとストレートパンツ。袖口に青を入れる。",
+      "prompt": "A 40-year-old man of medium height with a settled build. A rounded rectangular face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, soft peach skin and high cheekbones. Long gray-black hair tied back, with smooth texture and fine temple strands. Deep brown eyes, upturned. A lightweight training hoodie and straight athletic trousers, with blue on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 40-year-old man of medium height with a settled build. A rounded rectangular face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, soft peach skin and high cheekbones. Long gray-black hair tied back, with smooth texture and fine temple strands. Deep brown eyes, upturned. A crew-neck sweatshirt and relaxed cotton trousers, with blue on the plain undershirt."
+    }
   }
 }

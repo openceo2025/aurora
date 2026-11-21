@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 25,
-    "hair": "黒の肩までの髪。",
-    "eyes": "黒。",
+    "hair": "黒の肩までの髪。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "黒。幅の広い一重形。",
     "build": "中背で細身。",
     "outfit": "白いシャツ。生成りのパンツ。革のサンダル。",
     "stance": "ゆったり立つ。",
-    "habit": "笑うと目尻が下がる。"
+    "habit": "笑うと目尻が下がる。",
+    "face": "丸形の輪郭。眉は幅広で眉山が低い。幅の広い一重目元。鼻筋が広い。唇の山がはっきり。肌は温かいベージュ。右頬のえくぼが目印。"
   },
-  "prompt": "A 25-year-old woman of medium height and slim build. Shoulder-length black hair. Black eyes. A white shirt, natural cotton trousers, leather sandals.",
+  "prompt": "A 25-year-old woman of medium height and slim build. A round face with broad low-set brows, a broad bridge, a defined cupid’s bow, warm beige skin and a dimple on the right cheek. Shoulder-length black hair, with smooth texture and fine temple strands. Black eyes, wide monolid. A white shirt, natural cotton trousers, leather sandals, in opaque fabric with plain seams.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -36,5 +37,19 @@
         "reading": "まこと"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に緑を入れる。",
+      "prompt": "A 25-year-old woman of medium height and slim build. A round face with broad low-set brows, a broad bridge, a defined cupid’s bow, warm beige skin and a dimple on the right cheek. Shoulder-length black hair, with smooth texture and fine temple strands. Black eyes, wide monolid. A narrow-lapel jacket and full-length tailored trousers, with green on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に緑を入れる。",
+      "prompt": "A 25-year-old woman of medium height and slim build. A round face with broad low-set brows, a broad bridge, a defined cupid’s bow, warm beige skin and a dimple on the right cheek. Shoulder-length black hair, with smooth texture and fine temple strands. Black eyes, wide monolid. A paneled zip track jacket and loose track pants, with green on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに緑を入れる。",
+      "prompt": "A 25-year-old woman of medium height and slim build. A round face with broad low-set brows, a broad bridge, a defined cupid’s bow, warm beige skin and a dimple on the right cheek. Shoulder-length black hair, with smooth texture and fine temple strands. Black eyes, wide monolid. A crew-neck sweatshirt and relaxed cotton trousers, with green on the plain undershirt."
+    }
   }
 }

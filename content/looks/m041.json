@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 27,
-    "hair": "黒の短い髪を、鋭く分けている。",
-    "eyes": "黒。",
+    "hair": "黒の短い髪を、鋭く分けている。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "黒。目尻が上がる形。",
     "build": "細身で、背が高い。",
     "outfit": "黒いスーツ。白いシャツ。黒い細いネクタイ。黒い革靴。",
     "props": "胸ポケットに差した細い銀のペン",
     "stance": "まっすぐ立つ。",
-    "habit": "目を細めて笑う。"
+    "habit": "目を細めて笑う。",
+    "face": "台形の輪郭。眉は太めでまっすぐ。目尻が上がる目元。鼻筋が細い。上唇が薄い。肌は明るい象牙色。右頬のえくぼが目印。"
   },
-  "prompt": "A 27-year-old man, tall and lean. Short black hair with a sharp part. Black eyes. A black suit over a white shirt with a slim black tie, black leather shoes. A thin silver pen clipped to a front pocket.",
+  "prompt": "A 27-year-old man, tall and lean. A trapezoid face with thick straight brows, a narrow bridge, a thin upper lip, fair ivory skin and a dimple on the right cheek. Short black hair with a sharp part, with a rounded hairline and finely separated tips. Black eyes, upturned. A black suit over a white shirt with a slim black tie, black leather shoes. A thin silver pen clipped to a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "しゅう"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に紫を入れる。",
+      "prompt": "A 27-year-old man, tall and lean. A trapezoid face with thick straight brows, a narrow bridge, a thin upper lip, fair ivory skin and a dimple on the right cheek. Short black hair with a sharp part, with a rounded hairline and finely separated tips. Black eyes, upturned. A twill jacket and deep-pleated trousers, with plum on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に紫を入れる。",
+      "prompt": "A 27-year-old man, tall and lean. A trapezoid face with thick straight brows, a narrow bridge, a thin upper lip, fair ivory skin and a dimple on the right cheek. Short black hair with a sharp part, with a rounded hairline and finely separated tips. Black eyes, upturned. A paneled zip track jacket and loose track pants, with plum on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに紫を入れる。",
+      "prompt": "A 27-year-old man, tall and lean. A trapezoid face with thick straight brows, a narrow bridge, a thin upper lip, fair ivory skin and a dimple on the right cheek. Short black hair with a sharp part, with a rounded hairline and finely separated tips. Black eyes, upturned. A wide-rib cardigan and cotton drawstring trousers, with plum on the plain undershirt."
+    }
   }
 }

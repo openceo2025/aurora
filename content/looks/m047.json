@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 32,
-    "hair": "白髪の交じる黒のミディアム。",
-    "eyes": "濃い茶。",
+    "hair": "白髪の交じる黒のミディアム。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "濃い茶。丸く開いた二重形。",
     "build": "中背で細身。",
     "outfit": "濃紺の羽織のような上着。白いシャツ。黒いパンツ。布の履物。",
     "props": "腰に下げた小さな巾着",
     "stance": "静かに立つ。",
-    "habit": "目を伏せて笑う。"
+    "habit": "目を伏せて笑う。",
+    "face": "面長の輪郭。眉は太めでまっすぐ。丸く開いた二重目元。鼻筋が広い。下唇がふっくら。肌は薄いオリーブ色。右の目尻近くのほくろが目印。"
   },
-  "prompt": "A 32-year-old man of medium height and slim build. Medium-length black hair mixed with gray. Deep brown eyes. A dark indigo jacket with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small drawstring pouch hanging at the hip.",
+  "prompt": "A 32-year-old man of medium height and slim build. A long oval face with thick straight brows, a broad bridge, a fuller lower lip, light olive skin and a mole beside the right eye. Medium-length black hair mixed with gray, with dense roots and softly tapered ends. Deep brown eyes, round double-lidded. A dark indigo jacket with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small drawstring pouch hanging at the hip.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -37,5 +38,19 @@
         "reading": "ひさし"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に青を入れる。",
+      "prompt": "A 32-year-old man of medium height and slim build. A long oval face with thick straight brows, a broad bridge, a fuller lower lip, light olive skin and a mole beside the right eye. Medium-length black hair mixed with gray, with dense roots and softly tapered ends. Deep brown eyes, round double-lidded. A three-button jacket and relaxed tailored trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青を入れる。",
+      "prompt": "A 32-year-old man of medium height and slim build. A long oval face with thick straight brows, a broad bridge, a fuller lower lip, light olive skin and a mole beside the right eye. Medium-length black hair mixed with gray, with dense roots and softly tapered ends. Deep brown eyes, round double-lidded. A long-sleeve mock neck and roomy cuffed track trousers, with blue on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 32-year-old man of medium height and slim build. A long oval face with thick straight brows, a broad bridge, a fuller lower lip, light olive skin and a mole beside the right eye. Medium-length black hair mixed with gray, with dense roots and softly tapered ends. Deep brown eyes, round double-lidded. A wide-rib cardigan and cotton drawstring trousers, with blue on the plain undershirt."
+    }
   }
 }

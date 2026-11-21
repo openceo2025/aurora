@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 29,
-    "hair": "明るい茶のロング。ポニーテールにしている。",
-    "eyes": "茶色。",
+    "hair": "明るい茶のロング。ポニーテールにしている。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "茶色。奥行きのある形。",
     "build": "筋肉質。",
     "outfit": "白いスポーツシャツ。紺のジャケット。黒いジャージのパンツ。白いスニーカー。",
     "props": "白いリストバンド",
     "stance": "片足に重心。",
-    "habit": "声を出して笑う。"
+    "habit": "声を出して笑う。",
+    "face": "角の丸い長方形の輪郭。眉は細めでなだらか。奥行きのある目元。丸い鼻先。下唇がふっくら。肌は淡い桃色。目の下の細い線が目印。"
   },
-  "prompt": "A 29-year-old woman with an athletic build. Long bright brown hair in a ponytail. Brown eyes. A white sports shirt under a navy jacket, black track trousers, white sneakers. White wristbands.",
+  "prompt": "A 29-year-old woman with an athletic build. A rounded rectangular face with fine arched brows, a rounded nose tip, a fuller lower lip, soft peach skin and fine lines under the eyes. Long bright brown hair in a ponytail, with a rounded hairline and finely separated tips. Brown eyes, deep-set. A white sports shirt under a navy jacket, black track trousers, white sneakers. White wristbands.",
   "recommend": {
     "personalities": {
       "oshi": "playful",
@@ -37,5 +38,19 @@
         "reading": "ゆま"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に橙を入れる。",
+      "prompt": "A 29-year-old woman with an athletic build. A rounded rectangular face with fine arched brows, a rounded nose tip, a fuller lower lip, soft peach skin and fine lines under the eyes. Long bright brown hair in a ponytail, with a rounded hairline and finely separated tips. Brown eyes, deep-set. A three-button jacket and relaxed tailored trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に橙を入れる。",
+      "prompt": "A 29-year-old woman with an athletic build. A rounded rectangular face with fine arched brows, a rounded nose tip, a fuller lower lip, soft peach skin and fine lines under the eyes. Long bright brown hair in a ponytail, with a rounded hairline and finely separated tips. Brown eyes, deep-set. A paneled zip track jacket and loose track pants, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 29-year-old woman with an athletic build. A rounded rectangular face with fine arched brows, a rounded nose tip, a fuller lower lip, soft peach skin and fine lines under the eyes. Long bright brown hair in a ponytail, with a rounded hairline and finely separated tips. Brown eyes, deep-set. A brushed overshirt and soft wide-leg trousers, with ochre on the plain undershirt."
+    }
   }
 }

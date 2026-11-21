@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 25,
-    "hair": "黒の短髪。少し寝ぐせがある。",
-    "eyes": "灰色。伏し目がち。画面を見るときだけ、鋭い。",
+    "hair": "黒の短髪。少し寝ぐせがある。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "灰色。伏し目がち。画面を見るときだけ、鋭い。穏やかな切れ長形。",
     "build": "25歳の男性。がっしりした肩。手が大きい。",
     "outfit": "濃い灰色の、フードつきの作業着。中に白いTシャツ。黒いパンツ。底の厚い黒い靴。",
     "props": "額に上げた透明のゴーグル。",
     "stance": "少しうつむいて立つ。片手は、作業着のポケット。",
-    "habit": "めったに笑わない。出来たとき、口の端が少し上がる。褒められると、ゴーグルを下ろして顔を隠す。"
+    "habit": "めったに笑わない。出来たとき、口の端が少し上がる。褒められると、ゴーグルを下ろして顔を隠す。",
+    "face": "四角形の輪郭。眉は幅広で眉山が低い。穏やかな切れ長目元。鼻筋が広い。下唇がふっくら。肌は明るい象牙色。片側の高い眉山が目印。"
   },
-  "prompt": "A 25-year-old man with broad, sturdy shoulders and large hands. Short black hair with a touch of bedhead. Gray eyes, usually looking slightly downward, sharp only when he looks at a screen. A dark gray hooded work jacket over a white T-shirt, black trousers, thick-soled black shoes. Clear goggles pushed up on his forehead.",
+  "prompt": "A 25-year-old man with broad, sturdy shoulders and large hands. A square face with broad low-set brows, a broad bridge, a fuller lower lip, fair ivory skin and a higher arch in one brow. Short black hair with a touch of bedhead, with smooth texture and fine temple strands. Gray eyes, narrow almond-shaped. A dark gray hooded work jacket over a white T-shirt, black trousers, thick-soled black shoes. Clear goggles pushed up on his forehead.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "だいすけ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に青を入れる。",
+      "prompt": "A 25-year-old man with broad, sturdy shoulders and large hands. A square face with broad low-set brows, a broad bridge, a fuller lower lip, fair ivory skin and a higher arch in one brow. Short black hair with a touch of bedhead, with smooth texture and fine temple strands. Gray eyes, narrow almond-shaped. A narrow-lapel jacket and full-length tailored trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に青を入れる。",
+      "prompt": "A 25-year-old man with broad, sturdy shoulders and large hands. A square face with broad low-set brows, a broad bridge, a fuller lower lip, fair ivory skin and a higher arch in one brow. Short black hair with a touch of bedhead, with smooth texture and fine temple strands. Gray eyes, narrow almond-shaped. A paneled zip track jacket and loose track pants, with blue on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 25-year-old man with broad, sturdy shoulders and large hands. A square face with broad low-set brows, a broad bridge, a fuller lower lip, fair ivory skin and a higher arch in one brow. Short black hair with a touch of bedhead, with smooth texture and fine temple strands. Gray eyes, narrow almond-shaped. A crew-neck sweatshirt and relaxed cotton trousers, with blue on the plain undershirt."
+    }
   }
 }

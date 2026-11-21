@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 45,
-    "hair": "黒のボブ。",
-    "eyes": "黒。",
+    "hair": "黒のボブ。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "黒。目尻が上がる形。",
     "build": "中背で、しっかりした体つき。",
     "outfit": "濃い灰の作業ジャケット。白いTシャツ。黒い作業パンツ。黒い作業靴。",
     "props": "ベルトに差した小さな工具",
     "stance": "両足を広げて立つ。",
-    "habit": "黙ってうなずく。"
+    "habit": "黙ってうなずく。",
+    "face": "四角形の輪郭。眉は幅広で眉山が低い。目尻が上がる目元。鼻筋が広い。上唇が薄い。肌は薄いオリーブ色。高い頬骨が目印。"
   },
-  "prompt": "A 45-year-old woman of medium height with a solid build. Black bob. Black eyes. A dark gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool tucked into a belt loop.",
+  "prompt": "A 45-year-old woman of medium height with a solid build. A square face with broad low-set brows, a broad bridge, a thin upper lip, light olive skin and high cheekbones. Black bob, with a rounded hairline and finely separated tips. Black eyes, upturned. A dark gray work jacket over a white T-shirt, black work trousers, black work shoes. A small tool tucked into a belt loop.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "てるみ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に青緑を入れる。",
+      "prompt": "A 45-year-old woman of medium height with a solid build. A square face with broad low-set brows, a broad bridge, a thin upper lip, light olive skin and high cheekbones. Black bob, with a rounded hairline and finely separated tips. Black eyes, upturned. A narrow-lapel jacket and full-length tailored trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青緑を入れる。",
+      "prompt": "A 45-year-old woman of medium height with a solid build. A square face with broad low-set brows, a broad bridge, a thin upper lip, light olive skin and high cheekbones. Black bob, with a rounded hairline and finely separated tips. Black eyes, upturned. A long-sleeve mock neck and roomy cuffed track trousers, with teal on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 45-year-old woman of medium height with a solid build. A square face with broad low-set brows, a broad bridge, a thin upper lip, light olive skin and high cheekbones. Black bob, with a rounded hairline and finely separated tips. Black eyes, upturned. A crew-neck sweatshirt and relaxed cotton trousers, with teal on the plain undershirt."
+    }
   }
 }

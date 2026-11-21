@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 43,
-    "hair": "茶色の肩にかかる髪を、後ろで結んでいる。",
-    "eyes": "茶色。",
+    "hair": "茶色の肩にかかる髪を、後ろで結んでいる。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "茶色。幅の広い一重形。",
     "build": "ゆったりした体格。",
     "outfit": "茶の作務衣。白いシャツ。黒いズボン。布の履物。",
     "props": "腰に差した小さな扇子",
     "stance": "ゆったりと立つ。",
-    "habit": "ゆっくり笑う。"
+    "habit": "ゆっくり笑う。",
+    "face": "四角形の輪郭。眉は幅広で眉山が低い。幅の広い一重目元。丸い鼻先。上唇が薄い。肌は明るい象牙色。右頬のえくぼが目印。"
   },
-  "prompt": "A 43-year-old man with a relaxed, ample build. Brown hair reaching the shoulders, tied at the back. Brown eyes. A brown work robe with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small folding fan tucked into the waistband.",
+  "prompt": "A 43-year-old man with a relaxed, ample build. A square face with broad low-set brows, a rounded nose tip, a thin upper lip, fair ivory skin and a dimple on the right cheek. Brown hair reaching the shoulders, tied at the back, with dense roots and softly tapered ends. Brown eyes, wide monolid. A brown work robe with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small folding fan tucked into the waistband.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -37,5 +38,19 @@
         "reading": "いさお"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に紫を入れる。",
+      "prompt": "A 43-year-old man with a relaxed, ample build. A square face with broad low-set brows, a rounded nose tip, a thin upper lip, fair ivory skin and a dimple on the right cheek. Brown hair reaching the shoulders, tied at the back, with dense roots and softly tapered ends. Brown eyes, wide monolid. A twill jacket and deep-pleated trousers, with plum on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に紫を入れる。",
+      "prompt": "A 43-year-old man with a relaxed, ample build. A square face with broad low-set brows, a rounded nose tip, a thin upper lip, fair ivory skin and a dimple on the right cheek. Brown hair reaching the shoulders, tied at the back, with dense roots and softly tapered ends. Brown eyes, wide monolid. A paneled zip track jacket and loose track pants, with plum on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに紫を入れる。",
+      "prompt": "A 43-year-old man with a relaxed, ample build. A square face with broad low-set brows, a rounded nose tip, a thin upper lip, fair ivory skin and a dimple on the right cheek. Brown hair reaching the shoulders, tied at the back, with dense roots and softly tapered ends. Brown eyes, wide monolid. A crew-neck sweatshirt and relaxed cotton trousers, with plum on the plain undershirt."
+    }
   }
 }

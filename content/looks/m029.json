@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 23,
-    "hair": "金の短い髪。",
-    "eyes": "茶色。",
+    "hair": "金の短い髪。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "茶色。幅の広い一重形。",
     "build": "細身。",
     "outfit": "黒いTシャツ。白いオーバーシャツ。黒いワイドパンツ。厚底スニーカー。",
     "props": "片耳の小さな銀のピアス",
     "stance": "片手をポケットに入れて立つ。",
-    "habit": "よく首を動かす。"
+    "habit": "よく首を動かす。",
+    "face": "逆三角形の輪郭。眉は太めでまっすぐ。幅の広い一重目元。鼻筋が広い。唇の山がはっきり。肌は明るい砂色。片側の高い眉山が目印。"
   },
-  "prompt": "A 23-year-old man with a lean build. Short blond hair. Brown eyes. A black T-shirt under an oversized white shirt, black wide trousers, thick-soled sneakers. A small silver earring in one ear.",
+  "prompt": "A 23-year-old man with a lean build. An inverted triangle face with thick straight brows, a broad bridge, a defined cupid’s bow, light sand skin and a higher arch in one brow. Short blond hair, with dense roots and softly tapered ends. Brown eyes, wide monolid. A black T-shirt under an oversized white shirt, black wide trousers, thick-soled sneakers. A small silver earring in one ear.",
   "recommend": {
     "personalities": {
       "oshi": "playful",
@@ -37,5 +38,19 @@
         "reading": "そうた"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に橙を入れる。",
+      "prompt": "A 23-year-old man with a lean build. An inverted triangle face with thick straight brows, a broad bridge, a defined cupid’s bow, light sand skin and a higher arch in one brow. Short blond hair, with dense roots and softly tapered ends. Brown eyes, wide monolid. A three-button jacket and relaxed tailored trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に橙を入れる。",
+      "prompt": "A 23-year-old man with a lean build. An inverted triangle face with thick straight brows, a broad bridge, a defined cupid’s bow, light sand skin and a higher arch in one brow. Short blond hair, with dense roots and softly tapered ends. Brown eyes, wide monolid. A paneled zip track jacket and loose track pants, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 23-year-old man with a lean build. An inverted triangle face with thick straight brows, a broad bridge, a defined cupid’s bow, light sand skin and a higher arch in one brow. Short blond hair, with dense roots and softly tapered ends. Brown eyes, wide monolid. A wide-rib cardigan and cotton drawstring trousers, with ochre on the plain undershirt."
+    }
   }
 }

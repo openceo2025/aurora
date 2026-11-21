@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 45,
-    "hair": "白髪の交じる黒のボブ。",
-    "eyes": "灰。",
+    "hair": "白髪の交じる黒のボブ。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "灰。穏やかな切れ長形。",
     "build": "中背。",
     "outfit": "濃い灰のジャケット。白いブラウス。黒いスラックス。黒い革靴。",
     "props": "肩にかけた小さな布の袋",
     "stance": "両手を軽く組んで立つ。",
-    "habit": "静かに笑う。"
+    "habit": "静かに笑う。",
+    "face": "逆三角形の輪郭。眉は太めでまっすぐ。穏やかな切れ長目元。丸い鼻先。下唇がふっくら。肌は明るい象牙色。右の目尻近くのほくろが目印。"
   },
-  "prompt": "A 45-year-old woman of medium height. Black bob mixed with gray. Gray eyes. A dark gray jacket over a white blouse, black slacks, black leather shoes. A small cloth bag over one shoulder.",
+  "prompt": "A 45-year-old woman of medium height. An inverted triangle face with thick straight brows, a rounded nose tip, a fuller lower lip, fair ivory skin and a mole beside the right eye. Black bob mixed with gray, with a rounded hairline and finely separated tips. Gray eyes, narrow almond-shaped. A dark gray jacket over a white blouse, black slacks, black leather shoes. A small cloth bag over one shoulder.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -37,5 +38,19 @@
         "reading": "のぶこ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に緑を入れる。",
+      "prompt": "A 45-year-old woman of medium height. An inverted triangle face with thick straight brows, a rounded nose tip, a fuller lower lip, fair ivory skin and a mole beside the right eye. Black bob mixed with gray, with a rounded hairline and finely separated tips. Gray eyes, narrow almond-shaped. A three-button jacket and relaxed tailored trousers, with green on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に緑を入れる。",
+      "prompt": "A 45-year-old woman of medium height. An inverted triangle face with thick straight brows, a rounded nose tip, a fuller lower lip, fair ivory skin and a mole beside the right eye. Black bob mixed with gray, with a rounded hairline and finely separated tips. Gray eyes, narrow almond-shaped. A paneled zip track jacket and loose track pants, with green on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに緑を入れる。",
+      "prompt": "A 45-year-old woman of medium height. An inverted triangle face with thick straight brows, a rounded nose tip, a fuller lower lip, fair ivory skin and a mole beside the right eye. Black bob mixed with gray, with a rounded hairline and finely separated tips. Gray eyes, narrow almond-shaped. A wide-rib cardigan and cotton drawstring trousers, with green on the plain undershirt."
+    }
   }
 }

@@ -7,14 +7,15 @@
   "sprites": [],
   "design": {
     "age": 38,
-    "hair": "濃い茶の短い髪。",
-    "eyes": "茶色。",
+    "hair": "濃い茶の短い髪。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "茶色。穏やかな切れ長形。",
     "build": "がっしりしている。",
     "outfit": "濃い茶のジャケット。白いシャツ。茶のネクタイ。灰のスラックス。茶色の革靴。",
     "stance": "両手を軽く組んで立つ。",
-    "habit": "目を細めて笑う。"
+    "habit": "目を細めて笑う。",
+    "face": "丸形の輪郭。眉は太めでまっすぐ。穏やかな切れ長目元。鼻筋が細い。唇の山がはっきり。肌は淡い桃色。高い頬骨が目印。"
   },
-  "prompt": "A 38-year-old man with a sturdy build. Short dark brown hair. Brown eyes. A dark brown jacket over a white shirt with a brown tie, gray slacks, brown leather shoes.",
+  "prompt": "A 38-year-old man with a sturdy build. A round face with thick straight brows, a narrow bridge, a defined cupid’s bow, soft peach skin and high cheekbones. Short dark brown hair, with dense roots and softly tapered ends. Brown eyes, narrow almond-shaped. A dark brown jacket over a white shirt with a brown tie, gray slacks, brown leather shoes, in opaque fabric with plain seams.",
   "recommend": {
     "personalities": {
       "oshi": "proud",
@@ -36,5 +37,19 @@
         "reading": "すすむ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁にくすみピンクを入れる。",
+      "prompt": "A 38-year-old man with a sturdy build. A round face with thick straight brows, a narrow bridge, a defined cupid’s bow, soft peach skin and high cheekbones. Short dark brown hair, with dense roots and softly tapered ends. Brown eyes, narrow almond-shaped. A concealed-button jacket and straight trousers, with dusty rose on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口にくすみピンクを入れる。",
+      "prompt": "A 38-year-old man with a sturdy build. A round face with thick straight brows, a narrow bridge, a defined cupid’s bow, soft peach skin and high cheekbones. Short dark brown hair, with dense roots and softly tapered ends. Brown eyes, narrow almond-shaped. A long-sleeve mock neck and roomy cuffed track trousers, with dusty rose on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーにくすみピンクを入れる。",
+      "prompt": "A 38-year-old man with a sturdy build. A round face with thick straight brows, a narrow bridge, a defined cupid’s bow, soft peach skin and high cheekbones. Short dark brown hair, with dense roots and softly tapered ends. Brown eyes, narrow almond-shaped. A wide-rib cardigan and cotton drawstring trousers, with dusty rose on the plain undershirt."
+    }
   }
 }

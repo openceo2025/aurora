@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 28,
-    "hair": "黒のミディアムを、後ろで低く結んでいる。",
-    "eyes": "濃い茶。静かな目。",
+    "hair": "黒のミディアムを、後ろで低く結んでいる。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "濃い茶。静かな目。丸く開いた二重形。",
     "build": "中背で細身。",
     "outfit": "濃紺の作務衣のような上着。白いシャツ。黒いパンツ。布の履物。",
     "props": "腰に差した小さな団扇",
     "stance": "静かに立つ。",
-    "habit": "笑うとき、口元だけ動かす。"
+    "habit": "笑うとき、口元だけ動かす。",
+    "face": "四角形の輪郭。眉は太めでまっすぐ。丸く開いた二重目元。鼻筋が広い。唇の山がはっきり。肌は明るい象牙色。片側の高い眉山が目印。"
   },
-  "prompt": "A 28-year-old man of medium height and slim build. Medium-length black hair tied low at the back. Deep brown, calm eyes. A dark indigo work jacket with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small round fan tucked into the waistband at the back.",
+  "prompt": "A 28-year-old man of medium height and slim build. A square face with thick straight brows, a broad bridge, a defined cupid’s bow, fair ivory skin and a higher arch in one brow. Medium-length black hair tied low at the back, with smooth texture and fine temple strands. Deep brown, calm eyes, round double-lidded. A dark indigo work jacket with a quiet traditional cut over a white shirt, black trousers, cloth shoes. A small round fan tucked into the waistband at the back.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "しのぶ"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に赤を入れる。",
+      "prompt": "A 28-year-old man of medium height and slim build. A square face with thick straight brows, a broad bridge, a defined cupid’s bow, fair ivory skin and a higher arch in one brow. Medium-length black hair tied low at the back, with smooth texture and fine temple strands. Deep brown, calm eyes, round double-lidded. A concealed-button jacket and straight trousers, with red on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に赤を入れる。",
+      "prompt": "A 28-year-old man of medium height and slim build. A square face with thick straight brows, a broad bridge, a defined cupid’s bow, fair ivory skin and a higher arch in one brow. Medium-length black hair tied low at the back, with smooth texture and fine temple strands. Deep brown, calm eyes, round double-lidded. A paneled zip track jacket and loose track pants, with red on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに赤を入れる。",
+      "prompt": "A 28-year-old man of medium height and slim build. A square face with thick straight brows, a broad bridge, a defined cupid’s bow, fair ivory skin and a higher arch in one brow. Medium-length black hair tied low at the back, with smooth texture and fine temple strands. Deep brown, calm eyes, round double-lidded. A wide-rib cardigan and cotton drawstring trousers, with red on the plain undershirt."
+    }
   }
 }

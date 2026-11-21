@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 21,
-    "hair": "黒のボブ。",
-    "eyes": "黒。",
+    "hair": "黒のボブ。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "黒。奥行きのある形。",
     "build": "中背。",
     "outfit": "生成りのTシャツ。深緑のシャツ。茶色のチノパン。白いスニーカー。",
     "props": "首から下げた小さな笛",
     "stance": "両足に体重をかけて立つ。",
-    "habit": "笑うと歯を見せる。"
+    "habit": "笑うと歯を見せる。",
+    "face": "面長の輪郭。眉は細めでなだらか。奥行きのある目元。鼻筋が広い。唇の山がはっきり。肌は温かいベージュ。片側の高い眉山が目印。"
   },
-  "prompt": "A 21-year-old woman of medium height. Black bob. Black eyes. A natural cotton T-shirt under a dark green shirt, brown chinos, white sneakers. A small whistle on a cord around her neck.",
+  "prompt": "A 21-year-old woman of medium height. A long oval face with fine arched brows, a broad bridge, a defined cupid’s bow, warm beige skin and a higher arch in one brow. Black bob, with a rounded hairline and finely separated tips. Black eyes, deep-set. A natural cotton T-shirt under a dark green shirt, brown chinos, white sneakers. A small whistle on a cord around her neck.",
   "recommend": {
     "personalities": {
       "oshi": "straight",
@@ -37,5 +38,19 @@
         "reading": "あやの"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に緑を入れる。",
+      "prompt": "A 21-year-old woman of medium height. A long oval face with fine arched brows, a broad bridge, a defined cupid’s bow, warm beige skin and a higher arch in one brow. Black bob, with a rounded hairline and finely separated tips. Black eyes, deep-set. A concealed-button jacket and straight trousers, with green on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に緑を入れる。",
+      "prompt": "A 21-year-old woman of medium height. A long oval face with fine arched brows, a broad bridge, a defined cupid’s bow, warm beige skin and a higher arch in one brow. Black bob, with a rounded hairline and finely separated tips. Black eyes, deep-set. A long-sleeve mock neck and roomy cuffed track trousers, with green on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに緑を入れる。",
+      "prompt": "A 21-year-old woman of medium height. A long oval face with fine arched brows, a broad bridge, a defined cupid’s bow, warm beige skin and a higher arch in one brow. Black bob, with a rounded hairline and finely separated tips. Black eyes, deep-set. A brushed overshirt and soft wide-leg trousers, with green on the plain undershirt."
+    }
   }
 }

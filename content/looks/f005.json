@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 29,
-    "hair": "濃い茶のボブ。きちんと整えている。",
-    "eyes": "黒。落ち着いた目元。",
+    "hair": "濃い茶のボブ。きちんと整えている。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "黒。落ち着いた目元。丸く開いた二重形。",
     "build": "中背。背筋が伸びている。",
     "outfit": "白いブラウス。紺のジャケット。紺のスカート。黒い低い靴。",
     "props": "胸元の小さな銀のブローチ",
     "stance": "両手を軽く前に組んで立つ。",
-    "habit": "話す前に一度うなずく。笑うと口元だけ。"
+    "habit": "話す前に一度うなずく。笑うと口元だけ。",
+    "face": "四角形の輪郭。眉は細めでなだらか。丸く開いた二重目元。丸い鼻先。上唇が薄い。肌は明るい象牙色。高い頬骨が目印。"
   },
-  "prompt": "A 29-year-old woman of medium height with a straight posture. Neatly trimmed dark brown bob. Black eyes with a calm gaze. A white blouse under a navy jacket, a navy skirt, low black shoes. A small silver brooch at her collar.",
+  "prompt": "A 29-year-old woman of medium height. A square face with fine arched brows, a rounded nose tip, a thin upper lip, fair ivory skin and high cheekbones. Neatly trimmed dark brown bob, with smooth texture and fine temple strands. Black eyes, round double-lidded. A white blouse under a navy jacket, a navy skirt, low black shoes. A small silver brooch at her collar.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "かおり"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "三つボタンの上着とゆとりのあるスラックス。襟の縁に青を入れる。",
+      "prompt": "A 29-year-old woman of medium height. A square face with fine arched brows, a rounded nose tip, a thin upper lip, fair ivory skin and high cheekbones. Neatly trimmed dark brown bob, with smooth texture and fine temple strands. Black eyes, round double-lidded. A three-button jacket and relaxed tailored trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青を入れる。",
+      "prompt": "A 29-year-old woman of medium height. A square face with fine arched brows, a rounded nose tip, a thin upper lip, fair ivory skin and high cheekbones. Neatly trimmed dark brown bob, with smooth texture and fine temple strands. Black eyes, round double-lidded. A long-sleeve mock neck and roomy cuffed track trousers, with blue on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 29-year-old woman of medium height. A square face with fine arched brows, a rounded nose tip, a thin upper lip, fair ivory skin and high cheekbones. Neatly trimmed dark brown bob, with smooth texture and fine temple strands. Black eyes, round double-lidded. A brushed overshirt and soft wide-leg trousers, with blue on the plain undershirt."
+    }
   }
 }

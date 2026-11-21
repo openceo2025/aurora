@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 24,
-    "hair": "黒の肩までの髪。ゆるく波打たせている。",
-    "eyes": "焦げ茶。落ち着いた目元。",
+    "hair": "黒の肩までの髪。ゆるく波打たせている。表面に細い毛束が重なり、毛先は柔らかい。",
+    "eyes": "焦げ茶。落ち着いた目元。奥行きのある形。",
     "build": "中背で、細身。",
     "outfit": "生成りのシャツ。濃い茶のジャケット。黒のパンツ。茶色の革靴。",
     "props": "胸ポケットからのぞく小さな革の手帳",
     "stance": "まっすぐ立つ。",
-    "habit": "笑うと目元がやわらぐ。考えるとき、手帳のふちを指でなぞる。"
+    "habit": "笑うと目元がやわらぐ。考えるとき、手帳のふちを指でなぞる。",
+    "face": "丸形の輪郭。眉は太めでまっすぐ。奥行きのある目元。丸い鼻先。上唇が薄い。肌は明るい砂色。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 24-year-old woman of medium height and slim build. Shoulder-length black hair with soft waves. Dark brown eyes with a calm gaze. A natural cotton shirt under a dark brown jacket, black trousers, brown leather shoes. A small leather notebook peeking out of a front pocket.",
+  "prompt": "A 24-year-old woman of medium height and slim build. A round face with thick straight brows, a rounded nose tip, a thin upper lip, light sand skin and faint freckles across the nose. Shoulder-length black hair with soft waves, with fine overlapping strands and soft ends. Dark brown eyes, deep-set. A natural cotton shirt under a dark brown jacket, black trousers, brown leather shoes. A small leather notebook peeking out of a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -37,5 +38,19 @@
         "reading": "なつき"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に橙を入れる。",
+      "prompt": "A 24-year-old woman of medium height and slim build. A round face with thick straight brows, a rounded nose tip, a thin upper lip, light sand skin and faint freckles across the nose. Shoulder-length black hair with soft waves, with fine overlapping strands and soft ends. Dark brown eyes, deep-set. A concealed-button jacket and straight trousers, with ochre on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に橙を入れる。",
+      "prompt": "A 24-year-old woman of medium height and slim build. A round face with thick straight brows, a rounded nose tip, a thin upper lip, light sand skin and faint freckles across the nose. Shoulder-length black hair with soft waves, with fine overlapping strands and soft ends. Dark brown eyes, deep-set. A paneled zip track jacket and loose track pants, with ochre on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに橙を入れる。",
+      "prompt": "A 24-year-old woman of medium height and slim build. A round face with thick straight brows, a rounded nose tip, a thin upper lip, light sand skin and faint freckles across the nose. Shoulder-length black hair with soft waves, with fine overlapping strands and soft ends. Dark brown eyes, deep-set. A wide-rib cardigan and cotton drawstring trousers, with ochre on the plain undershirt."
+    }
   }
 }

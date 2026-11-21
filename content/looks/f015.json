@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 27,
-    "hair": "濃い茶のミディアムを、無造作に分けている。",
-    "eyes": "琥珀色。",
+    "hair": "濃い茶のミディアムを、無造作に分けている。表面はなめらかで、こめかみの毛束が細い。",
+    "eyes": "琥珀色。丸く開いた二重形。",
     "build": "背が高く、細い。",
     "outfit": "白いシャツに黒のベスト。黒のワイドパンツ。黒い靴。",
     "props": "細い黒縁の眼鏡",
     "stance": "少し斜めに立つ。",
-    "habit": "口元だけで笑う。"
+    "habit": "口元だけで笑う。",
+    "face": "逆三角形の輪郭。眉は幅広で眉山が低い。丸く開いた二重目元。丸い鼻先。唇の山がはっきり。肌は薄いオリーブ色。鼻筋の薄いそばかすが目印。"
   },
-  "prompt": "A 27-year-old woman, tall and slim. Medium-length dark brown hair, parted carelessly. Amber eyes. A white shirt under a black vest, black wide trousers, black shoes. Thin black-rimmed glasses.",
+  "prompt": "A 27-year-old woman, tall and slim. An inverted triangle face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, light olive skin and faint freckles across the nose. Medium-length dark brown hair, parted carelessly, with smooth texture and fine temple strands. Amber eyes, round double-lidded. A white shirt under a black vest, black wide trousers, black shoes. Thin black-rimmed glasses.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "さや"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に紫を入れる。",
+      "prompt": "A 27-year-old woman, tall and slim. An inverted triangle face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, light olive skin and faint freckles across the nose. Medium-length dark brown hair, parted carelessly, with smooth texture and fine temple strands. Amber eyes, round double-lidded. A twill jacket and deep-pleated trousers, with plum on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に紫を入れる。",
+      "prompt": "A 27-year-old woman, tall and slim. An inverted triangle face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, light olive skin and faint freckles across the nose. Medium-length dark brown hair, parted carelessly, with smooth texture and fine temple strands. Amber eyes, round double-lidded. A long-sleeve mock neck and roomy cuffed track trousers, with plum on the cuffs."
+    },
+    "off": {
+      "design": "丸首のスウェットとゆとりのある綿パンツ。重ねた無地のインナーに紫を入れる。",
+      "prompt": "A 27-year-old woman, tall and slim. An inverted triangle face with broad low-set brows, a rounded nose tip, a defined cupid’s bow, light olive skin and faint freckles across the nose. Medium-length dark brown hair, parted carelessly, with smooth texture and fine temple strands. Amber eyes, round double-lidded. A crew-neck sweatshirt and relaxed cotton trousers, with plum on the plain undershirt."
+    }
   }
 }

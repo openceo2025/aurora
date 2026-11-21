@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 27,
-    "hair": "黒のロング。まっすぐ。",
-    "eyes": "黒。",
+    "hair": "黒のロング。まっすぐ。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "黒。丸く開いた二重形。",
     "build": "細身で、背が高い。",
     "outfit": "黒いスーツ。白いブラウス。黒い革靴。",
     "props": "胸ポケットに差した細い銀のペン",
     "stance": "まっすぐ立つ。",
-    "habit": "目を細めて笑う。"
+    "habit": "目を細めて笑う。",
+    "face": "面長の輪郭。眉は細めでなだらか。丸く開いた二重目元。丸い鼻先。唇の山がはっきり。肌は薄いオリーブ色。左頬の小さなほくろが目印。"
   },
-  "prompt": "A 27-year-old woman, tall and slim. Long black hair. Black eyes. A black suit over a white blouse, black leather shoes. A thin silver pen clipped to a front pocket.",
+  "prompt": "A 27-year-old woman, tall and slim. A long oval face with fine arched brows, a rounded nose tip, a defined cupid’s bow, light olive skin and a tiny mole on the left cheek. Long black hair, with dense roots and softly tapered ends. Black eyes, round double-lidded. A black suit over a white blouse, black leather shoes. A thin silver pen clipped to a front pocket.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "ことは"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "襟の細いジャケットと長いスラックス。襟の縁に紫を入れる。",
+      "prompt": "A 27-year-old woman, tall and slim. A long oval face with fine arched brows, a rounded nose tip, a defined cupid’s bow, light olive skin and a tiny mole on the left cheek. Long black hair, with dense roots and softly tapered ends. Black eyes, round double-lidded. A narrow-lapel jacket and full-length tailored trousers, with plum on the collar trim."
+    },
+    "sport": {
+      "design": "袖に切り替えのあるトラックジャケットとゆるいパンツ。袖口に紫を入れる。",
+      "prompt": "A 27-year-old woman, tall and slim. A long oval face with fine arched brows, a rounded nose tip, a defined cupid’s bow, light olive skin and a tiny mole on the left cheek. Long black hair, with dense roots and softly tapered ends. Black eyes, round double-lidded. A paneled zip track jacket and loose track pants, with plum on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに紫を入れる。",
+      "prompt": "A 27-year-old woman, tall and slim. A long oval face with fine arched brows, a rounded nose tip, a defined cupid’s bow, light olive skin and a tiny mole on the left cheek. Long black hair, with dense roots and softly tapered ends. Black eyes, round double-lidded. A brushed overshirt and soft wide-leg trousers, with plum on the plain undershirt."
+    }
   }
 }

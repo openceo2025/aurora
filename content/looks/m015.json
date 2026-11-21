@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 22,
-    "hair": "金茶のミディアムを、無造作に分けている。",
-    "eyes": "琥珀色。",
+    "hair": "金茶のミディアムを、無造作に分けている。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "琥珀色。目尻が下がる形。",
     "build": "背が高く、細い。",
     "outfit": "白いシャツに黒のベスト。黒のワイドパンツ。黒い靴。",
     "props": "細い黒縁の眼鏡",
     "stance": "少し斜めに立つ。",
-    "habit": "口元だけで笑う。"
+    "habit": "口元だけで笑う。",
+    "face": "面長の輪郭。眉は細めでなだらか。目尻が下がる目元。鼻筋が細い。上唇が薄い。肌は明るい象牙色。目の下の細い線が目印。"
   },
-  "prompt": "A 22-year-old man, tall and slim. Medium-length golden brown hair, parted in a careless way. Amber eyes. A white shirt under a black vest, black wide trousers, black shoes. Thin black-rimmed glasses.",
+  "prompt": "A 22-year-old man, tall and slim. A long oval face with fine arched brows, a narrow bridge, a thin upper lip, fair ivory skin and fine lines under the eyes. Medium-length golden brown hair, parted in a careless way, with dense roots and softly tapered ends. Amber eyes, downturned. A white shirt under a black vest, black wide trousers, black shoes. Thin black-rimmed glasses.",
   "recommend": {
     "personalities": {
       "oshi": "cool",
@@ -37,5 +38,19 @@
         "reading": "しゅん"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に青緑を入れる。",
+      "prompt": "A 22-year-old man, tall and slim. A long oval face with fine arched brows, a narrow bridge, a thin upper lip, fair ivory skin and fine lines under the eyes. Medium-length golden brown hair, parted in a careless way, with dense roots and softly tapered ends. Amber eyes, downturned. A concealed-button jacket and straight trousers, with teal on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青緑を入れる。",
+      "prompt": "A 22-year-old man, tall and slim. A long oval face with fine arched brows, a narrow bridge, a thin upper lip, fair ivory skin and fine lines under the eyes. Medium-length golden brown hair, parted in a careless way, with dense roots and softly tapered ends. Amber eyes, downturned. A long-sleeve mock neck and roomy cuffed track trousers, with teal on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青緑を入れる。",
+      "prompt": "A 22-year-old man, tall and slim. A long oval face with fine arched brows, a narrow bridge, a thin upper lip, fair ivory skin and fine lines under the eyes. Medium-length golden brown hair, parted in a careless way, with dense roots and softly tapered ends. Amber eyes, downturned. A brushed overshirt and soft wide-leg trousers, with teal on the plain undershirt."
+    }
   }
 }

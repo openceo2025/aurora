@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 24,
-    "hair": "灰がかった薄紫。肩にかかる長さを、後ろでゆるく結んでいる。前髪は目にかかる。",
-    "eyes": "紫。眠たげな切れ長。見るときだけ、まっすぐ見る。",
+    "hair": "灰がかった薄紫。肩にかかる長さを、後ろでゆるく結んでいる。前髪は目にかかる。生え際は丸く、毛先は細かく分かれる。",
+    "eyes": "紫。眠たげな切れ長。見るときだけ、まっすぐ見る。穏やかな切れ長形。",
     "build": "24歳の男性。背が高く、少し猫背。手が大きく、指が長い。",
     "outfit": "黒いタートルネック。その上に、紫がかった灰色の長いカーディガン。濃い灰色のパンツ。黒い革靴。",
     "props": "耳にかけた細いペン。片耳に小さな輪の耳飾り。指先にインクの染み。",
     "stance": "何かにもたれるように、体を少し傾ける。片手はポケット。",
-    "habit": "笑うときは口の端だけ。照れると黙って、前髪で目を隠す。集中すると、まばたきが減る。"
+    "habit": "笑うときは口の端だけ。照れると黙って、前髪で目を隠す。集中すると、まばたきが減る。",
+    "face": "面長の輪郭。眉は太めでまっすぐ。穏やかな切れ長目元。鼻筋が広い。下唇がふっくら。肌は薄いオリーブ色。左頬の小さなほくろが目印。"
   },
-  "prompt": "A 24-year-old man, tall and slightly stooped, with large hands and long fingers. Ash-tinged pale purple hair reaching his shoulders, loosely tied at the back, long bangs over his eyes. Purple, narrow, sleepy eyes. A black turtleneck under a long grayish-purple cardigan, dark gray trousers, black leather shoes. A thin pen behind one ear, a small hoop earring in one ear, ink stains on his fingertips.",
+  "prompt": "A 24-year-old man, tall and slightly broad in the upper back, with large hands and long fingers. A long oval face with thick straight brows, a broad bridge, a fuller lower lip, light olive skin and a tiny mole on the left cheek. Ash-tinged pale purple hair reaching his shoulders, loosely tied at the back, long bangs over his eyes, with a rounded hairline and finely separated tips. Purple, narrow eyes with heavy upper lids. A black turtleneck under a long grayish-purple cardigan, dark gray trousers, black leather shoes. A thin pen behind one ear, a small hoop earring in one ear, ink stains on his fingertips.",
   "recommend": {
     "personalities": {
       "oshi": "languid",
@@ -37,5 +38,19 @@
         "reading": "れい"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "比翼仕立ての上着とストレートパンツ。襟の縁に紫を入れる。",
+      "prompt": "A 24-year-old man, tall and slightly broad in the upper back, with large hands and long fingers. A long oval face with thick straight brows, a broad bridge, a fuller lower lip, light olive skin and a tiny mole on the left cheek. Ash-tinged pale purple hair reaching his shoulders, loosely tied at the back, long bangs over his eyes, with a rounded hairline and finely separated tips. Purple, narrow eyes with heavy upper lids. A concealed-button jacket and straight trousers, with plum on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に紫を入れる。",
+      "prompt": "A 24-year-old man, tall and slightly broad in the upper back, with large hands and long fingers. A long oval face with thick straight brows, a broad bridge, a fuller lower lip, light olive skin and a tiny mole on the left cheek. Ash-tinged pale purple hair reaching his shoulders, loosely tied at the back, long bangs over his eyes, with a rounded hairline and finely separated tips. Purple, narrow eyes with heavy upper lids. A long-sleeve mock neck and roomy cuffed track trousers, with plum on the cuffs."
+    },
+    "off": {
+      "design": "太いリブのカーディガンと綿のイージーパンツ。重ねた無地のインナーに紫を入れる。",
+      "prompt": "A 24-year-old man, tall and slightly broad in the upper back, with large hands and long fingers. A long oval face with thick straight brows, a broad bridge, a fuller lower lip, light olive skin and a tiny mole on the left cheek. Ash-tinged pale purple hair reaching his shoulders, loosely tied at the back, long bangs over his eyes, with a rounded hairline and finely separated tips. Purple, narrow eyes with heavy upper lids. A wide-rib cardigan and cotton drawstring trousers, with plum on the plain undershirt."
+    }
   }
 }

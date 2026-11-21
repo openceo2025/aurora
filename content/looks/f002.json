@@ -7,15 +7,16 @@
   "sprites": [],
   "design": {
     "age": 27,
-    "hair": "黒のロング。低い位置で一つにまとめている。",
-    "eyes": "濃い紺。落ち着いた目元。細い銀縁の眼鏡。",
+    "hair": "黒のロング。低い位置で一つにまとめている。髪の根元は詰まり、毛先に軽い束感がある。",
+    "eyes": "濃い紺。落ち着いた目元。細い銀縁の眼鏡。目尻が上がる形。",
     "build": "27歳の女性。すらりとして、背筋が伸びている。",
     "outfit": "紺のジャケット。白いブラウス。同じ紺の細いパンツ。低いかかとの黒い靴。",
     "props": "胸元に小さな銀のピン。",
     "stance": "まっすぐ。背すじを伸ばして立つ。",
-    "habit": "笑うときは、目元だけがやわらぐ。考えるとき、眼鏡の位置を指で直す。驚くと、一瞬だけ目を見開いて、すぐ戻る。"
+    "habit": "笑うときは、目元だけがやわらぐ。考えるとき、眼鏡の位置を指で直す。驚くと、一瞬だけ目を見開いて、すぐ戻る。",
+    "face": "面長の輪郭。眉は細めでなだらか。目尻が上がる目元。鼻筋が細い。上唇が薄い。肌は温かいベージュ。右の目尻近くのほくろが目印。"
   },
-  "prompt": "A 27-year-old woman, slender and straight-backed. Long black hair gathered in a low bun. Deep navy eyes with a calm gaze, thin silver-rimmed glasses. A navy jacket over a white blouse, slim navy trousers, low-heeled black shoes. A small silver pin at her collar.",
+  "prompt": "A 27-year-old woman, slender and straight-backed. A long oval face with fine arched brows, a narrow bridge, a thin upper lip, warm beige skin and a mole beside the right eye. Long black hair gathered in a low bun, with dense roots and softly tapered ends. Upturned deep navy eyes with thin silver-rimmed glasses. A navy jacket over a white blouse, slim navy trousers, low-heeled black shoes. A small silver pin at her collar.",
   "recommend": {
     "personalities": {
       "oshi": "gentle",
@@ -37,5 +38,19 @@
         "reading": "すずか"
       }
     ]
+  },
+  "outfits": {
+    "formal": {
+      "design": "綾織りの短いジャケットと深いタックのパンツ。襟の縁に青を入れる。",
+      "prompt": "A 27-year-old woman, slender and straight-backed. A long oval face with fine arched brows, a narrow bridge, a thin upper lip, warm beige skin and a mole beside the right eye. Long black hair gathered in a low bun, with dense roots and softly tapered ends. Upturned deep navy eyes with thin silver-rimmed glasses. A twill jacket and deep-pleated trousers, with blue on the collar trim."
+    },
+    "sport": {
+      "design": "長袖のモックネックと裾を絞ったジャージパンツ。袖口に青を入れる。",
+      "prompt": "A 27-year-old woman, slender and straight-backed. A long oval face with fine arched brows, a narrow bridge, a thin upper lip, warm beige skin and a mole beside the right eye. Long black hair gathered in a low bun, with dense roots and softly tapered ends. Upturned deep navy eyes with thin silver-rimmed glasses. A long-sleeve mock neck and roomy cuffed track trousers, with blue on the cuffs."
+    },
+    "off": {
+      "design": "起毛のシャツジャケットと柔らかいワイドパンツ。重ねた無地のインナーに青を入れる。",
+      "prompt": "A 27-year-old woman, slender and straight-backed. A long oval face with fine arched brows, a narrow bridge, a thin upper lip, warm beige skin and a mole beside the right eye. Long black hair gathered in a low bun, with dense roots and softly tapered ends. Upturned deep navy eyes with thin silver-rimmed glasses. A brushed overshirt and soft wide-leg trousers, with blue on the plain undershirt."
+    }
   }
 }
