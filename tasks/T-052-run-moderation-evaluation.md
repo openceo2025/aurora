@@ -3,7 +3,7 @@ id: T-052
 title: 審査モデルの明示的な接続評価を用意する
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-051]
 owns: [apps/server/package.json, apps/server/src/providers/live-moderation.ts, apps/server/src/providers/live-moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/providers/text.ts, apps/server/src/projects/story-startup.ts]
 ---
