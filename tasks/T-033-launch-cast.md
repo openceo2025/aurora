@@ -3,7 +3,7 @@ id: T-033
 title: 初版の2人をADVと箱庭の試しの部屋につなぐ
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-006, T-007, T-014, T-018]
 owns: [apps/web/src/lab/**, tools/import-launch-art.mjs]
 ---
