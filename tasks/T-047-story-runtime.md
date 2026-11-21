@@ -3,7 +3,7 @@ id: T-047
 title: ADV制作のサーバー構成を通常起動でも使える形にする
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-046]
 owns: [apps/server/src/projects/local-preview.ts, apps/server/src/projects/story-runtime.ts]
 ---
