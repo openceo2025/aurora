@@ -132,3 +132,11 @@ corepack pnpm --filter '@aurora/server' start
 ```
 
 画面側は通常の開発サーバーを使う。制作のHTTP確認では、`home.create` で「支える」の拠点を作り、`project.start` に品目 `story` を指定する。完成した本文は `GET /api/view` の作品から開ける。
+
+### 通常起動での物語制作
+
+外部接続を了承した環境でだけ、Google認証を設定し、`AURORA_LIVE_STORY=1` を指定する。生成と審査は DeepInfra の文章APIに固定し、`TEXT_HOUSE_API_KEY`、`TEXT_HOUSE_MODEL`、`STORY_MODERATION_MODEL` を設定する。両モデルには原価表の有効な単価が必要。提供元に渡す資料の処理国として同意設定に米国を含める。審査モデルの実データでの精度確認は別に行う。[DeepInfraのAPI仕様](https://docs.deepinfra.com/chat/overview)
+
+`STORY_MEDIA_DIR` は本文を保存する永続ディレクトリにする。`STORY_JOB_ESTIMATE_MICRO_USD`、`STORY_USER_CAP_MICRO_USD`、`STORY_GLOBAL_CAP_MICRO_USD` はマイクロ米ドルの整数で指定する。見積もりは制作の段で使う前後の審査も含める。原価は既存の制作処理で記録する。
+
+物語の価格は2E。試験で残高を用意して確認した。現時点ではこの起動設定だけで新規利用者に試用エネルギーは付与されない。

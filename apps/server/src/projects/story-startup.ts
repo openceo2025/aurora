@@ -1,0 +1,124 @@
+import type { Ports } from "@aurora/contracts";
+import { z } from "zod";
+import { ConfigError, type Config } from "../config.ts";
+import type { Db } from "../db/types.ts";
+import { appendEvent } from "../events/store.ts";
+import { createLedger } from "../ledger/index.ts";
+import { ProviderRejected } from "../providers/errors.ts";
+import { createModerationPort } from "../providers/moderation.ts";
+import { loadPrices, textPrice } from "../providers/prices.ts";
+import { createDiskStorage } from "../providers/storage.ts";
+import { createCompatibleTextPort } from "../providers/text.ts";
+import { buildStoryRuntime } from "./story-runtime.ts";
+
+const positive = z
+  .string()
+  .regex(/^[1-9][0-9]*$/)
+  .transform(Number)
+  .pipe(z.number().int().positive());
+const model = z.string().trim().min(1).max(180);
+const Settings = z.object({
+  TEXT_HOUSE_API_KEY: z.string().trim().min(1),
+  TEXT_HOUSE_MODEL: model,
+  STORY_MODERATION_MODEL: model,
+  STORY_MEDIA_DIR: z.string().trim().min(1),
+  STORY_JOB_ESTIMATE_MICRO_USD: positive,
+  STORY_USER_CAP_MICRO_USD: positive,
+  STORY_GLOBAL_CAP_MICRO_USD: positive,
+});
+const baseUrl = "https://api.deepinfra.com/v1/openai";
+
+export function loadStorySettings(env: NodeJS.ProcessEnv, config: Config) {
+  if (!env.AURORA_LIVE_STORY || env.AURORA_LIVE_STORY === "0") return undefined;
+  if (env.AURORA_LIVE_STORY !== "1" || env.AURORA_LOCAL_STORY === "1" || config.authMode !== "google") {
+    throw new ConfigError([
+      {
+        name: "AURORA_LIVE_STORY",
+        reason: "1で有効にし、Google認証を使用してください。試用モードとの併用はできません",
+      },
+    ]);
+  }
+  const parsed = Settings.safeParse(env);
+  if (!parsed.success) {
+    throw new ConfigError(
+      parsed.error.issues.map(({ path }) => ({
+        name: String(path[0]),
+        reason: "有効な値を設定してください",
+      })),
+    );
+  }
+  const settings = parsed.data;
+  if (
+    settings.STORY_JOB_ESTIMATE_MICRO_USD > settings.STORY_USER_CAP_MICRO_USD ||
+    settings.STORY_USER_CAP_MICRO_USD > settings.STORY_GLOBAL_CAP_MICRO_USD
+  ) {
+    throw new ConfigError([
+      {
+        name: "STORY_JOB_ESTIMATE_MICRO_USD",
+        reason: "段ごとの見積もり、利用者上限、全体上限の順に大きくしてください",
+      },
+    ]);
+  }
+  if (!config.consent.countries.includes("米国")) {
+    throw new ConfigError([{ name: "PROCESSING_COUNTRIES", reason: "DeepInfraの処理国である米国を含めてください" }]);
+  }
+  return settings;
+}
+
+async function unsupported(): Promise<never> {
+  throw new ProviderRejected(false);
+}
+
+export async function prepareStoryRuntime(
+  settings: NonNullable<ReturnType<typeof loadStorySettings>>,
+  request?: Parameters<typeof createCompatibleTextPort>[0]["request"],
+) {
+  const generationModel = settings.TEXT_HOUSE_MODEL;
+  const moderationModel = settings.STORY_MODERATION_MODEL;
+  const book = await loadPrices();
+  const routes = [...new Set([generationModel, moderationModel])].map((model) => ({
+    model,
+    price: textPrice(book, "deepinfra", model),
+  }));
+  const house = createCompatibleTextPort({ baseUrl, apiKey: settings.TEXT_HOUSE_API_KEY, routes, request });
+  const ports: Ports = {
+    text: {
+      house,
+      premium: {
+        stream() {
+          throw new ProviderRejected(false);
+        },
+      },
+    },
+    moderation: createModerationPort(house, moderationModel),
+    image: { generate: unsupported },
+    music: { generate: unsupported },
+    speech: { speak: unsupported },
+    video: { compose: unsupported },
+    storage: createDiskStorage(settings.STORY_MEDIA_DIR),
+  };
+  return (config: Config, db: Db) => {
+    const ledger = createLedger({
+      db,
+      now: () => new Date(),
+      appendWalletChanged: (tx, id, event) =>
+        appendEvent(tx, id, new Date().toISOString(), event).then(() => undefined),
+    });
+    return buildStoryRuntime({
+      config,
+      db,
+      ledger,
+      ports,
+      models: { text: generationModel, image: "disabled" },
+      prices: { story: { standard: 2000 } },
+      quote: () => ({
+        estimateMicroUsd: settings.STORY_JOB_ESTIMATE_MICRO_USD,
+        userCapMicroUsd: settings.STORY_USER_CAP_MICRO_USD,
+        globalCapMicroUsd: settings.STORY_GLOBAL_CAP_MICRO_USD,
+        reserveMilliEnergy: 0,
+        milliYenPerUsd: 150_000,
+        markupPermille: 2500,
+      }),
+    });
+  };
+}

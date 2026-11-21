@@ -7,12 +7,18 @@ import { type Config, ConfigError, loadConfig } from "./config.ts";
 import { loadMigrations, runMigrations } from "./db/migrate.ts";
 import { openDb } from "./db/open.ts";
 import type { Db } from "./db/types.ts";
+import { loadStorySettings, prepareStoryRuntime } from "./projects/story-startup.ts";
 
 const MIGRATIONS_DIR = fileURLToPath(new URL("../migrations/", import.meta.url));
 
 const describe = (error: unknown) => (error instanceof Error ? error.message : "不明なエラー");
 
-async function start(config: Config, db: Db, localStoryRoot?: string): Promise<void> {
+async function start(
+  config: Config,
+  db: Db,
+  localStoryRoot?: string,
+  story?: Awaited<ReturnType<typeof prepareStoryRuntime>>,
+): Promise<void> {
   if (config.migrateOnStart) {
     const result = await runMigrations(db, await loadMigrations(MIGRATIONS_DIR));
     if (result.applied.length > 0) console.log(`移行を適用しました：${result.applied.join("、")}`);
@@ -20,7 +26,9 @@ async function start(config: Config, db: Db, localStoryRoot?: string): Promise<v
 
   const app = localStoryRoot
     ? await (await import("./projects/local-preview.ts")).buildLocalStory(config, db, localStoryRoot)
-    : await buildApp({ config, db });
+    : story
+      ? await story(config, db)
+      : await buildApp({ config, db });
 
   let closing = false;
   const shutdown = async (signal: string) => {
@@ -61,9 +69,11 @@ async function main(): Promise<void> {
   const config: Config = root
     ? { ...loaded, migrateOnStart: true, database: { kind: "pglite", dir: join(root, "db") } }
     : loaded;
+  const settings = loadStorySettings(process.env, config);
+  const story = settings ? await prepareStoryRuntime(settings) : undefined;
   const db = await openDb(config);
   try {
-    await start(config, db, root);
+    await start(config, db, root, story);
   } catch (error) {
     // 起動の途中で失敗したら、開いたデータベースを閉じてから終わる（埋め込みのデータベースを、書きかけで残さない）。
     try {
