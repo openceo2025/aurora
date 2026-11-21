@@ -3,7 +3,7 @@ id: T-058
 title: ADVから作品の公開URLを共有する
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-057]
 owns: [apps/web/src/stage/WorkDetails.tsx, apps/web/src/stage/WorkDetails.test.tsx, apps/web/src/stage/stage.css]
 ---
