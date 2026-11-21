@@ -3,7 +3,7 @@ id: T-047
 title: ADV制作のサーバー構成を通常起動でも使える形にする
 model: gpt
 wave: 2
-status: in_progress
+status: done
 deps: [T-046]
 owns: [apps/server/src/projects/local-preview.ts, apps/server/src/projects/story-runtime.ts]
 ---
@@ -18,3 +18,7 @@ T-040とT-046の報告、apps/server/src/app.ts。
 - ローカル試用専用の認証と利用者への付与を共通関数から外し、試用の動作を保つ。
 
 ## 報告
+
+- 制作と市場の処理、作品棚、本文配信を共通起動関数に移した。ローカル試用品の認証、同意、エネルギー付与は試用側に置いた。
+- ChromeでH14の初回ADVを開き、選択後に本文を読んだ。ローカルAPIで別利用者の本文取得が404になり、本人の発表後は作品が発表済みになることを確認した。
+- 全体検査通過。通常起動への採用と外部の提供元の設定は残した。外部API、公開、課金は行っていない。
