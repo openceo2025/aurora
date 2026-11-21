@@ -3,7 +3,7 @@ id: T-048
 title: 通常起動で物語の制作を明示的に有効にする
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-047, T-045]
 owns: [apps/server/src/main.ts, apps/server/src/projects/story-startup.ts, apps/server/src/projects/story-startup.test.ts, .env.example, docs/setup/local.md]
 ---
