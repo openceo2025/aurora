@@ -27,6 +27,7 @@ export interface StageProps {
   imageLoader?: SpriteReader;
   voicePlayer?: VoicePlayer;
   onPublish?: () => void;
+  onContinue?: () => void;
   label?: string;
   paused?: boolean;
   preloadVoices?: readonly string[];
@@ -61,6 +62,7 @@ function StageContent({
   imageLoader,
   voicePlayer,
   onPublish,
+  onContinue,
   label,
   paused = false,
   preloadVoices,
@@ -302,6 +304,11 @@ function StageContent({
               {work ? (
                 <div className="adv-rest-actions">
                   <Button onClick={() => setLayer("work")}>作品を開く</Button>
+                  {state.released && onContinue && (
+                    <Button variant="primary" onClick={onContinue}>
+                      次の物語をつくる
+                    </Button>
+                  )}
                   {!state.released && onPublish && (
                     <Button variant="primary" onClick={onPublish}>
                       発表する ↗

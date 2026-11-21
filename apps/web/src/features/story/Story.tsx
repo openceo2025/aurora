@@ -8,6 +8,7 @@ import type { StageState } from "../../stage/director.ts";
 import { roomArt } from "../../stage/placeholder-art.ts";
 import { Stage } from "../../stage/Stage.tsx";
 import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
+import { morningStoryReport } from "./morning.ts";
 import "./story.css";
 
 const transport = createHttpTransport();
@@ -45,19 +46,30 @@ export default function Story() {
         </div>
       </Screen>
     );
-  return <StoryRoom key={home.id} home={home} character={character} connected={connection === "live"} />;
+  return (
+    <StoryRoom
+      key={home.id}
+      home={home}
+      character={character}
+      connected={connection === "live"}
+      serverTime={view.serverTime}
+    />
+  );
 }
 
 function StoryRoom({
   home,
   character,
   connected,
+  serverTime,
 }: {
   home: HomeView;
   character: NonNullable<ReturnType<typeof findLaunchCharacter>>;
   connected: boolean;
+  serverTime: string;
 }) {
   const [art, setArt] = useState<StageActor | false>();
+  const [readReport, setReadReport] = useState<string>();
   const [met, setMet] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
   const [brief, setBrief] = useState("");
@@ -86,13 +98,15 @@ function StoryRoom({
   const producing = project?.state === "running" || project?.state === "waiting_answer";
   const step = producing && project.steps.findLast(({ state }) => state === "running");
   const ready = home.recipes.includes(storyId);
+  const report = work?.id !== readReport ? morningStoryReport(work, serverTime) : undefined;
+  const firstQuestion = met && !producing && !work && !project;
   const line =
-    met && !producing && !work && !project
+    report || firstQuestion
       ? {
           type: "agent.line" as const,
           agentId: home.leadAgentId,
-          lineId: LineId.parse("10000000-0000-4000-8000-000000000038"),
-          text: "最近、心に残っている言葉や景色はありますか？ そこから、小さな物語を作りたいです。",
+          lineId: LineId.parse(report && work ? work.id : "10000000-0000-4000-8000-000000000038"),
+          text: report ?? "最近、心に残っている言葉や景色はありますか？ そこから、小さな物語を作りたいです。",
           emotion: Emotion.parse("neutral"),
           intensity: 1 as const,
           spriteId: SpriteId.parse("neutral_2"),
@@ -119,10 +133,14 @@ function StoryRoom({
   }
   function start(event: FormEvent) {
     event.preventDefault();
-    if (!brief.trim() || producing || work) return;
+    if (!brief.trim() || producing || (work && work.state !== "released")) return;
     run({ type: "project.start", homeId: home.id, recipeId: storyId, brief: brief.trim(), quality: "standard" });
   }
   function advance() {
+    if (report && work) {
+      setReadReport(work.id);
+      return;
+    }
     if (!ready || busy || producing || work) return;
     if (!met && !project) setMet(true);
     else setBriefOpen(true);
@@ -185,6 +203,14 @@ function StoryRoom({
         connected={connected}
         paused={briefOpen}
         label="支える"
+        onContinue={
+          ready && connected && !busy
+            ? () => {
+                setBrief("");
+                setBriefOpen(true);
+              }
+            : undefined
+        }
         onPublish={
           !busy && work?.state === "private" ? () => run({ type: "work.release", workId: work.id }) : undefined
         }

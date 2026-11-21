@@ -3,7 +3,7 @@ id: T-039
 title: 翌朝にADVで発表結果を振り返る
 model: gpt
 wave: 2
-status: in_progress
+status: done
 deps: [T-038]
 owns: [apps/web/src/features/story/**, apps/web/src/stage/Stage.tsx]
 ---
@@ -19,3 +19,5 @@ owns: [apps/web/src/features/story/**, apps/web/src/stage/Stage.tsx]
 - 日付の境目を試験し、Chromeで再訪を確認する。
 
 ## 報告
+
+- サーバーの日時を日本時間に換算し、昨日発表した作品の現存する閲覧・拍手・購入・コインを朝の台詞に出す。直前の本文を読み返し、次の物語を作れる。日付境界の試験2件が通過。ChromeでH14を選び、発表後に応答の serverTime だけを翌日に変えて再訪し、本文の再読と2作目の保存まで確認。gate通過。通知と街側の反応の発生処理は後続。
