@@ -3,9 +3,9 @@ id: T-034
 title: 拠点と秘書の任命を利用者ごとに保存する
 model: gpt
 wave: 2
-status: in_progress
+status: done
 deps: [T-002, T-005, T-021, T-033]
-owns: [apps/server/src/homes/**, apps/server/src/api/view.ts, apps/server/src/commands/dispatch.ts, apps/server/migrations/0070_homes.sql, apps/web/src/net/reduce.ts, apps/web/src/lab/launch-cast.ts, packages/contracts/src/commands.ts, packages/contracts/src/events.ts, packages/contracts/src/parts.ts]
+owns: [apps/server/src/homes/**, apps/server/src/api/view.ts, apps/server/src/auth/entry.test.ts, apps/server/src/commands/dispatch.ts, apps/server/migrations/0070_homes.sql, apps/web/src/net/reduce.ts, apps/web/src/lab/launch-cast.ts, packages/contracts/src/commands.ts, packages/contracts/src/events.ts, packages/contracts/src/parts.ts]
 ---
 
 ## 目的
@@ -29,3 +29,8 @@ owns: [apps/server/src/homes/**, apps/server/src/api/view.ts, apps/server/src/co
 - 埋め込みDBの試験で、作成、再試行、交代、他人の拠点への拒否を確かめる。
 
 ## 報告
+
+- 拠点・人物・現在の任命をDBに持つ。各入口につき1拠点で、利用中の拠点を切り替えられる。交代時は同じ見た目の元の秘書がいれば、その人物を再任命する。
+- 状態の書き込みと出来事を同じ取引に置いた。既存の命令の冪等キー、認証と同意条件を利用した。仕事・作品の写しには従来の読み込み処理を使う。
+- 埋め込みDBと通常のHTTP経路で、重複作成、同じ命令の再送、拠点の切り替え、他人の事務所への拒否、交代後の作品・仕事・元の人物の保持を確認した。全体のゲート通過。新しい外部の接続、支払い、公開はなし。
+- 初版は登録済みの2人。新しく任命したときの名前は人物番号、秘書の性格は「orderly」を使う。録りおろしの声と本編画面は後続。

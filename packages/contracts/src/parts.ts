@@ -194,6 +194,8 @@ export const PersonalityChoice = z.discriminatedUnion("kind", [
 ]);
 export type PersonalityChoice = z.infer<typeof PersonalityChoice>;
 
+export const LaunchLookId = z.enum(["h14", "g12"]);
+
 /** つくり手を1人作る（拠点を作る、雇う）ときの、部品の選び方。 */
 export const AgentBuild = z.object({
   look: LookChoice,

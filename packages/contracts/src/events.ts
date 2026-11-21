@@ -31,6 +31,8 @@ import { ArtifactRef, Meter, QuestionView, Review, WorkView } from "./world.ts";
 const stepRef = { projectId: ProjectId, stepId: StepId, index: z.number().int().nonnegative().optional() };
 
 export const Event = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("home.changed") }),
+
   // ── つくり手 ──
   /**
    * つくり手の台詞が確定した。台詞に合う絵は、サーバーが、その人物が持っている絵から選んで、番号で運ぶ。

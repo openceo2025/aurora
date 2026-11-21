@@ -2,6 +2,7 @@ import { PlanId, WorldView, type IsoTime, type UserId } from "@aurora/contracts"
 import { projectEnergy } from "@aurora/core";
 import type { Db, Queryable } from "../db/types.ts";
 import { lastSeq } from "../events/store.ts";
+import { readHomes } from "../homes/records.ts";
 import { energyHistory, readCoins } from "../ledger/records.ts";
 
 type Projection = Partial<Pick<WorldView, "profile" | "wallet" | "homes" | "activeHomeId">>;
@@ -9,6 +10,7 @@ export type ReadProjection = (tx: Queryable, userId: UserId, at: IsoTime) => Pro
 
 export async function readGameView(tx: Queryable, userId: UserId, at: IsoTime, project?: ReadProjection) {
   const selected = (await project?.(tx, userId, at)) ?? {};
+  const homes = selected.homes === undefined ? await readHomes(tx, userId) : selected;
   const callNames = new Map(
     (
       await tx.query<{ key: string; name: string }>(
@@ -30,8 +32,8 @@ export async function readGameView(tx: Queryable, userId: UserId, at: IsoTime, p
       talksLeftToday: 0,
       voicedLinesLeftToday: 0,
     },
-    activeHomeId: selected.activeHomeId,
-    homes: (selected.homes ?? []).map((home) => ({
+    activeHomeId: selected.activeHomeId ?? homes.activeHomeId,
+    homes: (homes.homes ?? []).map((home) => ({
       ...home,
       agents: home.agents.map((agent) => ({
         ...agent,

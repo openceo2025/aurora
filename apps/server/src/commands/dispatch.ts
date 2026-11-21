@@ -3,11 +3,12 @@ import { CommandResult, type CommandEnvelope, type CommandType, type UserId } fr
 import { readGameView, type ReadProjection } from "../api/view.ts";
 import type { Db } from "../db/types.ts";
 import { appendEvent } from "../events/store.ts";
+import { homeCommands } from "../homes/commands.ts";
 import { setCallName } from "./profile.set_call_name.ts";
 import { failure, type CommandHandler } from "./types.ts";
 
 export type CommandRegistry = Partial<Record<CommandType, CommandHandler>>;
-const builtIn: CommandRegistry = { "profile.set_call_name": setCallName };
+const builtIn: CommandRegistry = { "profile.set_call_name": setCallName, ...homeCommands };
 
 export function dispatchCommand(
   db: Db,

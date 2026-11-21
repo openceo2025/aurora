@@ -161,5 +161,10 @@ export function applyEvent(view: WorldView, { event, seq, at, homeId }: EventEnv
 }
 
 export function needsSnapshot({ event }: EventEnvelope) {
-  return event.type === "agent.joined" || event.type === "project.started" || event.type === "notice";
+  return (
+    event.type === "home.changed" ||
+    event.type === "agent.joined" ||
+    event.type === "project.started" ||
+    event.type === "notice"
+  );
 }

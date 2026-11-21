@@ -16,7 +16,7 @@ import {
   StudioId,
   WorkId,
 } from "./ids.ts";
-import { AgentBuild } from "./parts.ts";
+import { AgentBuild, LaunchLookId } from "./parts.ts";
 
 const omakase = z.literal("omakase");
 
@@ -27,6 +27,7 @@ export const Command = z.discriminatedUnion("type", [
   /** 拠点を作る。つくり手（推し、秘書）は、見た目・性格・声・関係・名前・得意分野の組み合わせで決まる。 */
   z.object({ type: z.literal("home.create"), front: FrontId, build: AgentBuild }),
   z.object({ type: z.literal("home.activate"), homeId: HomeId }),
+  z.object({ type: z.literal("home.change_secretary"), homeId: HomeId, lookId: LaunchLookId }),
   z.object({ type: z.literal("home.set_daily_auto"), homeId: HomeId, on: z.boolean() }),
   /** つくり手の名前を変える。 */
   z.object({ type: z.literal("agent.rename"), agentId: AgentId, name: z.string().trim().min(1).max(20) }),

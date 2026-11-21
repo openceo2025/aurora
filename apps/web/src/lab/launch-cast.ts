@@ -1,12 +1,13 @@
-import { LookId, SpriteId } from "@aurora/contracts";
+import { LaunchLookId, LookId, SpriteId } from "@aurora/contracts";
 import type { StageActor } from "../stage/assets.ts";
 import { demoActors } from "../stage/placeholder-art.ts";
 import { loadSpriteManifest } from "../stage/manifest.ts";
 
-export const launchCast = [
-  { id: "h14", label: "H14", agentId: "10000000-0000-4000-8000-000000000001" },
-  { id: "g12", label: "G12", agentId: "10000000-0000-4000-8000-000000000002" },
-] as const;
+export const launchCast = LaunchLookId.options.map((id, index) => ({
+  id,
+  label: id.toUpperCase(),
+  agentId: `10000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
+}));
 export type LaunchCharacter = (typeof launchCast)[number];
 const secretaryKey = "aurora.lab.secretary";
 
