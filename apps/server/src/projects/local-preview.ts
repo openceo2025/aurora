@@ -8,6 +8,7 @@ import type { Db } from "../db/types.ts";
 import { appendEvent } from "../events/store.ts";
 import { readHomes } from "../homes/records.ts";
 import { createLedger } from "../ledger/index.ts";
+import { registerMarketHistory } from "../market/history.ts";
 import { createMarket, loadMarket } from "../market/reactions.ts";
 import { createFakePorts } from "../providers/fakes.ts";
 import { createDiskStorage } from "../providers/storage.ts";
@@ -90,6 +91,7 @@ export async function buildLocalStory(config: Config, db: Db, root: string) {
       },
     },
   });
+  registerMarketHistory(app);
   app.get("/media/:key", { preHandler: app.requireUser }, async (request, reply) => {
     const key = z.object({ key: z.uuid() }).safeParse(request.params);
     if (!key.success) return reply.code(404).send();

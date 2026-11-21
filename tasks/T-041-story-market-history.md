@@ -3,7 +3,7 @@ id: T-041
 title: ADVで作品の発表結果と住民の反応を読み返す
 model: gpt
 wave: 2
-status: in_progress
+status: done
 deps: [T-040]
 owns: [apps/server/src/market/**, apps/server/src/projects/local-preview.ts, apps/web/src/features/story/**, apps/web/src/stage/Stage.tsx]
 ---
@@ -19,3 +19,5 @@ owns: [apps/server/src/market/**, apps/server/src/projects/local-preview.ts, app
 - ライブの反応と、過去の作品の結果をChromeで確かめる。
 
 ## 報告
+
+- 発表済み作品の結果を本文と同じ画面に追加した。直近50件までの反応を、ローカル試用サーバーの所有者専用経路から取得する。配信と履歴にある同一の反応をまとめた。ChromeでG12の物語を発表し、最初の閲覧後に再読み込みして履歴を確認。その後の拍手と購入も重複なく表示された。他利用者は404。重複の試験と全体ゲート通過。

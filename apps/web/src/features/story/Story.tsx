@@ -8,6 +8,7 @@ import type { StageReaction, StageState } from "../../stage/director.ts";
 import { roomArt } from "../../stage/placeholder-art.ts";
 import { Stage } from "../../stage/Stage.tsx";
 import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
+import { mergeStoryReactions, readStoryReactions } from "./reactions.ts";
 import { morningStoryReport } from "./morning.ts";
 import "./story.css";
 
@@ -82,6 +83,7 @@ function StoryRoom({
   wallet: NonNullable<StageState["wallet"]>;
 }) {
   const [art, setArt] = useState<StageActor | false>();
+  const [history, setHistory] = useState<{ workId: string; entries: readonly StageReaction[] }>();
   const [readReport, setReadReport] = useState<string>();
   const [met, setMet] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
@@ -108,6 +110,18 @@ function StoryRoom({
   const work = project
     ? home.works.find(({ id }) => id === project.workId)
     : home.works.find(({ recipeId }) => recipeId === storyId);
+  const releasedWorkId = work?.state === "released" ? work.id : undefined;
+  useEffect(() => {
+    if (!releasedWorkId || !connected) return;
+    const controller = new AbortController();
+    void readStoryReactions(releasedWorkId, controller.signal).then(
+      (entries) => {
+        if (!controller.signal.aborted) setHistory({ workId: releasedWorkId, entries });
+      },
+      () => undefined,
+    );
+    return () => controller.abort();
+  }, [releasedWorkId, connected]);
   const producing = project?.state === "running" || project?.state === "waiting_answer";
   const step = producing && project.steps.findLast(({ state }) => state === "running");
   const ready = home.recipes.includes(storyId);
@@ -210,6 +224,11 @@ function StoryRoom({
       <Stage
         state={state}
         actors={[actor]}
+        reactionHistory={
+          releasedWorkId
+            ? mergeStoryReactions(history?.workId === releasedWorkId ? history.entries : [], state.reactions)
+            : undefined
+        }
         background={background}
         onNext={advance}
         onAnswer={() => undefined}

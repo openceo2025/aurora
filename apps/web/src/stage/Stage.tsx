@@ -3,12 +3,19 @@ import { Balance, BottomSheet, Button, DialogueWindow, Notice, Screen } from "..
 import { motionMilliseconds } from "../ui/tokens/motion.ts";
 import { ArtifactPreview } from "./ArtifactPreview.tsx";
 import { chooseResolution, SpriteLoader, spriteSource, type StageActor, type SpriteReader } from "./assets.ts";
-import type { StageState } from "./director.ts";
+import type { StageReaction, StageState } from "./director.ts";
 import { useBlink, usePresentedSprite, useTypewriter } from "./hooks.ts";
 import { VoicePlayer } from "./voice.ts";
 import "./stage.css";
 
 const noop = () => {};
+const reactionText = (reaction: StageReaction) =>
+  reaction.text ??
+  (reaction.kind === "buy"
+    ? "作品が購入されました"
+    : reaction.kind === "like"
+      ? "拍手が届きました"
+      : "作品を見にきました");
 const watchViewport = (listener: () => void) => {
   window.addEventListener("resize", listener);
   return () => window.removeEventListener("resize", listener);
@@ -28,6 +35,7 @@ export interface StageProps {
   voicePlayer?: VoicePlayer;
   onPublish?: () => void;
   onContinue?: () => void;
+  reactionHistory?: readonly StageReaction[];
   label?: string;
   paused?: boolean;
   preloadVoices?: readonly string[];
@@ -63,6 +71,7 @@ function StageContent({
   voicePlayer,
   onPublish,
   onContinue,
+  reactionHistory,
   label,
   paused = false,
   preloadVoices,
@@ -413,7 +422,7 @@ function StageContent({
               <p>
                 {reaction.from === "resident" ? "AI住民" : "人"} <span>{reaction.name}</span>
               </p>
-              <p>{reaction.text ?? (reaction.kind === "like" ? "拍手が届きました" : "作品を見にきました")}</p>
+              <p>{reactionText(reaction)}</p>
             </article>
           ))}
         </div>
@@ -458,15 +467,27 @@ function StageContent({
                 {work.parts.map((part) => (
                   <ArtifactPreview key={part.id} artifact={part} />
                 ))}
-                {state.reactions.length > 0 && (
+                {reactionHistory && work.state === "released" && (
+                  <section aria-label="発表の結果">
+                    <h3>発表の結果</h3>
+                    <p>
+                      AI住民 · 閲覧 {work.residents.views} · 拍手 {work.residents.likes} · 購入 {work.residents.buys}
+                    </p>
+                    <p>
+                      利用者 · 閲覧 {work.humans.views} · 拍手 {work.humans.likes} · 購入 {work.humans.buys}
+                    </p>
+                    <p>売上 {work.coins} コイン</p>
+                  </section>
+                )}
+                {(reactionHistory ?? state.reactions).length > 0 && (
                   <section aria-label="届いた声">
                     <h3>届いた声</h3>
-                    {state.reactions.map((reaction, index) => (
+                    {(reactionHistory ?? state.reactions).map((reaction, index) => (
                       <article key={index}>
                         <p>
                           {reaction.from === "resident" ? "AI住民" : "人"} · {reaction.name}
                         </p>
-                        <p>{reaction.text}</p>
+                        <p>{reactionText(reaction)}</p>
                       </article>
                     ))}
                   </section>
