@@ -5,3 +5,5 @@
 `createDiskStorage` は指定ディレクトリにファイルを保存し、SHA-256 と媒体のURLを返す。URLを配信する経路と閲覧権限は、呼び出す側で組む。
 
 `corepack pnpm --filter @aurora/server run live:text` は標準の接続を1回試し、原価・所要時間を出す。必要な環境変数は `TEXT_HOUSE_BASE_URL`、`TEXT_HOUSE_API_KEY`、`TEXT_HOUSE_MODEL`。オーナーが実接続を了承した場合に実行する。
+
+`createModerationPort` は設定済みの文章モデルを Aurora の検査口につなぐ。画像を検査するときは画像入力に対応するモデルが必要。通常起動には組み込んでいない。採用前に、実際の入力で判定精度、指示を含む資料への耐性、価格と処理地域を確かめる。
