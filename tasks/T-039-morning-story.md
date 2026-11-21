@@ -3,9 +3,9 @@ id: T-039
 title: 翌朝にADVで発表結果を振り返る
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-038]
-owns: [apps/web/src/features/story/**]
+owns: [apps/web/src/features/story/**, apps/web/src/stage/Stage.tsx]
 ---
 
 ## 読むもの
