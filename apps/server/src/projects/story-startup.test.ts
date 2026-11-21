@@ -164,6 +164,8 @@ it.each([false, true])(
       const workId = (await home())?.works[0]?.id;
       const path = "/works/" + workId;
       const read = (host = "works.example") => server.inject({ url: path, headers: { host } });
+      const readCard = (host = "works.example") => server.inject({ url: path + "/card.png", headers: { host } });
+      expect((await readCard()).statusCode).toBe(404);
       expect((await read()).statusCode).toBe(404);
       await command({ type: "work.release", workId });
       expect((await home())?.works[0]?.publicUrl).toBe("https://works.example" + path);
@@ -172,9 +174,18 @@ it.each([false, true])(
       expect(publicPage.headers["cache-control"]).toBe("no-store");
       expect(publicPage.body).toContain("&lt;em&gt;文字&lt;/em&gt;");
       expect(publicPage.body).not.toContain("<em>");
+      expect(publicPage.body).toContain('property="og:image" content="https://works.example' + path + '/card.png"');
+      const card = await readCard();
+      expect(card.statusCode).toBe(200);
+      expect(card.headers["content-type"]).toBe("image/png");
+      expect(card.headers["cache-control"]).toBe("no-store");
+      expect(card.rawPayload.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+      expect([card.rawPayload.readUInt32BE(16), card.rawPayload.readUInt32BE(20)]).toEqual([1200, 630]);
+      expect((await readCard("aurora.example")).statusCode).toBe(404);
       expect((await read("aurora.example")).statusCode).toBe(404);
       await command({ type: "work.withdraw", workId });
       expect((await read()).statusCode).toBe(404);
+      expect((await readCard()).statusCode).toBe(404);
       expect(request.mock.calls.some(([, options]) => String(options?.body).includes("公開前の検査"))).toBe(true);
     } finally {
       await app?.close();
