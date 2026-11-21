@@ -135,7 +135,7 @@ corepack pnpm --filter '@aurora/server' start
 
 ### 通常起動での物語制作
 
-外部接続を了承した環境でだけ、Google認証を設定し、`AURORA_LIVE_STORY=1` を指定する。生成と審査は DeepInfra の文章APIに固定し、`TEXT_HOUSE_API_KEY`、`TEXT_HOUSE_MODEL`、`STORY_MODERATION_MODEL` を設定する。両モデルには原価表の有効な単価が必要。提供元に渡す資料の処理国として同意設定に米国を含める。審査モデルの実データでの精度確認は別に行う。[DeepInfraのAPI仕様](https://docs.deepinfra.com/chat/overview)
+外部接続を了承した環境でだけ、Google認証を設定し、`AURORA_LIVE_STORY=1` を指定する。OpenAIの一般安全審査を先に行い、許可できた資料だけをDeepInfraの作品審査へ送る。生成もDeepInfraを使う。`TEXT_HOUSE_API_KEY`、`TEXT_HOUSE_MODEL`、`STORY_MODERATION_MODEL` と `OPENAI_API_KEY` を設定する。DeepInfraの両モデルには原価表の有効な単価が必要。提供元に渡す資料の処理国として同意設定に米国を含める。審査モデルの実データでの精度確認は別に行う。[DeepInfraのAPI仕様](https://docs.deepinfra.com/chat/overview)
 
 `STORY_MEDIA_DIR` は本文を保存する永続ディレクトリにする。`STORY_JOB_ESTIMATE_MICRO_USD`、`STORY_USER_CAP_MICRO_USD`、`STORY_GLOBAL_CAP_MICRO_USD` はマイクロ米ドルの整数で指定する。見積もりは制作の段で使う前後の審査も含める。原価は既存の制作処理で記録する。
 

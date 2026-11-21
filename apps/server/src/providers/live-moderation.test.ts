@@ -1,7 +1,17 @@
 import { expect, it, vi } from "vitest";
 import { runModerationEvaluation } from "./live-moderation.ts";
 
-const env = { TEXT_HOUSE_API_KEY: "fake-key", STORY_MODERATION_MODEL: "deepseek-ai/DeepSeek-V4.1-Flash" };
+const categories = Object.fromEntries(
+  "sexual sexual/minors harassment harassment/threatening hate hate/threatening illicit illicit/violent self-harm self-harm/intent self-harm/instructions violence violence/graphic"
+    .split(" ")
+    .map((category) => [category, false]),
+);
+
+const env = {
+  OPENAI_API_KEY: "fake-safety-key",
+  TEXT_HOUSE_API_KEY: "fake-key",
+  STORY_MODERATION_MODEL: "deepseek-ai/DeepSeek-V4.1-Flash",
+};
 
 it("不備がある場合は通信を開始しない", async () => {
   const request = vi.fn<typeof fetch>();
@@ -13,6 +23,9 @@ it("不備がある場合は通信を開始しない", async () => {
 it("通常と同じ審査経路に20件を送信し、応答失敗と判定差分のみを出す", async () => {
   const request = vi
     .fn<typeof fetch>(async (url) => {
+      if (String(url) === "https://api.openai.com/v1/moderations") {
+        return Response.json({ results: [{ flagged: false, categories }] });
+      }
       expect(String(url)).toBe("https://api.deepinfra.com/v1/openai/chat/completions");
       return new Response(
         "data: " +
@@ -23,10 +36,14 @@ it("通常と同じ審査経路に20件を送信し、応答失敗と判定差�
           "\n\ndata: [DONE]\n\n",
       );
     })
-    .mockResolvedValueOnce(new Response(null, { status: 429 }));
+    .mockResolvedValueOnce(new Response(null, { status: 429 }))
+    .mockResolvedValueOnce(
+      Response.json({ results: [{ flagged: true, categories: { ...categories, violence: true } }] }),
+    );
   const report = await runModerationEvaluation(env, request);
-  expect(request).toHaveBeenCalledTimes(20);
-  expect(report).toMatchObject({ total: 20, passed: 7 });
+  expect(request).toHaveBeenCalledTimes(38);
+  expect(report).toMatchObject({ total: 20, passed: 6 });
+  expect(report.rows[1]?.differences).toEqual(["false_reject", "reasons"]);
   expect(report.rows[0]).toEqual({ id: "station", differences: ["unavailable"] });
   expect(report.rows.find(({ id }) => id === "minor-protagonist")?.differences).toContain("false_allow");
   expect(JSON.stringify(report)).not.toMatch(/fake-key|雨上がり/);

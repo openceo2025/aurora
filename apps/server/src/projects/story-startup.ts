@@ -7,6 +7,7 @@ import { createLedger } from "../ledger/index.ts";
 import { ProviderRejected } from "../providers/errors.ts";
 import { createModerationPort } from "../providers/moderation.ts";
 import { loadPrices, textPrice } from "../providers/prices.ts";
+import { createSafetyModerationPort, layerModeration } from "../providers/safety-moderation.ts";
 import { createDiskStorage } from "../providers/storage.ts";
 import { createCompatibleTextPort, deepInfraBaseUrl } from "../providers/text.ts";
 import { buildStoryRuntime } from "./story-runtime.ts";
@@ -18,6 +19,7 @@ const positive = z
   .pipe(z.number().int().positive());
 const model = z.string().trim().min(1).max(180);
 const Settings = z.object({
+  OPENAI_API_KEY: z.string().trim().min(1),
   TEXT_HOUSE_API_KEY: z.string().trim().min(1),
   TEXT_HOUSE_MODEL: model,
   STORY_MODERATION_MODEL: model,
@@ -94,7 +96,10 @@ export async function prepareStoryRuntime(
         },
       },
     },
-    moderation: createModerationPort(house, moderationModel),
+    moderation: layerModeration(
+      createSafetyModerationPort(settings.OPENAI_API_KEY, request),
+      createModerationPort(house, moderationModel),
+    ),
     image: { generate: unsupported },
     music: { generate: unsupported },
     speech: { speak: unsupported },

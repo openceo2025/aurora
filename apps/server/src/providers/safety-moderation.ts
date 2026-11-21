@@ -92,3 +92,18 @@ export function createSafetyModerationPort(key: string, request = fetch): Modera
     },
   };
 }
+
+/** 先に一般安全審査を行い、許可された資料だけを作品審査へ渡す。 */
+export function layerModeration(safety: ModerationPort, product: ModerationPort): ModerationPort {
+  return {
+    async check(input, context) {
+      const result = await safety.check(input, context);
+      if (!result.allowed || result.crisis) return result;
+      const reviewed = await product.check(input, context);
+      return {
+        ...reviewed,
+        usage: { ...reviewed.usage, costMicroUsd: result.usage.costMicroUsd + reviewed.usage.costMicroUsd },
+      };
+    },
+  };
+}

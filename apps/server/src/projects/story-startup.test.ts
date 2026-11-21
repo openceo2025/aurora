@@ -11,6 +11,12 @@ import { loadMigrations, runMigrations } from "../db/migrate.ts";
 import { createPgliteDb } from "../db/pglite.ts";
 import { loadStorySettings, prepareStoryRuntime } from "./story-startup.ts";
 
+const categories = Object.fromEntries(
+  "sexual sexual/minors harassment harassment/threatening hate hate/threatening illicit illicit/violent self-harm self-harm/intent self-harm/instructions violence violence/graphic"
+    .split(" ")
+    .map((category) => [category, false]),
+);
+
 const model = "deepseek-ai/DeepSeek-V4.1-Flash";
 const config = loadConfig({
   NODE_ENV: "test",
@@ -23,6 +29,7 @@ const config = loadConfig({
 });
 const env = {
   AURORA_LIVE_STORY: "1",
+  OPENAI_API_KEY: "test-safety-key",
   TEXT_HOUSE_API_KEY: "test-key",
   TEXT_HOUSE_MODEL: model,
   STORY_MODERATION_MODEL: model,
@@ -53,6 +60,9 @@ it.each([false, true])(
     const db = await createPgliteDb();
     let app: Awaited<ReturnType<Awaited<ReturnType<typeof prepareStoryRuntime>>>> | undefined;
     const request = vi.fn<typeof fetch>(async (url, options) => {
+      if (String(url) === "https://api.openai.com/v1/moderations") {
+        return Response.json({ results: [{ flagged: false, categories }] });
+      }
       expect(String(url)).toBe("https://api.deepinfra.com/v1/openai/chat/completions");
       const body = JSON.parse(String(options?.body));
       expect(body.model).toBe(model);
