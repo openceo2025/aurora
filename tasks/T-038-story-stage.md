@@ -3,7 +3,7 @@ id: T-038
 title: 支えるの舞台から物語を作り発表する
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-006, T-035, T-037]
 owns: [apps/web/src/features/story/**, apps/web/src/features/home/Home.tsx, apps/web/src/app/AppRoutes.tsx]
 ---
