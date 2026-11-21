@@ -3,7 +3,7 @@ id: T-050
 title: ADVで制作前に価格を確認する
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-049]
 owns: [packages/contracts/src/world.ts, packages/contracts/src/commands.ts, apps/server/src/projects/commands.ts, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/story-startup.test.ts, apps/web/src/features/story/Story.tsx]
 ---
