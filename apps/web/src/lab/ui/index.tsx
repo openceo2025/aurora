@@ -24,6 +24,7 @@ import "./lab.css";
 const examples = [
   "会話",
   "初回の挨拶",
+  "昨日の結果",
   "仕事の相談",
   "ボタン",
   "作品",
@@ -44,7 +45,7 @@ export default function Lab() {
   const [theme, setTheme] = useState<Theme>("oshi");
   const [example, setExample] = useState("会話");
   const [selected, setSelected] = useState<string>();
-  const [sheet, setSheet] = useState<"settings" | "work" | "intro" | null>(null);
+  const [sheet, setSheet] = useState<"settings" | "work" | "intro" | "morning" | null>(null);
   const [purchase, setPurchase] = useState(false);
   const [notice, setNotice] = useState("");
   const [coins, setCoins] = useState(1280);
@@ -56,6 +57,7 @@ export default function Lab() {
   const tryAction = () => {
     if (example === "購入の確認") setPurchase(true);
     else if (example === "初回の挨拶") setSheet("intro");
+    else if (example === "昨日の結果") setSheet("morning");
     else {
       setCoins((n) => n + 20);
       setNotice("ひと押し、届きました。");
@@ -115,19 +117,38 @@ export default function Lab() {
           </div>
         }
       >
-        {sheet === "intro" && (
+        {(sheet === "intro" || sheet === "morning") && (
           <HomeScene
-            scene={{
-              id: "intro",
-              title: theme === "ceo" ? "事務所ではじめまして" : "アトリエでの出会い",
-              lines: [
-                { text: theme === "ceo" ? "H14です。" : "はじめまして、G12だよ。", emotion: Emotion.parse("smile") },
-                {
-                  text: theme === "ceo" ? "この事務所で、まず何をしましょうか。" : "一緒に短い物語を作ってみたいな。",
-                  emotion: Emotion.parse("thinking"),
-                },
-              ],
-            }}
+            scene={
+              sheet === "morning"
+                ? {
+                    id: "morning",
+                    date: "2026-11-23",
+                    title: "昨日の結果",
+                    lines: [
+                      {
+                        text: "AI住民から購入1件。利用者からの拍手は2件、売上は7コインでした。",
+                        emotion: Emotion.parse("proud"),
+                      },
+                      { text: "次は、選んだ理由を結末に添えてみましょうか。", emotion: Emotion.parse("thinking") },
+                    ],
+                  }
+                : {
+                    id: "intro",
+                    title: theme === "ceo" ? "事務所ではじめまして" : "アトリエでの出会い",
+                    lines: [
+                      {
+                        text: theme === "ceo" ? "H14です。" : "はじめまして、G12だよ。",
+                        emotion: Emotion.parse("smile"),
+                      },
+                      {
+                        text:
+                          theme === "ceo" ? "この事務所で、まず何をしましょうか。" : "一緒に短い物語を作ってみたいな。",
+                        emotion: Emotion.parse("thinking"),
+                      },
+                    ],
+                  }
+            }
             agent={{
               id: AgentId.parse("10000000-0000-4000-8000-000000000001"),
               name: theme === "ceo" ? "H14" : "G12",

@@ -207,10 +207,10 @@ function OfficeRoom({
               key={scene.id}
               scene={scene}
               agent={{ id: lead.id, name: lead.name, lookId: character.id }}
-              endLabel={scene.id === "intro" ? "仕事の相談へ" : "事務所へ"}
+              endLabel={scene.id !== "debut" && work?.state !== "private" ? "仕事の相談へ" : "事務所へ"}
               onFinish={async (completed) => {
-                await visit.finish(scene.id);
-                if (completed && scene.id === "intro" && !work) setConsultOpen(true);
+                await visit.finish(scene);
+                if (completed && scene.id !== "debut" && work?.state !== "private") setConsultOpen(true);
               }}
             />
           )}

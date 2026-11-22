@@ -10,7 +10,6 @@ import { Stage } from "../../stage/Stage.tsx";
 import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
 import { HomeScene, useHomeScene } from "../home/HomeScene.tsx";
 import { mergeStoryReactions, readStoryReactions } from "./reactions.ts";
-import { morningStoryReport } from "./morning.ts";
 import { Shelf } from "./Shelf.tsx";
 import "./story.css";
 
@@ -62,7 +61,6 @@ export default function Story() {
       home={home}
       character={character}
       connected={connection === "live"}
-      serverTime={view.serverTime}
       reactions={reactions}
       wallet={view.wallet}
     />
@@ -73,20 +71,17 @@ function StoryRoom({
   home,
   character,
   connected,
-  serverTime,
   reactions,
   wallet,
 }: {
   home: HomeView;
   character: NonNullable<ReturnType<typeof findLaunchCharacter>>;
   connected: boolean;
-  serverTime: string;
   reactions: readonly StageReaction[];
   wallet: NonNullable<StageState["wallet"]>;
 }) {
   const [art, setArt] = useState<StageActor | false>();
   const [history, setHistory] = useState<{ workId: string; entries: readonly StageReaction[] }>();
-  const [readReport, setReadReport] = useState<string>();
   const [met, setMet] = useState(false);
   const [shelfOpen, setShelfOpen] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
@@ -131,8 +126,9 @@ function StoryRoom({
   const step = producing && project.steps.findLast(({ state }) => state === "running");
   const price = home.recipePrices?.[storyId]?.standard;
   const ready = home.recipes.includes(storyId) && price !== undefined;
-  const report = work?.id !== readReport ? morningStoryReport(work, serverTime) : undefined;
   const scene = briefOpen || shelfOpen || producing ? undefined : visit.scene;
+  const composeAfterScene =
+    ready && (scene?.id === "intro" ? !work : scene?.id === "morning" && work?.state !== "private");
   const firstQuestion = (met || visit.introduced) && !producing && !work && !project;
   const line =
     scene && sceneLine
@@ -145,12 +141,12 @@ function StoryRoom({
           intensity: 2 as const,
           spriteId: SpriteId.parse(`${sceneLine.emotion}_2`),
         }
-      : report || firstQuestion
+      : firstQuestion
         ? {
             type: "agent.line" as const,
             agentId: home.leadAgentId,
-            lineId: LineId.parse(report && work ? work.id : "10000000-0000-4000-8000-000000000038"),
-            text: report ?? "最近、心に残っている言葉や景色はありますか？ そこから、小さな物語を作りたいです。",
+            lineId: LineId.parse("10000000-0000-4000-8000-000000000038"),
+            text: "最近、心に残っている言葉や景色はありますか？ そこから、小さな物語を作りたいです。",
             emotion: Emotion.parse("neutral"),
             intensity: 1 as const,
             spriteId: SpriteId.parse("neutral_2"),
@@ -191,10 +187,6 @@ function StoryRoom({
   }
   function advance() {
     if (visit.loading || scene) return;
-    if (report && work) {
-      setReadReport(work.id);
-      return;
-    }
     if (!ready || busy || producing || work) return;
     if (!met && !visit.introduced && !project) setMet(true);
     else setBriefOpen(true);
@@ -305,11 +297,11 @@ function StoryRoom({
             key={scene.id}
             scene={scene}
             agent={{ id: lead.id, name: lead.name, lookId: character.id }}
-            endLabel={scene.id === "intro" && ready && !work ? "一緒に作る" : "アトリエへ"}
+            endLabel={composeAfterScene ? (scene.id === "morning" ? "次の物語へ" : "一緒に作る") : "アトリエへ"}
             onLine={setSceneLine}
             onFinish={async (completed) => {
-              await visit.finish(scene.id);
-              if (completed && scene.id === "intro" && ready && !work) setBriefOpen(true);
+              await visit.finish(scene);
+              if (completed && composeAfterScene) setBriefOpen(true);
             }}
           />
         )}

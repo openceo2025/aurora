@@ -1,14 +1,27 @@
-import { AgentView, FirstSessionFile, FrontId, HomeId, Personality, type FirstSessionLine } from "@aurora/contracts";
-import { expandScript, firstSessionLines } from "@aurora/core";
+import {
+  AgentView,
+  FirstSessionFile,
+  FrontId,
+  HomeId,
+  IsoTime,
+  Personality,
+  type FirstSessionLine,
+} from "@aurora/contracts";
+import { expandScript, firstSessionLines, japanDay } from "@aurora/core";
 import type { FastifyInstance } from "fastify";
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import { sameOrigin } from "../auth/cookies.ts";
 import type { Config } from "../config.ts";
+import { dayBefore, morningReport } from "./morning-report.ts";
 import { acceptedReaders } from "./town.ts";
 
 const base = new URL("../../../../content/", import.meta.url);
 const SceneId = z.enum(["intro", "debut"]);
+const Acknowledgment = z.union([
+  z.object({ scene: SceneId }),
+  z.object({ scene: z.literal("morning"), date: z.iso.date() }),
+]);
 const HomeRow = z.object({
   front: FrontId,
   view: AgentView,
@@ -51,6 +64,8 @@ export async function registerHomeScenes(app: FastifyInstance, config: Config) {
     ),
   );
   const preHandler = acceptedReaders(app, config.consent);
+  const reportSeen = (homeId: HomeId, date: string) =>
+    app.db.query("select 1 from morning_reports_seen where home_id = $1 and report_date = $2", [homeId, date]);
   async function findHome(homeId: HomeId, userId: string) {
     const [row] = await app.db.query(
       `select h.front, a.view, u.display_name as "displayName",
@@ -117,26 +132,42 @@ export async function registerHomeScenes(app: FastifyInstance, config: Config) {
     if (!params.success || !request.user) return reply.code(404).send();
     const home = await findHome(params.data.homeId, request.user.userId);
     if (!home) return reply.code(404).send();
+    const date = japanDay(IsoTime.parse(app.now().toISOString()));
     const scene = !home.introduced
       ? await opening(home)
       : home.hasRelease && !home.debuted
         ? publishedScene(home.front)
-        : null;
+        : !(await reportSeen(params.data.homeId, date)).length
+          ? await morningReport(app.db, params.data.homeId, request.user.userId, home.front, date)
+          : null;
     return reply.header("Cache-Control", "private, no-store").send({ introduced: home.introduced, scene });
   });
   app.post("/api/homes/:homeId/scene", { preHandler }, async (request, reply) => {
     if (!sameOrigin(request, config.publicOrigin)) return reply.code(403).send();
     const params = Params.safeParse(request.params);
-    const body = z.object({ scene: SceneId }).safeParse(request.body);
+    const body = Acknowledgment.safeParse(request.body);
     if (!params.success || !body.success || !request.user) return reply.code(400).send();
     const home = await findHome(params.data.homeId, request.user.userId);
     if (!home) return reply.code(404).send();
+    const at = IsoTime.parse(app.now().toISOString());
+    if (body.data.scene === "morning") {
+      const { date } = body.data;
+      const { homeId } = params.data;
+      if (!home.debuted || (date !== japanDay(at) && date !== japanDay(dayBefore(at)))) return reply.code(409).send();
+      if ((await reportSeen(homeId, date)).length) return reply.code(204).send();
+      if (!(await morningReport(app.db, homeId, request.user.userId, home.front, date))) return reply.code(409).send();
+      await app.db.query(
+        "insert into morning_reports_seen (home_id,report_date,seen_at) values ($1,$2,$3) on conflict do nothing",
+        [homeId, date, at],
+      );
+      return reply.code(204).send();
+    }
     if (body.data.scene === "debut" && (!home.introduced || (!home.hasRelease && !home.debuted)))
       return reply.code(409).send();
     await app.db.query("insert into home_scenes (home_id,scene,seen_at) values ($1,$2,$3) on conflict do nothing", [
       params.data.homeId,
       body.data.scene,
-      app.now().toISOString(),
+      at,
     ]);
     return reply.code(204).send();
   });

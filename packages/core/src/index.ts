@@ -12,4 +12,4 @@ export * from "./director/reply.ts";
 export * from "./director/rules.ts";
 export * from "./director/prompt.ts";
 export * from "./director/script.ts";
-export { scheduleReactions } from "./market/index.ts";
+export { rankDailySales, scheduleReactions } from "./market/index.ts";

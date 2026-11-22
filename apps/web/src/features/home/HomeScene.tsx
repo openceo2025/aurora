@@ -5,13 +5,16 @@ import { createHttpTransport, prepareCommand } from "../../net/index.ts";
 import { BottomSheet, Button, DialogueWindow, Notice } from "../../ui/index.ts";
 import "./home-scene.css";
 
-const Scene = z.object({
-  id: z.enum(["intro", "debut"]),
+const Dialogue = z.object({
   title: z.string(),
   lines: z
     .array(z.object({ text: z.string(), emotion: Emotion, callOptions: z.array(z.string()).optional() }))
     .nonempty(),
 });
+const Scene = z.union([
+  Dialogue.extend({ id: z.enum(["intro", "debut"]) }),
+  Dialogue.extend({ id: z.literal("morning"), date: z.iso.date() }),
+]);
 const Visit = z.object({ introduced: z.boolean(), scene: Scene.nullable() });
 type Scene = z.infer<typeof Scene>;
 const transport = createHttpTransport();
@@ -33,11 +36,11 @@ export function useHomeScene(homeId: HomeId) {
     return () => controller.abort();
   }, [url]);
 
-  async function finish(scene: Scene["id"]) {
+  async function finish(scene: Scene) {
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ scene }),
+      body: JSON.stringify(scene.id === "morning" ? { scene: scene.id, date: scene.date } : { scene: scene.id }),
     });
     if (!response.ok) throw new Error("home scene");
     setVisit({ introduced: true, scene: null });
