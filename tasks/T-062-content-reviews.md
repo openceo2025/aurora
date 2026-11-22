@@ -3,7 +3,7 @@ id: T-062
 title: 発表した作品の中身を読み、街で評を返す
 model: gpt
 wave: 2
-status: todo
+status: in_progress
 deps: [T-040, T-054, T-061]
 owns: [apps/server/src/projects/**, apps/server/src/market/**, apps/server/migrations/0090_market_reviews.sql, packages/contracts/src/world.ts, apps/web/src/features/town/**, apps/web/src/features/office/OfficeHome.tsx, apps/web/src/stage/WorkDetails.tsx, docs/setup/local.md, .env.example]
 ---
