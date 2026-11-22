@@ -3,7 +3,7 @@ id: T-066
 title: 両方の拠点で前日の結果と次の提案を受け取る
 model: gpt
 wave: 3
-status: pending
+status: in_progress
 deps: [T-039, T-062, T-063, T-064, T-065]
 owns: [apps/server/migrations/0120_morning_reports.sql, apps/server/src/auth/entry.test.ts, apps/server/src/projects/**, apps/web/src/features/home/**, apps/web/src/features/story/**, apps/web/src/features/office/OfficeHome.tsx, apps/web/src/lab/ui/index.tsx, docs/setup/local.md]
 ---
