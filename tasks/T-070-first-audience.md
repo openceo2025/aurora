@@ -3,7 +3,7 @@ id: T-070
 title: 最初の拍手と売上が届いた場面を本編で出す
 model: gpt
 wave: 3
-status: pending
+status: in_progress
 deps: [T-063, T-064, T-066, T-069]
 owns: [apps/server/migrations/0130_first_audience_scene.sql, apps/server/src/projects/**, apps/web/src/features/home/HomeScene.tsx, apps/web/src/features/office/OfficeHome.tsx, apps/web/src/lab/ui/index.tsx, docs/setup/local.md]
 ---
