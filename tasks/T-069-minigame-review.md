@@ -3,7 +3,7 @@ id: T-069
 title: 発表したミニゲームにも内容を読んだ評を届ける
 model: gpt
 wave: 3
-status: pending
+status: in_progress
 deps: [T-062, T-065, T-068]
 owns: [apps/server/src/market/reviews.ts, apps/server/src/market/reviews.test.ts, apps/server/src/projects/story-startup.test.ts, apps/web/src/features/town/Town.tsx, docs/setup/local.md]
 ---
