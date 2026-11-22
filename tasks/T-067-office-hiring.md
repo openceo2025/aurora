@@ -3,7 +3,7 @@ id: T-067
 title: 箱庭の事務所に街から制作担当を招く
 model: gpt
 wave: 3
-status: pending
+status: in_progress
 deps: [T-035, T-064, T-065, T-066]
 owns: [apps/server/src/homes/**, apps/server/src/projects/**, apps/web/src/features/office/**, apps/web/src/features/town/**, apps/web/src/lab/ui/index.tsx, content/fronts/ceo/hiring.json, docs/setup/local.md]
 ---
