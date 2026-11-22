@@ -3,7 +3,7 @@ id: T-071
 title: 書店とゲームセンターで今日と昨日の順位を見られるようにする
 model: gpt
 wave: 3
-status: pending
+status: in_progress
 deps: [T-061, T-064, T-066, T-069, T-070]
 owns: [apps/server/src/projects/**, apps/web/src/features/town/**, apps/web/src/lab/ui/index.tsx, docs/setup/local.md]
 ---
