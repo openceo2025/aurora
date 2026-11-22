@@ -153,6 +153,7 @@ function OfficeRoom({
           : work.parts.map((part) => (part.kind === "html" ? { ...part, url: `/media/${part.id}/page` } : part)),
     }));
   const work = works.find(({ state }) => state === "private") ?? works[0];
+  const consultAfterScene = (scene?.id === "intro" || scene?.id === "morning") && work?.state !== "private";
   const queueWork = works.find(({ id }) => id === queueWorkId);
   const assigned = assignedId ?? lead.id;
   const assignedBusy = occupied.has(assigned);
@@ -258,10 +259,10 @@ function OfficeRoom({
               key={scene.id}
               scene={scene}
               agent={{ id: lead.id, name: lead.name, lookId: character.id }}
-              endLabel={scene.id !== "debut" && work?.state !== "private" ? "仕事の相談へ" : "事務所へ"}
+              endLabel={consultAfterScene ? "仕事の相談へ" : "事務所へ"}
               onFinish={async (completed) => {
                 await visit.finish(scene);
-                if (completed && scene.id !== "debut" && work?.state !== "private") setConsultOpen(true);
+                if (completed && consultAfterScene) setConsultOpen(true);
               }}
             />
           )}

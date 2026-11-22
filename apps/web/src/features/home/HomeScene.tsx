@@ -12,7 +12,7 @@ const Dialogue = z.object({
     .nonempty(),
 });
 const Scene = z.union([
-  Dialogue.extend({ id: z.enum(["intro", "debut"]) }),
+  Dialogue.extend({ id: z.enum(["intro", "debut", "audience"]) }),
   Dialogue.extend({ id: z.literal("morning"), date: z.iso.date() }),
 ]);
 const Visit = z.object({ introduced: z.boolean(), scene: Scene.nullable() });

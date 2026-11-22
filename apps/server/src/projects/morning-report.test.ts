@@ -56,6 +56,7 @@ it("両方の拠点で昨日の実績を分け、読了、順位、日付と所�
     const story = await home(author, "oshi");
     const office = await home(author, "ceo");
     const rival = await home(other, "ceo");
+    const quiet = await home(other, "oshi");
     const yesterday = IsoTime.parse("2026-11-23T06:00:00.000Z");
     const afterMidnight = IsoTime.parse("2026-11-23T15:00:00.000Z");
     async function exhibit(
@@ -166,12 +167,39 @@ it("両方の拠点で昨日の実績を分け、読了、順位、日付と所�
         office.id,
       );
     });
-    for (const { id } of [story, office]) {
+    for (const { id, front } of [story, office]) {
+      expect((await read(id, "audience")).statusCode).toBe(409);
       expect((await read(id, "intro")).statusCode).toBe(204);
       expect((await visit(id)).json().scene.id).toBe("debut");
       expect((await read(id, "debut")).statusCode).toBe(204);
+      const audience = (await visit(id)).json().scene;
+      expect(audience).toMatchObject({ id: "audience", title: front === "ceo" ? "はじめての売上" : "はじめての拍手" });
+      expect(JSON.stringify(audience)).toContain(
+        front === "ceo" ? "この最初の一件で7コイン" : "街の利用者から初めて拍手",
+      );
+      expect(JSON.stringify(audience)).not.toMatch(/未発表|取り下げ済み|他の作品/);
+      expect((await read(id, "audience", undefined, other)).statusCode).toBe(404);
+      expect((await read(id, "audience")).statusCode).toBe(204);
+      expect((await read(id, "audience")).statusCode).toBe(204);
       expect((await visit(id)).json().scene).toBeNull();
     }
+    const quietWork = await exhibit(other, quiet.id, "まだ反応がない物語", "bookstore");
+    expect((await read(quiet.id, "intro", undefined, other)).statusCode).toBe(204);
+    expect((await read(quiet.id, "debut", undefined, other)).statusCode).toBe(204);
+    expect((await visit(quiet.id, other)).json().scene).toBeNull();
+    expect((await read(quiet.id, "audience", undefined, other)).statusCode).toBe(409);
+    await db.transaction((tx) =>
+      appendEvent(
+        tx,
+        other,
+        yesterday,
+        { type: "market.reaction", workId: quietWork, from: "resident", name: "AI住民", kind: "like" },
+        quiet.id,
+      ),
+    );
+    expect(JSON.stringify((await visit(quiet.id, other)).json().scene)).toContain("AI住民から初めて拍手");
+    await db.query('update works set view = view || \'{"state":"private"}\' where id = $1', [quietWork]);
+    expect((await visit(quiet.id, other)).json().scene).toBeNull();
     now = afterMidnight;
     const date = "2026-11-24";
     expect((await visit(office.id, other)).statusCode).toBe(404);

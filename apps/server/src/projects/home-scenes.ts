@@ -13,11 +13,12 @@ import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import { sameOrigin } from "../auth/cookies.ts";
 import type { Config } from "../config.ts";
+import { firstAudience } from "./first-audience.ts";
 import { dayBefore, morningReport } from "./morning-report.ts";
 import { acceptedReaders } from "./town.ts";
 
 const base = new URL("../../../../content/", import.meta.url);
-const SceneId = z.enum(["intro", "debut"]);
+const SceneId = z.enum(["intro", "debut", "audience"]);
 const Acknowledgment = z.union([
   z.object({ scene: SceneId }),
   z.object({ scene: z.literal("morning"), date: z.iso.date() }),
@@ -27,6 +28,7 @@ const HomeRow = z.object({
   view: AgentView,
   introduced: z.boolean(),
   debuted: z.boolean(),
+  audienceSeen: z.boolean(),
   hasRelease: z.boolean(),
   displayName: z.string(),
 });
@@ -71,6 +73,7 @@ export async function registerHomeScenes(app: FastifyInstance, config: Config) {
       `select h.front, a.view, u.display_name as "displayName",
        exists (select 1 from home_scenes where home_id = h.id and scene = 'intro') as introduced,
        exists (select 1 from home_scenes where home_id = h.id and scene = 'debut') as debuted,
+       exists (select 1 from home_scenes where home_id = h.id and scene = 'audience') as "audienceSeen",
        exists (select 1 from events where user_id = h.user_id
          and envelope ->> 'homeId' = h.id::text and envelope -> 'event' ->> 'type' = 'work.released') as "hasRelease"
        from homes h join agents a on a.id = h.lead_agent_id join users u on u.id = h.user_id
@@ -132,14 +135,20 @@ export async function registerHomeScenes(app: FastifyInstance, config: Config) {
     if (!params.success || !request.user) return reply.code(404).send();
     const home = await findHome(params.data.homeId, request.user.userId);
     if (!home) return reply.code(404).send();
+    const { homeId } = params.data;
+    const { userId } = request.user;
     const date = japanDay(IsoTime.parse(app.now().toISOString()));
-    const scene = !home.introduced
-      ? await opening(home)
-      : home.hasRelease && !home.debuted
-        ? publishedScene(home.front)
-        : !(await reportSeen(params.data.homeId, date)).length
-          ? await morningReport(app.db, params.data.homeId, request.user.userId, home.front, date)
-          : null;
+    async function nextScene(home: HomeRow) {
+      if (!home.introduced) return opening(home);
+      if (home.hasRelease && !home.debuted) return publishedScene(home.front);
+      if (!home.debuted) return null;
+      if (!(await reportSeen(homeId, date)).length) {
+        const report = await morningReport(app.db, homeId, userId, home.front, date);
+        if (report) return report;
+      }
+      return home.audienceSeen ? null : firstAudience(app.db, homeId, userId, home.front);
+    }
+    const scene = await nextScene(home);
     return reply.header("Cache-Control", "private, no-store").send({ introduced: home.introduced, scene });
   });
   app.post("/api/homes/:homeId/scene", { preHandler }, async (request, reply) => {
@@ -163,6 +172,12 @@ export async function registerHomeScenes(app: FastifyInstance, config: Config) {
       return reply.code(204).send();
     }
     if (body.data.scene === "debut" && (!home.introduced || (!home.hasRelease && !home.debuted)))
+      return reply.code(409).send();
+    if (
+      body.data.scene === "audience" &&
+      !home.audienceSeen &&
+      (!home.debuted || !(await firstAudience(app.db, params.data.homeId, request.user.userId, home.front)))
+    )
       return reply.code(409).send();
     await app.db.query("insert into home_scenes (home_id,scene,seen_at) values ($1,$2,$3) on conflict do nothing", [
       params.data.homeId,
