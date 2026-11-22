@@ -2,6 +2,7 @@ import { AgentId, Emotion } from "@aurora/contracts";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { HomeScene } from "../../features/home/HomeScene.tsx";
+import { ApplauseButton } from "../../features/town/ApplauseButton.tsx";
 import {
   Balance,
   BottomSheet,
@@ -35,6 +36,7 @@ export default function Lab() {
   const [purchase, setPurchase] = useState(false);
   const [notice, setNotice] = useState("");
   const [coins, setCoins] = useState(1280);
+  const [applauded, setApplauded] = useState(false);
   const [sound, setSound] = useState(false);
   const [vibration, setVibration] = useState(true);
   const [tap] = useState(createTapSound);
@@ -160,7 +162,15 @@ export default function Lab() {
               </>
             )}
             {example === "作品" && (
-              <WorkCard title="雨あがりの、つづき" residents={12} human={3} onOpen={() => setSheet("work")} />
+              <>
+                <WorkCard
+                  title="雨あがりの、つづき"
+                  residents={12}
+                  human={applauded ? 4 : 3}
+                  onOpen={() => setSheet("work")}
+                />
+                <ApplauseButton sent={applauded} onSend={() => setApplauded(true)} />
+              </>
             )}
             {example === "提案" && (
               <ProposalPicker

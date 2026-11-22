@@ -123,7 +123,7 @@ export async function buildStoryRuntime({
   registerStoryShelf(app);
   if (worksOrigin) registerPublicStory(app, worksOrigin, ports.storage);
   registerArcade(app, db, ports.storage, config.consent);
-  await registerTown(app, ports.storage, config.consent);
+  await registerTown(app, ports.storage, config);
   await registerHomeScenes(app, config);
   app.get("/media/:key", { preHandler: app.requireUser }, async (request, reply) => {
     const key = z.object({ key: z.uuid() }).safeParse(request.params);

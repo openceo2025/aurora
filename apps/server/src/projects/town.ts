@@ -1,14 +1,29 @@
-import { Agency, Place, Studio, VenueId, WorkId, WorkView, type StoragePort } from "@aurora/contracts";
+import {
+  Agency,
+  IsoTime,
+  Place,
+  Studio,
+  VenueId,
+  WorkId,
+  WorkView,
+  type StoragePort,
+  type UserId,
+} from "@aurora/contracts";
+import { japanDayBounds } from "@aurora/core";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import type { ConsentPolicy } from "../auth/consent-config.ts";
+import { sameOrigin } from "../auth/cookies.ts";
+import type { Config } from "../config.ts";
+import { appendEvent } from "../events/store.ts";
 import { readProfile } from "../users/profile.ts";
 
 const root = new URL("../../../../content/", import.meta.url);
 const released = "view ->> 'state' = 'released'";
 const exhibit =
   "((view ->> 'recipeId' = 'story' and view ->> 'venue' = 'bookstore') or (view ->> 'recipeId' = 'quiz' and view ->> 'venue' = 'arcade'))";
+const dailyApplauseLimit = 10;
 
 export function acceptedReaders(app: FastifyInstance, consent: ConsentPolicy) {
   return [
@@ -36,22 +51,24 @@ async function catalog() {
   };
 }
 
-export async function registerTown(app: FastifyInstance, storage: StoragePort, consent: ConsentPolicy) {
+export async function registerTown(app: FastifyInstance, storage: StoragePort, config: Config) {
   const data = await catalog();
-  const preHandler = acceptedReaders(app, consent);
+  const preHandler = acceptedReaders(app, config.consent);
   app.get("/api/town", { preHandler }, (_request, reply) =>
     reply.header("Cache-Control", "private, no-store").send(data),
   );
   app.get("/api/town/works", { preHandler }, async (request, reply) => {
     const query = z.object({ venue: VenueId.optional() }).safeParse(request.query);
     if (!query.success) return reply.code(400).send();
-    const rows = await app.db.query<{ view: unknown; mine: boolean }>(
-      `select view, user_id = $1 as mine from works where ${released} and ${exhibit}
+    const rows = await app.db.query<{ view: unknown; mine: boolean; applauded: boolean }>(
+      `select view, user_id = $1 as mine, exists (
+         select 1 from work_applause where work_id = works.id and user_id = $1
+       ) as applauded from works where ${released} and ${exhibit}
        and ($2::text is null or view ->> 'venue' = $2)
        order by view ->> 'releasedAt' desc, id desc limit 40`,
       [request.user?.userId, query.data.venue ?? null],
     );
-    const works = rows.flatMap(({ view, mine }) => {
+    const works = rows.flatMap(({ view, mine, applauded }) => {
       const { id, title, venue, parts, residents, humans, releasedAt, review } = WorkView.parse(view);
       const part = parts.find(({ kind }) => kind === (venue === "arcade" ? "html" : "text"));
       if (!part || !venue || !releasedAt) return [];
@@ -62,6 +79,7 @@ export async function registerTown(app: FastifyInstance, storage: StoragePort, c
           venue,
           releasedAt,
           mine,
+          applauded,
           residents,
           humans,
           pageKey: venue === "arcade" ? part.id : undefined,
@@ -70,6 +88,54 @@ export async function registerTown(app: FastifyInstance, storage: StoragePort, c
       ];
     });
     return reply.header("Cache-Control", "private, no-store").send({ works });
+  });
+  app.post("/api/town/works/:id/applause", { preHandler }, async (request, reply) => {
+    if (!sameOrigin(request, config.publicOrigin)) return reply.code(403).send();
+    const params = z.object({ id: WorkId }).safeParse(request.params);
+    if (!params.success || !request.user) return reply.code(404).send();
+    const { userId } = request.user;
+    const { id } = params.data;
+    const result = await app.db.transaction(async (tx) => {
+      // 送り先が違う二つの操作も、同じ人の回数を数える前に順番を決める。
+      await tx.query("select id from users where id = $1 for no key update", [userId]);
+      const [row] = await tx.query<{ view: unknown; owner: UserId }>(
+        `select view, user_id as owner from works where id = $1 and ${released} and ${exhibit} for update`,
+        [id],
+      );
+      if (!row) return { status: 404 } as const;
+      const work = WorkView.parse(row.view);
+      if (row.owner === userId) return { status: 409 } as const;
+      const existing = await tx.query("select 1 from work_applause where user_id = $1 and work_id = $2", [userId, id]);
+      if (existing.length) return { status: 200, likes: work.humans.likes } as const;
+
+      const at = IsoTime.parse(app.now().toISOString());
+      const { start, end } = japanDayBounds(at);
+      const [usage] = await tx.query<{ sent: number }>(
+        "select count(*)::int as sent from work_applause where user_id = $1 and sent_at >= $2 and sent_at < $3",
+        [userId, start, end],
+      );
+      if (usage && usage.sent >= dailyApplauseLimit) return { status: 429 } as const;
+
+      await tx.query("insert into work_applause (user_id, work_id, sent_at) values ($1,$2,$3)", [userId, id, at]);
+      work.humans.likes++;
+      await tx.query("update works set view = $2 where id = $1", [id, JSON.stringify(work)]);
+      await appendEvent(
+        tx,
+        row.owner,
+        at,
+        {
+          type: "market.reaction",
+          workId: id,
+          from: "human",
+          name: "街の利用者",
+          kind: "like",
+        },
+        work.homeId,
+      );
+      return { status: 200, likes: work.humans.likes } as const;
+    });
+    if (result.status !== 200) return reply.code(result.status).send();
+    return reply.header("Cache-Control", "private, no-store").send({ applauded: true, likes: result.likes });
   });
   app.get("/api/town/stories/:id", { preHandler }, async (request, reply) => {
     const params = z.object({ id: WorkId }).safeParse(request.params);

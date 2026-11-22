@@ -119,11 +119,11 @@ function OfficeRoom({
   if (running || waitingForStart) status = currentStep?.label ?? "診断の制作を進めています。";
   else if (project?.state === "failed") status = "仕上げられませんでした。別の題で、もう一度頼めます。";
   else if (work?.state === "blocked") status = "確認を通らなかったため、公開できません。別の題で作れます。";
-  else if (work?.state === "released")
-    status = work.review
-      ? "評が届きました。ゲームセンターで読み、次の仕事の参考にしましょう。"
-      : "発表した診断はゲームセンターで遊べます。";
-  else if (work) status = "できあがりました。まずは遊んでみてください。";
+  else if (work?.state === "released") {
+    if (work.humans.likes) status = `街の利用者から、拍手が${work.humans.likes}件届きました。`;
+    else if (work.review) status = "評が届きました。ゲームセンターで読み、次の仕事の参考にしましょう。";
+    else status = "発表した診断はゲームセンターで遊べます。";
+  } else if (work) status = "できあがりました。まずは遊んでみてください。";
 
   async function send(command: Command) {
     if (!connected || busy) return;

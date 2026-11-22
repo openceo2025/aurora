@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { z } from "zod";
 import { OfficeArtifact } from "../../diorama/Artifact.tsx";
 import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
+import { ApplauseButton } from "./ApplauseButton.tsx";
 import "./town.css";
 
 const Catalog = z.object({
@@ -19,6 +20,7 @@ const Exhibits = z.object({
       venue: VenueId,
       releasedAt: IsoTime,
       mine: z.boolean(),
+      applauded: z.boolean(),
       pageKey: z.uuid().optional(),
       residents: Tally,
       humans: Tally,
@@ -27,6 +29,8 @@ const Exhibits = z.object({
   ),
 });
 type Exhibit = z.infer<typeof Exhibits>["works"][number];
+const Applause = z.object({ applauded: z.literal(true), likes: z.number().int().nonnegative() });
+type Applause = z.infer<typeof Applause>;
 const dateFormat = new Intl.DateTimeFormat("ja-JP", {
   month: "long",
   day: "numeric",
@@ -193,6 +197,7 @@ function TownExhibits({
     readExhibits,
   );
   const [opened, setOpened] = useState<Exhibit>();
+  const [sent, setSent] = useState<Record<string, Applause>>({});
   return (
     <>
       <p>{description}</p>
@@ -227,13 +232,48 @@ function TownExhibits({
         </ul>
       )}
       <BottomSheet open={Boolean(opened)} title={opened?.title ?? "作品"} onClose={() => setOpened(undefined)}>
-        {opened && <TownWork key={opened.id} work={opened} />}
+        {opened && (
+          <TownWork
+            key={opened.id}
+            work={opened}
+            applause={sent[opened.id]}
+            onApplause={(applause) => setSent((previous) => ({ ...previous, [opened.id]: applause }))}
+          />
+        )}
       </BottomSheet>
     </>
   );
 }
 
-function TownWork({ work }: { work: Exhibit }) {
+function TownWork({
+  work,
+  applause,
+  onApplause,
+}: {
+  work: Exhibit;
+  applause?: Applause;
+  onApplause: (response: Applause) => void;
+}) {
+  const [sending, setSending] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function applaud() {
+    if (sending || work.applauded || applause) return;
+    setSending(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/town/works/${work.id}/applause`, { method: "POST" });
+      if (response.ok) onApplause(Applause.parse(await response.json()));
+      else if (response.status === 429) setMessage("今日はこれ以上拍手を送れません。");
+      else if (response.status === 404) setMessage("この作品の公開が終わりました。");
+      else setMessage("拍手を送れませんでした。");
+    } catch {
+      setMessage("つながりませんでした。もう一度お試しください。");
+    } finally {
+      setSending(false);
+    }
+  }
+
   return (
     <>
       {work.pageKey ? (
@@ -253,9 +293,11 @@ function TownWork({ work }: { work: Exhibit }) {
         <p>
           AI住民 閲覧 {work.residents.views}・拍手 {work.residents.likes}・購入 {work.residents.buys}
         </p>
-        <p>
-          利用者 閲覧 {work.humans.views}・拍手 {work.humans.likes}・購入 {work.humans.buys}
-        </p>
+        <p>利用者の拍手 {applause?.likes ?? work.humans.likes}</p>
+        {!work.mine && (
+          <ApplauseButton sent={work.applauded || Boolean(applause)} sending={sending} onSend={() => void applaud()} />
+        )}
+        {message && <Notice kind="warning">{message}</Notice>}
         {work.mine &&
           (work.review ? (
             <>

@@ -3,9 +3,9 @@ id: T-064
 title: 広場の作品に利用者が拍手を送る
 model: gpt
 wave: 3
-status: in_progress
+status: done
 deps: [T-011, T-061, T-062, T-063]
-owns: [apps/server/migrations/0110_work_applause.sql, apps/server/src/auth/entry.test.ts, apps/server/src/projects/**, apps/web/src/features/office/OfficeHome.tsx, apps/web/src/features/town/**, docs/setup/local.md]
+owns: [apps/server/migrations/0110_work_applause.sql, apps/server/src/auth/entry.test.ts, apps/server/src/projects/**, apps/web/src/features/office/OfficeHome.tsx, apps/web/src/features/town/**, apps/web/src/lab/ui/index.tsx, docs/setup/local.md]
 ---
 
 ## 読むもの
@@ -21,3 +21,8 @@ docs/04-town-and-market.md の3と4、docs/08-quality-bar.md、T-011、T-061、T
 - 公開状態を確認し、集計と出来事を同じトランザクションで更新する。拍手で残高を変えない。
 
 ## 報告
+
+- 作品一覧で本人の拍手の有無を返し、作品の詳細から無料で拍手できる。作者の事務所にも、既存の出来事の配信で件数が届く。人物名と識別子は公開しない。
+- Chromeの390×844で別の利用者が広場の診断へ拍手し、作者の事務所に表示され、ゲームセンターで開き直しても1件で、自作へのボタンは表示されないことを確認。サーバーの試験で、別オリジン・同意前・自作・取り下げ後の拒否、再発表、重複送信、日本時間の上限と日付の切り替わり、台帳に変化がないことを確かめた。サーバーなしなら `/lab/ui` で「作品」を選び、拍手の表示を試せる。
+- 置いた仮定。無料の拍手は1日10件、取り消しは設けず、発表の取り下げ後も記録を保存する。人の閲覧・購入の集計と、文章の感想は後続。
+- `corepack pnpm run gate` は全段通過。別環境を必要とする既存の試験3件はスキップ。外部AI呼び出し、支払い、外部公開はなし。
