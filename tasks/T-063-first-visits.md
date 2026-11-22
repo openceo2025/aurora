@@ -3,7 +3,7 @@ id: T-063
 title: 本編で最初の出会いと初発表の台本を出す
 model: gpt
 wave: 2
-status: todo
+status: in_progress
 deps: [T-010, T-026, T-061, T-062]
 owns: [apps/server/migrations/0100_home_scenes.sql, apps/server/src/projects/**, apps/web/src/features/home/**, apps/web/src/features/office/OfficeHome.tsx, apps/web/src/features/story/Story.tsx, apps/web/src/diorama/Office.tsx, docs/setup/local.md]
 ---
