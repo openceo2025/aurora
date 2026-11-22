@@ -3,7 +3,7 @@ id: T-068
 title: 箱庭で複数の担当に仕事を預け、結果を一覧で確認する
 model: gpt
 wave: 3
-status: pending
+status: in_progress
 deps: [T-065, T-067]
 owns: [apps/server/src/projects/**, apps/web/src/features/office/**, apps/web/src/diorama/Office.tsx, apps/web/src/lab/ui/index.tsx, docs/setup/local.md]
 ---
