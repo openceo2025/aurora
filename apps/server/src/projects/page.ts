@@ -88,3 +88,19 @@ export function isSelfContainedPage(html: string): boolean {
   };
   return document.childNodes.every(visit);
 }
+
+export function pageTitle(html: string): string | undefined {
+  const elementNamed = (nodes: readonly DefaultTreeAdapterTypes.ChildNode[], name: string) =>
+    nodes.find((node): node is DefaultTreeAdapterTypes.Element => "tagName" in node && node.tagName === name);
+  const root = elementNamed(parse(html).childNodes, "html");
+  const head = root && elementNamed(root.childNodes, "head");
+  const title = head && elementNamed(head.childNodes, "title");
+  return (
+    title?.childNodes
+      .flatMap((node) => ("value" in node ? [node.value] : []))
+      .join("")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 70) || undefined
+  );
+}

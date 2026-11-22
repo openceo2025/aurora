@@ -12,7 +12,7 @@ import { createProjects, type ProjectOptions } from "./index.ts";
 import { registerPublicStory } from "./public-story.ts";
 import { registerStoryShelf } from "./shelf.ts";
 import { loadProjectRecipes } from "./recipe-data.ts";
-import { isSelfContainedPage } from "./page.ts";
+import { registerArcade } from "./arcade.ts";
 
 type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
   Pick<ProjectOptions, "ports" | "models" | "prices" | "quote"> & {
@@ -107,28 +107,7 @@ export async function buildStoryRuntime({
   registerMarketHistory(app);
   registerStoryShelf(app);
   if (worksOrigin) registerPublicStory(app, worksOrigin, ports.storage);
-  if (officeQuiz) {
-    app.get("/media/:key/page", { preHandler: app.requireUser }, async (request, reply) => {
-      const key = z.object({ key: z.uuid() }).safeParse(request.params);
-      if (!key.success) return reply.code(404).send();
-      const [work] = await db.query(
-        "select 1 from works where user_id = $1 and view ->> 'recipeId' = 'quiz' and view ->> 'state' in ('private', 'released') and view -> 'parts' @> $2::jsonb",
-        [request.user?.userId, JSON.stringify([{ id: key.data.key, kind: "html" }])],
-      );
-      const bytes = work && (await ports.storage.get(key.data.key));
-      const html = bytes && Buffer.from(bytes).toString("utf8");
-      if (!html || !isSelfContainedPage(html)) return reply.code(404).send();
-      return reply
-        .header("Cache-Control", "private, no-store")
-        .header("X-Content-Type-Options", "nosniff")
-        .header(
-          "Content-Security-Policy",
-          "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; sandbox",
-        )
-        .type("text/html; charset=utf-8")
-        .send(html);
-    });
-  }
+  if (officeQuiz) registerArcade(app, db, ports.storage, config.consent);
   app.get("/media/:key", { preHandler: app.requireUser }, async (request, reply) => {
     const key = z.object({ key: z.uuid() }).safeParse(request.params);
     if (!key.success) return reply.code(404).send();

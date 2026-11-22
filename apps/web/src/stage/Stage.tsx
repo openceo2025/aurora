@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Balance, BottomSheet, Button, DialogueWindow, Notice, Screen } from "../ui/index.ts";
 import { motionMilliseconds } from "../ui/tokens/motion.ts";
 import { WorkDetails, reactionText } from "./WorkDetails.tsx";
@@ -34,6 +34,8 @@ export interface StageProps {
   label?: string;
   paused?: boolean;
   preloadVoices?: readonly string[];
+  navigation?: ReactNode;
+  children?: ReactNode;
 }
 
 export function Stage(props: StageProps) {
@@ -71,6 +73,8 @@ function StageContent({
   label,
   paused = false,
   preloadVoices,
+  navigation,
+  children,
 }: StageProps & { actor: StageActor }) {
   const [loader] = useState(() => imageLoader ?? new SpriteLoader());
   const [normalDuration] = useState(() => motionMilliseconds("normal") || 240);
@@ -204,6 +208,7 @@ function StageContent({
             </p>
           </div>
           <div className="adv-header-tools">
+            {navigation}
             <Button variant="round" aria-label="これまでの台詞" onClick={() => setLayer("history")}>
               ☷
             </Button>
@@ -480,6 +485,7 @@ function StageContent({
           </BottomSheet>
         </div>
       )}
+      {children}
     </Screen>
   );
 }

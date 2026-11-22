@@ -21,6 +21,7 @@ interface View {
   music: Sprite;
   note: Container;
   text: Text;
+  nameplate?: Text;
   frames: Record<Pose, Record<Facing, Texture[]>>;
   frame: number;
   lastSound: number;
@@ -42,6 +43,7 @@ interface RendererOptions {
   onError: (message: string) => void;
   onStats: (stats: OfficeStats) => void;
   onNote: (id: string, text: string) => void;
+  showNames?: boolean;
 }
 
 function animationFrames(art: OfficeArt, key: string): View["frames"] {
@@ -234,7 +236,34 @@ export class OfficeRenderer {
         note.addChild(background, text);
         note.visible = false;
         this.notes.addChild(note);
-        this.views.push({ actor, body, shadow, music, note, text, frames, frame: -1, lastSound: 0, noteText: "" });
+        const nameplate = this.options.showNames
+          ? new Text({
+              text: actor.id === "user" ? actor.name : `秘書 ${actor.name}`,
+              style: {
+                fontFamily: css.getPropertyValue("--ui-font"),
+                fontSize: parseFloat(css.getPropertyValue("--ui-text")) || 16,
+                fill: css.getPropertyValue("--ui-ink").trim(),
+                stroke: { color: css.getPropertyValue("--ui-bg").trim(), width: 4 },
+              },
+            })
+          : undefined;
+        if (nameplate) {
+          nameplate.anchor.set(0.5, 1);
+          this.notes.addChild(nameplate);
+        }
+        this.views.push({
+          actor,
+          body,
+          shadow,
+          music,
+          note,
+          text,
+          nameplate,
+          frames,
+          frame: -1,
+          lastSound: 0,
+          noteText: "",
+        });
       }
       // 二枚のアトラスを最初にGPUへ送る。最初の歩行で全絵を転送しない。
       await this.app.renderer.prepare.upload(this.world);
@@ -356,6 +385,7 @@ export class OfficeRenderer {
         actor = view.actor;
       view.body.visible = view.shadow.visible = actor.active;
       if (!actor.active) {
+        if (view.nameplate) view.nameplate.visible = false;
         view.note.visible = false;
         view.music.visible = false;
         continue;
@@ -407,6 +437,11 @@ export class OfficeRenderer {
       }
       const sx = camera.toScreenX(actor.x),
         sy = camera.toScreenY(actor.y - 48) - 36;
+      if (view.nameplate) {
+        const y = camera.toScreenY(actor.y) + view.nameplate.height + 3;
+        view.nameplate.visible = y > view.nameplate.height && y < camera.height && sx >= 0 && sx <= camera.width;
+        view.nameplate.position.set(sx, y);
+      }
       view.note.visible = Boolean(actor.note) && sx >= 0 && sx <= camera.width && sy > 0 && sy < camera.height;
       if (view.note.visible) {
         view.note.position.set(Math.max(4, Math.min(camera.width - 248, sx - 122)), sy);

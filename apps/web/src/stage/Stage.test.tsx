@@ -6,6 +6,7 @@ import { Stage } from "./Stage.tsx";
 import { StageDirector } from "./director.ts";
 import { demoActors } from "./placeholder-art.ts";
 import { VoicePlayer, type VoiceAudio } from "./voice.ts";
+import { BottomSheet } from "../ui/index.ts";
 const actor = demoActors[1]!;
 const uid = (family: number, n: number) => `${family}0000000-0000-4000-8000-${n.toString(16).padStart(12, "0")}`;
 const packet = (seq: number, event: unknown) =>
@@ -25,7 +26,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
-function setup(director: StageDirector, connected = true) {
+function setup(director: StageDirector, connected = true, launch = false) {
   const clips = new Map<string, VoiceAudio>();
   const voice = new VoicePlayer((url) => {
     const audio: VoiceAudio = {
@@ -48,7 +49,7 @@ function setup(director: StageDirector, connected = true) {
     return (
       <Stage
         state={state}
-        actors={demoActors}
+        actors={launch ? demoActors.map((person) => ({ ...person, blink: false })) : demoActors}
         background="room.svg"
         onNext={director.next}
         onAnswer={(id, option) => {
@@ -58,12 +59,29 @@ function setup(director: StageDirector, connected = true) {
         imageLoader={images}
         voicePlayer={voice}
         connected={connected}
-      />
+      >
+        {launch && (
+          <BottomSheet title="物語に入れる言葉" open onClose={() => undefined}>
+            <input aria-label="題材" />
+          </BottomSheet>
+        )}
+      </Stage>
     );
   }
   return { ...render(<View />), clips, voice, images };
 }
 describe("舞台の表示と操作", () => {
+  it("通常の立ち絵を保ち、入力の層も舞台と同じ配色を受け取る", async () => {
+    const director = new StageDirector(actor.id);
+    director.accept(line(1, "いつもの顔"));
+    const view = setup(director, true, true);
+    await act(async () => {});
+    expect(view.container.querySelector(".adv-character-current")).toBeTruthy();
+    expect(view.container.querySelector(".adv-blink")).toBeNull();
+    expect(
+      screen.getByRole("dialog", { name: "物語に入れる言葉" }).closest('.ui-screen[data-theme="oshi"]'),
+    ).toBeTruthy();
+  });
   it("前の絵は混ぜ終わったら外し、続く切り替えでも混ぜ直す", async () => {
     vi.useFakeTimers();
     const director = new StageDirector(actor.id);

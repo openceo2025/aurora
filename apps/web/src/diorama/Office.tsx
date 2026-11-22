@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { WalletView, WorkView } from "@aurora/contracts";
+import { Link } from "react-router";
 import { Balance, BottomSheet, Button, Loading, Notice, Screen, useReducedMotion } from "../ui/index.ts";
 import { OfficeRenderer, type OfficeStats, type OfficeTime } from "./renderer.ts";
 import { OfficeArtifact } from "./Artifact.tsx";
@@ -11,12 +12,14 @@ export function OfficeCanvas({
   onStats,
   onNote,
   focusId,
+  showNames,
 }: {
   engine: OfficeEngine;
   time: OfficeTime;
   onStats: (stats: OfficeStats) => void;
   onNote: (id: string, text: string) => void;
   focusId?: { id: string };
+  showNames?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null),
     view = useRef<OfficeRenderer>(null);
@@ -30,6 +33,7 @@ export function OfficeCanvas({
       reduced,
       onStats,
       onNote,
+      showNames,
       onReady: () => {
         setReady(true);
         void renderer.setPreview(engine.getSnapshot().preview?.artifact, engine.getSnapshot().preview?.agentId);
@@ -48,7 +52,7 @@ export function OfficeCanvas({
     };
     // 設定だけの変更でWebGLを作り直さない。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [engine, onNote, onStats]);
+  }, [engine, onNote, onStats, showNames]);
   useEffect(() => view.current?.setTime(time), [time]);
   useEffect(() => view.current?.setReduced(reduced), [reduced]);
   useEffect(() => {
@@ -60,7 +64,11 @@ export function OfficeCanvas({
         className="office-canvas"
         ref={host}
         role="img"
-        aria-label="AIのつくり手が働く事務所。床で分身を移動し、人物を押すと話しかけます。"
+        aria-label={
+          showNames
+            ? "あなたの分身と秘書がいる事務所。床を押すと分身が移動します。"
+            : "AIのつくり手が働く事務所。床で分身を移動し、人物を押すと話しかけます。"
+        }
         data-ready={ready}
       />
       {!ready && (
@@ -90,10 +98,13 @@ export function Office({
   focusId?: { id: string };
   production?: {
     secretary: string;
+    portrait?: string;
     status: string;
     wallet: WalletView;
     work?: WorkView;
     canStart: boolean;
+    producing: boolean;
+    arcadeUrl: string;
     release?: () => void;
     busy: boolean;
     message?: string;
@@ -109,6 +120,13 @@ export function Office({
   const work = production ? production.work : state.work;
   const artifact = work?.parts[0] ?? (production ? undefined : state.preview?.artifact);
   const wallet = production?.wallet ?? state.wallet;
+  const released = work?.state === "released";
+  const readyToPlay = work?.state === "private" && Boolean(artifact);
+  const arcadeLink = production && (
+    <Link className="ui-button ui-button-primary" to={production.arcadeUrl}>
+      ゲームセンターへ
+    </Link>
+  );
   return (
     <Screen
       theme="ceo"
@@ -124,26 +142,69 @@ export function Office({
       }
       footer={
         <div className="office-footer">
-          <p className="office-secretary">
-            <span>
-              {production?.secretary ??
-                (state.lastLine ? (engine.getActor(state.lastLine.agentId)?.name ?? "つくり手") : "制作室")}{" "}
-              {(production || state.lastLine) && <span className="ui-ai-label">AIのつくり手</span>}
-            </span>
-            <span role={production ? "status" : undefined}>
-              {production?.status ?? state.lastLine?.text ?? "つくり手を押すと、隣へ歩きます。"}
-            </span>
-          </p>
+          <div className="office-speaker">
+            {production?.portrait && (
+              <span className="office-speaker-portrait">
+                <img src={production.portrait} alt="" />
+              </span>
+            )}
+            <p className="office-secretary">
+              <span>
+                {production?.secretary ??
+                  (state.lastLine ? (engine.getActor(state.lastLine.agentId)?.name ?? "つくり手") : "制作室")}{" "}
+                {(production || state.lastLine) && (
+                  <span className="ui-ai-label">{production ? "AI秘書" : "AIのつくり手"}</span>
+                )}
+              </span>
+              <span role={production ? "status" : undefined}>
+                {production?.status ?? state.lastLine?.text ?? "つくり手を押すと、隣へ歩きます。"}
+              </span>
+            </p>
+          </div>
           <div className="office-actions">
-            <Button variant="primary" onClick={onStart} disabled={production ? !production.canStart : false}>
-              次の仕事をはじめる ↗
-            </Button>
-            {artifact && <Button onClick={() => setWorkOpen(true)}>{work ? "できた作品" : "作りかけ"}を見る</Button>}
+            {production ? (
+              production.producing ? (
+                <Button variant="primary" disabled>
+                  診断を制作中…
+                </Button>
+              ) : readyToPlay ? (
+                <Button variant="primary" onClick={() => setWorkOpen(true)}>
+                  完成した診断で遊ぶ
+                </Button>
+              ) : released ? (
+                <>
+                  {arcadeLink}
+                  <Button onClick={onStart} disabled={!production.canStart}>
+                    別の診断を頼む
+                  </Button>
+                </>
+              ) : (
+                <Button variant="primary" onClick={onStart} disabled={!production.canStart}>
+                  秘書に診断を頼む
+                </Button>
+              )
+            ) : (
+              <>
+                <Button variant="primary" onClick={onStart}>
+                  次の仕事をはじめる ↗
+                </Button>
+                {artifact && (
+                  <Button onClick={() => setWorkOpen(true)}>{work ? "できた作品" : "作りかけ"}を見る</Button>
+                )}
+              </>
+            )}
           </div>
         </div>
       }
     >
-      <OfficeCanvas engine={engine} time={time} onStats={onStats} onNote={onNote} focusId={focusId} />
+      <OfficeCanvas
+        engine={engine}
+        time={time}
+        onStats={onStats}
+        onNote={onNote}
+        focusId={focusId}
+        showNames={Boolean(production)}
+      />
       <div className="office-bands">
         {!connected && <Notice>接続を待っています。事務所はこのまま見られます。</Notice>}
         {state.notice && <Notice>{state.notice}</Notice>}
@@ -158,17 +219,34 @@ export function Office({
         <p className="office-muted">AIのつくり手から届いた一行</p>
       </BottomSheet>
       <BottomSheet open={workOpen} title={work?.title ?? "届いている作りかけ"} onClose={() => setWorkOpen(false)}>
+        {production && released && (
+          <div className="office-release" role="status">
+            <strong>発表しました</strong>
+            <span>ゲームセンターの一覧から、ほかの利用者も遊べます。</span>
+            {arcadeLink}
+          </div>
+        )}
         {work
           ? work.parts.map((part) => <OfficeArtifact key={part.id} artifact={part} />)
           : artifact && <OfficeArtifact artifact={artifact} />}
         {work && !production && <p className="office-muted">この作品は試しの部屋にだけ保存されています。</p>}
         {production?.message && <Notice kind="warning">{production.message}</Notice>}
-        {production?.release && (
-          <Button variant="primary" disabled={production.busy || !connected} onClick={production.release}>
-            ゲームセンターに発表
-          </Button>
+        {production?.release && readyToPlay && (
+          <div className="office-actions">
+            <Button variant="primary" disabled={production.busy || !connected} onClick={production.release}>
+              ゲームセンターに発表
+            </Button>
+            <Button
+              disabled={!production.canStart}
+              onClick={() => {
+                setWorkOpen(false);
+                onStart();
+              }}
+            >
+              別の診断を頼む
+            </Button>
+          </div>
         )}
-        {production && work?.state === "released" && <p role="status">ゲームセンターに発表しました。</p>}
       </BottomSheet>
     </Screen>
   );

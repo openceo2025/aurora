@@ -125,11 +125,16 @@ export function createProjects({
       await failProject(tx, project, at, emit);
       return;
     }
+    const page = rows.find(({ result }) => result?.artifact?.kind === "html")?.result?.data;
+    const title =
+      page && typeof page === "object" && "title" in page && typeof page.title === "string"
+        ? page.title
+        : project.title;
     const work = WorkView.parse({
       id: randomUUID(),
       homeId: project.homeId,
       recipeId: project.recipe.id,
-      title: project.title,
+      title,
       viewer: project.recipe.viewer,
       cover: parts.find((part) => part.kind === "image"),
       parts,

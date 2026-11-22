@@ -33,6 +33,8 @@ export async function loadLaunchActor(character: LaunchCharacter, signal: AbortS
     id: character.agentId,
     name: character.label,
     manifest,
+    // 全身を描き直した瞬き素材は、通常の立ち絵と位置や輪郭が一致しない。
+    blink: false,
     look: {
       id: LookId.parse(character.id),
       themeColor: (demoActors.find((actor) => actor.id === character.agentId) ?? demoActors[0]!).look.themeColor,

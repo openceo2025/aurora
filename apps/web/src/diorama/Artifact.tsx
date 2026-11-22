@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ArtifactRef } from "@aurora/contracts";
 import { Notice } from "../ui/index.ts";
+import "./office.css";
 export function OfficeArtifact({ artifact }: { artifact: ArtifactRef }) {
   const [state, setState] = useState<{ url: string; text?: string; error?: boolean }>();
   const textual = ["text", "code", "json"].includes(artifact.kind);

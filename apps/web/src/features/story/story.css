@@ -3,11 +3,12 @@
   height: 100%;
 }
 .story-return {
-  position: absolute;
-  top: var(--ui-space-xs);
-  right: var(--ui-space-s);
-  z-index: 3;
-  padding: var(--ui-space-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-xs);
+}
+.story-return a {
+  padding: var(--ui-space-s);
   background: var(--ui-panel);
   color: var(--ui-ink);
   border-radius: var(--ui-radius-s);
@@ -23,7 +24,9 @@
   padding: var(--ui-space-l);
 }
 .story-brief input {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
   padding: var(--ui-space-s);
   font: inherit;
   color: var(--ui-ink);

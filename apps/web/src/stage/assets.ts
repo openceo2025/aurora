@@ -13,6 +13,7 @@ export interface StageActor {
   name: string;
   look: Pick<Look, "id" | "sprites" | "themeColor" | "artDir">;
   manifest: SpriteManifest;
+  blink?: boolean;
 }
 
 export function chooseResolution(height: number, density: number, saveData = false): "1024" | "2048" {

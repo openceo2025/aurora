@@ -9,6 +9,8 @@
   inset-block-start: var(--ui-space-m);
   inset-inline-end: var(--ui-space-m);
   z-index: 2;
+  display: flex;
+  gap: var(--ui-space-xs);
 }
 
 .office-home-navigation a {
@@ -19,8 +21,51 @@
 }
 
 .office-home-brief textarea {
+  box-sizing: border-box;
   width: 100%;
   resize: none;
   font: inherit;
   color: inherit;
+}
+.arcade {
+  height: 100%;
+  overflow: auto;
+  max-width: 45rem;
+  margin-inline: auto;
+  padding: var(--ui-space-l);
+}
+.arcade-heading,
+.arcade-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ui-space-m);
+}
+.arcade-heading h1,
+.arcade-list h3 {
+  margin: 0;
+}
+.arcade-heading a {
+  color: var(--ui-accent);
+}
+.arcade h2 {
+  margin: 0;
+}
+.arcade-list {
+  display: grid;
+  gap: var(--ui-space-s);
+  padding: 0;
+  list-style: none;
+}
+.arcade-list li {
+  background: var(--ui-panel);
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-line);
+  padding: var(--ui-space-m);
+}
+.arcade-list li[data-highlighted="true"] {
+  border-color: var(--ui-accent);
+}
+.arcade-list h3 {
+  overflow-wrap: anywhere;
 }

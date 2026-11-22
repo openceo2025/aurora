@@ -150,6 +150,7 @@ export function useBlink(
   }));
   const enabled =
     !reduced &&
+    actor.blink !== false &&
     sprite === actor.manifest.defaultSprite &&
     actor.look.sprites.some((id) => id === "neutral_blink") &&
     !!actor.manifest.sprites.neutral_blink;
@@ -192,5 +193,5 @@ export function useBlink(
       for (const timer of timers) window.clearTimeout(timer);
     };
   }, [enabled, url, loader, key, blinkTiming]);
-  return { url, closed: enabled && blink.key === key && blink.closed };
+  return { url: actor.blink === false ? undefined : url, closed: enabled && blink.key === key && blink.closed };
 }

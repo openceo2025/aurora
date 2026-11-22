@@ -26,6 +26,9 @@
 .adv-header-tools {
   display: flex;
   gap: var(--ui-space-xs);
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
 }
 .adv-room {
   position: absolute;

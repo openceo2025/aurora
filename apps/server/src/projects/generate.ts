@@ -1,7 +1,7 @@
 import { ArtifactRef, type RecipeStep, type StoragePort } from "@aurora/contracts";
 import type { GenerationRequest } from "../gateway/requests.ts";
 import type { Outcome } from "../jobs/types.ts";
-import { isSelfContainedPage } from "./page.ts";
+import { isSelfContainedPage, pageTitle } from "./page.ts";
 import { readRecipePrompt } from "./recipe-data.ts";
 import type { ProjectRecord, StepRecord, StepResult } from "./records.ts";
 
@@ -140,6 +140,7 @@ export async function readStepResult(
       return {};
     }
     if (!isSelfContainedPage(source)) throw new Error("ページに外部の読み込みがあります。");
+    return { artifact, data: { title: pageTitle(source) } };
   }
   return { artifact };
 }

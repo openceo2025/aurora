@@ -3,7 +3,7 @@ id: T-060
 title: 試用で見つかったADVと箱庭の表示と導線を直す
 model: gpt
 wave: 2
-status: in_progress
+status: done
 deps: [T-033, T-059]
 owns: [apps/server/src/projects/**, apps/web/src/app/AppRoutes.tsx, apps/web/src/diorama/**, apps/web/src/features/office/**, apps/web/src/features/story/**, apps/web/src/stage/**, apps/web/src/lab/launch-cast.ts, content/recipes/prompts/quiz/**, docs/setup/local.md]
 ---
@@ -21,3 +21,9 @@ docs/02-oshi.md の3、docs/03-ceo.md の3〜5、docs/04-town-and-market.md の2
 - 試用の診断は複数の回答が結果に影響し、対応するテーマの依頼で設問と結果が変わる。実生成の指示もこの水準に合わせる。
 
 ## 報告
+
+- H14・G12で、構図が異なる全身の瞬き差分を無効にした。従来の呼吸と通常の表情切り替えは使う。ADVの入力と作品棚を舞台と同じ配色の中に置き、ヘッダーの移動操作と重ならないようにした。
+- 箱庭は分身と秘書を名前で示し、秘書の台詞に選んだ人の顔を出す。完成したら「完成した診断で遊ぶ」、発表したら「ゲームセンターへ」が主ボタン。作品を遊ぶ画面から作り直せる。
+- ゲームセンターの一覧と試遊を追加。発表時の作品を強調する。利用条件に同意した利用者に限り、発表中の診断をほかの人にも配信する。試用見本は休日と創作の2種類とし、3問の組み合わせで結果が変わる。実生成の指示を更新した。
+- 全体検査通過。Chromeでデスクトップ幅の入力の不透明表示・幅、390×844で秘書の顔・遷移・複数問による結果の変化・発表・再試遊・次の診断を確認。既存の試しの部屋の呼吸・瞬き試験も通過。二人の試験利用者で公開前・公開中・取り下げ後の閲覧を確認。
+- 既に保存された診断は再生成しない。外部AI、課金、公開VPSへの配置は行っていない。実AIが新しい指示で出す作品の質は未確認。

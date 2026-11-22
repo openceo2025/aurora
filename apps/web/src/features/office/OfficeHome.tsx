@@ -4,13 +4,15 @@ import { Link } from "react-router";
 import { Office } from "../../diorama/Office.tsx";
 import { defaultOffice } from "../../diorama/data.ts";
 import { OfficeEngine } from "../../diorama/engine.ts";
+import { findLaunchCharacter, launchPortrait } from "../../lab/launch-cast.ts";
 import { createHttpTransport, createWorldStore, prepareCommand } from "../../net/index.ts";
 import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
 import "./office-home.css";
 
 const quizId = RecipeId.parse("quiz");
 const transport = createHttpTransport();
-const desk = defaultOffice.stations.find(({ kind }) => kind === "desk") ?? defaultOffice.avatar;
+const desk =
+  defaultOffice.stations.find(({ kind, x, y }) => kind === "desk" && x === 6 && y === 13) ?? defaultOffice.avatar;
 const noStats = () => undefined;
 
 export default function OfficeHome() {
@@ -90,6 +92,7 @@ function OfficeRoom({
   }, [engine, home.id, store]);
 
   const project = home.projects.findLast(({ recipeId }) => recipeId === quizId);
+  const character = findLaunchCharacter(lead.look.id);
   const currentProjectId = project?.id ?? null;
   const running = project?.state === "running" || project?.state === "waiting_answer";
   const waitingForStart = startedAfter !== undefined && startedAfter === currentProjectId;
@@ -113,7 +116,7 @@ function OfficeRoom({
   else if (running || waitingForStart) status = currentStep?.label ?? "診断の制作を進めています。";
   else if (project?.state === "failed") status = "仕上げられませんでした。別の題で、もう一度頼めます。";
   else if (work?.state === "blocked") status = "確認を通らなかったため、公開できません。別の題で作れます。";
-  else if (work?.state === "released") status = "ゲームセンターに発表しました。";
+  else if (work?.state === "released") status = "発表した診断はゲームセンターで遊べます。";
   else if (work) status = "できあがりました。まずは遊んでみてください。";
   else if (!enough) status = "診断を作るエネルギーが足りません。";
 
@@ -162,10 +165,13 @@ function OfficeRoom({
       onStart={() => setRequestOpen(true)}
       production={{
         secretary: lead.name,
+        portrait: character && launchPortrait(character),
         status,
         wallet,
         work,
         busy,
+        producing: running || waitingForStart || (busy && requestOpen),
+        arcadeUrl: work?.state === "released" ? `/home/arcade?work=${work.id}` : "/home/arcade",
         canStart: enabled && connected && !busy && (retryingStart || (enough && !running && !waitingForStart)),
         release: work?.state === "private" ? () => void send({ type: "work.release", workId: work.id }) : undefined,
         message: requestOpen ? undefined : message,
@@ -173,6 +179,7 @@ function OfficeRoom({
       controls={
         <>
           <div className="office-home-navigation">
+            <Link to="/home/arcade">ゲームセンター</Link>
             <Link to="/home">拠点へ戻る</Link>
           </div>
           <BottomSheet

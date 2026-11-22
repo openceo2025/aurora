@@ -217,6 +217,7 @@ it.each([false, true])(
       });
       await vi.waitFor(async () => expect((await office()).works[0]?.state).toBe("private"), { timeout: 6000 });
       const quiz = (await office()).works[0]!;
+      expect(quiz.title).toBe("珈琲診断");
       expect((await office()).questions).toEqual([]);
       expect(
         request.mock.calls.some(
@@ -230,9 +231,39 @@ it.each([false, true])(
       expect(html.headers["content-security-policy"]).toContain("sandbox");
       expect(html.body).toContain("<summary>深煎り</summary>");
       expect((await server.inject({ url: page })).statusCode).toBe(401);
+      const visitor = UserId.parse(randomUUID());
+      const visitorBrowser = randomToken();
+      const visitorToken = randomToken();
+      await db.query(
+        "insert into users (id,google_sub,display_name,created_at) values ($1,'visitor','別の利用者',now())",
+        [visitor],
+      );
+      await db.query("insert into sessions (token_hash,user_id,expires_at) values ($1,$2,now()+interval '1 day')", [
+        digest(config.sessionSecret, "session", visitorBrowser, visitorToken),
+        visitor,
+      ]);
+      const visitorHeaders = {
+        cookie: cookieNames.browser + "=" + visitorBrowser + "; " + cookieNames.session + "=" + visitorToken,
+      };
+      const visitArcade = () => server.inject({ url: "/api/arcade", headers: visitorHeaders });
+      const visitPage = () => server.inject({ url: page, headers: visitorHeaders });
+      expect((await visitArcade()).statusCode).toBe(403);
+      await db.query(
+        "insert into consents (user_id,consent_version,processing_countries,adult,accepted_at) values ($1,$2,$3,true,now())",
+        [visitor, config.consent.version, config.consent.countries],
+      );
+      expect((await visitPage()).statusCode).toBe(404);
+      expect((await visitArcade()).json()).toEqual({ works: [] });
       await command({ type: "work.release", workId: quiz.id });
       expect((await office()).works[0]).toMatchObject({ id: quiz.id, state: "released", venue: "arcade" });
       expect((await office()).works[0]?.publicUrl).toBeUndefined();
+      expect((await visitArcade()).json()).toEqual({
+        works: [{ id: quiz.id, title: "珈琲診断", pageKey: quiz.parts[0]?.id, mine: false }],
+      });
+      expect((await visitPage()).statusCode).toBe(200);
+      await command({ type: "work.withdraw", workId: quiz.id });
+      expect((await visitPage()).statusCode).toBe(404);
+      expect((await visitArcade()).json()).toEqual({ works: [] });
     } finally {
       await app?.close();
       await db.close();

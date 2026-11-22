@@ -277,40 +277,48 @@ function StoryRoom({
         onPublish={
           !busy && work?.state === "private" ? () => run({ type: "work.release", workId: work.id }) : undefined
         }
-      />
-      {shelfOpen && (
-        <Shelf homeId={home.id} liveWorks={home.works} liveReactions={reactions} onClose={() => setShelfOpen(false)} />
-      )}
-      <div className="story-return">
-        <Link to="/home">拠点へ戻る</Link>
-        {ready && <Button onClick={() => setShelfOpen(true)}>作品棚</Button>}
-        {!briefOpen && error}
-      </div>
-      <BottomSheet
-        open={briefOpen}
-        title="物語に入れる言葉"
-        onClose={() => {
-          if (!busy) setBriefOpen(false);
-        }}
+        navigation={
+          <nav className="story-return" aria-label="部屋の移動">
+            <Link to="/home">拠点へ戻る</Link>
+            {ready && <Button onClick={() => setShelfOpen(true)}>作品棚</Button>}
+          </nav>
+        }
       >
-        <form className="story-brief" onSubmit={start}>
-          <label>
-            心に残った言葉や景色
-            <input
-              value={brief}
-              onChange={(event) => setBrief(event.target.value)}
-              maxLength={500}
-              disabled={busy}
-              placeholder="雨上がりの窓辺"
-            />
-          </label>
-          {price !== undefined && <p>必要なエネルギー {(price / 1000).toLocaleString("ja-JP")}E</p>}
-          {error}
-          <Button type="submit" variant="primary" disabled={busy || price === undefined || !brief.trim()}>
-            この言葉で作る
-          </Button>
-        </form>
-      </BottomSheet>
+        {shelfOpen && (
+          <Shelf
+            homeId={home.id}
+            liveWorks={home.works}
+            liveReactions={reactions}
+            onClose={() => setShelfOpen(false)}
+          />
+        )}
+        {!briefOpen && error && <div className="adv-notice">{error}</div>}
+        <BottomSheet
+          open={briefOpen}
+          title="物語に入れる言葉"
+          onClose={() => {
+            if (!busy) setBriefOpen(false);
+          }}
+        >
+          <form className="story-brief" onSubmit={start}>
+            <label>
+              心に残った言葉や景色
+              <input
+                value={brief}
+                onChange={(event) => setBrief(event.target.value)}
+                maxLength={500}
+                disabled={busy}
+                placeholder="雨上がりの窓辺"
+              />
+            </label>
+            {price !== undefined && <p>必要なエネルギー {(price / 1000).toLocaleString("ja-JP")}E</p>}
+            {error}
+            <Button type="submit" variant="primary" disabled={busy || price === undefined || !brief.trim()}>
+              この言葉で作る
+            </Button>
+          </form>
+        </BottomSheet>
+      </Stage>
     </div>
   );
 }
