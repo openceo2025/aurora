@@ -3,7 +3,7 @@ id: T-059
 title: 箱庭の秘書に診断の制作を任せる
 model: gpt
 wave: 2
-status: todo
+status: in_progress
 deps: [T-012, T-035, T-054]
 owns: [apps/server/src/projects/**, apps/web/src/app/AppRoutes.tsx, apps/web/src/features/home/Home.tsx, apps/web/src/features/office/**, apps/web/src/diorama/Office.tsx, docs/setup/local.md, .env.example]
 ---
