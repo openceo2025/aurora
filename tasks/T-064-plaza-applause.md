@@ -3,7 +3,7 @@ id: T-064
 title: 広場の作品に利用者が拍手を送る
 model: gpt
 wave: 3
-status: pending
+status: in_progress
 deps: [T-011, T-061, T-062, T-063]
 owns: [apps/server/migrations/0110_work_applause.sql, apps/server/src/auth/entry.test.ts, apps/server/src/projects/**, apps/web/src/features/office/OfficeHome.tsx, apps/web/src/features/town/**, docs/setup/local.md]
 ---
