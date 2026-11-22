@@ -15,9 +15,12 @@ import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import type { ConsentPolicy } from "../auth/consent-config.ts";
 import { sameOrigin } from "../auth/cookies.ts";
+import type { Queryable } from "../db/types.ts";
 import type { Config } from "../config.ts";
 import { appendEvent } from "../events/store.ts";
 import type { HiringTerms } from "../homes/hiring.ts";
+import { dayBefore } from "./morning-report.ts";
+import { venueSales } from "./venue-sales.ts";
 import { readProfile } from "../users/profile.ts";
 
 const root = new URL("../../../../content/", import.meta.url);
@@ -59,16 +62,34 @@ export async function registerTown(app: FastifyInstance, storage: StoragePort, c
     reply.header("Cache-Control", "private, no-store").send({ ...data, hiring }),
   );
   app.get("/api/town/works", { preHandler }, async (request, reply) => {
-    const query = z.object({ venue: VenueId.optional() }).safeParse(request.query);
+    const query = z
+      .object({ venue: VenueId.optional(), rank: z.enum(["today", "yesterday"]).optional() })
+      .safeParse(request.query);
     if (!query.success) return reply.code(400).send();
-    const rows = await app.db.query<{ view: unknown; mine: boolean; applauded: boolean }>(
-      `select view, user_id = $1 as mine, exists (
+    const { venue, rank } = query.data;
+    if (rank && venue !== "bookstore" && venue !== "arcade") return reply.code(400).send();
+    const at = IsoTime.parse(app.now().toISOString());
+    async function load(tx: Queryable) {
+      const standings =
+        rank && venue ? (await venueSales(tx, venue, rank === "today" ? at : dayBefore(at))).slice(0, 40) : undefined;
+      const positions = new Map(standings?.map(({ workId, buys }, index) => [workId, { position: index + 1, buys }]));
+      const rows = await tx.query<{ view: unknown; mine: boolean; applauded: boolean }>(
+        `select view, user_id = $1 as mine, exists (
          select 1 from work_applause where work_id = works.id and user_id = $1
        ) as applauded from works where ${released} and ${exhibit}
        and ($2::text is null or view ->> 'venue' = $2)
+       and ($3::uuid[] is null or id = any($3::uuid[]))
        order by view ->> 'releasedAt' desc, id desc limit 40`,
-      [request.user?.userId, query.data.venue ?? null],
-    );
+        [request.user?.userId, venue ?? null, standings?.map(({ workId }) => workId) ?? null],
+      );
+      return { rows, positions };
+    }
+    const { rows, positions } = rank
+      ? await app.db.transaction(async (tx) => {
+          await tx.exec("set transaction isolation level repeatable read");
+          return load(tx);
+        })
+      : await load(app.db);
     const works = rows.flatMap(({ view, mine, applauded }) => {
       const { id, title, venue, recipeId, parts, residents, humans, releasedAt, review } = WorkView.parse(view);
       const part = parts.find(({ kind }) => kind === (venue === "arcade" ? "html" : "text"));
@@ -82,6 +103,7 @@ export async function registerTown(app: FastifyInstance, storage: StoragePort, c
           releasedAt,
           mine,
           applauded,
+          ranking: positions.get(id),
           residents,
           humans,
           pageKey: venue === "arcade" ? part.id : undefined,
@@ -89,6 +111,7 @@ export async function registerTown(app: FastifyInstance, storage: StoragePort, c
         },
       ];
     });
+    if (rank) works.sort((a, b) => (a.ranking?.position ?? 0) - (b.ranking?.position ?? 0));
     return reply.header("Cache-Control", "private, no-store").send({ works });
   });
   app.post("/api/town/works/:id/applause", { preHandler }, async (request, reply) => {

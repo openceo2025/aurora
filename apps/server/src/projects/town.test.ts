@@ -1,4 +1,4 @@
-import { WorkView } from "@aurora/contracts";
+import { HomeId, IsoTime, UserId, WorkId, WorkView } from "@aurora/contracts";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
@@ -7,6 +7,7 @@ import { DEV_USER_HEADER } from "../auth/fake.ts";
 import { loadConfig } from "../config.ts";
 import { loadMigrations, runMigrations } from "../db/migrate.ts";
 import { createPgliteDb } from "../db/pglite.ts";
+import { appendEvent } from "../events/store.ts";
 import { createFakePorts } from "../providers/fakes.ts";
 import { registerTown } from "./town.ts";
 
@@ -82,10 +83,13 @@ it("公開作品への無料の拍手を一度だけ保存し、日本時間の�
         method: "POST",
         headers: { [DEV_USER_HEADER]: user, origin },
       });
-    const list = (user = visitor) => app.inject({ url: "/api/town/works", headers: { [DEV_USER_HEADER]: user } });
+    const list = (user = visitor, query = "") =>
+      app.inject({ url: "/api/town/works" + query, headers: { [DEV_USER_HEADER]: user } });
+    const board = (day: "today" | "yesterday", place = "bookstore") => list(visitor, `?venue=${place}&rank=${day}`);
     const first = await work("released");
     const privateWork = await work("private", "quiz");
     expect((await send(first)).statusCode).toBe(403);
+    expect((await board("today")).statusCode).toBe(403);
     await accept(visitor);
     expect((await send(first, visitor, "https://other.example")).statusCode).toBe(403);
     expect((await send(first, author)).statusCode).toBe(409);
@@ -118,7 +122,54 @@ it("公開作品への無料の拍手を一度だけ保存し、日本時間の�
     const next = await work("released", "quiz");
     expect((await send(next)).statusCode).toBe(429);
     expect((await send(first)).statusCode).toBe(200);
+    const tied = await work("released");
+    const hidden = await work("released");
+    const early = IsoTime.parse(now);
+    await db.transaction(async (tx) => {
+      for (const id of [first, tied, hidden, next]) {
+        await appendEvent(
+          tx,
+          UserId.parse(author),
+          early,
+          {
+            type: "market.reaction",
+            workId: WorkId.parse(id),
+            from: "resident",
+            name: "AI住民",
+            kind: "buy",
+            coins: id === tied ? 70 : 5,
+          },
+          HomeId.parse(homeId),
+        );
+      }
+      await appendEvent(
+        tx,
+        UserId.parse(author),
+        early,
+        {
+          type: "market.reaction",
+          workId: WorkId.parse(tied),
+          from: "human",
+          name: "利用者",
+          kind: "buy",
+          coins: 80,
+        },
+        HomeId.parse(homeId),
+      );
+    });
+    await db.query("update works set view=jsonb_set(view,'{state}','\"private\"') where id=$1", [hidden]);
+    const ranks = [first, tied]
+      .sort()
+      .map((id, index) => expect.objectContaining({ id, ranking: { position: index + 1, buys: 1 } }));
+    expect((await board("today")).json().works).toEqual(ranks);
+    expect((await board("yesterday")).json()).toEqual({ works: [] });
+    expect((await board("today", "arcade")).json().works).toEqual([
+      expect.objectContaining({ id: next, ranking: { position: 1, buys: 1 } }),
+    ]);
+    expect((await list(visitor, "?rank=today")).statusCode).toBe(400);
     now = "2026-11-23T15:00:00.000Z";
+    expect((await board("today")).json()).toEqual({ works: [] });
+    expect((await board("yesterday")).json().works).toEqual(ranks);
     expect((await send(next)).statusCode).toBe(200);
     expect(await db.query("select 1 from coin_ledger")).toEqual([]);
     expect(await db.query("select 1 from energy_ledger")).toEqual([]);

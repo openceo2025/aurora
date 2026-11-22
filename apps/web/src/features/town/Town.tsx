@@ -18,6 +18,7 @@ import { OfficeArtifact } from "../../diorama/Artifact.tsx";
 import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
 import { ApplauseButton } from "./ApplauseButton.tsx";
 import { HiringDesk, HiringTerms } from "./HiringDesk.tsx";
+import { ExhibitOrder } from "./ExhibitOrder.tsx";
 import "./town.css";
 
 const Catalog = z.object({
@@ -36,6 +37,7 @@ const Exhibits = z.object({
       releasedAt: IsoTime,
       mine: z.boolean(),
       applauded: z.boolean(),
+      ranking: z.object({ position: z.number().int().positive(), buys: z.number().int().positive() }).optional(),
       pageKey: z.uuid().optional(),
       residents: Tally,
       humans: Tally,
@@ -217,8 +219,14 @@ function TownExhibits({
   highlighted: string | null;
   description: string;
 }) {
+  const [order, setOrder] = useState<ExhibitOrder>("new");
+  const eligible = venue === "bookstore" || venue === "arcade";
+  const ranked = eligible && order !== "new";
+  const query = new URLSearchParams();
+  if (venue) query.set("venue", venue);
+  if (ranked) query.set("rank", order);
   const { data, failed, retry, refresh } = useTownData(
-    venue ? `/api/town/works?venue=${encodeURIComponent(venue)}` : "/api/town/works",
+    query.size ? `/api/town/works?${query}` : "/api/town/works",
     readExhibits,
   );
   const [openedId, setOpenedId] = useState<WorkId>();
@@ -227,6 +235,8 @@ function TownExhibits({
   return (
     <>
       <p>{description}</p>
+      {eligible && <ExhibitOrder value={order} onChange={setOrder} />}
+      {ranked && <p>日本時間で、AI住民に購入された件数の順です。</p>}
       {failed ? (
         <>
           <Notice kind="warning">作品を読み込めませんでした。</Notice>
@@ -235,7 +245,7 @@ function TownExhibits({
       ) : !data ? (
         <Loading label="発表された作品を探しています" />
       ) : !data.works.length ? (
-        <Notice>まだ発表された作品はありません。</Notice>
+        <Notice>{ranked ? "この日に購入された公開作品はありません。" : "まだ発表された作品はありません。"}</Notice>
       ) : (
         <ul className="town-list">
           {data.works.map((work) => (
@@ -249,6 +259,11 @@ function TownExhibits({
                       : "ゲームセンター · 診断"}
                 </span>
                 <h2>{work.title}</h2>
+                {work.ranking && (
+                  <p>
+                    <strong>{work.ranking.position}位</strong> · AI住民の購入 {work.ranking.buys}件
+                  </p>
+                )}
                 <p>
                   {work.id === highlighted ? "今回の作品 · " : work.mine ? "あなたの作品 · " : ""}
                   {dateFormat.format(new Date(work.releasedAt))}

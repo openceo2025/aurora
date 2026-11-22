@@ -1,7 +1,8 @@
-import { IsoTime, VenueId, WorkId, WorkView, type FrontId, type HomeId, type UserId } from "@aurora/contracts";
-import { japanDay, japanDayBounds, rankDailySales } from "@aurora/core";
+import { IsoTime, WorkView, type FrontId, type HomeId, type UserId } from "@aurora/contracts";
+import { japanDayBounds } from "@aurora/core";
 import { z } from "zod";
 import type { Queryable } from "../db/types.ts";
+import { venueSales } from "./venue-sales.ts";
 
 const dayMs = 86_400_000;
 const numberOfEvents = z.number().int().nonnegative();
@@ -13,7 +14,6 @@ const DailyWork = z.object({
   humanLikes: numberOfEvents,
   coins: numberOfEvents,
 });
-const Sale = z.object({ workId: WorkId, venue: VenueId, at: IsoTime });
 
 export function dayBefore(at: string) {
   return IsoTime.parse(new Date(Date.parse(at) - dayMs).toISOString());
@@ -49,20 +49,7 @@ export async function morningReport(db: Queryable, homeId: HomeId, userId: UserI
   const { view: work, buys } = entries[0]!;
   let rank: number | undefined;
   if (work.venue && buys > 0) {
-    const sales = z.array(Sale).parse(
-      await db.query(
-        `select w.id as "workId", w.view ->> 'venue' as venue, e.envelope ->> 'at' as at
-          from events e join works w on e.envelope #>> '{event,workId}' = w.id::text
-          where e.envelope #>> '{event,type}' = 'market.reaction' and e.envelope #>> '{event,kind}' = 'buy'
-            and e.envelope #>> '{event,from}' = 'resident'
-            and e.envelope ->> 'at' >= $1 and e.envelope ->> 'at' < $2
-            and w.view ->> 'state' = 'released' and w.view ->> 'venue' = $3`,
-        [start, end, work.venue],
-      ),
-    );
-    const index = rankDailySales(sales, work.venue, japanDay(previousDay)).findIndex(
-      ({ workId }) => workId === work.id,
-    );
+    const index = (await venueSales(db, work.venue, previousDay)).findIndex(({ workId }) => workId === work.id);
     if (index >= 0) rank = index + 1;
   }
   const total = entries.reduce(

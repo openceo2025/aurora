@@ -146,6 +146,12 @@
   gap: var(--ui-space-s);
 }
 
+.town-exhibit-order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-s);
+}
+
 .town-list li {
   display: flex;
   justify-content: space-between;

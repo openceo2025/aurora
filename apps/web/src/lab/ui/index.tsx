@@ -5,6 +5,7 @@ import { HomeScene } from "../../features/home/HomeScene.tsx";
 import { officeJobs, OfficeJobs } from "../../features/office/OfficeJobs.tsx";
 import { OfficeQueue } from "../../features/office/OfficeQueue.tsx";
 import { ApplauseButton } from "../../features/town/ApplauseButton.tsx";
+import { ExhibitOrder } from "../../features/town/ExhibitOrder.tsx";
 import { HireChoices, HiringTerms } from "../../features/town/HiringDesk.tsx";
 import {
   Balance,
@@ -31,6 +32,7 @@ const examples = [
   "仕事の相談",
   "制作担当の候補",
   "仕事一覧",
+  "会場の並べ方",
   "ボタン",
   "作品",
   "提案",
@@ -49,6 +51,7 @@ const portrait = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://ww
 export default function Lab() {
   const [theme, setTheme] = useState<Theme>("oshi");
   const [example, setExample] = useState("会話");
+  const [exhibitOrder, setExhibitOrder] = useState<ExhibitOrder>("new");
   const [selected, setSelected] = useState<string>();
   const [sheet, setSheet] = useState<"settings" | "work" | "intro" | "morning" | "audience" | null>(null);
   const [purchase, setPurchase] = useState(false);
@@ -216,6 +219,7 @@ export default function Lab() {
                 </div>
               </>
             )}
+            {example === "会場の並べ方" && <ExhibitOrder value={exhibitOrder} onChange={setExhibitOrder} />}
             {example === "作品" && (
               <>
                 <WorkCard
