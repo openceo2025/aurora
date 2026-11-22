@@ -1,0 +1,287 @@
+import { Agency, ArtifactRef, IsoTime, Place, Review, Studio, Tally, VenueId, WorkId } from "@aurora/contracts";
+import { useEffect, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router";
+import { z } from "zod";
+import { OfficeArtifact } from "../../diorama/Artifact.tsx";
+import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
+import "./town.css";
+
+const Catalog = z.object({
+  places: z.array(Place),
+  studios: z.array(Studio),
+  agencies: z.array(Agency.pick({ id: true, name: true, strengths: true })),
+});
+const Exhibits = z.object({
+  works: z.array(
+    z.object({
+      id: WorkId,
+      title: z.string(),
+      venue: VenueId,
+      releasedAt: IsoTime,
+      mine: z.boolean(),
+      pageKey: z.uuid().optional(),
+      residents: Tally,
+      humans: Tally,
+      review: Review.optional(),
+    }),
+  ),
+});
+type Exhibit = z.infer<typeof Exhibits>["works"][number];
+const dateFormat = new Intl.DateTimeFormat("ja-JP", {
+  month: "long",
+  day: "numeric",
+  hour: "numeric",
+  minute: "numeric",
+  timeZone: "Asia/Tokyo",
+});
+
+function useTownData<T>(url: string, read: (response: Response) => Promise<T>) {
+  const [state, setState] = useState<{ url: string; data?: T; failed?: boolean }>();
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch(url, { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw Error();
+        const data = await read(response);
+        if (!controller.signal.aborted) setState({ url, data });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setState({ url, failed: true });
+      });
+    return () => controller.abort();
+  }, [url, read, attempt]);
+  return {
+    ...(state?.url === url ? state : {}),
+    retry: () => {
+      setState(undefined);
+      setAttempt((n) => n + 1);
+    },
+  };
+}
+const readCatalog = async (response: Response) => Catalog.parse(await response.json());
+const readExhibits = async (response: Response) => Exhibits.parse(await response.json());
+const readText = (response: Response) => response.text();
+
+export default function Town() {
+  const theme = useParams().front === "ceo" ? "ceo" : "oshi";
+  const [params] = useSearchParams();
+  const { data, failed, retry } = useTownData("/api/town", readCatalog);
+  const at = data?.places.find(({ id }) => id === params.get("at"));
+  const highlighted = params.get("work");
+  const town = `/home/town/${theme}`;
+  const back = theme === "ceo" ? "/home/office" : "/home/story";
+  const backLabel = theme === "ceo" ? "事務所へ戻る" : "部屋へ戻る";
+  function toPlace(id: string) {
+    const search = new URLSearchParams(params);
+    search.set("at", id);
+    return `${town}?${search}`;
+  }
+  return (
+    <Screen
+      theme={theme}
+      className="town-screen"
+      header={
+        <div className="town-heading">
+          <h1>{at?.name ?? "Auroraの街"}</h1>
+          <nav aria-label="街と拠点の移動">
+            {at && <Link to={town}>街の地図</Link>}
+            <Link to={back}>{backLabel}</Link>
+          </nav>
+        </div>
+      }
+    >
+      {failed ? (
+        <div className="town-interior">
+          <Notice kind="warning">街を読み込めませんでした。</Notice>
+          <Button onClick={retry}>読み直す</Button>
+        </div>
+      ) : !data ? (
+        <div className="town-interior">
+          <Loading label="街を開いています" />
+        </div>
+      ) : at ? (
+        <div className="town-interior">
+          {at.kind === "plaza" || at.venue === "bookstore" || at.venue === "arcade" ? (
+            <TownExhibits
+              key={at.id}
+              venue={at.venue}
+              highlighted={highlighted}
+              description={at.kind === "plaza" ? "街に出た物語や遊べる作品を、ここから見つけられます。" : at.blurb}
+            />
+          ) : at.kind === "studios" ? (
+            <>
+              <p>{theme === "ceo" ? "事務所で扱える仕事を増やしていく場所。" : "つくり手が新しい表現を覚える場所。"}</p>
+              <ul className="town-list">
+                {data.studios.map((studio) => (
+                  <li key={studio.id}>
+                    <div>
+                      <h2>{studio.name}</h2>
+                      <p>{studio.blurb}</p>
+                    </div>
+                    <span>
+                      {studio.priceCoins ? `${studio.priceCoins.toLocaleString("ja-JP")} コイン` : "基本の力"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <Notice>ここでは工房と価格を見られます。購入・レッスンは開業準備中です。</Notice>
+            </>
+          ) : at.kind === "agencies" ? (
+            <>
+              <p>得意の違うつくり手を探す場所。</p>
+              <ul className="town-list">
+                {data.agencies.map((agency) => (
+                  <li key={agency.id}>
+                    <div>
+                      <h2>{agency.name}</h2>
+                      <p>{agency.strengths.join("・")}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <Notice>雇用と、同じ仕事でのAIの比較は開業準備中です。</Notice>
+            </>
+          ) : (
+            <>
+              <p>{at.blurb}</p>
+              <Notice>開業準備中です。</Notice>
+            </>
+          )}
+        </div>
+      ) : (
+        <div className="town-map-view">
+          <p>{theme === "ceo" ? "事務所を出て、街の会場や会社を訪ねる。" : "つくり手と出かけて、街で作品に出会う。"}</p>
+          <div className="town-map" aria-label="Auroraの街の地図">
+            {[...data.places]
+              .sort((a, b) => a.map.y - b.map.y || a.map.x - b.map.x)
+              .map((place) => (
+                <Link
+                  className="town-building"
+                  key={place.id}
+                  data-place={place.id}
+                  data-open={["home", "bookstore", "arcade", "plaza", "studios", "agencies"].includes(place.id)}
+                  to={place.kind === "home" ? back : toPlace(place.id)}
+                >
+                  <span className="town-building-art" aria-hidden="true">
+                    <i />
+                    <b />
+                    <b />
+                    <b />
+                  </span>
+                  <span>{place.kind === "home" ? (theme === "ceo" ? "事務所" : "部屋") : place.name}</span>
+                </Link>
+              ))}
+          </div>
+        </div>
+      )}
+    </Screen>
+  );
+}
+
+function TownExhibits({
+  venue,
+  highlighted,
+  description,
+}: {
+  venue?: string;
+  highlighted: string | null;
+  description: string;
+}) {
+  const { data, failed, retry } = useTownData(
+    venue ? `/api/town/works?venue=${encodeURIComponent(venue)}` : "/api/town/works",
+    readExhibits,
+  );
+  const [opened, setOpened] = useState<Exhibit>();
+  return (
+    <>
+      <p>{description}</p>
+      {failed ? (
+        <>
+          <Notice kind="warning">作品を読み込めませんでした。</Notice>
+          <Button onClick={retry}>読み直す</Button>
+        </>
+      ) : !data ? (
+        <Loading label="発表された作品を探しています" />
+      ) : !data.works.length ? (
+        <Notice>まだ発表された作品はありません。</Notice>
+      ) : (
+        <ul className="town-list">
+          {data.works.map((work) => (
+            <li key={work.id} data-highlighted={work.id === highlighted}>
+              <div>
+                <span className="town-work-kind">
+                  {work.venue === "arcade" ? "ゲームセンター · 診断" : "書店 · 物語"}
+                </span>
+                <h2>{work.title}</h2>
+                <p>
+                  {work.id === highlighted ? "今回の作品 · " : work.mine ? "あなたの作品 · " : ""}
+                  {dateFormat.format(new Date(work.releasedAt))}
+                </p>
+              </div>
+              <Button onClick={() => setOpened(work)} aria-label={`${work.title}を${work.pageKey ? "遊ぶ" : "読む"}`}>
+                {work.pageKey ? "遊ぶ" : "読む"}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <BottomSheet open={Boolean(opened)} title={opened?.title ?? "作品"} onClose={() => setOpened(undefined)}>
+        {opened && <TownWork key={opened.id} work={opened} />}
+      </BottomSheet>
+    </>
+  );
+}
+
+function TownWork({ work }: { work: Exhibit }) {
+  return (
+    <>
+      {work.pageKey ? (
+        <OfficeArtifact
+          artifact={ArtifactRef.parse({
+            id: work.pageKey,
+            kind: "html",
+            mime: "text/html",
+            url: `/media/${work.pageKey}/page`,
+          })}
+        />
+      ) : (
+        <TownStory id={work.id} />
+      )}
+      <div className="town-reactions">
+        <h3>作品への反応</h3>
+        <p>
+          AI住民 閲覧 {work.residents.views}・拍手 {work.residents.likes}・購入 {work.residents.buys}
+        </p>
+        <p>
+          利用者 閲覧 {work.humans.views}・拍手 {work.humans.likes}・購入 {work.humans.buys}
+        </p>
+        {work.mine &&
+          (work.review ? (
+            <>
+              <p>AIの評 {work.review.good}</p>
+              <p>次に向けて {work.review.hint}</p>
+            </>
+          ) : (
+            <p>作品の中身への評はまだ届いていません。</p>
+          ))}
+      </div>
+    </>
+  );
+}
+
+function TownStory({ id }: { id: string }) {
+  const { data, failed, retry } = useTownData("/api/town/stories/" + id, readText);
+  if (failed)
+    return (
+      <>
+        <Notice kind="warning">本文を開けませんでした。</Notice>
+        <Button onClick={retry}>読み直す</Button>
+      </>
+    );
+  return data === undefined ? (
+    <Loading label="本文を開いています" />
+  ) : (
+    <article className="town-story-text">{data}</article>
+  );
+}

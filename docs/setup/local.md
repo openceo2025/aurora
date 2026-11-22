@@ -135,6 +135,8 @@ corepack pnpm --filter '@aurora/server' start
 
 箱庭を画面から試すには、ルートで `$env:AURORA_LOCAL_STORY = '1'` を設定して `corepack pnpm run dev` を実行し、`http://127.0.0.1:5273/home` で「率いる」を選ぶ。「事務所に入る」から秘書に診断を依頼し、「完成した診断で遊ぶ」で3問に答える。「ゲームセンターに発表」のあと「ゲームセンターへ」で一覧から遊べる。試用見本は休日と創作の2種類を依頼文で選び、回答の組み合わせから結果を出す。
 
+両方の拠点の「街へ出る」から共通の地図へ進む。広場の一覧には書店の物語とゲームセンターの診断が並ぶ。利用条件に同意済みの別の利用者が作品を開ける。AI住民と利用者の反応は作品の中で別々に表示する。
+
 ### 通常起動での物語制作
 
 外部接続を了承した環境でだけ、Google認証を設定し、`AURORA_LIVE_STORY=1` を指定する。OpenAIの一般安全審査を先に行い、許可できた資料だけをDeepInfraの作品審査へ送る。生成もDeepInfraを使う。`TEXT_HOUSE_API_KEY`、`TEXT_HOUSE_MODEL`、`STORY_MODERATION_MODEL` と `OPENAI_API_KEY` を設定する。DeepInfraの両モデルには原価表の有効な単価が必要。提供元に渡す資料の処理国として同意設定に米国を含める。審査モデルの実データでの精度確認は別に行う。[DeepInfraのAPI仕様](https://docs.deepinfra.com/chat/overview)

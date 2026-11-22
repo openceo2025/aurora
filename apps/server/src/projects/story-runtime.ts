@@ -13,6 +13,7 @@ import { registerPublicStory } from "./public-story.ts";
 import { registerStoryShelf } from "./shelf.ts";
 import { loadProjectRecipes } from "./recipe-data.ts";
 import { registerArcade } from "./arcade.ts";
+import { registerTown } from "./town.ts";
 
 type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
   Pick<ProjectOptions, "ports" | "models" | "prices" | "quote"> & {
@@ -107,7 +108,8 @@ export async function buildStoryRuntime({
   registerMarketHistory(app);
   registerStoryShelf(app);
   if (worksOrigin) registerPublicStory(app, worksOrigin, ports.storage);
-  if (officeQuiz) registerArcade(app, db, ports.storage, config.consent);
+  registerArcade(app, db, ports.storage, config.consent);
+  await registerTown(app, ports.storage, config.consent);
   app.get("/media/:key", { preHandler: app.requireUser }, async (request, reply) => {
     const key = z.object({ key: z.uuid() }).safeParse(request.params);
     if (!key.success) return reply.code(404).send();

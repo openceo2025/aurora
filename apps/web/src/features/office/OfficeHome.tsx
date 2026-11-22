@@ -171,7 +171,7 @@ function OfficeRoom({
         work,
         busy,
         producing: running || waitingForStart || (busy && requestOpen),
-        arcadeUrl: work?.state === "released" ? `/home/arcade?work=${work.id}` : "/home/arcade",
+        arcadeUrl: work?.state === "released" ? `/home/town/ceo?at=arcade&work=${work.id}` : "/home/town/ceo?at=arcade",
         canStart: enabled && connected && !busy && (retryingStart || (enough && !running && !waitingForStart)),
         release: work?.state === "private" ? () => void send({ type: "work.release", workId: work.id }) : undefined,
         message: requestOpen ? undefined : message,
@@ -179,7 +179,7 @@ function OfficeRoom({
       controls={
         <>
           <div className="office-home-navigation">
-            <Link to="/home/arcade">ゲームセンター</Link>
+            <Link to="/home/town/ceo">街へ出る</Link>
             <Link to="/home">拠点へ戻る</Link>
           </div>
           <BottomSheet

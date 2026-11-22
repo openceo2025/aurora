@@ -247,13 +247,19 @@ it.each([false, true])(
       };
       const visitArcade = () => server.inject({ url: "/api/arcade", headers: visitorHeaders });
       const visitPage = () => server.inject({ url: page, headers: visitorHeaders });
+      const visitTown = (filter = "") => server.inject({ url: "/api/town/works" + filter, headers: visitorHeaders });
+      const visitStory = () => server.inject({ url: "/api/town/stories/" + workId, headers: visitorHeaders });
       expect((await visitArcade()).statusCode).toBe(403);
+      expect((await visitTown()).statusCode).toBe(403);
       await db.query(
         "insert into consents (user_id,consent_version,processing_countries,adult,accepted_at) values ($1,$2,$3,true,now())",
         [visitor, config.consent.version, config.consent.countries],
       );
       expect((await visitPage()).statusCode).toBe(404);
       expect((await visitArcade()).json()).toEqual({ works: [] });
+      expect((await visitTown()).json()).toEqual({ works: [] });
+      expect((await visitStory()).statusCode).toBe(404);
+      expect((await server.inject({ url: "/api/town", headers: visitorHeaders })).json().places).toHaveLength(13);
       await command({ type: "work.release", workId: quiz.id });
       expect((await office()).works[0]).toMatchObject({ id: quiz.id, state: "released", venue: "arcade" });
       expect((await office()).works[0]?.publicUrl).toBeUndefined();
@@ -261,9 +267,21 @@ it.each([false, true])(
         works: [{ id: quiz.id, title: "珈琲診断", pageKey: quiz.parts[0]?.id, mine: false }],
       });
       expect((await visitPage()).statusCode).toBe(200);
+      await command({ type: "work.release", workId });
+      expect((await visitTown()).json().works).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: quiz.id, mine: false, venue: "arcade" }),
+          expect.objectContaining({ id: workId, mine: false, venue: "bookstore" }),
+        ]),
+      );
+      expect((await visitTown("?venue=bookstore")).json().works).toEqual([expect.objectContaining({ id: workId })]);
+      expect((await visitStory()).body).toBe("やがて雨はやんだ。<em>文字</em>");
+      await command({ type: "work.withdraw", workId });
       await command({ type: "work.withdraw", workId: quiz.id });
       expect((await visitPage()).statusCode).toBe(404);
       expect((await visitArcade()).json()).toEqual({ works: [] });
+      expect((await visitTown()).json()).toEqual({ works: [] });
+      expect((await visitStory()).statusCode).toBe(404);
     } finally {
       await app?.close();
       await db.close();

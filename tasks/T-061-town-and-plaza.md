@@ -3,7 +3,7 @@ id: T-061
 title: 両方の拠点から街へ出て発表作品を見られるようにする
 model: gpt
 wave: 2
-status: in_progress
+status: done
 deps: [T-035, T-056, T-060]
 owns: [apps/server/src/projects/**, apps/web/src/app/AppRoutes.tsx, apps/web/src/features/town/**, apps/web/src/features/office/OfficeHome.tsx, apps/web/src/features/story/Story.tsx, docs/setup/local.md]
 ---
@@ -20,3 +20,8 @@ docs/04-town-and-market.md、docs/08-quality-bar.md、T-042、T-056、T-060。
 - 街の施設一覧は場所・スタジオ・派遣会社のデータを使う。既存の作品棚とゲームセンターの経路も維持する。
 
 ## 報告
+
+- ADVと箱庭から街に出る経路、場所一覧、書店・ゲームセンター・広場、スタジオと派遣元の案内を追加。施設データはこれまでの内容から読み込む。
+- ログインと同意のある利用者向けに、発表した物語の本文と診断のページを配信する。作品詳細で住民と利用者の集計を分けた。既存の外部公開と自分用の作品棚はそのまま動く。購入・雇用と実AIの評は後続。
+- Chromeの390×844で両入口から地図へ出て、広場で物語と診断を開き、工房・派遣元を見て出発した拠点へ戻った。サーバー試験で別利用者の閲覧と取り下げ、未同意の拒否を確認し、全体検査を通した。
+- 置いた仮定。町並みは入口ごとの色と建物の輪郭で区別し、場所データの座標順に狭い画面でも読めるよう並べる。外部送信、課金、公開VPSへの操作なし。

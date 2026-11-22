@@ -1,20 +1,16 @@
 import { WorkView, type StoragePort } from "@aurora/contracts";
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { ConsentPolicy } from "../auth/consent-config.ts";
 import type { Db } from "../db/types.ts";
-import { readProfile } from "../users/profile.ts";
 import { isSelfContainedPage } from "./page.ts";
+import { acceptedReaders } from "./town.ts";
 
 const published = "(view ->> 'state' = 'released' and view ->> 'venue' = 'arcade')";
 const quiz = "view ->> 'recipeId' = 'quiz'";
 
 export function registerArcade(app: FastifyInstance, db: Db, storage: StoragePort, consent: ConsentPolicy) {
-  async function requireConsent(request: FastifyRequest, reply: FastifyReply) {
-    const user = request.user;
-    if (!user || !(await readProfile(db, user.userId, consent))?.accepted) return reply.code(403).send();
-  }
-  const preHandler = [app.requireUser, requireConsent];
+  const preHandler = acceptedReaders(app, consent);
   app.get("/api/arcade", { preHandler }, async (request, reply) => {
     const rows = await db.query<{ view: unknown; mine: boolean }>(
       `select view, user_id = $1 as mine from works where ${quiz} and ${published}

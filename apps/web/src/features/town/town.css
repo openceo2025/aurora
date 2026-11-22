@@ -1,0 +1,188 @@
+.town-screen {
+  --town-ground: color-mix(in srgb, var(--ui-bg) 77%, var(--ui-accent));
+  --town-parcel: color-mix(in srgb, var(--ui-panel) 86%, var(--ui-accent));
+  --town-road: color-mix(in srgb, var(--ui-wash) 72%, var(--ui-line));
+  --town-roof: color-mix(in srgb, var(--ui-accent) 72%, var(--ui-panel));
+}
+
+.town-heading,
+.town-heading nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-s) var(--ui-space-m);
+  flex-wrap: wrap;
+}
+
+.town-heading h1 {
+  margin: 0;
+}
+.town-heading a {
+  color: var(--ui-accent);
+}
+
+.town-map-view,
+.town-interior {
+  box-sizing: border-box;
+  width: min(100%, 64rem);
+  max-height: 100%;
+  overflow: auto;
+  margin: 0 auto;
+  padding: var(--ui-space-m);
+  display: grid;
+  align-content: start;
+  gap: var(--ui-space-m);
+}
+
+.town-map-view p,
+.town-interior p {
+  margin: 0;
+}
+
+.town-map {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--ui-space-m);
+  padding: var(--ui-space-m);
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-line);
+  background:
+    linear-gradient(103deg, transparent 0 73%, var(--town-road) 73% 75%, transparent 75%),
+    repeating-linear-gradient(0deg, var(--town-ground) 0 6.25rem, var(--town-road) 6.25rem 7rem);
+}
+
+.town-building {
+  color: var(--ui-ink);
+  background: var(--town-parcel);
+  text-decoration: none;
+  font-weight: var(--ui-weight-strong);
+  text-align: center;
+  padding: var(--ui-space-s) var(--ui-space-xs);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-s);
+  display: grid;
+  gap: var(--ui-space-xs);
+  align-content: start;
+  justify-items: center;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.town-building[data-open="false"] {
+  --town-roof: var(--ui-line);
+}
+
+.town-building[data-place="plaza"] {
+  --town-roof: var(--ui-success);
+}
+.town-building[data-place="bookstore"] {
+  --town-roof: var(--ui-accent);
+}
+.town-building[data-place="arcade"] {
+  --town-roof: var(--ui-warning);
+}
+
+.town-building-art {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: var(--ui-space-xs);
+  box-sizing: border-box;
+  width: min(100%, 4.5rem);
+  height: 2.55rem;
+  padding-bottom: var(--ui-space-xs);
+  border-bottom: 0.3rem solid var(--ui-line);
+  background: linear-gradient(var(--ui-line), var(--town-road));
+  border-inline: 0.25rem solid var(--ui-line);
+  margin-top: var(--ui-space-xs);
+}
+
+.town-building-art i {
+  position: absolute;
+  inset: 0 -0.25rem auto;
+  height: 1.2rem;
+  background: var(--town-roof);
+  clip-path: polygon(0 100%, 14% 18%, 86% 18%, 100% 100%);
+}
+
+.town-building-art b {
+  width: 0.6rem;
+  height: 0.82rem;
+  border: 1px solid var(--ui-line);
+  background-color: var(--ui-bg);
+}
+
+.town-screen[data-theme="oshi"] .town-building-art i {
+  clip-path: polygon(0 100%, 12% 30%, 50% 0, 88% 30%, 100% 100%);
+}
+
+.town-screen[data-theme="oshi"] .town-building {
+  border-radius: var(--ui-radius-m);
+}
+
+.town-screen[data-theme="ceo"] .town-building-art i {
+  clip-path: polygon(
+    0 100%,
+    0 68%,
+    12% 68%,
+    12% 38%,
+    24% 38%,
+    24% 12%,
+    76% 12%,
+    76% 38%,
+    88% 38%,
+    88% 68%,
+    100% 68%,
+    100% 100%
+  );
+}
+
+.town-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ui-space-s);
+}
+
+.town-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ui-space-m);
+  padding: var(--ui-space-m);
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-line);
+  background: var(--ui-panel);
+}
+
+.town-list li[data-highlighted="true"] {
+  border-color: var(--ui-accent);
+}
+.town-list h2 {
+  margin: 0;
+  font-size: var(--ui-dialogue);
+  overflow-wrap: anywhere;
+}
+.town-work-kind {
+  color: var(--ui-accent);
+}
+.town-story-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: var(--ui-leading);
+}
+
+.town-reactions {
+  border-top: 1px solid var(--ui-line);
+  padding-top: var(--ui-space-s);
+}
+
+@media (max-width: 640px) {
+  .town-map {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ui-space-s);
+    padding: var(--ui-space-s);
+  }
+}

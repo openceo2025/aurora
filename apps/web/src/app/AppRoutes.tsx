@@ -12,6 +12,7 @@ const Story = lazy(() => import("../features/story/Story.tsx"));
 const Home = lazy(() => import("../features/home/Home.tsx"));
 const OfficeHome = lazy(() => import("../features/office/OfficeHome.tsx"));
 const Arcade = lazy(() => import("../features/office/Arcade.tsx"));
+const Town = lazy(() => import("../features/town/Town.tsx"));
 const LabStage = lazy(() => import("../lab/stage/index.tsx"));
 const LabOffice = lazy(() => import("../lab/office/index.tsx"));
 const LabUi = lazy(() => import("../lab/ui/index.tsx"));
@@ -33,6 +34,7 @@ export function AppRoutes() {
           <Route path="/home/story" element={<Story />} />
           <Route path="/home/office" element={<OfficeHome />} />
           <Route path="/home/arcade" element={<Arcade />} />
+          <Route path="/home/town/:front" element={<Town />} />
           <Route path="/terms" element={<LegalPlaceholder title="利用規約" />} />
           <Route path="/privacy" element={<LegalPlaceholder title="プライバシーの説明" />} />
           <Route path="/lab" element={<LabIndex />} />

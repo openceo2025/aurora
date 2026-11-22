@@ -280,6 +280,7 @@ function StoryRoom({
         navigation={
           <nav className="story-return" aria-label="部屋の移動">
             <Link to="/home">拠点へ戻る</Link>
+            <Link to={releasedWorkId ? `/home/town/oshi?work=${releasedWorkId}` : "/home/town/oshi"}>街へ出る</Link>
             {ready && <Button onClick={() => setShelfOpen(true)}>作品棚</Button>}
           </nav>
         }
