@@ -3,7 +3,7 @@ id: T-065
 title: 箱庭でミニゲームを企画して街に出す
 model: gpt
 wave: 2
-status: pending
+status: in_progress
 deps: [T-059, T-061, T-063, T-064]
 owns: [apps/server/src/projects/**, apps/web/src/features/office/**, apps/web/src/features/town/**, apps/web/src/diorama/Office.tsx, apps/web/src/lab/ui/index.tsx, content/recipes/**, packages/content/src/**, docs/setup/local.md]
 ---
