@@ -388,6 +388,7 @@ export function createProjects({
     }
   }
 
+  let lastAdvanced: string | undefined;
   return {
     generation: gateway,
     commands: projectCommands({ ledger, recipes, prices, isFirstSession, onRelease, publicWorkUrl }),
@@ -396,13 +397,18 @@ export function createProjects({
       const active = await db.query<{ id: string }>(
         "select id from projects where state in ('running','waiting_answer') order by started_at, id",
       );
-      for (const row of active) {
+      const after = active.findIndex(({ id }) => id === lastAdvanced) + 1;
+      for (const row of [...active.slice(after), ...active.slice(0, after)]) {
         const next = await advance(ProjectId.parse(row.id));
         if (typeof next === "object") {
           await submit(next);
+          lastAdvanced = row.id;
           return true;
         }
-        if (next) return true;
+        if (next) {
+          lastAdvanced = row.id;
+          return true;
+        }
       }
       return generated;
     },

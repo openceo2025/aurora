@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import type { WalletView, WorkView } from "@aurora/contracts";
+import type { WalletView, WorkId, WorkView } from "@aurora/contracts";
 import { Link } from "react-router";
 import { Balance, BottomSheet, Button, Loading, Notice, Screen, useReducedMotion } from "../ui/index.ts";
 import { OfficeRenderer, type OfficeStats, type OfficeTime } from "./renderer.ts";
@@ -102,12 +102,13 @@ export function Office({
     status: string;
     wallet: WalletView;
     work?: WorkView;
+    works?: readonly WorkView[];
     workKind?: string;
     startLabel?: string;
     canStart: boolean;
     producing: boolean;
     arcadeUrl: string;
-    release?: () => void;
+    release?: (workId: WorkId) => void;
     busy: boolean;
     message?: string;
   };
@@ -115,6 +116,7 @@ export function Office({
   const state = useSyncExternalStore(engine.subscribe, engine.getSnapshot),
     [note, setNote] = useState<{ name: string; text: string }>(),
     [workOpen, setWorkOpen] = useState(false);
+  const [openedWorkId, setOpenedWorkId] = useState<WorkId>();
   const onNote = useCallback(
     (id: string, text: string) => setNote({ name: engine.getActor(id)?.name ?? "つくり手", text }),
     [engine],
@@ -124,6 +126,8 @@ export function Office({
   const wallet = production?.wallet ?? state.wallet;
   const released = work?.state === "released";
   const readyToPlay = work?.state === "private" && Boolean(artifact);
+  const openWork = openedWorkId && production?.works ? production.works.find(({ id }) => id === openedWorkId) : work;
+  const openReleased = openWork?.state === "released";
   const arcadeLink = production && (
     <Link className="ui-button ui-button-primary" to={production.arcadeUrl}>
       ゲームセンターへ
@@ -165,14 +169,27 @@ export function Office({
           </div>
           <div className="office-actions">
             {production ? (
-              production.producing ? (
-                <Button variant="primary" disabled>
-                  {production.workKind ?? "診断"}を制作中…
+              production.producing && !readyToPlay ? (
+                <Button variant="primary" disabled={!production.canStart} onClick={onStart}>
+                  {production.canStart
+                    ? (production.startLabel ?? "次の仕事を頼む")
+                    : `${production.workKind ?? "診断"}を制作中…`}
                 </Button>
               ) : readyToPlay ? (
-                <Button variant="primary" onClick={() => setWorkOpen(true)}>
-                  完成した{production.workKind ?? "診断"}で遊ぶ
-                </Button>
+                <>
+                  <Button
+                    variant="primary"
+                    onClick={() => {
+                      setOpenedWorkId(work.id);
+                      setWorkOpen(true);
+                    }}
+                  >
+                    完成した{production.workKind ?? "診断"}で遊ぶ
+                  </Button>
+                  {production.producing && production.canStart && (
+                    <Button onClick={onStart}>{production.startLabel ?? "次の仕事を頼む"}</Button>
+                  )}
+                </>
               ) : released ? (
                 <>
                   {arcadeLink}
@@ -220,22 +237,31 @@ export function Office({
         <p>{note?.text}</p>
         <p className="office-muted">AIのつくり手から届いた一行</p>
       </BottomSheet>
-      <BottomSheet open={workOpen} title={work?.title ?? "届いている作りかけ"} onClose={() => setWorkOpen(false)}>
-        {production && released && (
+      <BottomSheet open={workOpen} title={openWork?.title ?? "届いている作りかけ"} onClose={() => setWorkOpen(false)}>
+        {production && openReleased && (
           <div className="office-release" role="status">
             <strong>発表しました</strong>
             <span>ゲームセンターの一覧から、ほかの利用者も遊べます。</span>
-            {arcadeLink}
+            <Link
+              className="ui-button ui-button-primary"
+              to={production.works ? `/home/town/ceo?at=arcade&work=${openWork.id}` : production.arcadeUrl}
+            >
+              ゲームセンターへ
+            </Link>
           </div>
         )}
-        {work
-          ? work.parts.map((part) => <OfficeArtifact key={part.id} artifact={part} />)
-          : artifact && <OfficeArtifact artifact={artifact} />}
-        {work && !production && <p className="office-muted">この作品は試しの部屋にだけ保存されています。</p>}
+        {openWork
+          ? openWork.parts.map((part) => <OfficeArtifact key={part.id} artifact={part} />)
+          : !production && artifact && <OfficeArtifact artifact={artifact} />}
+        {openWork && !production && <p className="office-muted">この作品は試しの部屋にだけ保存されています。</p>}
         {production?.message && <Notice kind="warning">{production.message}</Notice>}
-        {production?.release && readyToPlay && (
+        {production?.release && openWork?.state === "private" && openWork.parts.length > 0 && (
           <div className="office-actions">
-            <Button variant="primary" disabled={production.busy || !connected} onClick={production.release}>
+            <Button
+              variant="primary"
+              disabled={production.busy || !connected}
+              onClick={() => production.release?.(openWork.id)}
+            >
               ゲームセンターに発表
             </Button>
             <Button

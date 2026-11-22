@@ -13,10 +13,25 @@
   gap: var(--ui-space-xs);
 }
 
-.office-home-navigation a {
+.office-home-navigation a,
+.office-home-navigation button {
   display: inline-block;
   padding: var(--ui-space-s) var(--ui-space-m);
   background: var(--ui-panel);
+  border-radius: var(--ui-radius-m);
+}
+
+.office-queue-list {
+  display: grid;
+  gap: var(--ui-space-s);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.office-queue-list li {
+  padding: var(--ui-space-m);
+  border: 1px solid var(--ui-line);
   border-radius: var(--ui-radius-m);
 }
 

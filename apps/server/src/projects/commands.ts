@@ -47,6 +47,20 @@ export function projectCommands({ ledger, recipes, prices, isFirstSession, onRel
       const agents = [...new Set(command.agentIds ?? [home.leadAgentId])];
       if (agents.length === 0) return failure("invalid");
       if (agents.some((id) => !home.agents.some((agent) => agent.id === id))) return failure("not_found");
+      if (home.front === "ceo") {
+        if (
+          agents.some(
+            (id) => id !== home.leadAgentId && !home.agents.some((agent) => agent.id === id && agent.role === "staff"),
+          )
+        )
+          return failure("not_found");
+        const occupied = home.projects.some(
+          (project) =>
+            (project.state === "running" || project.state === "waiting_answer") &&
+            project.agentIds.some((id) => agents.includes(id)),
+        );
+        if (occupied) return { ok: false, code: "locked", message: "その担当は制作中です。空いている担当を選べます。" };
+      }
       const price = prices[recipe.id]?.[command.quality];
       if (price === undefined) return failure("locked");
       if (command.expectedMilliEnergy !== undefined && command.expectedMilliEnergy !== price) {

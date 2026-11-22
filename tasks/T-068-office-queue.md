@@ -3,9 +3,9 @@ id: T-068
 title: 箱庭で複数の担当に仕事を預け、結果を一覧で確認する
 model: gpt
 wave: 3
-status: in_progress
+status: done
 deps: [T-065, T-067]
-owns: [apps/server/src/projects/**, apps/web/src/features/office/**, apps/web/src/diorama/Office.tsx, apps/web/src/lab/ui/index.tsx, docs/setup/local.md]
+owns: [apps/server/src/projects/**, apps/web/src/features/office/**, apps/web/src/diorama/Office.tsx, apps/web/src/diorama/Office.test.tsx, apps/web/src/lab/ui/index.tsx, docs/setup/local.md]
 ---
 
 ## 読むもの
@@ -19,3 +19,10 @@ docs/03-ceo.md の6と8、docs/07-architecture.md の制作と出来事、docs/0
 - 既存の生成キューと原価制限を通す。二つの依頼が混同されず、既存の単独制作と発表も動く。
 
 ## 報告
+
+- 箱庭では、空いている担当に追加の仕事を任せられる。サーバーが担当の所属と進行中の仕事を確認してからエネルギーを予約する。既存のワーカーは進行できる仕事を順番に回す。
+- 「仕事一覧」で担当、工程、完成・発表した作品を表示する。別の完成品が届いても、先に開いた作品を保ち、発表は画面で見ている作品のIDで行う。
+- Chromeの390×844で巧に診断、H14にミニゲームを依頼し、進行中2件と両方の完成を見た。診断だけを選んで発表し、ミニゲームが非公開のままなのを確認した。HTTP試験で同じ担当への新しい依頼の拒否、予約額、再送、交代済みの秘書を確認した。`/lab/ui` の「仕事一覧」で一覧を試せる。
+- 置いた仮定。1人につき進行中1件。複数の依頼は同じ生成キューで扱うので、外部AIへの同時接続数の変更はない。
+- 見つけたこと。ミニゲームが発表できても、内容を読む評の対象の品目一覧から漏れていた。次の票で直す。
+- `corepack pnpm run gate` 全段通過。別環境の既存試験3件はスキップ。外部接続・支払い・公開操作はなし。

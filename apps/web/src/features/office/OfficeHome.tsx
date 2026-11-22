@@ -1,14 +1,17 @@
 import {
   AgentId,
+  ProjectId,
   type RecipeId,
   type AgentView,
   type Command,
   type HomeView,
   type WalletView,
+  type WorkId,
 } from "@aurora/contracts";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Office } from "../../diorama/Office.tsx";
+import { OfficeArtifact } from "../../diorama/Artifact.tsx";
 import { defaultOffice } from "../../diorama/data.ts";
 import { OfficeEngine } from "../../diorama/engine.ts";
 import { findLaunchCharacter, launchPortrait } from "../../lab/launch-cast.ts";
@@ -16,6 +19,7 @@ import { createHttpTransport, createWorldStore, prepareCommand } from "../../net
 import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
 import { HomeScene, useHomeScene } from "../home/HomeScene.tsx";
 import { officeJobs, OfficeJobs } from "./OfficeJobs.tsx";
+import { OfficeQueue } from "./OfficeQueue.tsx";
 import "./office-home.css";
 
 const transport = createHttpTransport();
@@ -78,12 +82,18 @@ function OfficeRoom({
   const [selectedId, setSelectedId] = useState<RecipeId>();
   const [assignedId, setAssignedId] = useState<AgentId>();
   const [consultOpen, setConsultOpen] = useState(false);
+  const [queueOpen, setQueueOpen] = useState(false);
+  const [queueWorkId, setQueueWorkId] = useState<WorkId>();
   const visit = useHomeScene(home.id);
   const [brief, setBrief] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [startedAfter, setStartedAfter] = useState<string | null>();
-  const [retry, setRetry] = useState<{ command: ReturnType<typeof prepareCommand>; type: Command["type"] }>();
+  const [startingId, setStartingId] = useState<ProjectId>();
+  const [retry, setRetry] = useState<{
+    command: ReturnType<typeof prepareCommand>;
+    type: Command["type"];
+    key: string;
+  }>();
   const staff = home.agents.filter(({ role }) => role === "staff");
   const [engine] = useState(
     () =>
@@ -114,12 +124,16 @@ function OfficeRoom({
     });
   }, [engine, home.id, store]);
 
-  const project = home.projects.findLast(({ recipeId }) => officeJobs.some(({ id }) => id === recipeId));
+  const projects = home.projects.filter(({ recipeId }) => officeJobs.some(({ id }) => id === recipeId));
+  const active = projects.filter(({ state }) => state === "running" || state === "waiting_answer");
+  const project = active.at(-1) ?? projects.at(-1);
+  const occupied = new Set(active.flatMap(({ agentIds }) => agentIds));
+  const workers = [...staff, lead];
+  const free = workers.filter(({ id }) => !occupied.has(id));
   const character = findLaunchCharacter(lead.look.id);
-  const currentProjectId = project?.id ?? null;
-  const running = project?.state === "running" || project?.state === "waiting_answer";
-  const waitingForStart = startedAfter !== undefined && startedAfter === currentProjectId;
-  const scene = running || waitingForStart || requestOpen || consultOpen ? undefined : visit.scene;
+  const running = active.length > 0;
+  const waitingForStart = startingId !== undefined && !projects.some(({ id }) => id === startingId);
+  const scene = running || waitingForStart || requestOpen || consultOpen || queueOpen ? undefined : visit.scene;
   const retryingStart = retry?.type === "project.start";
   const choices = officeJobs.flatMap((job) => {
     const price = home.recipePrices?.[job.id]?.standard;
@@ -129,19 +143,23 @@ function OfficeRoom({
   const selected = choices.find(({ id }) => id === selectedId);
   const price = selected?.price;
   const enough = price !== undefined && wallet.milliEnergy >= price;
-  const latestWork = home.works.find(({ recipeId }) => officeJobs.some(({ id }) => id === recipeId));
-  const work =
-    latestWork?.state === "blocked"
-      ? { ...latestWork, parts: [] }
-      : latestWork && {
-          ...latestWork,
-          parts: latestWork.parts.map((part) =>
-            part.kind === "html" ? { ...part, url: `/media/${part.id}/page` } : part,
-          ),
-        };
+  const works = home.works
+    .filter(({ recipeId }) => officeJobs.some(({ id }) => id === recipeId))
+    .map((work) => ({
+      ...work,
+      parts:
+        work.state === "blocked"
+          ? []
+          : work.parts.map((part) => (part.kind === "html" ? { ...part, url: `/media/${part.id}/page` } : part)),
+    }));
+  const work = works.find(({ state }) => state === "private") ?? works[0];
+  const queueWork = works.find(({ id }) => id === queueWorkId);
+  const assigned = assignedId ?? lead.id;
+  const assignedBusy = occupied.has(assigned);
   const currentStep = project?.steps.find(({ state }) => state === "running");
   let status = "この事務所で、まず何をしましょうか。";
-  if (running || waitingForStart) status = currentStep?.label ?? "作品の制作を進めています。";
+  if (active.length > 1) status = `${active.length}件を進めています。「仕事一覧」で担当と進み具合を見られます。`;
+  else if (running || waitingForStart) status = currentStep?.label ?? "作品の制作を進めています。";
   else if (project?.state === "failed") status = "仕上げられませんでした。別の題で、もう一度頼めます。";
   else if (work?.state === "blocked") status = "確認を通らなかったため、公開できません。別の題で作れます。";
   else if (work?.state === "released") {
@@ -152,7 +170,8 @@ function OfficeRoom({
 
   async function send(command: Command) {
     if (!connected || busy) return;
-    const prepared = retry?.type === command.type ? retry.command : prepareCommand(transport, command);
+    const key = JSON.stringify(command);
+    const prepared = retry?.key === key ? retry.command : prepareCommand(transport, command);
     setBusy(true);
     setMessage("");
     try {
@@ -161,12 +180,12 @@ function OfficeRoom({
       if (!result.ok) {
         setMessage(result.message ?? "操作を受け付けられませんでした。");
       } else if (command.type === "project.start") {
-        setStartedAfter(currentProjectId);
+        setStartingId(ProjectId.safeParse(result.data?.projectId).data);
         setRequestOpen(false);
         setBrief("");
       }
     } catch {
-      setRetry({ command: prepared, type: command.type });
+      setRetry({ command: prepared, type: command.type, key });
       setMessage("接続を確かめて、同じ操作をもう一度押してください。");
     } finally {
       setBusy(false);
@@ -175,12 +194,12 @@ function OfficeRoom({
 
   function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selected || (!retryingStart && (running || waitingForStart || !enough || !brief.trim()))) return;
+    if (!selected || (!retryingStart && (assignedBusy || waitingForStart || !enough || !brief.trim()))) return;
     void send({
       type: "project.start",
       homeId: home.id,
       recipeId: selected.id,
-      agentIds: assignedId ? [assignedId] : undefined,
+      agentIds: [assigned],
       quality: "standard",
       brief: brief.trim(),
       expectedMilliEnergy: price,
@@ -202,23 +221,35 @@ function OfficeRoom({
         status,
         wallet,
         work,
+        works,
         busy,
         producing: running || waitingForStart || (busy && requestOpen),
         workKind:
-          busy && requestOpen
-            ? selected?.name
-            : waitingForStart
+          work?.state === "private"
+            ? officeJobs.find(({ id }) => id === work.recipeId)?.name
+            : busy && requestOpen
               ? selected?.name
-              : officeJobs.find(({ id }) => id === (running ? project?.recipeId : work?.recipeId))?.name,
+              : waitingForStart
+                ? selected?.name
+                : officeJobs.find(({ id }) => id === (running ? project?.recipeId : work?.recipeId))?.name,
         arcadeUrl: work?.state === "released" ? `/home/town/ceo?at=arcade&work=${work.id}` : "/home/town/ceo?at=arcade",
         startLabel: "秘書と仕事を相談する",
-        canStart: connected && !busy && !running && !waitingForStart && !visit.loading && !scene,
-        release: work?.state === "private" ? () => void send({ type: "work.release", workId: work.id }) : undefined,
+        canStart:
+          connected && !busy && (free.length > 0 || retryingStart) && !waitingForStart && !visit.loading && !scene,
+        release: (workId) => void send({ type: "work.release", workId }),
         message: requestOpen ? undefined : message,
       }}
       controls={
         <>
           <div className="office-home-navigation">
+            <Button
+              onClick={() => {
+                setQueueWorkId(undefined);
+                setQueueOpen(true);
+              }}
+            >
+              仕事一覧
+            </Button>
             <Link to="/home/town/ceo">街へ出る</Link>
             <Link to="/home">拠点へ戻る</Link>
           </div>
@@ -246,7 +277,7 @@ function OfficeRoom({
                 onSelect={(id) => {
                   if (id !== selectedId) setBrief("");
                   setSelectedId(id);
-                  if (!retryingStart) setAssignedId(staff[0]?.id);
+                  if (!retryingStart) setAssignedId(free[0]?.id);
                   setConsultOpen(false);
                   setRequestOpen(true);
                 }}
@@ -279,29 +310,70 @@ function OfficeRoom({
                 <label className="office-home-assignment">
                   担当
                   <select
-                    value={assignedId ?? lead.id}
+                    value={assigned}
                     disabled={busy || retryingStart}
                     onChange={(event) => setAssignedId(AgentId.parse(event.target.value))}
                   >
-                    {[lead, ...staff].map(({ id, name }) => (
-                      <option key={id} value={id}>
+                    {workers.map(({ id, name }) => (
+                      <option key={id} value={id} disabled={occupied.has(id)}>
                         {name}
+                        {occupied.has(id) ? "（制作中）" : ""}
                       </option>
                     ))}
                   </select>
                 </label>
+              )}
+              {assignedBusy && !retryingStart && (
+                <Notice>この担当は制作中です。空いている担当を選んでください。</Notice>
               )}
               {message && <Notice kind="warning">{message}</Notice>}
               <Button
                 type="submit"
                 variant="primary"
                 disabled={
-                  !connected || busy || (!retryingStart && (!brief.trim() || !enough || running || waitingForStart))
+                  !connected ||
+                  busy ||
+                  (!retryingStart && (!brief.trim() || !enough || assignedBusy || waitingForStart))
                 }
               >
                 {busy ? "依頼を送っています" : "この仕事を任せる"}
               </Button>
             </form>
+          </BottomSheet>
+          <BottomSheet open={queueOpen} title={queueWork?.title ?? "仕事一覧"} onClose={() => setQueueOpen(false)}>
+            {queueWork ? (
+              <div className="office-home-brief">
+                {queueWork.parts.map((part) => (
+                  <OfficeArtifact key={part.id} artifact={part} />
+                ))}
+                {queueWork.state === "private" && (
+                  <Button
+                    variant="primary"
+                    disabled={!connected || busy}
+                    onClick={() => void send({ type: "work.release", workId: queueWork.id })}
+                  >
+                    ゲームセンターに発表
+                  </Button>
+                )}
+                {queueWork.state === "released" && (
+                  <Link className="ui-button ui-button-primary" to={`/home/town/ceo?at=arcade&work=${queueWork.id}`}>
+                    ゲームセンターへ
+                  </Link>
+                )}
+                {message && <Notice kind="warning">{message}</Notice>}
+                <Button onClick={() => setQueueWorkId(undefined)}>仕事一覧に戻る</Button>
+              </div>
+            ) : (
+              <OfficeQueue
+                projects={active}
+                agents={home.agents}
+                works={works}
+                onOpen={(id) => {
+                  setMessage("");
+                  setQueueWorkId(id);
+                }}
+              />
+            )}
           </BottomSheet>
         </>
       }

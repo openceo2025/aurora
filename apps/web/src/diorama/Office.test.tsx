@@ -54,7 +54,7 @@ it("箱庭は制作中、完成、発表で主ボタンを切り替える", () =
           status: "制作室",
           wallet,
           work: piece,
-          canStart: true,
+          canStart: !producing,
           producing,
           arcadeUrl,
           release,

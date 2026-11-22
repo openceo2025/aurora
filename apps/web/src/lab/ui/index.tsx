@@ -1,8 +1,9 @@
-import { AgentId, Emotion } from "@aurora/contracts";
+import { AgentId, Emotion, ProjectView } from "@aurora/contracts";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { HomeScene } from "../../features/home/HomeScene.tsx";
 import { officeJobs, OfficeJobs } from "../../features/office/OfficeJobs.tsx";
+import { OfficeQueue } from "../../features/office/OfficeQueue.tsx";
 import { ApplauseButton } from "../../features/town/ApplauseButton.tsx";
 import { HireChoices, HiringTerms } from "../../features/town/HiringDesk.tsx";
 import {
@@ -28,6 +29,7 @@ const examples = [
   "昨日の結果",
   "仕事の相談",
   "制作担当の候補",
+  "仕事一覧",
   "ボタン",
   "作品",
   "提案",
@@ -229,6 +231,25 @@ export default function Lab() {
                 employed={[]}
                 coins={350}
                 onSelect={({ name }) => setNotice(`${name}の雇用を選びました。`)}
+              />
+            )}
+            {example === "仕事一覧" && (
+              <OfficeQueue
+                projects={[
+                  ProjectView.parse({
+                    id: "10000000-0000-4000-8000-000000000004",
+                    title: "ミニゲーム",
+                    recipeId: "minigame",
+                    quality: "standard",
+                    state: "running",
+                    startedAt: "2026-11-23T00:00:00.000Z",
+                    agentIds: ["10000000-0000-4000-8000-000000000001"],
+                    steps: [{ id: "build", label: "ゲームの仕組みを組んでいる", state: "running" }],
+                  }),
+                ]}
+                agents={[{ id: AgentId.parse("10000000-0000-4000-8000-000000000001"), name: "巧" }]}
+                works={[]}
+                onOpen={() => undefined}
               />
             )}
             {example === "提案" && (
