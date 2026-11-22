@@ -9,6 +9,7 @@ import { cookieNames, digest, randomToken } from "../auth/cookies.ts";
 import { loadConfig } from "../config.ts";
 import { loadMigrations, runMigrations } from "../db/migrate.ts";
 import { createPgliteDb } from "../db/pglite.ts";
+import { buildLocalMinigame } from "./local-minigame.ts";
 import { loadStorySettings, prepareStoryRuntime } from "./story-startup.ts";
 
 const categories = Object.fromEntries(
@@ -83,9 +84,11 @@ it.each([false, true])(
               })
           : system.includes("診断ページ")
             ? '<!doctype html><html lang="ja"><title>珈琲診断</title><main><h1>珈琲診断</h1><details><summary>深煎り</summary><p>香りを味わう派</p></details></main></html>'
-            : body.response_format
-              ? '{"setting":"駅","choice":"待つ","ending":"会えた"}'
-              : "やがて雨はやんだ。<em>文字</em>";
+            : system.includes("ミニゲーム1ファイル")
+              ? buildLocalMinigame("温室")
+              : body.response_format
+                ? '{"setting":"駅","choice":"待つ","ending":"会えた"}'
+                : "やがて雨はやんだ。<em>文字</em>";
       return new Response(
         "data: " +
           JSON.stringify({
@@ -265,7 +268,7 @@ it.each([false, true])(
         },
       });
       expect((await visit((await office()).id, "intro")).statusCode).toBe(204);
-      expect((await office()).recipes).toEqual(alreadyAccepted ? ["quiz"] : []);
+      expect((await office()).recipes).toEqual(alreadyAccepted ? ["quiz", "minigame"] : []);
       if (!alreadyAccepted) return;
 
       const brief = "友だちに送る珈琲診断";
@@ -377,6 +380,34 @@ it.each([false, true])(
       expect((await office()).works[0]).toMatchObject({ id: other.id, state: "released" });
       expect((await office()).works[0]?.review).toBeUndefined();
       expect((await visitTown()).json().works).toHaveLength(1);
+      await command({
+        type: "project.start",
+        recipeId: "minigame",
+        homeId: (await office()).id,
+        brief: "温室の謎",
+        expectedMilliEnergy: 3000,
+      });
+      await vi.waitFor(
+        async () =>
+          expect((await office()).works[0]).toMatchObject({
+            recipeId: "minigame",
+            state: "private",
+            title: "真夜中の温室",
+          }),
+        { timeout: 6000 },
+      );
+      const game = (await office()).works[0]!;
+      const openGame = (requestHeaders: typeof visitorHeaders = visitorHeaders) =>
+        server.inject({ url: game.parts[0]?.url + "/page", headers: requestHeaders });
+      expect((await openGame()).statusCode).toBe(404);
+      expect((await openGame(headers)).body).toContain("手がかり");
+      await command({ type: "work.release", workId: game.id });
+      const publicGame = await openGame();
+      expect(publicGame.statusCode).toBe(200);
+      expect(publicGame.headers["content-security-policy"]).toContain("sandbox");
+      expect((await visitTown("?venue=arcade")).json().works).toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: game.id, recipeId: "minigame" })]),
+      );
     } finally {
       await app?.close();
       await db.close();

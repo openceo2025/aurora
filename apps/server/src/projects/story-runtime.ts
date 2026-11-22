@@ -22,7 +22,7 @@ type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
     ledger: ReturnType<typeof createLedger>;
     welcomeEnergy?: boolean;
     worksOrigin?: string;
-    officeQuiz?: boolean;
+    officeProduction?: boolean;
     reviewMode?: ReviewMode;
   };
 
@@ -37,20 +37,28 @@ export async function buildStoryRuntime({
   ledger,
   welcomeEnergy = false,
   worksOrigin,
-  officeQuiz = false,
+  officeProduction = false,
   reviewMode,
 }: StoryRuntimeOptions) {
   const available = await loadProjectRecipes();
   const story = available.find(({ id }) => id === "story");
   if (!story) throw Error("ショートストーリーの品目がありません。");
   const quizId = RecipeId.parse("quiz");
-  const quiz = available.find(({ id }) => id === quizId);
-  if (officeQuiz && !quiz) throw Error("診断の品目がありません。");
+  const officeRecipes = officeProduction
+    ? [quizId, RecipeId.parse("minigame")].map((id) => {
+        const recipe = available.find((entry) => entry.id === id);
+        if (!recipe) throw Error(`事務所の品目がありません: ${id}`);
+        return { ...recipe, fronts: ["ceo" as const], question: undefined };
+      })
+    : [];
   const marketData = await loadMarket();
-  const quizPrice = marketData.economy.recipePrices.quiz;
-  if (officeQuiz && !quizPrice) throw Error("診断の価格がありません。");
-  const recipes = officeQuiz && quiz ? [story, { ...quiz, fronts: ["ceo" as const], question: undefined }] : [story];
-  const recipePrices = officeQuiz && quizPrice ? { ...prices, quiz: quizPrice } : prices;
+  const recipes = [story, ...officeRecipes];
+  const recipePrices = { ...prices };
+  for (const { id } of officeRecipes) {
+    const price = marketData.economy.recipePrices[id];
+    if (!price) throw Error(`事務所の品目の価格がありません: ${id}`);
+    recipePrices[id] = price;
+  }
   const market = createMarket(db, ledger, marketData);
   async function grantWelcome({ tx, userId, at }: CommandContext) {
     const [gift] = await tx.query("select 1 from energy_ledger where user_id = $1 and kind = 'grant_gift'", [userId]);
@@ -111,8 +119,8 @@ export async function buildStoryRuntime({
           activeHomeId: view.activeHomeId ? HomeId.parse(view.activeHomeId) : undefined,
           homes: view.homes.map((home) => ({
             ...home,
-            primitives: home.front === "ceo" && officeQuiz ? ["text", "code"] : ["text"],
-            recipes: home.front === "ceo" ? (officeQuiz ? [quizId] : []) : [story.id],
+            primitives: home.front === "ceo" && officeProduction ? ["text", "code"] : ["text"],
+            recipes: home.front === "ceo" ? officeRecipes.map(({ id }) => id) : [story.id],
             recipePrices,
           })),
         };

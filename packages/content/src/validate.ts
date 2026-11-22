@@ -70,7 +70,6 @@ export const TASTE_TAGS = [
 /** docs/05-catalogue.md の3の15品目。下書きの番号の一覧。 */
 export const DRAFT_RECIPE_IDS = [
   "quiz",
-  "minigame",
   "novel_game",
   "story",
   "picture_book",

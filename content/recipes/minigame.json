@@ -9,10 +9,10 @@
   "weight": "small",
   "estimatedSeconds": 85,
   "steps": [
-    { "id": "plan", "kind": "plan", "primitive": "text", "label": "遊びの案を考えている" },
-    { "id": "build", "kind": "code", "primitive": "code", "label": "ゲームの仕組みを組んでいる" },
+    { "id": "plan", "kind": "plan", "primitive": "text", "label": "遊びの案を考えている", "prompt": "recipes/prompts/minigame/plan.md" },
+    { "id": "build", "kind": "code", "primitive": "code", "label": "ゲームの仕組みを組んでいる", "prompt": "recipes/prompts/minigame/page.md" },
     { "id": "check", "kind": "moderate", "label": "最後まで遊べるか確かめている" }
   ],
-  "fronts": ["oshi", "ceo"],
+  "fronts": ["ceo"],
   "firstSession": true
 }

@@ -7,13 +7,13 @@ import { isSelfContainedPage } from "./page.ts";
 import { acceptedReaders } from "./town.ts";
 
 const published = "(view ->> 'state' = 'released' and view ->> 'venue' = 'arcade')";
-const quiz = "view ->> 'recipeId' = 'quiz'";
+const arcadeRecipe = "view ->> 'recipeId' in ('quiz', 'minigame')";
 
 export function registerArcade(app: FastifyInstance, db: Db, storage: StoragePort, consent: ConsentPolicy) {
   const preHandler = acceptedReaders(app, consent);
   app.get("/api/arcade", { preHandler }, async (request, reply) => {
     const rows = await db.query<{ view: unknown; mine: boolean }>(
-      `select view, user_id = $1 as mine from works where ${quiz} and ${published}
+      `select view, user_id = $1 as mine from works where ${arcadeRecipe} and ${published}
        order by view ->> 'releasedAt' desc, id desc limit 30`,
       [request.user?.userId],
     );
@@ -29,7 +29,7 @@ export function registerArcade(app: FastifyInstance, db: Db, storage: StoragePor
     const key = z.object({ key: z.uuid() }).safeParse(request.params);
     if (!key.success) return reply.code(404).send();
     const [work] = await db.query(
-      `select 1 from works where ${quiz} and (${published} or (user_id = $1 and view ->> 'state' = 'private'))
+      `select 1 from works where ${arcadeRecipe} and (${published} or (user_id = $1 and view ->> 'state' = 'private'))
        and view -> 'parts' @> $2::jsonb`,
       [request.user?.userId, JSON.stringify([{ id: key.data.key, kind: "html" }])],
     );

@@ -2,6 +2,7 @@ import { AgentId, Emotion } from "@aurora/contracts";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { HomeScene } from "../../features/home/HomeScene.tsx";
+import { officeJobs, OfficeJobs } from "../../features/office/OfficeJobs.tsx";
 import { ApplauseButton } from "../../features/town/ApplauseButton.tsx";
 import {
   Balance,
@@ -20,7 +21,18 @@ import {
 } from "../../ui/index.ts";
 import "./lab.css";
 
-const examples = ["会話", "初回の挨拶", "ボタン", "作品", "提案", "残高", "知らせ", "読み込み", "購入の確認"];
+const examples = [
+  "会話",
+  "初回の挨拶",
+  "仕事の相談",
+  "ボタン",
+  "作品",
+  "提案",
+  "残高",
+  "知らせ",
+  "読み込み",
+  "購入の確認",
+];
 const proposals = [
   { id: "song", title: "短い歌", description: "心に残った言葉から。", recommended: true },
   { id: "art", title: "一枚の絵", description: "あの日の景色を、色に。" },
@@ -171,6 +183,12 @@ export default function Lab() {
                 />
                 <ApplauseButton sent={applauded} onSend={() => setApplauded(true)} />
               </>
+            )}
+            {example === "仕事の相談" && (
+              <OfficeJobs
+                choices={officeJobs.map((job) => ({ ...job, price: 3000, disabled: false }))}
+                onSelect={(id) => setNotice(`${officeJobs.find((job) => job.id === id)?.name}を選びました。`)}
+              />
             )}
             {example === "提案" && (
               <ProposalPicker

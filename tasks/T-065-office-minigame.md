@@ -3,7 +3,7 @@ id: T-065
 title: 箱庭でミニゲームを企画して街に出す
 model: gpt
 wave: 2
-status: in_progress
+status: done
 deps: [T-059, T-061, T-063, T-064]
 owns: [apps/server/src/projects/**, apps/web/src/features/office/**, apps/web/src/features/town/**, apps/web/src/diorama/Office.tsx, apps/web/src/lab/ui/index.tsx, content/recipes/**, packages/content/src/**, docs/setup/local.md]
 ---
@@ -20,3 +20,8 @@ docs/03-ceo.md の5と6、docs/05-catalogue.md の2と6、docs/recipes.md、docs
 - 外部接続なしで遊べる見本で、失敗、成功、再挑戦の流れを確かめる。
 
 ## 報告
+
+- 箱庭の仕事相談に診断とミニゲームを並べ、事務所で冒頭の目的、手がかり、選択結果を確かめてからゲームセンターへ発表できるようにした。広場でも品目を区別して、同じ拍手と評を使う。
+- Chromeの390×844で「霧の灯台」を依頼し、間違い、再挑戦、クリア、発表、別の利用者による閲覧と拍手まで確認。模擬通信のサーバー試験では「真夜中の温室」の生成、公開前の制限、公開後の配信とサンドボックスを確認し、既存の診断も試験した。サーバーなしなら `/lab/ui` の「仕事の相談」で選択部品を開ける。
+- 置いた仮定。ミニゲームは既存の3Eで、初版はHTMLとCSSによる短い謎解き。鍵なしの環境は、依頼の言葉に応じて二つの手作り見本を選ぶ。実AIで生成したゲームの面白さと正解の妥当性は別途確認する。
+- `corepack pnpm run gate` は全段通過。別環境を必要とする既存の試験3件はスキップ。外部AI呼び出し、支払い、外部公開はなし。

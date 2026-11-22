@@ -1,4 +1,4 @@
-import { RecipeId, type AgentView, type Command, type HomeView, type WalletView } from "@aurora/contracts";
+import type { RecipeId, AgentView, Command, HomeView, WalletView } from "@aurora/contracts";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Office } from "../../diorama/Office.tsx";
@@ -8,9 +8,9 @@ import { findLaunchCharacter, launchPortrait } from "../../lab/launch-cast.ts";
 import { createHttpTransport, createWorldStore, prepareCommand } from "../../net/index.ts";
 import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
 import { HomeScene, useHomeScene } from "../home/HomeScene.tsx";
+import { officeJobs, OfficeJobs } from "./OfficeJobs.tsx";
 import "./office-home.css";
 
-const quizId = RecipeId.parse("quiz");
 const transport = createHttpTransport();
 const desk =
   defaultOffice.stations.find(({ kind, x, y }) => kind === "desk" && x === 6 && y === 13) ?? defaultOffice.avatar;
@@ -67,6 +67,7 @@ function OfficeRoom({
   store: ReturnType<typeof createWorldStore>;
 }) {
   const [requestOpen, setRequestOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState<RecipeId>();
   const [consultOpen, setConsultOpen] = useState(false);
   const visit = useHomeScene(home.id);
   const [brief, setBrief] = useState("");
@@ -94,17 +95,22 @@ function OfficeRoom({
     });
   }, [engine, home.id, store]);
 
-  const project = home.projects.findLast(({ recipeId }) => recipeId === quizId);
+  const project = home.projects.findLast(({ recipeId }) => officeJobs.some(({ id }) => id === recipeId));
   const character = findLaunchCharacter(lead.look.id);
   const currentProjectId = project?.id ?? null;
   const running = project?.state === "running" || project?.state === "waiting_answer";
   const waitingForStart = startedAfter !== undefined && startedAfter === currentProjectId;
   const scene = running || waitingForStart || requestOpen || consultOpen ? undefined : visit.scene;
   const retryingStart = retry?.type === "project.start";
-  const price = home.recipePrices?.[quizId]?.standard;
-  const enabled = home.recipes.includes(quizId) && price !== undefined;
+  const choices = officeJobs.flatMap((job) => {
+    const price = home.recipePrices?.[job.id]?.standard;
+    if (!home.recipes.includes(job.id) || price === undefined) return [];
+    return [{ ...job, price, disabled: retryingStart ? selectedId !== job.id : wallet.milliEnergy < price }];
+  });
+  const selected = choices.find(({ id }) => id === selectedId);
+  const price = selected?.price;
   const enough = price !== undefined && wallet.milliEnergy >= price;
-  const latestWork = home.works.find(({ recipeId }) => recipeId === quizId);
+  const latestWork = home.works.find(({ recipeId }) => officeJobs.some(({ id }) => id === recipeId));
   const work =
     latestWork?.state === "blocked"
       ? { ...latestWork, parts: [] }
@@ -116,13 +122,13 @@ function OfficeRoom({
         };
   const currentStep = project?.steps.find(({ state }) => state === "running");
   let status = "この事務所で、まず何をしましょうか。";
-  if (running || waitingForStart) status = currentStep?.label ?? "診断の制作を進めています。";
+  if (running || waitingForStart) status = currentStep?.label ?? "作品の制作を進めています。";
   else if (project?.state === "failed") status = "仕上げられませんでした。別の題で、もう一度頼めます。";
   else if (work?.state === "blocked") status = "確認を通らなかったため、公開できません。別の題で作れます。";
   else if (work?.state === "released") {
     if (work.humans.likes) status = `街の利用者から、拍手が${work.humans.likes}件届きました。`;
     else if (work.review) status = "評が届きました。ゲームセンターで読み、次の仕事の参考にしましょう。";
-    else status = "発表した診断はゲームセンターで遊べます。";
+    else status = "発表した作品はゲームセンターで遊べます。";
   } else if (work) status = "できあがりました。まずは遊んでみてください。";
 
   async function send(command: Command) {
@@ -150,11 +156,11 @@ function OfficeRoom({
 
   function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!enabled || (!retryingStart && (running || waitingForStart || !enough || !brief.trim()))) return;
+    if (!selected || (!retryingStart && (running || waitingForStart || !enough || !brief.trim()))) return;
     void send({
       type: "project.start",
       homeId: home.id,
-      recipeId: quizId,
+      recipeId: selected.id,
       quality: "standard",
       brief: brief.trim(),
       expectedMilliEnergy: price,
@@ -178,6 +184,12 @@ function OfficeRoom({
         work,
         busy,
         producing: running || waitingForStart || (busy && requestOpen),
+        workKind:
+          busy && requestOpen
+            ? selected?.name
+            : waitingForStart
+              ? selected?.name
+              : officeJobs.find(({ id }) => id === (running ? project?.recipeId : work?.recipeId))?.name,
         arcadeUrl: work?.state === "released" ? `/home/town/ceo?at=arcade&work=${work.id}` : "/home/town/ceo?at=arcade",
         startLabel: "秘書と仕事を相談する",
         canStart: connected && !busy && !running && !waitingForStart && !visit.loading && !scene,
@@ -204,41 +216,42 @@ function OfficeRoom({
           )}
           <BottomSheet open={consultOpen} title="事務所の仕事" onClose={() => setConsultOpen(false)}>
             <div className="office-home-brief">
-              <p>街に出せる小さな診断を作れます。先に街を見て、何を作るか考えても大丈夫です。</p>
-              {!enabled && <Notice>いまは作品づくりの準備中です。</Notice>}
-              {enabled && !enough && !retryingStart && <Notice>作品を作るエネルギーが足りません。</Notice>}
-              <Button
-                variant="primary"
-                disabled={!enabled || (!enough && !retryingStart)}
-                onClick={() => {
+              <p>何を作りましょうか。先に街で作品を見ても大丈夫です。</p>
+              {!choices.length && <Notice>いまは作品づくりの準備中です。</Notice>}
+              {choices.length > 0 && choices.every(({ disabled }) => disabled) && (
+                <Notice>作品を作るエネルギーが足りません。</Notice>
+              )}
+              <OfficeJobs
+                choices={choices}
+                onSelect={(id) => {
+                  if (id !== selectedId) setBrief("");
+                  setSelectedId(id);
                   setConsultOpen(false);
                   setRequestOpen(true);
                 }}
-              >
-                作品を作る
-              </Button>
+              />
               <Link className="ui-button ui-button-secondary" to="/home/town/ceo">
                 街を見て考える
               </Link>
             </div>
           </BottomSheet>
           <BottomSheet
-            open={requestOpen}
-            title="秘書に診断を頼む"
+            open={requestOpen && Boolean(selected)}
+            title={`秘書に${selected?.name ?? "仕事"}を頼む`}
             onClose={() => {
               if (!busy) setRequestOpen(false);
             }}
           >
             <form className="office-home-brief" onSubmit={start}>
-              <label htmlFor="quiz-brief">どんな診断にしますか？</label>
+              <label htmlFor="office-brief">どんな{selected?.name}にしますか？</label>
               <textarea
-                id="quiz-brief"
+                id="office-brief"
                 value={brief}
                 maxLength={500}
                 rows={3}
                 disabled={busy || retryingStart}
                 onChange={(event) => setBrief(event.target.value)}
-                placeholder="例：友だちに送れる、休日の過ごし方診断"
+                placeholder={selected?.brief}
               />
               <span>使うエネルギー {price === undefined ? "—" : `${price / 1000}E`}</span>
               {message && <Notice kind="warning">{message}</Notice>}

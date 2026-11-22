@@ -44,7 +44,7 @@ export default function Arcade() {
       }
     >
       <section className="arcade">
-        <h2>発表された診断</h2>
+        <h2>発表された作品</h2>
         <p>街に並んだ作品を選んで遊べます。</p>
         {works === "error" ? (
           <>
@@ -61,7 +61,7 @@ export default function Arcade() {
         ) : !works ? (
           <Loading label="作品を探しています" />
         ) : !works.length ? (
-          <Notice>まだ発表された診断はありません。事務所で最初の診断を作れます。</Notice>
+          <Notice>まだ発表された作品はありません。事務所から作品を出せます。</Notice>
         ) : (
           <ul className="arcade-list">
             {works.map((work) => (
@@ -78,7 +78,7 @@ export default function Arcade() {
           </ul>
         )}
       </section>
-      <BottomSheet open={Boolean(opened)} title={opened?.title ?? "診断"} onClose={() => setOpened(undefined)}>
+      <BottomSheet open={Boolean(opened)} title={opened?.title ?? "作品"} onClose={() => setOpened(undefined)}>
         {opened && (
           <OfficeArtifact
             artifact={ArtifactRef.parse({

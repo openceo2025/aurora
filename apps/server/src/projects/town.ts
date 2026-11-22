@@ -22,7 +22,7 @@ import { readProfile } from "../users/profile.ts";
 const root = new URL("../../../../content/", import.meta.url);
 const released = "view ->> 'state' = 'released'";
 const exhibit =
-  "((view ->> 'recipeId' = 'story' and view ->> 'venue' = 'bookstore') or (view ->> 'recipeId' = 'quiz' and view ->> 'venue' = 'arcade'))";
+  "((view ->> 'recipeId' = 'story' and view ->> 'venue' = 'bookstore') or (view ->> 'recipeId' in ('quiz', 'minigame') and view ->> 'venue' = 'arcade'))";
 const dailyApplauseLimit = 10;
 
 export function acceptedReaders(app: FastifyInstance, consent: ConsentPolicy) {
@@ -69,13 +69,14 @@ export async function registerTown(app: FastifyInstance, storage: StoragePort, c
       [request.user?.userId, query.data.venue ?? null],
     );
     const works = rows.flatMap(({ view, mine, applauded }) => {
-      const { id, title, venue, parts, residents, humans, releasedAt, review } = WorkView.parse(view);
+      const { id, title, venue, recipeId, parts, residents, humans, releasedAt, review } = WorkView.parse(view);
       const part = parts.find(({ kind }) => kind === (venue === "arcade" ? "html" : "text"));
       if (!part || !venue || !releasedAt) return [];
       return [
         {
           id,
           title,
+          recipeId,
           venue,
           releasedAt,
           mine,

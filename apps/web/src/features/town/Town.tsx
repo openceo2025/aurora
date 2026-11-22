@@ -1,4 +1,15 @@
-import { Agency, ArtifactRef, IsoTime, Place, Review, Studio, Tally, VenueId, WorkId } from "@aurora/contracts";
+import {
+  Agency,
+  ArtifactRef,
+  IsoTime,
+  Place,
+  RecipeId,
+  Review,
+  Studio,
+  Tally,
+  VenueId,
+  WorkId,
+} from "@aurora/contracts";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { z } from "zod";
@@ -17,6 +28,7 @@ const Exhibits = z.object({
     z.object({
       id: WorkId,
       title: z.string(),
+      recipeId: RecipeId,
       venue: VenueId,
       releasedAt: IsoTime,
       mine: z.boolean(),
@@ -216,7 +228,11 @@ function TownExhibits({
             <li key={work.id} data-highlighted={work.id === highlighted}>
               <div>
                 <span className="town-work-kind">
-                  {work.venue === "arcade" ? "ゲームセンター · 診断" : "書店 · 物語"}
+                  {work.venue !== "arcade"
+                    ? "書店 · 物語"
+                    : work.recipeId === "minigame"
+                      ? "ゲームセンター · ミニゲーム"
+                      : "ゲームセンター · 診断"}
                 </span>
                 <h2>{work.title}</h2>
                 <p>

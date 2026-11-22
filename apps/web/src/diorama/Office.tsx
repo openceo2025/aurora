@@ -102,6 +102,7 @@ export function Office({
     status: string;
     wallet: WalletView;
     work?: WorkView;
+    workKind?: string;
     startLabel?: string;
     canStart: boolean;
     producing: boolean;
@@ -166,11 +167,11 @@ export function Office({
             {production ? (
               production.producing ? (
                 <Button variant="primary" disabled>
-                  診断を制作中…
+                  {production.workKind ?? "診断"}を制作中…
                 </Button>
               ) : readyToPlay ? (
                 <Button variant="primary" onClick={() => setWorkOpen(true)}>
-                  完成した診断で遊ぶ
+                  完成した{production.workKind ?? "診断"}で遊ぶ
                 </Button>
               ) : released ? (
                 <>
@@ -244,7 +245,7 @@ export function Office({
                 onStart();
               }}
             >
-              別の診断を頼む
+              {production.startLabel ?? "別の診断を頼む"}
             </Button>
           </div>
         )}

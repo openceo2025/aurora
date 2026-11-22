@@ -131,7 +131,7 @@ export async function prepareStoryRuntime(
       db,
       ledger,
       welcomeEnergy: true,
-      officeQuiz: settings.AURORA_LIVE_OFFICE === "1",
+      officeProduction: settings.AURORA_LIVE_OFFICE === "1",
       reviewMode: settings.AURORA_LIVE_REVIEW === "1" ? "model" : undefined,
       worksOrigin: settings.WORKS_ORIGIN,
       ports,

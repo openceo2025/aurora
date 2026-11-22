@@ -8,6 +8,7 @@ import { createFakePorts } from "../providers/fakes.ts";
 import { createDiskStorage } from "../providers/storage.ts";
 import { buildStoryRuntime } from "./story-runtime.ts";
 import { localQuiz } from "./local-quiz.ts";
+import { localMinigame } from "./local-minigame.ts";
 
 export async function buildLocalStory(config: Config, db: Db, root: string) {
   const userId = DEFAULT_DEV_USER_ID;
@@ -35,7 +36,7 @@ export async function buildLocalStory(config: Config, db: Db, root: string) {
     });
   }
   const ports = createFakePorts({ delayMs: 250 });
-  ports.text.house = localQuiz(ports.text.house);
+  ports.text.house = localMinigame(localQuiz(ports.text.house));
   ports.storage = createDiskStorage(join(root, "media"));
   const fake = createFakeAuth(config.env);
   return buildStoryRuntime({
@@ -43,7 +44,7 @@ export async function buildLocalStory(config: Config, db: Db, root: string) {
     db,
     ledger,
     ports,
-    officeQuiz: true,
+    officeProduction: true,
     reviewMode: "local",
     prices: { story: { standard: 2000 } },
     models: { text: "local-preview", image: "local-preview" },
