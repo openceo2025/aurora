@@ -1,5 +1,7 @@
+import { AgentId, Emotion } from "@aurora/contracts";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { HomeScene } from "../../features/home/HomeScene.tsx";
 import {
   Balance,
   BottomSheet,
@@ -17,7 +19,7 @@ import {
 } from "../../ui/index.ts";
 import "./lab.css";
 
-const examples = ["会話", "ボタン", "作品", "提案", "残高", "知らせ", "読み込み", "購入の確認"];
+const examples = ["会話", "初回の挨拶", "ボタン", "作品", "提案", "残高", "知らせ", "読み込み", "購入の確認"];
 const proposals = [
   { id: "song", title: "短い歌", description: "心に残った言葉から。", recommended: true },
   { id: "art", title: "一枚の絵", description: "あの日の景色を、色に。" },
@@ -29,7 +31,7 @@ export default function Lab() {
   const [theme, setTheme] = useState<Theme>("oshi");
   const [example, setExample] = useState("会話");
   const [selected, setSelected] = useState<string>();
-  const [sheet, setSheet] = useState<"settings" | "work" | null>(null);
+  const [sheet, setSheet] = useState<"settings" | "work" | "intro" | null>(null);
   const [purchase, setPurchase] = useState(false);
   const [notice, setNotice] = useState("");
   const [coins, setCoins] = useState(1280);
@@ -39,6 +41,7 @@ export default function Lab() {
   useEffect(() => () => tap.dispose(), [tap]);
   const tryAction = () => {
     if (example === "購入の確認") setPurchase(true);
+    else if (example === "初回の挨拶") setSheet("intro");
     else {
       setCoins((n) => n + 20);
       setNotice("ひと押し、届きました。");
@@ -98,6 +101,28 @@ export default function Lab() {
           </div>
         }
       >
+        {sheet === "intro" && (
+          <HomeScene
+            scene={{
+              id: "intro",
+              title: theme === "ceo" ? "事務所ではじめまして" : "アトリエでの出会い",
+              lines: [
+                { text: theme === "ceo" ? "H14です。" : "はじめまして、G12だよ。", emotion: Emotion.parse("smile") },
+                {
+                  text: theme === "ceo" ? "この事務所で、まず何をしましょうか。" : "一緒に短い物語を作ってみたいな。",
+                  emotion: Emotion.parse("thinking"),
+                },
+              ],
+            }}
+            agent={{
+              id: AgentId.parse("10000000-0000-4000-8000-000000000001"),
+              name: theme === "ceo" ? "H14" : "G12",
+              lookId: theme === "ceo" ? "h14" : "g12",
+            }}
+            endLabel={theme === "ceo" ? "仕事の相談へ" : "一緒に作る"}
+            onFinish={async () => setSheet(null)}
+          />
+        )}
         <div className="ui-lab-stage">
           <div className="ui-lab-intro">
             <h2>{example === "会話" ? "あなたのひと押しから。" : example}</h2>

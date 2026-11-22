@@ -7,6 +7,7 @@ import { OfficeEngine } from "../../diorama/engine.ts";
 import { findLaunchCharacter, launchPortrait } from "../../lab/launch-cast.ts";
 import { createHttpTransport, createWorldStore, prepareCommand } from "../../net/index.ts";
 import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
+import { HomeScene, useHomeScene } from "../home/HomeScene.tsx";
 import "./office-home.css";
 
 const quizId = RecipeId.parse("quiz");
@@ -66,6 +67,8 @@ function OfficeRoom({
   store: ReturnType<typeof createWorldStore>;
 }) {
   const [requestOpen, setRequestOpen] = useState(false);
+  const [consultOpen, setConsultOpen] = useState(false);
+  const visit = useHomeScene(home.id);
   const [brief, setBrief] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -96,6 +99,7 @@ function OfficeRoom({
   const currentProjectId = project?.id ?? null;
   const running = project?.state === "running" || project?.state === "waiting_answer";
   const waitingForStart = startedAfter !== undefined && startedAfter === currentProjectId;
+  const scene = running || waitingForStart || requestOpen || consultOpen ? undefined : visit.scene;
   const retryingStart = retry?.type === "project.start";
   const price = home.recipePrices?.[quizId]?.standard;
   const enabled = home.recipes.includes(quizId) && price !== undefined;
@@ -111,9 +115,8 @@ function OfficeRoom({
           ),
         };
   const currentStep = project?.steps.find(({ state }) => state === "running");
-  let status = "作りたい診断を教えてください。仕上げは私にお任せを。";
-  if (!enabled) status = "この事務所では、まだ診断を作れません。";
-  else if (running || waitingForStart) status = currentStep?.label ?? "診断の制作を進めています。";
+  let status = "この事務所で、まず何をしましょうか。";
+  if (running || waitingForStart) status = currentStep?.label ?? "診断の制作を進めています。";
   else if (project?.state === "failed") status = "仕上げられませんでした。別の題で、もう一度頼めます。";
   else if (work?.state === "blocked") status = "確認を通らなかったため、公開できません。別の題で作れます。";
   else if (work?.state === "released")
@@ -121,7 +124,6 @@ function OfficeRoom({
       ? "評が届きました。ゲームセンターで読み、次の仕事の参考にしましょう。"
       : "発表した診断はゲームセンターで遊べます。";
   else if (work) status = "できあがりました。まずは遊んでみてください。";
-  else if (!enough) status = "診断を作るエネルギーが足りません。";
 
   async function send(command: Command) {
     if (!connected || busy) return;
@@ -165,7 +167,9 @@ function OfficeRoom({
       time="morning"
       onStats={noStats}
       connected={connected}
-      onStart={() => setRequestOpen(true)}
+      onStart={() => {
+        if (!visit.loading && !scene) setConsultOpen(true);
+      }}
       production={{
         secretary: lead.name,
         portrait: character && launchPortrait(character),
@@ -175,7 +179,8 @@ function OfficeRoom({
         busy,
         producing: running || waitingForStart || (busy && requestOpen),
         arcadeUrl: work?.state === "released" ? `/home/town/ceo?at=arcade&work=${work.id}` : "/home/town/ceo?at=arcade",
-        canStart: enabled && connected && !busy && (retryingStart || (enough && !running && !waitingForStart)),
+        startLabel: "秘書と仕事を相談する",
+        canStart: connected && !busy && !running && !waitingForStart && !visit.loading && !scene,
         release: work?.state === "private" ? () => void send({ type: "work.release", workId: work.id }) : undefined,
         message: requestOpen ? undefined : message,
       }}
@@ -185,6 +190,38 @@ function OfficeRoom({
             <Link to="/home/town/ceo">街へ出る</Link>
             <Link to="/home">拠点へ戻る</Link>
           </div>
+          {scene && character && (
+            <HomeScene
+              key={scene.id}
+              scene={scene}
+              agent={{ id: lead.id, name: lead.name, lookId: character.id }}
+              endLabel={scene.id === "intro" ? "仕事の相談へ" : "事務所へ"}
+              onFinish={async (completed) => {
+                await visit.finish(scene.id);
+                if (completed && scene.id === "intro" && !work) setConsultOpen(true);
+              }}
+            />
+          )}
+          <BottomSheet open={consultOpen} title="事務所の仕事" onClose={() => setConsultOpen(false)}>
+            <div className="office-home-brief">
+              <p>街に出せる小さな診断を作れます。先に街を見て、何を作るか考えても大丈夫です。</p>
+              {!enabled && <Notice>いまは作品づくりの準備中です。</Notice>}
+              {enabled && !enough && !retryingStart && <Notice>作品を作るエネルギーが足りません。</Notice>}
+              <Button
+                variant="primary"
+                disabled={!enabled || (!enough && !retryingStart)}
+                onClick={() => {
+                  setConsultOpen(false);
+                  setRequestOpen(true);
+                }}
+              >
+                作品を作る
+              </Button>
+              <Link className="ui-button ui-button-secondary" to="/home/town/ceo">
+                街を見て考える
+              </Link>
+            </div>
+          </BottomSheet>
           <BottomSheet
             open={requestOpen}
             title="秘書に診断を頼む"

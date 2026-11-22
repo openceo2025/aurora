@@ -164,7 +164,7 @@ describe("T-002 Google ログインと登録", () => {
   beforeEach(async () => {
     time = baseline;
     await db.exec(
-      "truncate users, sessions, consents, invites, auth_attempts, auth_registrations, command_results, homes, agents",
+      "truncate users, sessions, consents, invites, auth_attempts, auth_registrations, command_results, homes, agents, home_scenes",
     );
     await db.query("insert into invites values ($1, 1), ($2, 2)", [inviteDigest(code), inviteDigest(codeOther)]);
     log.length = 0;

@@ -102,6 +102,7 @@ export function Office({
     status: string;
     wallet: WalletView;
     work?: WorkView;
+    startLabel?: string;
     canStart: boolean;
     producing: boolean;
     arcadeUrl: string;
@@ -175,12 +176,12 @@ export function Office({
                 <>
                   {arcadeLink}
                   <Button onClick={onStart} disabled={!production.canStart}>
-                    別の診断を頼む
+                    {production.startLabel ?? "別の診断を頼む"}
                   </Button>
                 </>
               ) : (
                 <Button variant="primary" onClick={onStart} disabled={!production.canStart}>
-                  秘書に診断を頼む
+                  {production.startLabel ?? "秘書に診断を頼む"}
                 </Button>
               )
             ) : (

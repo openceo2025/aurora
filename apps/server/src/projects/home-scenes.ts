@@ -1,0 +1,143 @@
+import { AgentView, FirstSessionFile, FrontId, HomeId, Personality, type FirstSessionLine } from "@aurora/contracts";
+import { expandScript, firstSessionLines } from "@aurora/core";
+import type { FastifyInstance } from "fastify";
+import { readFile } from "node:fs/promises";
+import { z } from "zod";
+import { sameOrigin } from "../auth/cookies.ts";
+import type { Config } from "../config.ts";
+import { acceptedReaders } from "./town.ts";
+
+const base = new URL("../../../../content/", import.meta.url);
+const SceneId = z.enum(["intro", "debut"]);
+const HomeRow = z.object({
+  front: FrontId,
+  view: AgentView,
+  introduced: z.boolean(),
+  debuted: z.boolean(),
+  hasRelease: z.boolean(),
+  displayName: z.string(),
+});
+type HomeRow = z.infer<typeof HomeRow>;
+const Params = z.object({ homeId: HomeId });
+
+async function loadJson(path: string): Promise<unknown> {
+  return JSON.parse(await readFile(new URL(path, base), "utf8"));
+}
+
+function publishedScene(front: FrontId) {
+  const lines =
+    front === "ceo"
+      ? [
+          { text: "街に、この事務所の最初の作品を出せました。ひとつ目の仕事は、ここまでです。", emotion: "proud" },
+          {
+            text: "反応が届いたら一緒に見ましょう。次に何をするかは、街を見てから決めてもいいですよ。",
+            emotion: "smile",
+          },
+        ]
+      : [
+          { text: "一緒に作ったお話が、街の書店に並んだよ。最初の一作、覚えておきたいな。", emotion: "joy" },
+          { text: "誰かに届いたら、その話も一緒に聞こう。次は何を書こうか。", emotion: "shy" },
+        ];
+  return { id: "debut", title: "はじめての発表", lines };
+}
+
+export async function registerHomeScenes(app: FastifyInstance, config: Config) {
+  const scripts = new Map(
+    await Promise.all(
+      FrontId.options.map(
+        async (front) =>
+          [front, FirstSessionFile.parse(await loadJson(`fronts/${front}/first-session/lines.json`))] as const,
+      ),
+    ),
+  );
+  const preHandler = acceptedReaders(app, config.consent);
+  async function findHome(homeId: HomeId, userId: string) {
+    const [row] = await app.db.query(
+      `select h.front, a.view, u.display_name as "displayName",
+       exists (select 1 from home_scenes where home_id = h.id and scene = 'intro') as introduced,
+       exists (select 1 from home_scenes where home_id = h.id and scene = 'debut') as debuted,
+       exists (select 1 from events where user_id = h.user_id
+         and envelope ->> 'homeId' = h.id::text and envelope -> 'event' ->> 'type' = 'work.released') as "hasRelease"
+       from homes h join agents a on a.id = h.lead_agent_id join users u on u.id = h.user_id
+       where h.id = $1 and h.user_id = $2`,
+      [homeId, userId],
+    );
+    return row && HomeRow.parse(row);
+  }
+
+  async function opening({ front, view: actor, displayName }: HomeRow) {
+    const baseType = front === "ceo" ? "orderly" : "gentle";
+    const personality = Personality.parse(
+      await loadJson(`personalities/${actor.personality.kind === "catalogue" ? actor.personality.id : baseType}.json`),
+    );
+    const script = scripts.get(front);
+    const linesFor = (scene: string): FirstSessionLine[] =>
+      script ? firstSessionLines(script, front, personality.id, scene, front === "oshi" ? "story" : undefined) : [];
+    const render = (lines: readonly FirstSessionLine[]) =>
+      lines.flatMap((line) => {
+        const text = expandScript(line, {
+          gender: actor.look.id === "h14" ? "male" : "female",
+          firstPerson: personality.firstPerson,
+          callName: actor.callName,
+          name: actor.name,
+        });
+        return text
+          ? [{ text: front === "oshi" ? text.replace("物語とゲーム", "物語") : text, emotion: line.emotion }]
+          : [];
+      });
+    const name = displayName.trim().split(/\s+/)[0] || "あなた";
+    const callOptions = [
+      ...new Set(personality.callNames.map((option) => option.replaceAll("{name}", name).slice(0, 20))),
+    ];
+    const intro =
+      front === "ceo"
+        ? [{ text: `${actor.name}です。`, emotion: "smile" }, ...render([...linesFor("enter"), ...linesFor("intro")])]
+        : [{ text: `はじめまして、${actor.name}だよ。`, emotion: "smile" }, ...render(linesFor("intro"))];
+    const choices = render(linesFor("call").filter(({ id }) => id.endsWith("_ask")));
+    const introCall = choices[0] ?? { text: "どう呼べばいいですか？", emotion: "thinking" };
+    const invitation =
+      front === "ceo"
+        ? {
+            text: "この事務所で、まず何をしましょうか。小さな作品を作っても、街を見てから考えてもいいですね。",
+            emotion: "smile",
+          }
+        : {
+            text: "よかったら、一緒に短い物語を作ってみたいな。あなたの覚えている景色を、ひとつ貸してくれる？",
+            emotion: "thinking",
+          };
+    return {
+      id: "intro",
+      title: front === "ceo" ? "事務所ではじめまして" : "アトリエでの出会い",
+      lines: [...intro, { ...introCall, callOptions }, invitation],
+    };
+  }
+
+  app.get("/api/homes/:homeId/scene", { preHandler }, async (request, reply) => {
+    const params = Params.safeParse(request.params);
+    if (!params.success || !request.user) return reply.code(404).send();
+    const home = await findHome(params.data.homeId, request.user.userId);
+    if (!home) return reply.code(404).send();
+    const scene = !home.introduced
+      ? await opening(home)
+      : home.hasRelease && !home.debuted
+        ? publishedScene(home.front)
+        : null;
+    return reply.header("Cache-Control", "private, no-store").send({ introduced: home.introduced, scene });
+  });
+  app.post("/api/homes/:homeId/scene", { preHandler }, async (request, reply) => {
+    if (!sameOrigin(request, config.publicOrigin)) return reply.code(403).send();
+    const params = Params.safeParse(request.params);
+    const body = z.object({ scene: SceneId }).safeParse(request.body);
+    if (!params.success || !body.success || !request.user) return reply.code(400).send();
+    const home = await findHome(params.data.homeId, request.user.userId);
+    if (!home) return reply.code(404).send();
+    if (body.data.scene === "debut" && (!home.introduced || (!home.hasRelease && !home.debuted)))
+      return reply.code(409).send();
+    await app.db.query("insert into home_scenes (home_id,scene,seen_at) values ($1,$2,$3) on conflict do nothing", [
+      params.data.homeId,
+      body.data.scene,
+      app.now().toISOString(),
+    ]);
+    return reply.code(204).send();
+  });
+}

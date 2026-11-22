@@ -158,6 +158,26 @@ it.each([false, true])(
         },
       });
       const current = await home();
+      const visit = (homeId: string | undefined, scene?: "intro" | "debut") =>
+        server.inject({
+          url: "/api/homes/" + homeId + "/scene",
+          headers,
+          ...(scene && { method: "POST", payload: { scene } }),
+        });
+      expect((await visit(current?.id)).json()).toMatchObject({
+        introduced: false,
+        scene: {
+          id: "intro",
+          lines: expect.arrayContaining([
+            { text: "この街で物語を作ってる、AIのつくり手だよ", emotion: "neutral" },
+            { text: expect.stringContaining("短い物語"), emotion: "thinking" },
+          ]),
+        },
+      });
+      expect((await visit(current?.id, "debut")).statusCode).toBe(409);
+      expect((await visit(current?.id, "intro")).statusCode).toBe(204);
+      expect((await visit(current?.id)).json()).toEqual({ introduced: true, scene: null });
+      expect((await visit(current?.id, "debut")).statusCode).toBe(409);
       const price = current?.recipePrices?.story?.standard;
       expect(price).toBe(2000);
       const start = { type: "project.start", recipeId: "story", homeId: current?.id, brief: "雨" };
@@ -219,6 +239,10 @@ it.each([false, true])(
       await command({ type: "work.withdraw", workId });
       expect((await read()).statusCode).toBe(404);
       expect((await readCard()).statusCode).toBe(404);
+      expect((await visit(current?.id)).json()).toMatchObject({ scene: { id: "debut" } });
+      expect((await visit(current?.id, "debut")).statusCode).toBe(204);
+      expect((await visit(current?.id, "debut")).statusCode).toBe(204);
+      expect((await visit(current?.id)).json()).toEqual({ introduced: true, scene: null });
       expect(request.mock.calls.some(([, options]) => String(options?.body).includes("公開前の検査"))).toBe(true);
 
       await command({
@@ -232,6 +256,15 @@ it.each([false, true])(
         },
       });
       const office = async () => (await view()).homes.find(({ front }) => front === "ceo")!;
+      const officeVisit = "/api/homes/" + (await office()).id + "/scene";
+      expect((await visit((await office()).id)).json()).toMatchObject({
+        introduced: false,
+        scene: {
+          id: "intro",
+          lines: expect.arrayContaining([{ text: expect.stringContaining("秘書を務めます"), emotion: "smile" }]),
+        },
+      });
+      expect((await visit((await office()).id, "intro")).statusCode).toBe(204);
       expect((await office()).recipes).toEqual(alreadyAccepted ? ["quiz"] : []);
       if (!alreadyAccepted) return;
 
@@ -287,8 +320,20 @@ it.each([false, true])(
       expect((await visitArcade()).json()).toEqual({ works: [] });
       expect((await visitTown()).json()).toEqual({ works: [] });
       expect((await visitStory()).statusCode).toBe(404);
+      expect((await server.inject({ url: officeVisit, headers: visitorHeaders })).statusCode).toBe(404);
+      expect(
+        (
+          await server.inject({
+            method: "POST",
+            url: officeVisit,
+            headers: { ...visitorHeaders, origin: config.publicOrigin },
+            payload: { scene: "intro" },
+          })
+        ).statusCode,
+      ).toBe(404);
       expect((await server.inject({ url: "/api/town", headers: visitorHeaders })).json().places).toHaveLength(13);
       await command({ type: "work.release", workId: quiz.id });
+      expect((await visit((await office()).id)).json()).toMatchObject({ scene: { id: "debut" } });
       await vi.waitFor(
         async () => expect((await office()).works[0]?.review?.notJudged).toContain("実際の操作と見た目"),
         { timeout: 6000 },

@@ -1,0 +1,19 @@
+.home-scene {
+  display: grid;
+  gap: var(--ui-space-m);
+}
+
+.home-scene .ui-dialogue {
+  position: static;
+  margin: 0;
+}
+
+.home-scene-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-scene-actions > * {
+  flex: 1 1 auto;
+}

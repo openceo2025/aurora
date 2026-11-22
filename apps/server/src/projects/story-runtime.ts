@@ -15,6 +15,7 @@ import { registerStoryShelf } from "./shelf.ts";
 import { loadProjectRecipes } from "./recipe-data.ts";
 import { registerArcade } from "./arcade.ts";
 import { registerTown } from "./town.ts";
+import { registerHomeScenes } from "./home-scenes.ts";
 
 type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
   Pick<ProjectOptions, "ports" | "models" | "prices" | "quote"> & {
@@ -123,6 +124,7 @@ export async function buildStoryRuntime({
   if (worksOrigin) registerPublicStory(app, worksOrigin, ports.storage);
   registerArcade(app, db, ports.storage, config.consent);
   await registerTown(app, ports.storage, config.consent);
+  await registerHomeScenes(app, config);
   app.get("/media/:key", { preHandler: app.requireUser }, async (request, reply) => {
     const key = z.object({ key: z.uuid() }).safeParse(request.params);
     if (!key.success) return reply.code(404).send();

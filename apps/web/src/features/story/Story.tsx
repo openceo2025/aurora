@@ -8,6 +8,7 @@ import type { StageReaction, StageState } from "../../stage/director.ts";
 import { roomArt } from "../../stage/placeholder-art.ts";
 import { Stage } from "../../stage/Stage.tsx";
 import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
+import { HomeScene, useHomeScene } from "../home/HomeScene.tsx";
 import { mergeStoryReactions, readStoryReactions } from "./reactions.ts";
 import { morningStoryReport } from "./morning.ts";
 import { Shelf } from "./Shelf.tsx";
@@ -93,6 +94,8 @@ function StoryRoom({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [retry, setRetry] = useState<ReturnType<typeof prepareCommand>>();
+  const visit = useHomeScene(home.id);
+  const [sceneLine, setSceneLine] = useState<{ index: number; emotion: Emotion }>();
   const lead = home.agents.find((agent) => agent.id === home.leadAgentId);
   const actor = art && { ...art, id: home.leadAgentId, name: lead?.name ?? character.label };
   useEffect(() => {
@@ -129,19 +132,30 @@ function StoryRoom({
   const price = home.recipePrices?.[storyId]?.standard;
   const ready = home.recipes.includes(storyId) && price !== undefined;
   const report = work?.id !== readReport ? morningStoryReport(work, serverTime) : undefined;
-  const firstQuestion = met && !producing && !work && !project;
+  const scene = briefOpen || shelfOpen || producing ? undefined : visit.scene;
+  const firstQuestion = (met || visit.introduced) && !producing && !work && !project;
   const line =
-    report || firstQuestion
+    scene && sceneLine
       ? {
           type: "agent.line" as const,
           agentId: home.leadAgentId,
-          lineId: LineId.parse(report && work ? work.id : "10000000-0000-4000-8000-000000000038"),
-          text: report ?? "最近、心に残っている言葉や景色はありますか？ そこから、小さな物語を作りたいです。",
-          emotion: Emotion.parse("neutral"),
-          intensity: 1 as const,
-          spriteId: SpriteId.parse("neutral_2"),
+          lineId: LineId.parse(`10000000-0000-4000-8000-${String(sceneLine.index + 100).padStart(12, "0")}`),
+          text: "",
+          emotion: sceneLine.emotion,
+          intensity: 2 as const,
+          spriteId: SpriteId.parse(`${sceneLine.emotion}_2`),
         }
-      : undefined;
+      : report || firstQuestion
+        ? {
+            type: "agent.line" as const,
+            agentId: home.leadAgentId,
+            lineId: LineId.parse(report && work ? work.id : "10000000-0000-4000-8000-000000000038"),
+            text: report ?? "最近、心に残っている言葉や景色はありますか？ そこから、小さな物語を作りたいです。",
+            emotion: Emotion.parse("neutral"),
+            intensity: 1 as const,
+            spriteId: SpriteId.parse("neutral_2"),
+          }
+        : undefined;
 
   async function send(request: ReturnType<typeof prepareCommand>) {
     setBusy(true);
@@ -176,12 +190,13 @@ function StoryRoom({
     });
   }
   function advance() {
+    if (visit.loading || scene) return;
     if (report && work) {
       setReadReport(work.id);
       return;
     }
     if (!ready || busy || producing || work) return;
-    if (!met && !project) setMet(true);
+    if (!met && !visit.introduced && !project) setMet(true);
     else setBriefOpen(true);
   }
 
@@ -259,7 +274,7 @@ function StoryRoom({
         }
         initialMuted
         connected={connected}
-        paused={briefOpen || shelfOpen}
+        paused={briefOpen || shelfOpen || Boolean(scene) || visit.loading}
         label="支える"
         onContinue={
           ready && connected && !busy
@@ -285,6 +300,19 @@ function StoryRoom({
           </nav>
         }
       >
+        {scene && lead && (
+          <HomeScene
+            key={scene.id}
+            scene={scene}
+            agent={{ id: lead.id, name: lead.name, lookId: character.id }}
+            endLabel={scene.id === "intro" && ready && !work ? "一緒に作る" : "アトリエへ"}
+            onLine={setSceneLine}
+            onFinish={async (completed) => {
+              await visit.finish(scene.id);
+              if (completed && scene.id === "intro" && ready && !work) setBriefOpen(true);
+            }}
+          />
+        )}
         {shelfOpen && (
           <Shelf
             homeId={home.id}
