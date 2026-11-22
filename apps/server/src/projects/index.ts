@@ -38,7 +38,7 @@ export interface ProjectOptions {
   isStopped?: GatewayOptions["isStopped"];
   publicWorkUrl?(work: WorkView): string | undefined;
   onRelease?(context: CommandContext, work: WorkView, recipe: Recipe): Promise<void>;
-  isFirstSession?(context: CommandContext): boolean | Promise<boolean>;
+  isFirstSession?(context: CommandContext, homeId: HomeId): boolean | Promise<boolean>;
   readPrompt?(file: string): Promise<string>;
   now?: () => Date;
 }

@@ -121,7 +121,7 @@ lint が、次を守らせる（`tools/lint/boundaries.mjs`、試験は `tools/l
 
 使われているときは、`netstat -ano | findstr :5273` で、使っているプロセスを探す。
 
-## 初版ADVの制作を手元で試す
+## 初版の制作を手元で試す
 
 開発用PowerShellでサーバーを起動する。127.0.0.1専用で、試用利用者と埋め込みDBを `apps/server/.data/local-story/` に置く。生成された文章は偽の提供元による見本で、発表先もゲーム内の状態だけが変わる。
 
@@ -133,6 +133,8 @@ corepack pnpm --filter '@aurora/server' start
 
 画面側は通常の開発サーバーを使う。制作のHTTP確認では、`home.create` で「支える」の拠点を作り、`project.start` に品目 `story` を指定する。完成した本文は `GET /api/view` の作品から開ける。
 
+箱庭を画面から試すには、ルートで `$env:AURORA_LOCAL_STORY = '1'` を設定して `corepack pnpm run dev` を実行し、`http://127.0.0.1:5273/home` で「率いる」を選ぶ。「事務所に入る」から秘書に診断を依頼し、「できた作品を見る」で選択肢を押す。「ゲームセンターに発表」でゲーム内の発表状態が残る。ローカル版の診断は依頼を見せる定型サンプル。
+
 ### 通常起動での物語制作
 
 外部接続を了承した環境でだけ、Google認証を設定し、`AURORA_LIVE_STORY=1` を指定する。OpenAIの一般安全審査を先に行い、許可できた資料だけをDeepInfraの作品審査へ送る。生成もDeepInfraを使う。`TEXT_HOUSE_API_KEY`、`TEXT_HOUSE_MODEL`、`STORY_MODERATION_MODEL` と `OPENAI_API_KEY` を設定する。DeepInfraの両モデルには原価表の有効な単価が必要。提供元に渡す資料の処理国として同意設定に米国を含める。審査モデルの実データでの精度確認は別に行う。[DeepInfraのAPI仕様](https://docs.deepinfra.com/chat/overview)
@@ -140,5 +142,7 @@ corepack pnpm --filter '@aurora/server' start
 `STORY_MEDIA_DIR` は本文を保存する永続ディレクトリにする。`STORY_JOB_ESTIMATE_MICRO_USD`、`STORY_USER_CAP_MICRO_USD`、`STORY_GLOBAL_CAP_MICRO_USD` はマイクロ米ドルの整数で指定する。見積もりは制作の段で使う前後の審査も含める。原価は既存の制作処理で記録する。
 
 物語の価格は2E。利用条件に同意すると、経済設定にある初回の贈り物（60E）を一度だけ受け取る。同意済みで贈り物をまだ受け取っていない場合は、最初の制作依頼で受け取る。
+
+箱庭の診断も実接続する場合は、上の設定に `AURORA_LIVE_OFFICE=1` を追加する。診断は経済設定の3Eで、同じ文章モデル・審査・日次予算を使う。完成品は本人が事務所で遊べる。ゲームセンターへの発表はゲーム内で、外部用URLの配信は物語のみ。
 
 作品用URLを使う場合は、本体と異なるホスト名のHTTPSオリジンを `WORKS_ORIGIN` に指定する。作品用ホストのプロキシでは公開経路 `/works/:id` と `/works/:id/card.png` だけを本体サーバーに転送し、作品用ホストの Host を保持する。キャッシュは無効にする。設定前に発表した作品は、取り下げて再発表するとURLが付く。カードは作品内テキストを画像に含めず、共通の画像と作品タイトルを共有用の情報として返す。本番ドメインと共有先での表示は別に検証する。

@@ -1,0 +1,26 @@
+.office-home-back,
+.office-home-brief {
+  display: grid;
+  gap: var(--ui-space-m);
+}
+
+.office-home-navigation {
+  position: absolute;
+  inset-block-start: var(--ui-space-m);
+  inset-inline-end: var(--ui-space-m);
+  z-index: 2;
+}
+
+.office-home-navigation a {
+  display: inline-block;
+  padding: var(--ui-space-s) var(--ui-space-m);
+  background: var(--ui-panel);
+  border-radius: var(--ui-radius-m);
+}
+
+.office-home-brief textarea {
+  width: 100%;
+  resize: none;
+  font: inherit;
+  color: inherit;
+}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import type { WalletView, WorkView } from "@aurora/contracts";
 import { Balance, BottomSheet, Button, Loading, Notice, Screen, useReducedMotion } from "../ui/index.ts";
 import { OfficeRenderer, type OfficeStats, type OfficeTime } from "./renderer.ts";
 import { OfficeArtifact } from "./Artifact.tsx";
@@ -78,6 +79,7 @@ export function Office({
   onStats,
   controls,
   focusId,
+  production,
 }: {
   engine: OfficeEngine;
   time: OfficeTime;
@@ -86,6 +88,16 @@ export function Office({
   onStats: (stats: OfficeStats) => void;
   controls?: ReactNode;
   focusId?: { id: string };
+  production?: {
+    secretary: string;
+    status: string;
+    wallet: WalletView;
+    work?: WorkView;
+    canStart: boolean;
+    release?: () => void;
+    busy: boolean;
+    message?: string;
+  };
 }) {
   const state = useSyncExternalStore(engine.subscribe, engine.getSnapshot),
     [note, setNote] = useState<{ name: string; text: string }>(),
@@ -94,7 +106,9 @@ export function Office({
     (id: string, text: string) => setNote({ name: engine.getActor(id)?.name ?? "つくり手", text }),
     [engine],
   );
-  const artifact = state.work?.parts[0] ?? state.preview?.artifact;
+  const work = production ? production.work : state.work;
+  const artifact = work?.parts[0] ?? (production ? undefined : state.preview?.artifact);
+  const wallet = production?.wallet ?? state.wallet;
   return (
     <Screen
       theme="ceo"
@@ -105,25 +119,26 @@ export function Office({
             <p className="ui-eyebrow">OUR LITTLE STUDIO</p>
             <h1>小さな制作室</h1>
           </div>
-          {state.wallet && <Balance {...state.wallet} />}
+          {wallet && <Balance {...wallet} />}
         </div>
       }
       footer={
         <div className="office-footer">
           <p className="office-secretary">
             <span>
-              {state.lastLine ? (engine.getActor(state.lastLine.agentId)?.name ?? "つくり手") : "制作室"}{" "}
-              {state.lastLine && <span className="ui-ai-label">AIのつくり手</span>}
+              {production?.secretary ??
+                (state.lastLine ? (engine.getActor(state.lastLine.agentId)?.name ?? "つくり手") : "制作室")}{" "}
+              {(production || state.lastLine) && <span className="ui-ai-label">AIのつくり手</span>}
             </span>
-            <span>{state.lastLine?.text ?? "つくり手を押すと、隣へ歩きます。"}</span>
+            <span role={production ? "status" : undefined}>
+              {production?.status ?? state.lastLine?.text ?? "つくり手を押すと、隣へ歩きます。"}
+            </span>
           </p>
           <div className="office-actions">
-            <Button variant="primary" onClick={onStart}>
+            <Button variant="primary" onClick={onStart} disabled={production ? !production.canStart : false}>
               次の仕事をはじめる ↗
             </Button>
-            {artifact && (
-              <Button onClick={() => setWorkOpen(true)}>{state.work ? "できた作品" : "作りかけ"}を見る</Button>
-            )}
+            {artifact && <Button onClick={() => setWorkOpen(true)}>{work ? "できた作品" : "作りかけ"}を見る</Button>}
           </div>
         </div>
       }
@@ -142,11 +157,18 @@ export function Office({
         <p>{note?.text}</p>
         <p className="office-muted">AIのつくり手から届いた一行</p>
       </BottomSheet>
-      <BottomSheet open={workOpen} title={state.work?.title ?? "届いている作りかけ"} onClose={() => setWorkOpen(false)}>
-        {state.work
-          ? state.work.parts.map((part) => <OfficeArtifact key={part.id} artifact={part} />)
+      <BottomSheet open={workOpen} title={work?.title ?? "届いている作りかけ"} onClose={() => setWorkOpen(false)}>
+        {work
+          ? work.parts.map((part) => <OfficeArtifact key={part.id} artifact={part} />)
           : artifact && <OfficeArtifact artifact={artifact} />}
-        {state.work && <p className="office-muted">この作品は試しの部屋にだけ保存されています。</p>}
+        {work && !production && <p className="office-muted">この作品は試しの部屋にだけ保存されています。</p>}
+        {production?.message && <Notice kind="warning">{production.message}</Notice>}
+        {production?.release && (
+          <Button variant="primary" disabled={production.busy || !connected} onClick={production.release}>
+            ゲームセンターに発表
+          </Button>
+        )}
+        {production && work?.state === "released" && <p role="status">ゲームセンターに発表しました。</p>}
       </BottomSheet>
     </Screen>
   );

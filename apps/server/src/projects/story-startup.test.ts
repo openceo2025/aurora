@@ -71,9 +71,11 @@ it.each([false, true])(
       const system = body.messages[0].content;
       const text = system.includes("内容検査を行う")
         ? '{"allowed":true,"reasons":[],"crisis":false}'
-        : body.response_format
-          ? '{"setting":"駅","choice":"待つ","ending":"会えた"}'
-          : "やがて雨はやんだ。<em>文字</em>";
+        : system.includes("診断ページ")
+          ? '<!doctype html><html lang="ja"><title>珈琲診断</title><main><h1>珈琲診断</h1><details><summary>深煎り</summary><p>香りを味わう派</p></details></main></html>'
+          : body.response_format
+            ? '{"setting":"駅","choice":"待つ","ending":"会えた"}'
+            : "やがて雨はやんだ。<em>文字</em>";
       return new Response(
         "data: " +
           JSON.stringify({
@@ -101,7 +103,10 @@ it.each([false, true])(
           [user, config.consent.version, config.consent.countries],
         );
       }
-      const settings = loadStorySettings({ ...env, STORY_MEDIA_DIR: root }, config)!;
+      const settings = loadStorySettings(
+        { ...env, STORY_MEDIA_DIR: root, AURORA_LIVE_OFFICE: alreadyAccepted ? "1" : "0" },
+        config,
+      )!;
       const build = await prepareStoryRuntime(settings, request);
       const server = await build(config, db);
       app = server;
@@ -187,6 +192,47 @@ it.each([false, true])(
       expect((await read()).statusCode).toBe(404);
       expect((await readCard()).statusCode).toBe(404);
       expect(request.mock.calls.some(([, options]) => String(options?.body).includes("公開前の検査"))).toBe(true);
+
+      await command({
+        type: "home.create",
+        front: "ceo",
+        build: {
+          name: "G12",
+          look: { kind: "catalogue", id: "g12" },
+          personality: { kind: "catalogue", id: "orderly" },
+          voiceId: "demo",
+        },
+      });
+      const office = async () => (await view()).homes.find(({ front }) => front === "ceo")!;
+      expect((await office()).recipes).toEqual(alreadyAccepted ? ["quiz"] : []);
+      if (!alreadyAccepted) return;
+
+      const brief = "友だちに送る珈琲診断";
+      await command({
+        type: "project.start",
+        recipeId: "quiz",
+        homeId: (await office()).id,
+        brief,
+        expectedMilliEnergy: 3000,
+      });
+      await vi.waitFor(async () => expect((await office()).works[0]?.state).toBe("private"), { timeout: 6000 });
+      const quiz = (await office()).works[0]!;
+      expect((await office()).questions).toEqual([]);
+      expect(
+        request.mock.calls.some(
+          ([, options]) => String(options?.body).includes(brief) && String(options?.body).includes("診断ページ"),
+        ),
+      ).toBe(true);
+      const page = quiz.parts[0]?.url + "/page";
+      const html = await server.inject({ url: page, headers });
+      expect(html.statusCode).toBe(200);
+      expect(html.headers["content-type"]).toContain("text/html");
+      expect(html.headers["content-security-policy"]).toContain("sandbox");
+      expect(html.body).toContain("<summary>深煎り</summary>");
+      expect((await server.inject({ url: page })).statusCode).toBe(401);
+      await command({ type: "work.release", workId: quiz.id });
+      expect((await office()).works[0]).toMatchObject({ id: quiz.id, state: "released", venue: "arcade" });
+      expect((await office()).works[0]?.publicUrl).toBeUndefined();
     } finally {
       await app?.close();
       await db.close();

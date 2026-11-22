@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { ProjectId, QuestionView, WorkView, type Economy, type Recipe } from "@aurora/contracts";
+import { ProjectId, QuestionView, WorkView, type Economy, type HomeId, type Recipe } from "@aurora/contracts";
 import { LedgerError, chooseRecipe, eligibleRecipe } from "@aurora/core";
 import { commandHandler, failure, type CommandContext } from "../commands/types.ts";
 import type { createLedger } from "../ledger/index.ts";
@@ -14,7 +14,7 @@ interface CommandOptions {
   prices: ProjectPrices;
   publicWorkUrl?(work: WorkView): string | undefined;
   onRelease?(context: CommandContext, work: WorkView, recipe: Recipe): Promise<void>;
-  isFirstSession?(context: CommandContext): boolean | Promise<boolean>;
+  isFirstSession?(context: CommandContext, homeId: HomeId): boolean | Promise<boolean>;
 }
 
 export async function resolveQuestion(
@@ -34,7 +34,7 @@ export function projectCommands({ ledger, recipes, prices, isFirstSession, onRel
     "project.start": commandHandler("project.start", async (command, context) => {
       const home = context.view.homes.find(({ id }) => id === command.homeId);
       if (!home) return failure("not_found");
-      const firstSession = (await isFirstSession?.(context)) ?? false;
+      const firstSession = (await isFirstSession?.(context, home.id)) ?? false;
       const candidates = recipes.filter(
         (recipe) => home.recipes.includes(recipe.id) || (firstSession && recipe.firstSession),
       );

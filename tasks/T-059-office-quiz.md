@@ -3,7 +3,7 @@ id: T-059
 title: 箱庭の秘書に診断の制作を任せる
 model: gpt
 wave: 2
-status: in_progress
+status: done
 deps: [T-012, T-035, T-054]
 owns: [apps/server/src/projects/**, apps/web/src/app/AppRoutes.tsx, apps/web/src/features/home/Home.tsx, apps/web/src/features/office/**, apps/web/src/diorama/Office.tsx, docs/setup/local.md, .env.example]
 ---
@@ -20,3 +20,8 @@ docs/03-ceo.md、docs/05-catalogue.md の6、docs/08-quality-bar.md、T-012、T-
 - 鍵なしのローカル試用では依頼を反映した試験用の診断を作る。実接続は明示的に有効にした環境で使う。
 
 ## 報告
+
+- 拠点の「率いる」から事務所を開き、選んだ秘書に自由文で診断を依頼する。既存の制作基盤と経済設定（3E）、制作の出来事、ゲームセンターへの発表を使った。初回の診断は、依頼後の追加質問を省いて秘書が仕上げる。
+- ローカル試用の診断本文は定型見本に依頼を埋め込む。実接続では明示的に有効化すると、既存のDeepInfra生成と二層審査を使う。検査済みの診断だけを本人に配信し、サンドボックスとレスポンスの制約を設定した。作品用の外部URLは既存の物語で使う。
+- `corepack pnpm run gate` が通過。模擬API試験で依頼の伝達、診断HTML・未認証時の拒否、発表状態、従来の物語を確認。Chromeの390×844で秘書選択、依頼、完成、選択肢を押して結果を読む、発表、再読み込み後の閲覧を確認。
+- 外部AI、VPSへの配置、外部公開、課金は行っていない。実AIでの作品の質、スマホ実機での操作感、ゲームセンターで他の利用者が遊ぶ画面は未確認・未接続。

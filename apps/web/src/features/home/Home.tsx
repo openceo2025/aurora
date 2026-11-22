@@ -140,6 +140,7 @@ export default function Home() {
             {connection === "reconnecting" && <p role="status">接続を待っています。</p>}
             {!selection && notice}
             {active?.front === "oshi" && <Link to="/home/story">会いにいく</Link>}
+            {active?.front === "ceo" && <Link to="/home/office">事務所に入る</Link>}
             <Link to={active?.front === "ceo" ? "/lab/office" : "/lab/stage"}>試しの部屋</Link>
           </>
         )}
