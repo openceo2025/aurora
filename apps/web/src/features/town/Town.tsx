@@ -217,11 +217,12 @@ function TownExhibits({
   highlighted: string | null;
   description: string;
 }) {
-  const { data, failed, retry } = useTownData(
+  const { data, failed, retry, refresh } = useTownData(
     venue ? `/api/town/works?venue=${encodeURIComponent(venue)}` : "/api/town/works",
     readExhibits,
   );
-  const [opened, setOpened] = useState<Exhibit>();
+  const [openedId, setOpenedId] = useState<WorkId>();
+  const opened = data?.works.find(({ id }) => id === openedId);
   const [sent, setSent] = useState<Record<string, Applause>>({});
   return (
     <>
@@ -253,18 +254,22 @@ function TownExhibits({
                   {dateFormat.format(new Date(work.releasedAt))}
                 </p>
               </div>
-              <Button onClick={() => setOpened(work)} aria-label={`${work.title}を${work.pageKey ? "遊ぶ" : "読む"}`}>
+              <Button
+                onClick={() => setOpenedId(work.id)}
+                aria-label={`${work.title}を${work.pageKey ? "遊ぶ" : "読む"}`}
+              >
                 {work.pageKey ? "遊ぶ" : "読む"}
               </Button>
             </li>
           ))}
         </ul>
       )}
-      <BottomSheet open={Boolean(opened)} title={opened?.title ?? "作品"} onClose={() => setOpened(undefined)}>
+      <BottomSheet open={Boolean(opened)} title={opened?.title ?? "作品"} onClose={() => setOpenedId(undefined)}>
         {opened && (
           <TownWork
             key={opened.id}
             work={opened}
+            readReview={refresh}
             applause={sent[opened.id]}
             onApplause={(applause) => setSent((previous) => ({ ...previous, [opened.id]: applause }))}
           />
@@ -276,10 +281,12 @@ function TownExhibits({
 
 function TownWork({
   work,
+  readReview,
   applause,
   onApplause,
 }: {
   work: Exhibit;
+  readReview: () => void;
   applause?: Applause;
   onApplause: (response: Applause) => void;
 }) {
@@ -334,9 +341,15 @@ function TownWork({
                 {work.review.source === "local" ? "試用の簡易評" : "AIの評"} {work.review.good}
               </p>
               <p>次に向けて {work.review.hint}</p>
+              {work.review.notJudged.includes("実際の操作と見た目") && (
+                <p>この評では、実際の操作と見た目は確認していません。</p>
+              )}
             </>
           ) : (
-            <p>作品の中身への評はまだ届いていません。</p>
+            <>
+              <p>作品の中身への評はまだ届いていません。</p>
+              <Button onClick={readReview}>評を読み直す</Button>
+            </>
           ))}
       </div>
     </>

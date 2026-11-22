@@ -380,6 +380,8 @@ it.each([false, true])(
       expect((await office()).works[0]).toMatchObject({ id: other.id, state: "released" });
       expect((await office()).works[0]?.review).toBeUndefined();
       expect((await visitTown()).json().works).toHaveLength(1);
+      invalidReview = false;
+      const priorReviews = evaluations().length;
       await command({
         type: "project.start",
         recipeId: "minigame",
@@ -408,6 +410,23 @@ it.each([false, true])(
       expect((await visitTown("?venue=arcade")).json().works).toEqual(
         expect.arrayContaining([expect.objectContaining({ id: game.id, recipeId: "minigame" })]),
       );
+      await vi.waitFor(
+        async () =>
+          expect((await office()).works[0]?.review).toMatchObject({
+            source: "model",
+            notJudged: expect.arrayContaining(["実際の操作と見た目"]),
+          }),
+        { timeout: 6000 },
+      );
+      expect(evaluations()).toHaveLength(priorReviews + 1);
+      const requestForGame = JSON.parse(String(evaluations().at(-1)?.[1]?.body));
+      const material = JSON.parse(requestForGame.messages.at(-1).content);
+      expect(material).toMatchObject({ recipe: "minigame", viewer: "page" });
+      expect(material.excerpt).toContain("夜の霧が葉をぬらす");
+      expect(material.excerpt).not.toContain("main:has");
+      await command({ type: "work.withdraw", workId: game.id });
+      await command({ type: "work.release", workId: game.id });
+      expect(evaluations()).toHaveLength(priorReviews + 1);
     } finally {
       await app?.close();
       await db.close();
