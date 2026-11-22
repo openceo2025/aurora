@@ -20,6 +20,7 @@ const positive = z
 const model = z.string().trim().min(1).max(180);
 const Settings = z.object({
   AURORA_LIVE_OFFICE: z.enum(["0", "1"]).optional(),
+  AURORA_LIVE_REVIEW: z.enum(["0", "1"]).optional(),
   WORKS_ORIGIN: z.url().optional(),
   OPENAI_API_KEY: z.string().trim().min(1),
   TEXT_HOUSE_API_KEY: z.string().trim().min(1),
@@ -131,6 +132,7 @@ export async function prepareStoryRuntime(
       ledger,
       welcomeEnergy: true,
       officeQuiz: settings.AURORA_LIVE_OFFICE === "1",
+      reviewMode: settings.AURORA_LIVE_REVIEW === "1" ? "model" : undefined,
       worksOrigin: settings.WORKS_ORIGIN,
       ports,
       models: { text: generationModel, image: "disabled" },

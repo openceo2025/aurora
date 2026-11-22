@@ -259,7 +259,9 @@ function TownWork({ work }: { work: Exhibit }) {
         {work.mine &&
           (work.review ? (
             <>
-              <p>AIの評 {work.review.good}</p>
+              <p>
+                {work.review.source === "local" ? "試用の簡易評" : "AIの評"} {work.review.good}
+              </p>
               <p>次に向けて {work.review.hint}</p>
             </>
           ) : (

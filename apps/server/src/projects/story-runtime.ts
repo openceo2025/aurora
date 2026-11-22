@@ -8,6 +8,7 @@ import { readHomes } from "../homes/records.ts";
 import type { createLedger } from "../ledger/index.ts";
 import { registerMarketHistory } from "../market/history.ts";
 import { createMarket, loadMarket } from "../market/reactions.ts";
+import { createMarketReviews, type ReviewMode } from "../market/reviews.ts";
 import { createProjects, type ProjectOptions } from "./index.ts";
 import { registerPublicStory } from "./public-story.ts";
 import { registerStoryShelf } from "./shelf.ts";
@@ -21,6 +22,7 @@ type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
     welcomeEnergy?: boolean;
     worksOrigin?: string;
     officeQuiz?: boolean;
+    reviewMode?: ReviewMode;
   };
 
 export async function buildStoryRuntime({
@@ -35,6 +37,7 @@ export async function buildStoryRuntime({
   welcomeEnergy = false,
   worksOrigin,
   officeQuiz = false,
+  reviewMode,
 }: StoryRuntimeOptions) {
   const available = await loadProjectRecipes();
   const story = available.find(({ id }) => id === "story");
@@ -66,13 +69,23 @@ export async function buildStoryRuntime({
     ledger,
     ports,
     recipes,
-    onRelease: market.schedule,
+    onRelease: (...args) => reviews.publish(...args),
+    marketEvaluation: reviewMode === "model",
     publicWorkUrl: (work) =>
       worksOrigin && work.recipeId === story.id ? new URL("/works/" + work.id, worksOrigin).href : undefined,
     isFirstSession: ({ view }, homeId) => !view.homes.find(({ id }) => id === homeId)?.works.length,
     prices: recipePrices,
     models,
     quote,
+  });
+  const reviews = createMarketReviews({
+    db,
+    storage: ports.storage,
+    generation: projects.generation,
+    market,
+    mode: reviewMode,
+    model: models.text,
+    residentTags: [...new Set(marketData.residents.flatMap(({ tastes }) => Object.keys(tastes)))],
   });
   const app = await buildApp({
     config,
@@ -132,6 +145,7 @@ export async function buildStoryRuntime({
     pending = projects
       .workOne()
       .then(async () => {
+        await reviews.workOne();
         await market.workOne();
       })
       .catch((err: unknown) => app.log.error({ err }, "制作処理に失敗しました"))

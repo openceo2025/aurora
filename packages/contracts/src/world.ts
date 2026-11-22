@@ -143,6 +143,7 @@ export const Review = z.object({
   good: z.string(),
   hint: z.string(),
   tags: z.array(z.string()),
+  source: z.enum(["model", "local"]).optional(),
   /** 評価のとき見ていないもの（例：音そのもの）。評に明記する。 */
   notJudged: z.array(z.string()).default([]),
 });

@@ -38,7 +38,7 @@ export function createMarket(
   now = () => new Date(),
 ) {
   const names = new Map(residents.map(({ id, name }) => [id, name]));
-  async function schedule(context: CommandContext, work: WorkView, recipe: Recipe) {
+  async function schedule(context: Pick<CommandContext, "tx" | "userId" | "at">, work: WorkView, recipe: Recipe) {
     const previous = await context.tx.query(
       "select 1 from works where user_id = $1 and id <> $2 and view ->> 'releasedAt' is not null limit 1",
       [context.userId, work.id],

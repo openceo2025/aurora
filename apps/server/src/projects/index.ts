@@ -36,6 +36,7 @@ export interface ProjectOptions {
   models: MediaModels;
   quote: GatewayOptions["quote"];
   isStopped?: GatewayOptions["isStopped"];
+  marketEvaluation?: boolean;
   publicWorkUrl?(work: WorkView): string | undefined;
   onRelease?(context: CommandContext, work: WorkView, recipe: Recipe): Promise<void>;
   isFirstSession?(context: CommandContext, homeId: HomeId): boolean | Promise<boolean>;
@@ -67,6 +68,7 @@ export function createProjects({
   models,
   quote,
   isStopped,
+  marketEvaluation = false,
   isFirstSession,
   onRelease,
   publicWorkUrl,
@@ -85,6 +87,14 @@ export function createProjects({
       return { ...(await quote(userId, input)), reserveMilliEnergy: 0 };
     },
     async canRun(userId, key) {
+      if (key.startsWith("market-review:")) {
+        if (!marketEvaluation) return false;
+        const [work] = await db.query(
+          "select id from works where id = $1 and user_id = $2 and view ->> 'state' = 'released'",
+          [key.slice("market-review:".length), userId],
+        );
+        return Boolean(work);
+      }
       const match = /^project:([0-9a-f-]{36}):/.exec(key);
       if (!match) return true;
       const [project] = await db.query(
@@ -379,6 +389,7 @@ export function createProjects({
   }
 
   return {
+    generation: gateway,
     commands: projectCommands({ ledger, recipes, prices, isFirstSession, onRelease, publicWorkUrl }),
     async workOne(): Promise<boolean> {
       const generated = await gateway.workOne();

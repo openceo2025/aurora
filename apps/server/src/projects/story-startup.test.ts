@@ -61,6 +61,7 @@ it.each([false, true])(
     const root = await mkdtemp(join(tmpdir(), "aurora-story-startup-"));
     const db = await createPgliteDb();
     let app: Awaited<ReturnType<Awaited<ReturnType<typeof prepareStoryRuntime>>>> | undefined;
+    let invalidReview = false;
     const request = vi.fn<typeof fetch>(async (url, options) => {
       if (String(url) === "https://api.openai.com/v1/moderations") {
         return Response.json({ results: [{ flagged: false, categories }] });
@@ -71,11 +72,20 @@ it.each([false, true])(
       const system = body.messages[0].content;
       const text = system.includes("内容検査を行う")
         ? '{"allowed":true,"reasons":[],"crisis":false}'
-        : system.includes("診断ページ")
-          ? '<!doctype html><html lang="ja"><title>珈琲診断</title><main><h1>珈琲診断</h1><details><summary>深煎り</summary><p>香りを味わう派</p></details></main></html>'
-          : body.response_format
-            ? '{"setting":"駅","choice":"待つ","ending":"会えた"}'
-            : "やがて雨はやんだ。<em>文字</em>";
+        : system.includes("街の作品の評者")
+          ? invalidReview
+            ? "{}"
+            : JSON.stringify({
+                scores: { fun: 61, original: 54, finish: 68, clear: 72, moving: 48 },
+                good: "雨の終わりが印象に残りました。",
+                hint: "最後に人物の行動を添えると伝わります。",
+                tags: [],
+              })
+          : system.includes("診断ページ")
+            ? '<!doctype html><html lang="ja"><title>珈琲診断</title><main><h1>珈琲診断</h1><details><summary>深煎り</summary><p>香りを味わう派</p></details></main></html>'
+            : body.response_format
+              ? '{"setting":"駅","choice":"待つ","ending":"会えた"}'
+              : "やがて雨はやんだ。<em>文字</em>";
       return new Response(
         "data: " +
           JSON.stringify({
@@ -104,7 +114,12 @@ it.each([false, true])(
         );
       }
       const settings = loadStorySettings(
-        { ...env, STORY_MEDIA_DIR: root, AURORA_LIVE_OFFICE: alreadyAccepted ? "1" : "0" },
+        {
+          ...env,
+          STORY_MEDIA_DIR: root,
+          AURORA_LIVE_OFFICE: alreadyAccepted ? "1" : "0",
+          AURORA_LIVE_REVIEW: alreadyAccepted ? "1" : "0",
+        },
         config,
       )!;
       const build = await prepareStoryRuntime(settings, request);
@@ -173,6 +188,19 @@ it.each([false, true])(
       expect((await readCard()).statusCode).toBe(404);
       expect((await read()).statusCode).toBe(404);
       await command({ type: "work.release", workId });
+      const evaluations = () =>
+        request.mock.calls.filter(
+          ([url, options]) =>
+            String(url).includes("deepinfra") &&
+            JSON.parse(String(options?.body)).messages[0].content.includes("街の作品の評者"),
+        );
+      if (alreadyAccepted) {
+        await vi.waitFor(
+          async () => expect((await home())?.works[0]?.review).toMatchObject({ source: "model", scores: { fun: 61 } }),
+          { timeout: 6000 },
+        );
+        expect(String(evaluations()[0]?.[1]?.body)).toContain("やがて雨はやんだ。");
+      } else expect(evaluations()).toHaveLength(0);
       expect((await home())?.works[0]?.publicUrl).toBe("https://works.example" + path);
       const publicPage = await read();
       expect(publicPage.statusCode).toBe(200);
@@ -261,6 +289,11 @@ it.each([false, true])(
       expect((await visitStory()).statusCode).toBe(404);
       expect((await server.inject({ url: "/api/town", headers: visitorHeaders })).json().places).toHaveLength(13);
       await command({ type: "work.release", workId: quiz.id });
+      await vi.waitFor(
+        async () => expect((await office()).works[0]?.review?.notJudged).toContain("実際の操作と見た目"),
+        { timeout: 6000 },
+      );
+      expect(String(evaluations()[1]?.[1]?.body)).toContain("深煎り");
       expect((await office()).works[0]).toMatchObject({ id: quiz.id, state: "released", venue: "arcade" });
       expect((await office()).works[0]?.publicUrl).toBeUndefined();
       expect((await visitArcade()).json()).toEqual({
@@ -268,6 +301,7 @@ it.each([false, true])(
       });
       expect((await visitPage()).statusCode).toBe(200);
       await command({ type: "work.release", workId });
+      expect(evaluations()).toHaveLength(2);
       expect((await visitTown()).json().works).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ id: quiz.id, mine: false, venue: "arcade" }),
@@ -282,6 +316,22 @@ it.each([false, true])(
       expect((await visitArcade()).json()).toEqual({ works: [] });
       expect((await visitTown()).json()).toEqual({ works: [] });
       expect((await visitStory()).statusCode).toBe(404);
+      invalidReview = true;
+      await command({ type: "project.start", recipeId: "quiz", homeId: (await office()).id, brief: "評の失敗も試す" });
+      await vi.waitFor(async () => expect((await office()).works[0]?.id).not.toBe(quiz.id), { timeout: 6000 });
+      const other = (await office()).works[0]!;
+      await command({ type: "work.release", workId: other.id });
+      await vi.waitFor(
+        async () => {
+          expect(
+            await db.query("select 1 from market_reviews where work_id = $1 and finished_at is not null", [other.id]),
+          ).toHaveLength(1);
+        },
+        { timeout: 6000 },
+      );
+      expect((await office()).works[0]).toMatchObject({ id: other.id, state: "released" });
+      expect((await office()).works[0]?.review).toBeUndefined();
+      expect((await visitTown()).json().works).toHaveLength(1);
     } finally {
       await app?.close();
       await db.close();

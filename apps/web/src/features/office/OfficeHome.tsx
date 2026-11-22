@@ -116,7 +116,10 @@ function OfficeRoom({
   else if (running || waitingForStart) status = currentStep?.label ?? "診断の制作を進めています。";
   else if (project?.state === "failed") status = "仕上げられませんでした。別の題で、もう一度頼めます。";
   else if (work?.state === "blocked") status = "確認を通らなかったため、公開できません。別の題で作れます。";
-  else if (work?.state === "released") status = "発表した診断はゲームセンターで遊べます。";
+  else if (work?.state === "released")
+    status = work.review
+      ? "評が届きました。ゲームセンターで読み、次の仕事の参考にしましょう。"
+      : "発表した診断はゲームセンターで遊べます。";
   else if (work) status = "できあがりました。まずは遊んでみてください。";
   else if (!enough) status = "診断を作るエネルギーが足りません。";
 

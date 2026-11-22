@@ -44,6 +44,7 @@ export async function buildLocalStory(config: Config, db: Db, root: string) {
     ledger,
     ports,
     officeQuiz: true,
+    reviewMode: "local",
     prices: { story: { standard: 2000 } },
     models: { text: "local-preview", image: "local-preview" },
     quote: () => ({

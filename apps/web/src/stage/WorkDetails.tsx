@@ -72,6 +72,13 @@ export function WorkDetails({
           <p>売上 {work.coins} コイン</p>
         </section>
       )}
+      {work.state === "released" && work.review && (
+        <section aria-label="街からの評">
+          <h3>{work.review.source === "local" ? "試用の簡易評" : "街からの評"}</h3>
+          <p>{work.review.good}</p>
+          <p>次に向けて {work.review.hint}</p>
+        </section>
+      )}
       {reactions.length > 0 && (
         <section aria-label="届いた声">
           <h3>届いた声</h3>
