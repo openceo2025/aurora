@@ -3,7 +3,7 @@ id: T-060
 title: 試用で見つかったADVと箱庭の表示と導線を直す
 model: gpt
 wave: 2
-status: todo
+status: in_progress
 deps: [T-033, T-059]
 owns: [apps/server/src/projects/**, apps/web/src/app/AppRoutes.tsx, apps/web/src/diorama/**, apps/web/src/features/office/**, apps/web/src/features/story/**, apps/web/src/stage/**, apps/web/src/lab/launch-cast.ts, content/recipes/prompts/quiz/**, docs/setup/local.md]
 ---
