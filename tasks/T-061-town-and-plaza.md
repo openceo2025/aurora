@@ -3,7 +3,7 @@ id: T-061
 title: 両方の拠点から街へ出て発表作品を見られるようにする
 model: gpt
 wave: 2
-status: todo
+status: in_progress
 deps: [T-035, T-056, T-060]
 owns: [apps/server/src/projects/**, apps/web/src/app/AppRoutes.tsx, apps/web/src/features/town/**, apps/web/src/features/office/OfficeHome.tsx, apps/web/src/features/story/Story.tsx, docs/setup/local.md]
 ---
