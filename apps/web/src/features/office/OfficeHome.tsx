@@ -1,4 +1,11 @@
-import type { RecipeId, AgentView, Command, HomeView, WalletView } from "@aurora/contracts";
+import {
+  AgentId,
+  type RecipeId,
+  type AgentView,
+  type Command,
+  type HomeView,
+  type WalletView,
+} from "@aurora/contracts";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Office } from "../../diorama/Office.tsx";
@@ -14,6 +21,7 @@ import "./office-home.css";
 const transport = createHttpTransport();
 const desk =
   defaultOffice.stations.find(({ kind, x, y }) => kind === "desk" && x === 6 && y === 13) ?? defaultOffice.avatar;
+const staffDesks = defaultOffice.stations.filter(({ kind, x, y }) => kind === "desk" && y === 13 && x !== 6);
 const noStats = () => undefined;
 
 export default function OfficeHome() {
@@ -43,7 +51,7 @@ export default function OfficeHome() {
     );
   return (
     <OfficeRoom
-      key={home.id + lead.id}
+      key={[home.id, lead.id, ...home.agents.filter(({ role }) => role === "staff").map(({ id }) => id)].join("/")}
       home={home}
       lead={lead}
       wallet={view.wallet}
@@ -68,6 +76,7 @@ function OfficeRoom({
 }) {
   const [requestOpen, setRequestOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<RecipeId>();
+  const [assignedId, setAssignedId] = useState<AgentId>();
   const [consultOpen, setConsultOpen] = useState(false);
   const visit = useHomeScene(home.id);
   const [brief, setBrief] = useState("");
@@ -75,16 +84,26 @@ function OfficeRoom({
   const [busy, setBusy] = useState(false);
   const [startedAfter, setStartedAfter] = useState<string | null>();
   const [retry, setRetry] = useState<{ command: ReturnType<typeof prepareCommand>; type: Command["type"] }>();
+  const staff = home.agents.filter(({ role }) => role === "staff");
   const [engine] = useState(
     () =>
       new OfficeEngine(defaultOffice, [
         {
           id: lead.id,
           name: lead.name,
+          role: "secretary",
           art: lead.look.id === "g12" ? "agent_01" : "agent_00",
           tile: desk,
           activity: "idle",
         },
+        ...staff.map((agent, index) => ({
+          id: agent.id,
+          name: agent.name,
+          role: "staff" as const,
+          art: `agent_${agent.look.id.slice(-2)}`,
+          tile: staffDesks[index] ?? defaultOffice.avatar,
+          activity: "idle" as const,
+        })),
       ]),
   );
   useEffect(() => {
@@ -161,6 +180,7 @@ function OfficeRoom({
       type: "project.start",
       homeId: home.id,
       recipeId: selected.id,
+      agentIds: assignedId ? [assignedId] : undefined,
       quality: "standard",
       brief: brief.trim(),
       expectedMilliEnergy: price,
@@ -226,6 +246,7 @@ function OfficeRoom({
                 onSelect={(id) => {
                   if (id !== selectedId) setBrief("");
                   setSelectedId(id);
+                  if (!retryingStart) setAssignedId(staff[0]?.id);
                   setConsultOpen(false);
                   setRequestOpen(true);
                 }}
@@ -254,6 +275,22 @@ function OfficeRoom({
                 placeholder={selected?.brief}
               />
               <span>使うエネルギー {price === undefined ? "—" : `${price / 1000}E`}</span>
+              {staff.length > 0 && (
+                <label className="office-home-assignment">
+                  担当
+                  <select
+                    value={assignedId ?? lead.id}
+                    disabled={busy || retryingStart}
+                    onChange={(event) => setAssignedId(AgentId.parse(event.target.value))}
+                  >
+                    {[lead, ...staff].map(({ id, name }) => (
+                      <option key={id} value={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               {message && <Notice kind="warning">{message}</Notice>}
               <Button
                 type="submit"

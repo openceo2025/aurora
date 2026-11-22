@@ -160,7 +160,8 @@
 .town-list li[data-highlighted="true"] {
   border-color: var(--ui-accent);
 }
-.town-list h2 {
+.town-list h2,
+.town-list h3 {
   margin: 0;
   font-size: var(--ui-dialogue);
   overflow-wrap: anywhere;

@@ -238,7 +238,12 @@ export class OfficeRenderer {
         this.notes.addChild(note);
         const nameplate = this.options.showNames
           ? new Text({
-              text: actor.id === "user" ? actor.name : `秘書 ${actor.name}`,
+              text:
+                actor.role === "staff"
+                  ? `制作 ${actor.name}`
+                  : actor.role === "secretary"
+                    ? `秘書 ${actor.name}`
+                    : actor.name,
               style: {
                 fontFamily: css.getPropertyValue("--ui-font"),
                 fontSize: parseFloat(css.getPropertyValue("--ui-text")) || 16,

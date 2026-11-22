@@ -1,0 +1,8 @@
+{
+  "priceCoins": 300,
+  "candidates": [
+    { "lookId": "m003", "name": "巧", "personality": "craftsman", "description": "遊びやすさを考え、まず小さく形にする。" },
+    { "lookId": "f004", "name": "澪", "personality": "careful", "description": "選択肢や結果が分かりやすいか確かめる。" },
+    { "lookId": "m005", "name": "透", "personality": "dreamer", "description": "題材から、ちょっと意外な場面を考える。" }
+  ]
+}

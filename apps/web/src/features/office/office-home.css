@@ -27,6 +27,20 @@
   font: inherit;
   color: inherit;
 }
+
+.office-home-assignment {
+  display: grid;
+  gap: var(--ui-space-s);
+}
+
+.office-home-assignment select {
+  padding: var(--ui-space-s) var(--ui-space-m);
+  font: inherit;
+  color: var(--ui-ink);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-m);
+}
 .arcade {
   height: 100%;
   overflow: auto;

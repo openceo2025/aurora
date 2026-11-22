@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { HomeScene } from "../../features/home/HomeScene.tsx";
 import { officeJobs, OfficeJobs } from "../../features/office/OfficeJobs.tsx";
 import { ApplauseButton } from "../../features/town/ApplauseButton.tsx";
+import { HireChoices, HiringTerms } from "../../features/town/HiringDesk.tsx";
 import {
   Balance,
   BottomSheet,
@@ -26,6 +27,7 @@ const examples = [
   "初回の挨拶",
   "昨日の結果",
   "仕事の相談",
+  "制作担当の候補",
   "ボタン",
   "作品",
   "提案",
@@ -209,6 +211,24 @@ export default function Lab() {
               <OfficeJobs
                 choices={officeJobs.map((job) => ({ ...job, price: 3000, disabled: false }))}
                 onSelect={(id) => setNotice(`${officeJobs.find((job) => job.id === id)?.name}を選びました。`)}
+              />
+            )}
+            {example === "制作担当の候補" && (
+              <HireChoices
+                terms={HiringTerms.parse({
+                  priceCoins: 300,
+                  candidates: [
+                    {
+                      lookId: "m003",
+                      name: "巧",
+                      personality: "craftsman",
+                      description: "遊びやすさを考え、まず小さく形にする。",
+                    },
+                  ],
+                })}
+                employed={[]}
+                coins={350}
+                onSelect={({ name }) => setNotice(`${name}の雇用を選びました。`)}
               />
             )}
             {example === "提案" && (

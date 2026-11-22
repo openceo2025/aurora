@@ -17,6 +17,7 @@ import type { ConsentPolicy } from "../auth/consent-config.ts";
 import { sameOrigin } from "../auth/cookies.ts";
 import type { Config } from "../config.ts";
 import { appendEvent } from "../events/store.ts";
+import type { HiringTerms } from "../homes/hiring.ts";
 import { readProfile } from "../users/profile.ts";
 
 const root = new URL("../../../../content/", import.meta.url);
@@ -51,11 +52,11 @@ async function catalog() {
   };
 }
 
-export async function registerTown(app: FastifyInstance, storage: StoragePort, config: Config) {
+export async function registerTown(app: FastifyInstance, storage: StoragePort, config: Config, hiring?: HiringTerms) {
   const data = await catalog();
   const preHandler = acceptedReaders(app, config.consent);
   app.get("/api/town", { preHandler }, (_request, reply) =>
-    reply.header("Cache-Control", "private, no-store").send(data),
+    reply.header("Cache-Control", "private, no-store").send({ ...data, hiring }),
   );
   app.get("/api/town/works", { preHandler }, async (request, reply) => {
     const query = z.object({ venue: VenueId.optional() }).safeParse(request.query);

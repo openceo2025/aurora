@@ -66,7 +66,7 @@ export function OfficeCanvas({
         role="img"
         aria-label={
           showNames
-            ? "あなたの分身と秘書がいる事務所。床を押すと分身が移動します。"
+            ? "あなたの分身とAIのつくり手がいる事務所。床を押すと分身が移動します。"
             : "AIのつくり手が働く事務所。床で分身を移動し、人物を押すと話しかけます。"
         }
         data-ready={ready}

@@ -5,6 +5,7 @@ import { HomeId, RecipeId } from "@aurora/contracts";
 import { z } from "zod";
 import { buildApp, type AppDeps } from "../app.ts";
 import { readHomes } from "../homes/records.ts";
+import { hireStaff, loadHiringTerms } from "../homes/hiring.ts";
 import type { createLedger } from "../ledger/index.ts";
 import { registerMarketHistory } from "../market/history.ts";
 import { createMarket, loadMarket } from "../market/reactions.ts";
@@ -60,6 +61,7 @@ export async function buildStoryRuntime({
     recipePrices[id] = price;
   }
   const market = createMarket(db, ledger, marketData);
+  const hiring = officeProduction ? await loadHiringTerms() : undefined;
   async function grantWelcome({ tx, userId, at }: CommandContext) {
     const [gift] = await tx.query("select 1 from energy_ledger where user_id = $1 and kind = 'grant_gift'", [userId]);
     if (gift) return;
@@ -96,6 +98,7 @@ export async function buildStoryRuntime({
     model: models.text,
     residentTags: [...new Set(marketData.residents.flatMap(({ tastes }) => Object.keys(tastes)))],
   });
+  const commands = { ...projects.commands, ...(hiring && { "shop.hire": hireStaff(hiring, ledger) }) };
   const app = await buildApp({
     config,
     db,
@@ -103,7 +106,7 @@ export async function buildStoryRuntime({
     game: {
       commands: welcomeEnergy
         ? {
-            ...projects.commands,
+            ...commands,
             "profile.accept": acceptProfile(config.consent, grantWelcome),
             async "project.start"(command, context) {
               if (command.type === "project.start" && context.view.homes.some(({ id }) => id === command.homeId)) {
@@ -112,7 +115,7 @@ export async function buildStoryRuntime({
               return projects.commands["project.start"](command, context);
             },
           }
-        : projects.commands,
+        : commands,
       async projection(tx, id) {
         const view = await readHomes(tx, id);
         return {
@@ -131,7 +134,7 @@ export async function buildStoryRuntime({
   registerStoryShelf(app);
   if (worksOrigin) registerPublicStory(app, worksOrigin, ports.storage);
   registerArcade(app, db, ports.storage, config.consent);
-  await registerTown(app, ports.storage, config);
+  await registerTown(app, ports.storage, config, hiring);
   await registerHomeScenes(app, config);
   app.get("/media/:key", { preHandler: app.requireUser }, async (request, reply) => {
     const key = z.object({ key: z.uuid() }).safeParse(request.params);

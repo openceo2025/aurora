@@ -9,6 +9,7 @@ import {
   Tally,
   VenueId,
   WorkId,
+  WorldView,
 } from "@aurora/contracts";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
@@ -16,12 +17,14 @@ import { z } from "zod";
 import { OfficeArtifact } from "../../diorama/Artifact.tsx";
 import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
 import { ApplauseButton } from "./ApplauseButton.tsx";
+import { HiringDesk, HiringTerms } from "./HiringDesk.tsx";
 import "./town.css";
 
 const Catalog = z.object({
   places: z.array(Place),
   studios: z.array(Studio),
   agencies: z.array(Agency.pick({ id: true, name: true, strengths: true })),
+  hiring: HiringTerms.optional(),
 });
 const Exhibits = z.object({
   works: z.array(
@@ -69,6 +72,7 @@ function useTownData<T>(url: string, read: (response: Response) => Promise<T>) {
   }, [url, read, attempt]);
   return {
     ...(state?.url === url ? state : {}),
+    refresh: () => setAttempt((n) => n + 1),
     retry: () => {
       setState(undefined);
       setAttempt((n) => n + 1);
@@ -78,6 +82,14 @@ function useTownData<T>(url: string, read: (response: Response) => Promise<T>) {
 const readCatalog = async (response: Response) => Catalog.parse(await response.json());
 const readExhibits = async (response: Response) => Exhibits.parse(await response.json());
 const readText = (response: Response) => response.text();
+const readWorld = async (response: Response) => WorldView.parse(await response.json());
+
+function TownHiring({ terms }: { terms: z.infer<typeof HiringTerms> }) {
+  const { data, failed, retry, refresh } = useTownData("/api/view", readWorld);
+  if (failed) return <Button onClick={retry}>事務所を読み直す</Button>;
+  if (!data) return <Loading label="事務所を確認しています" />;
+  return <HiringDesk terms={terms} world={data} refresh={refresh} />;
+}
 
 export default function Town() {
   const theme = useParams().front === "ceo" ? "ceo" : "oshi";
@@ -146,6 +158,7 @@ export default function Town() {
           ) : at.kind === "agencies" ? (
             <>
               <p>得意の違うつくり手を探す場所。</p>
+              {theme === "ceo" && data.hiring && <TownHiring terms={data.hiring} />}
               <ul className="town-list">
                 {data.agencies.map((agency) => (
                   <li key={agency.id}>
@@ -156,7 +169,7 @@ export default function Town() {
                   </li>
                 ))}
               </ul>
-              <Notice>雇用と、同じ仕事でのAIの比較は開業準備中です。</Notice>
+              <Notice>上位の派遣元への依頼と、同じ仕事での比較は準備中です。</Notice>
             </>
           ) : (
             <>

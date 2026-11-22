@@ -12,7 +12,7 @@ const personalityChoices = {
   ceo: ["orderly", "numbers", "cheerful", "veteran"],
 };
 
-async function addAgent(context: CommandContext, homeId: HomeId, agent: AgentView, field?: Field) {
+export async function addAgent(context: CommandContext, homeId: HomeId, agent: AgentView, field?: Field) {
   await context.tx.query("insert into agents (id, home_id, look_id, view, field) values ($1,$2,$3,$4,$5)", [
     agent.id,
     homeId,
@@ -22,7 +22,7 @@ async function addAgent(context: CommandContext, homeId: HomeId, agent: AgentVie
   ]);
 }
 
-function newAgent({
+export function newAgent({
   role,
   name,
   look,

@@ -15,6 +15,7 @@ import { findPath } from "./pathfinding.ts";
 export const OfficeAgent = z.object({
   id: AgentId,
   name: z.string().min(1).max(40),
+  role: z.enum(["secretary", "staff"]).optional(),
   art: z.string().min(1).max(80),
   tile: z.object({ x: z.number().int().nonnegative(), y: z.number().int().nonnegative() }),
   activity: z.enum(["idle", "waiting", "resting"]).default("idle"),
@@ -24,6 +25,7 @@ export type OfficeSound = "step" | "typing" | "complete";
 export interface ActorState {
   id: string;
   name: string;
+  role?: OfficeAgent["role"];
   art: string;
   active: boolean;
   activity: Activity;
@@ -100,8 +102,8 @@ export class OfficeEngine {
     this.grid = gridFromOffice(office);
     if (definitions.length > 20 || new Set(definitions.map((actor) => actor.id)).size !== definitions.length)
       throw new Error("人物は重複なしで20人までです。");
-    this.people = definitions.map((definition, index) =>
-      this.person(
+    this.people = definitions.map((definition, index) => ({
+      ...this.person(
         definition.id,
         definition.name,
         definition.art,
@@ -110,7 +112,8 @@ export class OfficeEngine {
         definition.activity,
         index,
       ),
-    );
+      role: definition.role,
+    }));
     for (const person of this.people) this.lookup.set(person.id, person);
     this.avatar = this.person("user", "あなた", "user", office.avatar, true, "idle", 20);
     this.snapshot = {
