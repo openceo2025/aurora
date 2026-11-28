@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { LookId, PersonalityId, VoiceId, type Command, type FrontId, type HomeId } from "@aurora/contracts";
 import { launchCast, launchPortrait, type LaunchCharacter } from "../../lab/launch-cast.ts";
 import { createHttpTransport, createWorldStore, prepareCommand } from "../../net/index.ts";
@@ -14,6 +14,7 @@ type Selection = { front: FrontId; homeId?: HomeId };
 const transport = createHttpTransport();
 
 export default function Home() {
+  const navigate = useNavigate();
   const [store] = useState(() => createWorldStore(transport));
   const { view, connection } = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   const [selection, setSelection] = useState<Selection>();
@@ -35,8 +36,10 @@ export default function Home() {
     setRetryRequest(undefined);
     try {
       const result = await request.send();
-      if (result.ok) setSelection(undefined);
-      else setMessage(result.message);
+      if (result.ok) {
+        setSelection(undefined);
+        if (selection?.front === "oshi") void navigate("/home/story");
+      } else setMessage(result.message);
     } catch {
       setRetryRequest(request);
       setMessage("接続できませんでした。");
@@ -68,9 +71,11 @@ export default function Home() {
       build: {
         name: character.label,
         look: { kind: "catalogue", id: LookId.parse(character.id) },
-        personality: { kind: "catalogue", id: PersonalityId.parse(office ? "orderly" : "gentle") },
+        personality: {
+          kind: "catalogue",
+          id: PersonalityId.parse(office ? "orderly" : character.id === "h14" ? "curious" : "gentle"),
+        },
         voiceId: VoiceId.parse("unrecorded"),
-        ...(office ? {} : { field: "story" }),
       },
     });
   }

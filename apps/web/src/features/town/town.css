@@ -193,3 +193,79 @@
     padding: var(--ui-space-s);
   }
 }
+
+.town-venue-display {
+  --exhibit-room: color-mix(in srgb, var(--ui-accent) 26%, var(--ui-bg));
+  --exhibit-edge: color-mix(in srgb, var(--ui-accent) 70%, var(--ui-ink));
+  --exhibit-cover: color-mix(in srgb, var(--ui-accent) 26%, var(--ui-panel));
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: var(--ui-space-m);
+  margin: 0;
+  padding: var(--ui-space-l);
+  background: var(--exhibit-room);
+  border: 1px solid var(--exhibit-edge);
+  border-radius: var(--ui-radius-m);
+}
+.town-venue-display[data-venue="bookstore"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 10rem));
+  border-bottom-width: var(--ui-space-m);
+  align-items: end;
+}
+.town-venue-display[data-venue="arcade"] {
+  --exhibit-room: color-mix(in srgb, var(--ui-accent) 62%, var(--ui-ink));
+  --exhibit-cover: var(--ui-panel);
+}
+.town-venue-object {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 10rem;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--ui-space-xs);
+  text-align: start;
+  padding: var(--ui-space-s);
+  background: var(--exhibit-cover);
+  color: var(--ui-ink);
+  font: inherit;
+  border: 1px solid var(--exhibit-edge);
+  border-radius: var(--ui-radius-s);
+  box-shadow: var(--ui-shadow);
+  cursor: pointer;
+}
+.town-venue-object:is(:hover, :focus-visible),
+[data-highlighted="true"] > .town-venue-object {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+[data-venue="bookstore"] .town-venue-object {
+  border-inline-start-width: var(--ui-space-s);
+  border-radius: var(--ui-radius-xs) var(--ui-radius-m) var(--ui-radius-m) var(--ui-radius-xs);
+}
+[data-venue="arcade"] .town-venue-object {
+  border-width: var(--ui-space-xs);
+  border-bottom-width: var(--ui-space-s);
+  border-radius: var(--ui-radius-l) var(--ui-radius-l) var(--ui-radius-s) var(--ui-radius-s);
+}
+[data-venue="arcade"] .town-venue-object-face {
+  border-radius: var(--ui-radius-m);
+  border: 1px solid var(--ui-line);
+  background: var(--ui-wash);
+  padding: var(--ui-space-s);
+}
+.town-work-title {
+  display: block;
+  margin: var(--ui-space-xs) 0;
+  font: var(--ui-dialogue)/var(--ui-leading-heading) var(--ui-font-display);
+  overflow-wrap: anywhere;
+}
+.town-work-meta {
+  display: block;
+  color: var(--ui-muted);
+}
+.town-venue-object-action {
+  color: var(--ui-accent);
+  font-weight: var(--ui-weight-strong);
+}

@@ -64,6 +64,7 @@ export const Command = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("project.cancel"), projectId: ProjectId }),
   z.object({ type: z.literal("work.release"), workId: WorkId }),
+  z.object({ type: z.literal("work.publish_external"), workId: WorkId }),
   z.object({ type: z.literal("work.withdraw"), workId: WorkId }),
 
   // ── 広げる（コイン） ──

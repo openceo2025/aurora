@@ -15,7 +15,7 @@ export function registerStoryShelf(app: FastifyInstance) {
     const [owned] = await app.db.query(
       `select 1 from homes h where h.id = $1 and h.user_id = $2 and h.front = 'oshi'
        and ($3::uuid is null or exists (
-         select 1 from works where id = $3 and home_id = h.id and user_id = h.user_id and view ->> 'recipeId' = 'story'
+         select 1 from works where id = $3 and home_id = h.id and user_id = h.user_id
        ))`,
       [home, user, before],
     );
@@ -23,7 +23,7 @@ export function registerStoryShelf(app: FastifyInstance) {
 
     const rows = await app.db.query<{ view: unknown }>(
       `select w.view from works w
-       where w.home_id = $1 and w.user_id = $2 and w.view ->> 'recipeId' = 'story'
+       where w.home_id = $1 and w.user_id = $2
        and ($3::uuid is null or (w.view ->> 'completedAt', w.id) < (
          select b.view ->> 'completedAt', b.id from works b
          where b.id = $3 and b.home_id = $1 and b.user_id = $2

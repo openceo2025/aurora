@@ -1,5 +1,7 @@
 import {
   Agency,
+  CreativeGenre,
+  creativeGenres,
   IsoTime,
   Place,
   Studio,
@@ -25,8 +27,13 @@ import { readProfile } from "../users/profile.ts";
 
 const root = new URL("../../../../content/", import.meta.url);
 const released = "view ->> 'state' = 'released'";
-const exhibit =
-  "((view ->> 'recipeId' = 'story' and view ->> 'venue' = 'bookstore') or (view ->> 'recipeId' in ('quiz', 'minigame') and view ->> 'venue' = 'arcade'))";
+const creativeExhibits = CreativeGenre.options
+  .map((genre) => {
+    const { recipe, venue } = creativeGenres[genre];
+    return "(view ->> 'recipeId' = '" + recipe + "' and view ->> 'venue' = '" + venue + "')";
+  })
+  .join(" or ");
+const exhibit = `((view ->> 'recipeId' = 'story' and view ->> 'venue' = 'bookstore') or (view ->> 'recipeId' in ('quiz', 'minigame') and view ->> 'venue' = 'arcade') or ${creativeExhibits})`;
 const dailyApplauseLimit = 10;
 
 export function acceptedReaders(app: FastifyInstance, consent: ConsentPolicy) {
@@ -92,7 +99,7 @@ export async function registerTown(app: FastifyInstance, storage: StoragePort, c
       : await load(app.db);
     const works = rows.flatMap(({ view, mine, applauded }) => {
       const { id, title, venue, recipeId, parts, residents, humans, releasedAt, review } = WorkView.parse(view);
-      const part = parts.find(({ kind }) => kind === (venue === "arcade" ? "html" : "text"));
+      const part = parts.find(({ kind }) => kind === "html" || kind === "text");
       if (!part || !venue || !releasedAt) return [];
       return [
         {
@@ -106,7 +113,7 @@ export async function registerTown(app: FastifyInstance, storage: StoragePort, c
           ranking: positions.get(id),
           residents,
           humans,
-          pageKey: venue === "arcade" ? part.id : undefined,
+          pageKey: part.kind === "html" ? part.id : undefined,
           review: mine ? review : undefined,
         },
       ];
@@ -166,7 +173,7 @@ export async function registerTown(app: FastifyInstance, storage: StoragePort, c
     const params = z.object({ id: WorkId }).safeParse(request.params);
     if (!params.success) return reply.code(404).send();
     const [row] = await app.db.query<{ view: unknown }>(
-      `select view from works where id = $1 and ${released} and view ->> 'recipeId' = 'story' and view ->> 'venue' = 'bookstore'`,
+      `select view from works where id = $1 and ${released} and view ->> 'recipeId' in ('story', 'adv_story') and view ->> 'venue' = 'bookstore'`,
       [params.data.id],
     );
     const part =

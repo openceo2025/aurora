@@ -1,7 +1,7 @@
 import { LedgerError } from "@aurora/core";
 import type { CommandContext } from "../commands/types.ts";
 import { acceptProfile } from "../users/accept.ts";
-import { HomeId, RecipeId } from "@aurora/contracts";
+import { genreForRecipe, HomeId, RecipeId } from "@aurora/contracts";
 import { z } from "zod";
 import { buildApp, type AppDeps } from "../app.ts";
 import { readHomes } from "../homes/records.ts";
@@ -53,11 +53,12 @@ export async function buildStoryRuntime({
       })
     : [];
   const marketData = await loadMarket();
-  const recipes = [story, ...officeRecipes];
+  const atelierRecipes = available.filter(({ id }) => genreForRecipe(id));
+  const recipes = [story, ...atelierRecipes, ...officeRecipes];
   const recipePrices = { ...prices };
-  for (const { id } of officeRecipes) {
+  for (const { id } of [...officeRecipes, ...atelierRecipes]) {
     const price = marketData.economy.recipePrices[id];
-    if (!price) throw Error(`事務所の品目の価格がありません: ${id}`);
+    if (!price) throw Error(`品目の価格がありません: ${id}`);
     recipePrices[id] = price;
   }
   const market = createMarket(db, ledger, marketData);
@@ -83,7 +84,9 @@ export async function buildStoryRuntime({
     onRelease: (...args) => reviews.publish(...args),
     marketEvaluation: reviewMode === "model",
     publicWorkUrl: (work) =>
-      worksOrigin && work.recipeId === story.id ? new URL("/works/" + work.id, worksOrigin).href : undefined,
+      worksOrigin && (work.recipeId === story.id || genreForRecipe(work.recipeId))
+        ? new URL("/works/" + work.id, worksOrigin).href
+        : undefined,
     isFirstSession: ({ view }, homeId) => !view.homes.find(({ id }) => id === homeId)?.works.length,
     prices: recipePrices,
     models,
@@ -122,9 +125,13 @@ export async function buildStoryRuntime({
           activeHomeId: view.activeHomeId ? HomeId.parse(view.activeHomeId) : undefined,
           homes: view.homes.map((home) => ({
             ...home,
-            primitives: home.front === "ceo" && officeProduction ? ["text", "code"] : ["text"],
-            recipes: home.front === "ceo" ? officeRecipes.map(({ id }) => id) : [story.id],
+            primitives: home.front === "oshi" || officeProduction ? ["text", "code"] : ["text"],
+            recipes:
+              home.front === "ceo"
+                ? officeRecipes.map(({ id }) => id)
+                : [story.id, ...atelierRecipes.map(({ id }) => id)],
             recipePrices,
+            ...(home.front === "oshi" && worksOrigin ? { canPublishExternal: true } : {}),
           })),
         };
       },

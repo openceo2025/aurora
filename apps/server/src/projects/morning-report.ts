@@ -5,6 +5,12 @@ import type { Queryable } from "../db/types.ts";
 import { venueSales } from "./venue-sales.ts";
 
 const dayMs = 86_400_000;
+const venues: Record<string, string> = {
+  bookstore: "書店",
+  arcade: "ゲームセンター",
+  tool_shop: "道具屋",
+  theater: "シアター",
+};
 const numberOfEvents = z.number().int().nonnegative();
 const DailyWork = z.object({
   view: WorkView,
@@ -73,7 +79,7 @@ export async function morningReport(db: Queryable, homeId: HomeId, userId: UserI
     ? `「${work.title}」への評に、次のヒントが届いています。「${hint}」`
     : front === "ceo"
       ? "次はお客さんにどんな体験を届けたいか、そこから企画を決めましょう。"
-      : "次のお話は、昨日と少し違う場所から始めてみようか。";
+      : "次は、どんなものを作りたいか聞かせてね。";
   return {
     id: "morning",
     date,
@@ -85,7 +91,7 @@ export async function morningReport(db: Queryable, homeId: HomeId, userId: UserI
         ? []
         : [
             {
-              text: `「${work.title}」は、昨日の${work.venue === "bookstore" ? "書店" : "ゲームセンター"}で${rank}位でした。`,
+              text: `「${work.title}」は、昨日の${venues[work.venue ?? ""] ?? "会場"}で${rank}位でした。`,
               emotion: "proud",
             },
           ]),

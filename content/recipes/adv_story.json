@@ -1,0 +1,38 @@
+{
+  "id": "adv_story",
+  "name": "ショートストーリー",
+  "blurb": "ショートストーリーを一緒に作る。",
+  "cluster": "story",
+  "requires": [
+    "text"
+  ],
+  "viewer": "reader",
+  "venue": "bookstore",
+  "weight": "small",
+  "estimatedSeconds": 65,
+  "steps": [
+    {
+      "id": "plan",
+      "kind": "plan",
+      "primitive": "text",
+      "label": "一緒に決めたことを構想にまとめている",
+      "prompt": "recipes/prompts/atelier/plan.md"
+    },
+    {
+      "id": "finish",
+      "kind": "write",
+      "primitive": "text",
+      "label": "場面を書いている",
+      "prompt": "recipes/prompts/atelier/story.md"
+    },
+    {
+      "id": "check",
+      "kind": "moderate",
+      "label": "完成した作品を確かめている"
+    }
+  ],
+  "fronts": [
+    "oshi"
+  ],
+  "firstSession": true
+}

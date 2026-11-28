@@ -273,6 +273,7 @@
   z-index: 25;
 }
 .adv-work-layer .ui-sheet {
+  animation: none;
   height: 100%;
   width: 100%;
   max-height: 100%;

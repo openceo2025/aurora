@@ -1,0 +1,38 @@
+{
+  "id": "adv_web",
+  "name": "小さなWeb作品",
+  "blurb": "小さなWeb作品を一緒に作る。",
+  "cluster": "work",
+  "requires": [
+    "code"
+  ],
+  "viewer": "page",
+  "venue": "tool_shop",
+  "weight": "small",
+  "estimatedSeconds": 65,
+  "steps": [
+    {
+      "id": "plan",
+      "kind": "plan",
+      "primitive": "text",
+      "label": "一緒に決めたことを構想にまとめている",
+      "prompt": "recipes/prompts/atelier/plan.md"
+    },
+    {
+      "id": "finish",
+      "kind": "code",
+      "primitive": "code",
+      "label": "使う場面を考えて画面を組んでいる",
+      "prompt": "recipes/prompts/atelier/web.md"
+    },
+    {
+      "id": "check",
+      "kind": "moderate",
+      "label": "完成した作品を確かめている"
+    }
+  ],
+  "fronts": [
+    "oshi"
+  ],
+  "firstSession": true
+}

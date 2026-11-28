@@ -1,6 +1,8 @@
 import { AgentId, Emotion, ProjectView } from "@aurora/contracts";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { AtelierConversation, type AtelierDraft } from "../../features/story/AtelierConversation.tsx";
+import "../../features/story/story.css";
 import { HomeScene } from "../../features/home/HomeScene.tsx";
 import { officeJobs, OfficeJobs } from "../../features/office/OfficeJobs.tsx";
 import { OfficeQueue } from "../../features/office/OfficeQueue.tsx";
@@ -25,6 +27,7 @@ import {
 import "./lab.css";
 
 const examples = [
+  "ADVのジャンル相談",
   "会話",
   "初回の挨拶",
   "昨日の結果",
@@ -51,6 +54,8 @@ const portrait = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://ww
 export default function Lab() {
   const [theme, setTheme] = useState<Theme>("oshi");
   const [example, setExample] = useState("会話");
+  const [atelier, setAtelier] = useState<AtelierDraft>({ material: "" });
+  const [atelierOpen, setAtelierOpen] = useState(false);
   const [exhibitOrder, setExhibitOrder] = useState<ExhibitOrder>("new");
   const [selected, setSelected] = useState<string>();
   const [sheet, setSheet] = useState<"settings" | "work" | "intro" | "morning" | "audience" | null>(null);
@@ -63,6 +68,7 @@ export default function Lab() {
   const [tap] = useState(createTapSound);
   useEffect(() => () => tap.dispose(), [tap]);
   const tryAction = () => {
+    if (example === "ADVのジャンル相談") return setAtelierOpen(true);
     if (example === "購入の確認") setPurchase(true);
     else if (example === "初回の挨拶") setSheet("intro");
     else if (example === "昨日の結果") setSheet("morning");
@@ -345,6 +351,20 @@ export default function Lab() {
             setNotice("確認の操作を試しました。請求はありません。");
           }}
         />
+        {atelierOpen && example === "ADVのジャンル相談" && (
+          <AtelierConversation
+            name="G12"
+            lookId="g12"
+            draft={atelier}
+            onDraft={setAtelier}
+            onClose={() => setAtelierOpen(false)}
+            onStart={() => setAtelierOpen(false)}
+            allowance={2000}
+            enabled={atelier.genre === "story" || atelier.genre === "game" || atelier.genre === "web_app"}
+            connected
+            busy={false}
+          />
+        )}
       </Screen>
     </FeedbackProvider>
   );

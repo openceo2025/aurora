@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  genreForRecipe,
   ProjectId,
   QuestionView,
   WorkView,
@@ -136,10 +137,13 @@ export function createProjects({
       return;
     }
     const page = rows.find(({ result }) => result?.artifact?.kind === "html")?.result?.data;
+    const planTitle = genreForRecipe(project.recipe.id) && rows.find(({ stepId }) => stepId === "plan")?.result?.data;
     const title =
       page && typeof page === "object" && "title" in page && typeof page.title === "string"
         ? page.title
-        : project.title;
+        : planTitle && typeof planTitle === "object" && "title" in planTitle && typeof planTitle.title === "string"
+          ? planTitle.title
+          : project.title;
     const work = WorkView.parse({
       id: randomUUID(),
       homeId: project.homeId,

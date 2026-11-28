@@ -28,6 +28,8 @@ export interface StageProps {
   imageLoader?: SpriteReader;
   voicePlayer?: VoicePlayer;
   onPublish?: () => void;
+  onPublishExternal?: () => Promise<string | undefined>;
+  advanceLabel?: string;
   onWithdraw?: () => void;
   onContinue?: () => void;
   reactionHistory?: readonly StageReaction[];
@@ -67,6 +69,8 @@ function StageContent({
   imageLoader,
   voicePlayer,
   onPublish,
+  onPublishExternal,
+  advanceLabel = "次へ",
   onWithdraw,
   onContinue,
   reactionHistory,
@@ -298,7 +302,7 @@ function StageContent({
                   )}
                 </span>
                 <Button variant="primary" onClick={advance} disabled={transitionPending}>
-                  {typing.complete ? "次へ" : "全文を出す"}
+                  {typing.complete ? advanceLabel : "全文を出す"}
                   <span aria-hidden="true">↗</span>
                 </Button>
               </div>
@@ -317,20 +321,23 @@ function StageContent({
             </>
           ) : (
             <div className="adv-rest">
-              <p>{activity?.note ?? state.step?.label ?? "ここから、小さな作品が生まれます。"}</p>
+              <p>
+                {activity?.note ??
+                  state.step?.label ??
+                  (work?.review
+                    ? "作品に、街から評が届きました。"
+                    : work?.state === "private"
+                      ? "一緒に作った作品が、できました。"
+                      : "ここから、小さな作品が生まれます。")}
+              </p>
               {work ? (
                 <div className="adv-rest-actions">
-                  <Button onClick={() => setLayer("work")}>作品を開く</Button>
+                  <Button variant="primary" onClick={() => setLayer("work")}>
+                    {work.review && state.released ? "届いた評を見る" : "作品を開く"}
+                  </Button>
                   {state.released && onWithdraw && <Button onClick={onWithdraw}>発表を取り下げる</Button>}
                   {(state.released || work.state === "blocked") && onContinue && (
-                    <Button variant="primary" onClick={onContinue}>
-                      次の物語をつくる
-                    </Button>
-                  )}
-                  {!state.released && work.state === "private" && onPublish && (
-                    <Button variant="primary" onClick={onPublish}>
-                      発表する ↗
-                    </Button>
+                    <Button onClick={onContinue}>次の作品を相談する</Button>
                   )}
                 </div>
               ) : (
@@ -475,6 +482,15 @@ function StageContent({
               <WorkDetails
                 work={work}
                 showResults={Boolean(reactionHistory)}
+                onPublish={
+                  onPublish
+                    ? () => {
+                        setLayer(null);
+                        onPublish();
+                      }
+                    : undefined
+                }
+                onPublishExternal={onPublishExternal}
                 reactions={reactionHistory ?? state.reactions}
               />
             ) : state.preview ? (

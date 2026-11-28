@@ -192,6 +192,7 @@ export const HomeView = z.object({
   primitives: z.array(Primitive),
   recipes: z.array(RecipeId),
   recipePrices: Economy.shape.recipePrices.optional(),
+  canPublishExternal: z.boolean().optional(),
   items: z.array(ItemId),
   milestones: z.array(MilestoneId),
   /** 毎日ひとつ、おまかせで作るか。 */

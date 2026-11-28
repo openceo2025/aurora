@@ -1,6 +1,8 @@
 import {
   Agency,
   ArtifactRef,
+  creativeGenres,
+  genreForRecipe,
   IsoTime,
   Place,
   RecipeId,
@@ -46,6 +48,13 @@ const Exhibits = z.object({
   ),
 });
 type Exhibit = z.infer<typeof Exhibits>["works"][number];
+function exhibitKind(work: Exhibit) {
+  const genre = genreForRecipe(work.recipeId);
+  if (genre) return creativeGenres[genre].label;
+  if (work.recipeId === "minigame") return "ゲーム";
+  if (work.recipeId === "quiz") return "診断";
+  return "物語";
+}
 const Applause = z.object({ applauded: z.literal(true), likes: z.number().int().nonnegative() });
 type Applause = z.infer<typeof Applause>;
 const dateFormat = new Intl.DateTimeFormat("ja-JP", {
@@ -132,9 +141,14 @@ export default function Town() {
         </div>
       ) : at ? (
         <div className="town-interior">
-          {at.kind === "plaza" || at.venue === "bookstore" || at.venue === "arcade" ? (
+          {at.kind === "plaza" ||
+          at.venue === "bookstore" ||
+          at.venue === "arcade" ||
+          at.venue === "tool_shop" ||
+          at.venue === "theater" ? (
             <TownExhibits
               key={at.id}
+              staged={theme === "oshi" && Boolean(at.venue)}
               venue={at.venue}
               highlighted={highlighted}
               description={at.kind === "plaza" ? "街に出た物語や遊べる作品を、ここから見つけられます。" : at.blurb}
@@ -191,7 +205,16 @@ export default function Town() {
                   className="town-building"
                   key={place.id}
                   data-place={place.id}
-                  data-open={["home", "bookstore", "arcade", "plaza", "studios", "agencies"].includes(place.id)}
+                  data-open={[
+                    "home",
+                    "bookstore",
+                    "arcade",
+                    "tool_shop",
+                    "theater",
+                    "plaza",
+                    "studios",
+                    "agencies",
+                  ].includes(place.id)}
                   to={place.kind === "home" ? back : toPlace(place.id)}
                 >
                   <span className="town-building-art" aria-hidden="true">
@@ -214,8 +237,10 @@ function TownExhibits({
   venue,
   highlighted,
   description,
+  staged,
 }: {
   venue?: string;
+  staged: boolean;
   highlighted: string | null;
   description: string;
 }) {
@@ -234,7 +259,7 @@ function TownExhibits({
   const [sent, setSent] = useState<Record<string, Applause>>({});
   return (
     <>
-      <p>{description}</p>
+      {!staged && <p>{description}</p>}
       {eligible && <ExhibitOrder value={order} onChange={setOrder} />}
       {ranked && <p>日本時間で、AI住民に購入された件数の順です。</p>}
       {failed ? (
@@ -247,36 +272,47 @@ function TownExhibits({
       ) : !data.works.length ? (
         <Notice>{ranked ? "この日に購入された公開作品はありません。" : "まだ発表された作品はありません。"}</Notice>
       ) : (
-        <ul className="town-list">
-          {data.works.map((work) => (
-            <li key={work.id} data-highlighted={work.id === highlighted}>
-              <div>
-                <span className="town-work-kind">
-                  {work.venue !== "arcade"
-                    ? "書店 · 物語"
-                    : work.recipeId === "minigame"
-                      ? "ゲームセンター · ミニゲーム"
-                      : "ゲームセンター · 診断"}
-                </span>
-                <h2>{work.title}</h2>
+        <ul className={staged ? "town-venue-display" : "town-list"} data-venue={venue}>
+          {data.works.map((work) => {
+            const verb = work.pageKey ? (work.venue === "arcade" ? "遊ぶ" : "開く") : "読む";
+            const contents = (
+              <>
+                <span className="town-work-kind">{exhibitKind(work)}</span>
+                <span className="town-work-title">{work.title}</span>
                 {work.ranking && (
-                  <p>
+                  <span className="town-work-meta">
                     <strong>{work.ranking.position}位</strong> · AI住民の購入 {work.ranking.buys}件
-                  </p>
+                  </span>
                 )}
-                <p>
+                <span className="town-work-meta">
                   {work.id === highlighted ? "今回の作品 · " : work.mine ? "あなたの作品 · " : ""}
                   {dateFormat.format(new Date(work.releasedAt))}
-                </p>
-              </div>
-              <Button
-                onClick={() => setOpenedId(work.id)}
-                aria-label={`${work.title}を${work.pageKey ? "遊ぶ" : "読む"}`}
-              >
-                {work.pageKey ? "遊ぶ" : "読む"}
-              </Button>
-            </li>
-          ))}
+                </span>
+              </>
+            );
+            return (
+              <li key={work.id} data-highlighted={work.id === highlighted}>
+                {staged ? (
+                  <button
+                    type="button"
+                    className="town-venue-object"
+                    onClick={() => setOpenedId(work.id)}
+                    aria-label={work.title + "を" + verb}
+                  >
+                    <span className="town-venue-object-face">{contents}</span>
+                    <span className="town-venue-object-action">{verb}</span>
+                  </button>
+                ) : (
+                  <>
+                    <div>{contents}</div>
+                    <Button onClick={() => setOpenedId(work.id)} aria-label={work.title + "を" + verb}>
+                      {verb}
+                    </Button>
+                  </>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       <BottomSheet open={Boolean(opened)} title={opened?.title ?? "作品"} onClose={() => setOpenedId(undefined)}>

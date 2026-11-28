@@ -101,6 +101,7 @@ export function applyEvent(view: WorldView, { event, seq, at, homeId }: EventEnv
           return { ...updated, works: [event.work, ...value.works.filter(({ id }) => id !== event.work.id)] };
         }
         break;
+      case "work.external_published":
       case "work.released":
       case "work.blocked":
       case "work.withdrawn":
@@ -111,6 +112,8 @@ export function applyEvent(view: WorldView, { event, seq, at, homeId }: EventEnv
           works: value.works.map((work) => {
             if (work.id !== event.workId) return work;
             switch (event.type) {
+              case "work.external_published":
+                return { ...work, publicUrl: event.publicUrl };
               case "work.released":
                 return { ...work, state: "released", venue: event.venue, publicUrl: event.publicUrl, releasedAt: at };
               case "work.blocked":

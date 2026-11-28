@@ -1,5 +1,15 @@
-import { Emotion, LineId, QuestionId, RecipeId, SpriteId, type Command, type HomeView } from "@aurora/contracts";
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import {
+  creativeGenres,
+  Emotion,
+  genreForRecipe,
+  LineId,
+  QuestionId,
+  RecipeId,
+  SpriteId,
+  type Command,
+  type HomeView,
+} from "@aurora/contracts";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router";
 import { findLaunchCharacter, loadLaunchActor } from "../../lab/launch-cast.ts";
 import { createHttpTransport, createWorldStore, prepareCommand } from "../../net/index.ts";
@@ -7,14 +17,16 @@ import type { StageActor } from "../../stage/assets.ts";
 import type { StageReaction, StageState } from "../../stage/director.ts";
 import { roomArt } from "../../stage/placeholder-art.ts";
 import { Stage } from "../../stage/Stage.tsx";
-import { BottomSheet, Button, Loading, Notice, Screen } from "../../ui/index.ts";
+import { Button, Loading, Notice, Screen } from "../../ui/index.ts";
 import { HomeScene, useHomeScene } from "../home/HomeScene.tsx";
 import { mergeStoryReactions, readStoryReactions } from "./reactions.ts";
 import { Shelf } from "./Shelf.tsx";
+import { AtelierConversation, type AtelierDraft } from "./AtelierConversation.tsx";
+import { persistAtelierDraft, readAtelierDraft } from "./atelier-draft.ts";
 import "./story.css";
 
 const transport = createHttpTransport();
-const storyId = RecipeId.parse("story");
+const isAtelier = (recipeId: string) => recipeId === "story" || Boolean(genreForRecipe(recipeId));
 const background = roomArt("morning");
 
 export default function Story() {
@@ -82,14 +94,20 @@ function StoryRoom({
 }) {
   const [art, setArt] = useState<StageActor | false>();
   const [history, setHistory] = useState<{ workId: string; entries: readonly StageReaction[] }>();
-  const [met, setMet] = useState(false);
   const [shelfOpen, setShelfOpen] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
-  const [brief, setBrief] = useState("");
+  const draftKey = "aurora-atelier:" + home.id;
+  const [draft, setDraft] = useState(() => readAtelierDraft(draftKey));
+  const [introIndex, setIntroIndex] = useState(() =>
+    Math.max(0, Math.min(2, Number(readAtelierDraft(draftKey + ":intro").material) || 0)),
+  );
+  function updateDraft(value: AtelierDraft) {
+    setDraft(value);
+    persistAtelierDraft(draftKey, value);
+  }
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [retry, setRetry] = useState<ReturnType<typeof prepareCommand>>();
-  const visit = useHomeScene(home.id);
   const [sceneLine, setSceneLine] = useState<{ index: number; emotion: Emotion }>();
   const lead = home.agents.find((agent) => agent.id === home.leadAgentId);
   const actor = art && { ...art, id: home.leadAgentId, name: lead?.name ?? character.label };
@@ -106,11 +124,12 @@ function StoryRoom({
     return () => controller.abort();
   }, [character]);
 
-  const project = home.projects.findLast(({ recipeId }) => recipeId === storyId);
+  const project = home.projects.findLast(({ recipeId }) => isAtelier(recipeId));
   const work = project
     ? home.works.find(({ id }) => id === project.workId)
-    : home.works.find(({ recipeId }) => recipeId === storyId);
+    : home.works.find(({ recipeId }) => isAtelier(recipeId));
   const releasedWorkId = work?.state === "released" ? work.id : undefined;
+  const visit = useHomeScene(home.id, releasedWorkId);
   useEffect(() => {
     if (!releasedWorkId || !connected) return;
     const controller = new AbortController();
@@ -124,34 +143,47 @@ function StoryRoom({
   }, [releasedWorkId, connected]);
   const producing = project?.state === "running" || project?.state === "waiting_answer";
   const step = producing && project.steps.findLast(({ state }) => state === "running");
-  const price = home.recipePrices?.[storyId]?.standard;
-  const ready = home.recipes.includes(storyId) && price !== undefined;
+  const recipeId = draft.genre ? RecipeId.parse(creativeGenres[draft.genre].recipe) : undefined;
+  const price = recipeId ? home.recipePrices?.[recipeId]?.standard : undefined;
+  const ready = recipeId !== undefined && home.recipes.includes(recipeId) && price !== undefined;
   const scene = briefOpen || shelfOpen || producing ? undefined : visit.scene;
-  const composeAfterScene =
-    ready && (scene?.id === "intro" ? !work : scene?.id === "morning" && work?.state !== "private");
-  const firstQuestion = (met || visit.introduced) && !producing && !work && !project;
-  const line =
-    scene && sceneLine
+  const intro = scene?.id === "intro" ? scene : undefined;
+  const milestone = scene?.id === "intro" ? undefined : scene;
+  const dialogue = intro?.lines[Math.min(introIndex, intro.lines.length - 1)];
+  const idle = !visit.loading && !scene && !producing && !work;
+  const cue =
+    dialogue ??
+    (milestone && sceneLine ? { text: "", emotion: sceneLine.emotion } : undefined) ??
+    (idle
       ? {
-          type: "agent.line" as const,
-          agentId: home.leadAgentId,
-          lineId: LineId.parse(`10000000-0000-4000-8000-${String(sceneLine.index + 100).padStart(12, "0")}`),
-          text: "",
-          emotion: sceneLine.emotion,
-          intensity: 2 as const,
-          spriteId: SpriteId.parse(`${sceneLine.emotion}_2`),
+          text: character.id === "h14" ? "今日は何を一緒に作りましょうか。" : "ねえ、今日はどんなものを作ってみたい？",
+          emotion: Emotion.parse("thinking"),
         }
-      : firstQuestion
-        ? {
-            type: "agent.line" as const,
-            agentId: home.leadAgentId,
-            lineId: LineId.parse("10000000-0000-4000-8000-000000000038"),
-            text: "最近、心に残っている言葉や景色はありますか？ そこから、小さな物語を作りたいです。",
-            emotion: Emotion.parse("neutral"),
-            intensity: 1 as const,
-            spriteId: SpriteId.parse("neutral_2"),
-          }
-        : undefined;
+      : undefined);
+  const line = cue
+    ? {
+        type: "agent.line" as const,
+        agentId: home.leadAgentId,
+        lineId: LineId.parse(
+          "10000000-0000-4000-8000-" +
+            String(dialogue ? introIndex + 1 : (sceneLine?.index ?? 0) + 100).padStart(12, "0"),
+        ),
+        text: cue.text,
+        emotion: cue.emotion,
+        intensity: 2 as const,
+        spriteId: SpriteId.parse(cue.emotion + "_2"),
+      }
+    : undefined;
+  const historyLines =
+    intro && line
+      ? intro.lines.slice(0, introIndex + 1).map((entry, index) => ({
+          ...line,
+          ...entry,
+          lineId: LineId.parse("10000000-0000-4000-8000-" + String(index + 1).padStart(12, "0")),
+        }))
+      : line
+        ? [line]
+        : [];
 
   async function send(request: ReturnType<typeof prepareCommand>) {
     setBusy(true);
@@ -173,23 +205,54 @@ function StoryRoom({
   function run(command: Command) {
     if (!busy) void send(prepareCommand(transport, command));
   }
-  function start(event: FormEvent) {
-    event.preventDefault();
-    if (!brief.trim() || price === undefined || producing || work?.state === "private") return;
-    run({
-      type: "project.start",
-      homeId: home.id,
-      recipeId: storyId,
-      brief: brief.trim(),
-      quality: "standard",
-      expectedMilliEnergy: price,
+  function start(material: string) {
+    if (!recipeId || price === undefined || !ready || busy || producing || work?.state === "private") return;
+    void send(
+      prepareCommand(transport, {
+        type: "project.start",
+        homeId: home.id,
+        recipeId,
+        brief: material,
+        quality: "standard",
+        expectedMilliEnergy: price,
+      }),
+    ).then((ok) => {
+      if (ok) updateDraft({ material: "" });
     });
   }
-  function advance() {
-    if (visit.loading || scene) return;
-    if (!ready || busy || producing || work) return;
-    if (!met && !visit.introduced && !project) setMet(true);
-    else setBriefOpen(true);
+  async function advance() {
+    if (busy || visit.loading || producing || milestone || shelfOpen || briefOpen) return;
+    if (intro) {
+      if (introIndex < intro.lines.length - 1) {
+        const next = introIndex + 1;
+        setIntroIndex(next);
+        persistAtelierDraft(draftKey + ":intro", { material: String(next) });
+        return;
+      }
+      setBusy(true);
+      setMessage("");
+      try {
+        await visit.finish(intro);
+      } catch {
+        setMessage("接続を確かめて、もう一度押してください。");
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
+    setBriefOpen(true);
+  }
+  async function publishExternal() {
+    if (!work || busy) return "作品を確かめています。";
+    setBusy(true);
+    try {
+      const result = await prepareCommand(transport, { type: "work.publish_external", workId: work.id }).send();
+      return result.ok ? undefined : result.message;
+    } catch {
+      return "接続を確かめて、もう一度押してください。";
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (!actor)
@@ -211,24 +274,30 @@ function StoryRoom({
     actorId: actor.id,
     line,
     activities: {},
-    history: line ? [line] : [],
+    history: historyLines,
     pendingCount: 0,
     upcoming: [],
     question: home.questions.find(({ projectId }) => projectId === project?.id),
     step: producing
       ? { label: step ? step.label : "制作を準備しています", status: "running", ratio: step ? step.ratio : undefined }
       : undefined,
+    preview: producing ? project.steps.findLast(({ preview }) => preview?.kind === "json")?.preview : undefined,
     work,
     released: work?.state === "released",
     reactions: reactions.filter(({ workId }) => workId === work?.id),
     wallet,
     diagnostics: [],
-    notice: !ready
-      ? { level: "info", text: "いまは物語を作れません。" }
-      : work?.state === "blocked"
-        ? { level: "warning", text: "公開の検査に通らなかったため、この作品は拠点でだけ読めます。" }
+    notice:
+      work?.state === "blocked"
+        ? {
+            level: "warning",
+            text:
+              work.viewer === "page"
+                ? "公開の検査に通らなかったため、このページは表示できません。"
+                : "公開の検査に通らなかったため、この作品は拠点でだけ読めます。",
+          }
         : project?.state === "failed"
-          ? { level: "warning", text: "物語を仕上げられませんでした。もう一度、言葉を選べます。" }
+          ? { level: "warning", text: "作品を仕上げられませんでした。相談からもう一度試せます。" }
           : undefined,
   };
   const error = message && (
@@ -252,7 +321,11 @@ function StoryRoom({
             : undefined
         }
         background={background}
-        onNext={advance}
+        onNext={() => void advance()}
+        advanceLabel={intro ? (introIndex === intro.lines.length - 1 ? "何を作ろうか" : "次へ") : "相談をひらく"}
+        onPublishExternal={
+          home.canPublishExternal && work && genreForRecipe(work.recipeId) ? publishExternal : undefined
+        }
         onAnswer={(questionId, optionId) =>
           busy
             ? Promise.resolve(false)
@@ -266,16 +339,8 @@ function StoryRoom({
         }
         initialMuted
         connected={connected}
-        paused={briefOpen || shelfOpen || Boolean(scene) || visit.loading}
-        label="支える"
-        onContinue={
-          ready && connected && !busy
-            ? () => {
-                setBrief("");
-                setBriefOpen(true);
-              }
-            : undefined
-        }
+        paused={briefOpen || shelfOpen || Boolean(milestone) || visit.loading || busy}
+        onContinue={connected && !busy ? () => setBriefOpen(true) : undefined}
         onWithdraw={
           connected && !busy && work?.state === "released"
             ? () => run({ type: "work.withdraw", workId: work.id })
@@ -286,23 +351,31 @@ function StoryRoom({
         }
         navigation={
           <nav className="story-return" aria-label="部屋の移動">
-            <Link to="/home">拠点へ戻る</Link>
-            <Link to={releasedWorkId ? `/home/town/oshi?work=${releasedWorkId}` : "/home/town/oshi"}>街へ出る</Link>
-            {ready && <Button onClick={() => setShelfOpen(true)}>作品棚</Button>}
+            <Link to="/home" aria-label="拠点へ戻る">
+              拠点
+            </Link>
+            <Link
+              aria-label="街へ出る"
+              to={
+                releasedWorkId && work?.venue
+                  ? "/home/town/oshi?at=" + work.venue + "&work=" + releasedWorkId
+                  : "/home/town/oshi"
+              }
+            >
+              街
+            </Link>
+            <Button onClick={() => setShelfOpen(true)}>作品棚</Button>
           </nav>
         }
       >
-        {scene && lead && (
+        {milestone && lead && (
           <HomeScene
-            key={scene.id}
-            scene={scene}
+            key={milestone.id}
+            scene={milestone}
             agent={{ id: lead.id, name: lead.name, lookId: character.id }}
-            endLabel={composeAfterScene ? (scene.id === "morning" ? "次の物語へ" : "一緒に作る") : "アトリエへ"}
+            endLabel="アトリエへ"
             onLine={setSceneLine}
-            onFinish={async (completed) => {
-              await visit.finish(scene);
-              if (completed && composeAfterScene) setBriefOpen(true);
-            }}
+            onFinish={async () => visit.finish(milestone)}
           />
         )}
         {shelfOpen && (
@@ -314,31 +387,23 @@ function StoryRoom({
           />
         )}
         {!briefOpen && error && <div className="adv-notice">{error}</div>}
-        <BottomSheet
-          open={briefOpen}
-          title="物語に入れる言葉"
-          onClose={() => {
-            if (!busy) setBriefOpen(false);
-          }}
-        >
-          <form className="story-brief" onSubmit={start}>
-            <label>
-              心に残った言葉や景色
-              <input
-                value={brief}
-                onChange={(event) => setBrief(event.target.value)}
-                maxLength={500}
-                disabled={busy}
-                placeholder="雨上がりの窓辺"
-              />
-            </label>
-            {price !== undefined && <p>必要なエネルギー {(price / 1000).toLocaleString("ja-JP")}E</p>}
-            {error}
-            <Button type="submit" variant="primary" disabled={busy || price === undefined || !brief.trim()}>
-              この言葉で作る
-            </Button>
-          </form>
-        </BottomSheet>
+        {briefOpen && (
+          <AtelierConversation
+            name={actor.name}
+            lookId={character.id}
+            draft={draft}
+            onDraft={updateDraft}
+            onClose={() => {
+              if (!busy) setBriefOpen(false);
+            }}
+            onStart={start}
+            allowance={price}
+            enabled={ready}
+            busy={busy}
+            connected={connected}
+            feedback={error}
+          />
+        )}
       </Stage>
     </div>
   );

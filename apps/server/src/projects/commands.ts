@@ -1,5 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { ProjectId, QuestionView, WorkView, type Economy, type HomeId, type Recipe } from "@aurora/contracts";
+import {
+  genreForRecipe,
+  ProjectId,
+  QuestionView,
+  WorkView,
+  type Economy,
+  type HomeId,
+  type Recipe,
+} from "@aurora/contracts";
 import { LedgerError, chooseRecipe, eligibleRecipe } from "@aurora/core";
 import { commandHandler, failure, type CommandContext } from "../commands/types.ts";
 import type { createLedger } from "../ledger/index.ts";
@@ -61,6 +69,14 @@ export function projectCommands({ ledger, recipes, prices, isFirstSession, onRel
         );
         if (occupied) return { ok: false, code: "locked", message: "その担当は制作中です。空いている担当を選べます。" };
       }
+      const genre = genreForRecipe(recipe.id);
+      if (
+        genre &&
+        (agents.length !== 1 ||
+          agents[0] !== home.leadAgentId ||
+          home.projects.some(({ state }) => state === "running" || state === "waiting_answer"))
+      )
+        return failure("locked");
       const price = prices[recipe.id]?.[command.quality];
       if (price === undefined) return failure("locked");
       if (command.expectedMilliEnergy !== undefined && command.expectedMilliEnergy !== price) {
@@ -95,7 +111,13 @@ export function projectCommands({ ledger, recipes, prices, isFirstSession, onRel
           JSON.stringify(recipe),
           command.quality,
           recipe.name,
-          command.brief ?? "",
+          genre
+            ? JSON.stringify({
+                material: command.brief?.trim() ?? "",
+                look: home.agents.find(({ id }) => id === home.leadAgentId)?.look.id,
+                genre,
+              })
+            : (command.brief ?? ""),
           JSON.stringify(agents),
           context.at,
           firstSession,
@@ -140,13 +162,32 @@ export function projectCommands({ ledger, recipes, prices, isFirstSession, onRel
       const work = WorkView.parse(row.view);
       if (work.state === "blocked") return failure("locked");
       if (work.state === "released") return { ok: true, data: { workId } };
-      const publicUrl = publicWorkUrl?.(work);
+      const publicUrl = genreForRecipe(work.recipeId) ? undefined : publicWorkUrl?.(work);
       await context.tx.query("update works set view = $2 where id = $1", [
         workId,
         JSON.stringify({ ...work, state: "released", releasedAt: context.at, venue: row.recipe.venue, publicUrl }),
       ]);
       await onRelease?.(context, work, row.recipe);
       await context.emit({ type: "work.released", workId, venue: row.recipe.venue, publicUrl }, work.homeId);
+      return { ok: true, data: { workId } };
+    }),
+
+    "work.publish_external": commandHandler("work.publish_external", async ({ workId }, context) => {
+      const [row] = await context.tx.query<{ view: unknown }>(
+        "select view from works where id = $1 and user_id = $2 for update",
+        [workId, context.userId],
+      );
+      if (!row) return failure("not_found");
+      const work = WorkView.parse(row.view);
+      if (!genreForRecipe(work.recipeId) || work.state !== "released" || !work.review) return failure("locked");
+      if (work.publicUrl) return { ok: true, data: { workId } };
+      const publicUrl = publicWorkUrl?.(work);
+      if (!publicUrl) return { ok: false, code: "locked", message: "この環境では外部への公開を利用できません。" };
+      await context.tx.query("update works set view = $2 where id = $1", [
+        workId,
+        JSON.stringify({ ...work, publicUrl }),
+      ]);
+      await context.emit({ type: "work.external_published", workId, publicUrl }, work.homeId);
       return { ok: true, data: { workId } };
     }),
 

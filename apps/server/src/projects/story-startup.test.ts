@@ -172,8 +172,8 @@ it.each([false, true])(
         scene: {
           id: "intro",
           lines: expect.arrayContaining([
-            { text: "この街で物語を作ってる、AIのつくり手だよ", emotion: "neutral" },
-            { text: expect.stringContaining("短い物語"), emotion: "thinking" },
+            { text: expect.stringContaining("僕はAIのつくり手です"), emotion: "neutral" },
+            { text: expect.stringContaining("ここで何か一緒に作りませんか"), emotion: "thinking" },
           ]),
         },
       });

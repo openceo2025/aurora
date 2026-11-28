@@ -1,7 +1,9 @@
-import { WorkId, WorkView, type StoragePort } from "@aurora/contracts";
+import { genreForRecipe, WorkId, WorkView, type StoragePort } from "@aurora/contracts";
 import { readFile } from "node:fs/promises";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
+import { pageCsp } from "./arcade.ts";
+import { isSelfContainedPage } from "./page.ts";
 
 const Params = z.object({ id: WorkId });
 const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -15,11 +17,12 @@ export function registerPublicStory(app: FastifyInstance, origin: string, storag
     const params = Params.safeParse(request.params);
     if (!params.success) return;
     const [row] = await app.db.query<{ view: unknown }>(
-      "select view from works where id = $1 and view ->> 'state' = 'released' and view ->> 'recipeId' = 'story'",
+      "select view from works where id = $1 and view ->> 'state' = 'released'",
       [params.data.id],
     );
     if (!row) return;
     const work = WorkView.parse(row.view);
+    if (work.recipeId !== "story" && !genreForRecipe(work.recipeId)) return;
     const url = new URL("/works/" + work.id, origin);
     if (work.publicUrl !== url.href) return;
     return { work, url };
@@ -37,6 +40,18 @@ export function registerPublicStory(app: FastifyInstance, origin: string, storag
     const released = await readReleased(request);
     if (!released) return reply.code(404).send();
     const { work, url } = released;
+    if (work.viewer === "page") {
+      const part = work.parts.find(({ kind }) => kind === "html");
+      const bytes = part && (await storage.get(part.id));
+      const html = bytes && Buffer.from(bytes).toString("utf8");
+      if (!html || !isSelfContainedPage(html)) return reply.code(404).send();
+      return reply
+        .header("Content-Security-Policy", pageCsp + "; frame-ancestors 'none'")
+        .header("X-Content-Type-Options", "nosniff")
+        .header("Referrer-Policy", "no-referrer")
+        .type("text/html; charset=utf-8")
+        .send(html);
+    }
     const part = work.parts.find(({ kind, mime }) => kind === "text" && mime === "text/plain");
     const bytes = part && (await storage.get(part.id));
     if (!bytes) return reply.code(404).send();

@@ -3,6 +3,7 @@
 export * from "./ids.ts";
 export * from "./common.ts";
 export * from "./catalogue.ts";
+export * from "./atelier.ts";
 export * from "./sprites.ts";
 export * from "./parts.ts";
 export * from "./behaviour.ts";

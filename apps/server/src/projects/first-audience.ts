@@ -40,7 +40,7 @@ export async function firstAudience(db: Queryable, homeId: HomeId, userId: UserI
             text: `「${title}」に、${source === "human" ? "街の利用者" : "AI住民"}から初めて拍手が届いたよ。`,
             emotion: "joy",
           },
-          { text: "あの言葉から始めたお話を、誰かが見つけてくれたんだね。うれしいな。", emotion: "shy" },
+          { text: "あのとき一緒に決めたことが、もう誰かに届いたんだね。うれしいな。", emotion: "shy" },
         ];
   return { id: "audience", title: front === "ceo" ? "はじめての売上" : "はじめての拍手", lines };
 }

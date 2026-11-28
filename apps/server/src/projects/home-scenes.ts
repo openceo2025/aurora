@@ -1,5 +1,7 @@
 import {
   AgentView,
+  Emotion,
+  LaunchLookId,
   FirstSessionFile,
   FrontId,
   HomeId,
@@ -33,6 +35,7 @@ const HomeRow = z.object({
   displayName: z.string(),
 });
 type HomeRow = z.infer<typeof HomeRow>;
+const AtelierOpening = z.record(LaunchLookId, z.array(z.object({ text: z.string().min(1), emotion: Emotion })).min(2));
 const Params = z.object({ homeId: HomeId });
 
 async function loadJson(path: string): Promise<unknown> {
@@ -50,13 +53,14 @@ function publishedScene(front: FrontId) {
           },
         ]
       : [
-          { text: "一緒に作ったお話が、街の書店に並んだよ。最初の一作、覚えておきたいな。", emotion: "joy" },
-          { text: "誰かに届いたら、その話も一緒に聞こう。次は何を書こうか。", emotion: "shy" },
+          { text: "一緒に作ったものを、街に出せたね。見に来た人は、どこが気になるんだろう。", emotion: "joy" },
+          { text: "感想が来たら、ここで一緒に読もう。", emotion: "shy" },
         ];
   return { id: "debut", title: "はじめての発表", lines };
 }
 
 export async function registerHomeScenes(app: FastifyInstance, config: Config) {
+  const atelier = AtelierOpening.parse(await loadJson("fronts/oshi/atelier/opening.json"));
   const scripts = new Map(
     await Promise.all(
       FrontId.options.map(
@@ -84,13 +88,24 @@ export async function registerHomeScenes(app: FastifyInstance, config: Config) {
   }
 
   async function opening({ front, view: actor, displayName }: HomeRow) {
-    const baseType = front === "ceo" ? "orderly" : "gentle";
+    if (front === "oshi") {
+      const cast = LaunchLookId.safeParse(actor.look.id);
+      return {
+        id: "intro",
+        title: "アトリエでの出会い",
+        lines: [
+          { text: "はじめまして。" + actor.name + "です。", emotion: "smile" },
+          ...atelier[cast.success ? cast.data : "g12"],
+        ],
+      };
+    }
+    const baseType = "orderly";
     const personality = Personality.parse(
       await loadJson(`personalities/${actor.personality.kind === "catalogue" ? actor.personality.id : baseType}.json`),
     );
     const script = scripts.get(front);
     const linesFor = (scene: string): FirstSessionLine[] =>
-      script ? firstSessionLines(script, front, personality.id, scene, front === "oshi" ? "story" : undefined) : [];
+      script ? firstSessionLines(script, front, personality.id, scene) : [];
     const render = (lines: readonly FirstSessionLine[]) =>
       lines.flatMap((line) => {
         const text = expandScript(line, {
@@ -99,34 +114,29 @@ export async function registerHomeScenes(app: FastifyInstance, config: Config) {
           callName: actor.callName,
           name: actor.name,
         });
-        return text
-          ? [{ text: front === "oshi" ? text.replace("物語とゲーム", "物語") : text, emotion: line.emotion }]
-          : [];
+        return text ? [{ text, emotion: line.emotion }] : [];
       });
     const name = displayName.trim().split(/\s+/)[0] || "あなた";
     const callOptions = [
       ...new Set(personality.callNames.map((option) => option.replaceAll("{name}", name).slice(0, 20))),
     ];
-    const intro =
-      front === "ceo"
-        ? [{ text: `${actor.name}です。`, emotion: "smile" }, ...render([...linesFor("enter"), ...linesFor("intro")])]
-        : [{ text: `はじめまして、${actor.name}だよ。`, emotion: "smile" }, ...render(linesFor("intro"))];
+    const intro = [
+      { text: `${actor.name}です。`, emotion: "smile" },
+      ...render([...linesFor("enter"), ...linesFor("intro")]),
+    ];
     const choices = render(linesFor("call").filter(({ id }) => id.endsWith("_ask")));
     const introCall = choices[0] ?? { text: "どう呼べばいいですか？", emotion: "thinking" };
-    const invitation =
-      front === "ceo"
-        ? {
-            text: "この事務所で、まず何をしましょうか。小さな作品を作っても、街を見てから考えてもいいですね。",
-            emotion: "smile",
-          }
-        : {
-            text: "よかったら、一緒に短い物語を作ってみたいな。あなたの覚えている景色を、ひとつ貸してくれる？",
-            emotion: "thinking",
-          };
     return {
       id: "intro",
-      title: front === "ceo" ? "事務所ではじめまして" : "アトリエでの出会い",
-      lines: [...intro, { ...introCall, callOptions }, invitation],
+      title: "事務所ではじめまして",
+      lines: [
+        ...intro,
+        { ...introCall, callOptions },
+        {
+          text: "この事務所で、まず何をしましょうか。小さな作品を作っても、街を見てから考えてもいいですね。",
+          emotion: "smile",
+        },
+      ],
     };
   }
 

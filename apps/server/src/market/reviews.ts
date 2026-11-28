@@ -1,4 +1,4 @@
-import { Recipe, Review, UserId, WorkView, type StoragePort } from "@aurora/contracts";
+import { genreForRecipe, Recipe, Review, UserId, WorkView, type StoragePort } from "@aurora/contracts";
 import { parse, type DefaultTreeAdapterTypes } from "parse5";
 import { z } from "zod";
 import type { CommandContext } from "../commands/types.ts";
@@ -34,18 +34,28 @@ export function previewReview(source: string, recipe: string): Review {
     source
       .split(/[。！？\r\n]+/)
       .map((line) => line.trim())
-      .find((line) => line.length >= 5 && !line.startsWith("試用見本")) ?? source.trim();
+      .find(
+        (line) =>
+          line.length >= (genreForRecipe(recipe) ? 14 : 5) &&
+          !line.startsWith("試用見本") &&
+          !line.includes("ローカル試遊作品"),
+      ) ?? source.trim();
   return {
     scores: { fun: 50, original: 50, finish: 50, clear: 50, moving: 50 },
     good: `「${example.slice(0, 40)}」が作品の入り口になっています。`,
     hint:
-      recipe === "minigame"
-        ? "選択を外したとき、どの手がかりに戻るとよいか、一言あると再挑戦しやすくなります。"
-        : recipe === "quiz"
-          ? "選んだ答えと結果がなぜつながるのか、一文で添えると伝わりやすくなります。"
-          : "冒頭の場面で、主人公が次に何をしたいかが分かる一文を足してみましょう。",
+      recipe === "adv_web"
+        ? "初めて開いた人が迷わないよう、ひとつ操作した直後に結果を見せましょう。"
+        : recipe === "minigame" || recipe === "adv_game"
+          ? "選択を外したとき、どの手がかりに戻るとよいか、一言あると再挑戦しやすくなります。"
+          : recipe === "quiz"
+            ? "選んだ答えと結果がなぜつながるのか、一文で添えると伝わりやすくなります。"
+            : "冒頭の場面で、主人公が次に何をしたいかが分かる一文を足してみましょう。",
     tags: [],
-    notJudged: ["試用のため採点は仮の値", ...(recipe === "story" ? [] : ["実際の操作と見た目"])],
+    notJudged: [
+      "試用のため採点は仮の値",
+      ...(recipe === "story" || recipe === "adv_story" ? [] : ["実際の操作と見た目"]),
+    ],
     source: "local",
   };
 }
@@ -70,7 +80,7 @@ export function createMarketReviews({
   now?: () => Date;
 }) {
   async function publish(context: CommandContext, work: WorkView, recipe: Recipe) {
-    if (!mode || work.review || !reviewedRecipes.includes(work.recipeId)) {
+    if (!mode || work.review || (!reviewedRecipes.includes(work.recipeId) && !genreForRecipe(work.recipeId))) {
       await market.schedule(context, work, recipe);
       return;
     }

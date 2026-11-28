@@ -1,0 +1,38 @@
+{
+  "id": "adv_game",
+  "name": "ミニゲーム",
+  "blurb": "ミニゲームを一緒に作る。",
+  "cluster": "play",
+  "requires": [
+    "code"
+  ],
+  "viewer": "page",
+  "venue": "arcade",
+  "weight": "small",
+  "estimatedSeconds": 65,
+  "steps": [
+    {
+      "id": "plan",
+      "kind": "plan",
+      "primitive": "text",
+      "label": "一緒に決めたことを構想にまとめている",
+      "prompt": "recipes/prompts/atelier/plan.md"
+    },
+    {
+      "id": "finish",
+      "kind": "code",
+      "primitive": "code",
+      "label": "手がかりと選択肢を組んでいる",
+      "prompt": "recipes/prompts/atelier/game.md"
+    },
+    {
+      "id": "check",
+      "kind": "moderate",
+      "label": "完成した作品を確かめている"
+    }
+  ],
+  "fronts": [
+    "oshi"
+  ],
+  "firstSession": true
+}

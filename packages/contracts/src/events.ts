@@ -89,6 +89,7 @@ export const Event = z.discriminatedUnion("type", [
 
   // ── 作品と街 ──
   z.object({ type: z.literal("work.completed"), projectId: ProjectId, work: WorkView }),
+  z.object({ type: z.literal("work.external_published"), workId: WorkId, publicUrl: z.url() }),
   z.object({ type: z.literal("work.released"), workId: WorkId, venue: VenueId, publicUrl: z.string().optional() }),
   z.object({ type: z.literal("work.blocked"), workId: WorkId, reason: z.string() }),
   z.object({ type: z.literal("work.withdrawn"), workId: WorkId }),

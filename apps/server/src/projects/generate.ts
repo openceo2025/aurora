@@ -1,4 +1,13 @@
-import { ArtifactRef, type RecipeStep, type StoragePort } from "@aurora/contracts";
+import {
+  ArtifactRef,
+  CreativeGenre,
+  creativeGenres,
+  genreForRecipe,
+  type RecipeStep,
+  type StoragePort,
+} from "@aurora/contracts";
+import { readFile } from "node:fs/promises";
+import { z } from "zod";
 import type { GenerationRequest } from "../gateway/requests.ts";
 import type { Outcome } from "../jobs/types.ts";
 import { isSelfContainedPage, pageTitle } from "./page.ts";
@@ -14,6 +23,20 @@ interface MediaModels {
 export type { MediaModels };
 
 export class ModerationDenied extends Error {}
+
+const CreativeBrief = z.object({
+  genre: CreativeGenre,
+  material: z.string().max(500),
+  look: z.enum(["h14", "g12"]),
+});
+const CreativePlan = z.object({
+  title: z.string().trim().min(1).max(45),
+  concept: z.string().trim().min(1).max(350),
+  contribution: z.string().trim().min(1).max(350),
+  outline: z.array(z.string().trim().min(1).max(240)).length(3),
+});
+const atelierSystem = () =>
+  readFile(new URL("../../../../content/fronts/oshi/atelier/system.md", import.meta.url), "utf8");
 
 const imageMime = (mime: string): mime is "image/png" | "image/jpeg" | "image/webp" =>
   mime === "image/png" || mime === "image/jpeg" || mime === "image/webp";
@@ -37,8 +60,20 @@ export async function makeStepRequest(
   const blueprint = rows
     .filter((row) => row.state === "done" && row.result?.data !== undefined)
     .map((row) => row.result?.data);
-  const direction = step.prompt ? await readPrompt(step.prompt) : step.label;
-  const material = { brief: project.brief, choice, blueprint, item };
+  const task = step.prompt ? await readPrompt(step.prompt) : step.label;
+  const atelier = step.prompt?.startsWith("recipes/prompts/atelier/");
+  const draft = atelier ? CreativeBrief.parse(JSON.parse(project.brief)) : undefined;
+  const direction = draft
+    ? [
+        await atelierSystem(),
+        draft.look === "h14"
+          ? "つくり手はH14。落ち着いて、試したときの手触りを確かめる。使う人が自分で気づける仕掛けを好む。"
+          : "つくり手はG12。身近な細部から発想を広げる。目に入ったものや、使ったあとに残る気持ちを大切にする。",
+        "利用者が選んだジャンルは「" + creativeGenres[draft.genre].label + "」。",
+        task,
+      ].join("\n")
+    : task;
+  const material = { brief: draft?.material ?? project.brief, choice, blueprint, item };
   const full = JSON.stringify(material);
   const brief =
     full.length <= 12_000
@@ -121,10 +156,22 @@ export async function readStepResult(
           : step.kind === "code"
             ? "code"
             : "text";
-  const artifact = ArtifactRef.parse({ id: key, kind, url, mime: isPage ? "text/html" : mime, width, height, seconds });
+  const artifact = ArtifactRef.parse({
+    id: key,
+    kind,
+    url: isPage && genreForRecipe(project.recipe.id) ? "/media/" + key + "/page" : url,
+    mime: isPage ? "text/html" : mime,
+    width,
+    height,
+    seconds,
+  });
   if (step.kind === "plan" || step.kind === "moderate" || isPage) {
     const source = Buffer.from(await readPart(storage, artifact)).toString("utf8");
-    if (step.kind === "plan") return { data: JSON.parse(source), artifact: { ...artifact, kind: "json" } };
+    if (step.kind === "plan") {
+      const json: unknown = JSON.parse(source);
+      const data = step.prompt?.startsWith("recipes/prompts/atelier/") ? CreativePlan.parse(json) : json;
+      return { data, artifact: { ...artifact, kind: "json" } };
+    }
     if (step.kind === "moderate") {
       const parsed: unknown = JSON.parse(source);
       if (

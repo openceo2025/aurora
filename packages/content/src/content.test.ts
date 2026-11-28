@@ -26,7 +26,15 @@ describe("content/ のデータ", () => {
     expect(content.residents).toHaveLength(200);
     expect(content.items).toHaveLength(51);
     expect(content.milestones).toHaveLength(20);
-    expect(content.recipes.map(({ id }) => id).sort()).toEqual(["illust", "minigame", "quiz", "story"]);
+    expect(content.recipes.map(({ id }) => id).sort()).toEqual([
+      "adv_game",
+      "adv_story",
+      "adv_web",
+      "illust",
+      "minigame",
+      "quiz",
+      "story",
+    ]);
     expect(content.drafts).toHaveLength(14);
   });
 

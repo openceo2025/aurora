@@ -19,7 +19,7 @@ const Visit = z.object({ introduced: z.boolean(), scene: Scene.nullable() });
 type Scene = z.infer<typeof Scene>;
 const transport = createHttpTransport();
 
-export function useHomeScene(homeId: HomeId) {
+export function useHomeScene(homeId: HomeId, refreshKey?: string) {
   const url = `/api/homes/${homeId}/scene`;
   const [visit, setVisit] = useState<z.infer<typeof Visit> | null>();
   useEffect(() => {
@@ -34,7 +34,7 @@ export function useHomeScene(homeId: HomeId) {
         if (!controller.signal.aborted) setVisit(null);
       });
     return () => controller.abort();
-  }, [url]);
+  }, [url, refreshKey]);
 
   async function finish(scene: Scene) {
     const response = await fetch(url, {
