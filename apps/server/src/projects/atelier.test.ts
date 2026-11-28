@@ -112,7 +112,15 @@ it("二人と七ジャンルを分け、素材を使ったゲームを街と外�
     expect((await command(author.id, start)).json().ok).toBe(true);
     expect((await command(author.id, start)).json().ok).toBe(false);
     await vi.waitFor(async () => expect((await home(author.id)).works[0]?.state).toBe("private"), { timeout: 7000 });
-    const work = (await home(author.id)).works[0]!;
+    const studio = await home(author.id);
+    const work = studio.works[0]!;
+    const outline = studio.projects[0]?.steps.find(({ preview }) => preview?.kind === "json")?.preview;
+    expect(outline).toBeDefined();
+    const preview = await call(author.id, outline!.url);
+    expect(preview.statusCode).toBe(200);
+    expect(preview.json()).toMatchObject({ contribution: expect.stringContaining(brief) });
+    expect((await call(visitor.id, outline!.url)).statusCode).toBe(404);
+    expect((await server.inject({ url: outline!.url, headers: { "x-dev-user": "invalid" } })).statusCode).toBe(401);
     expect(
       stream.mock.calls.some(
         ([input]) =>

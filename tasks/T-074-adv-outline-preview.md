@@ -3,7 +3,7 @@ id: T-074
 title: ADVの制作途中の構想を本人が読めるようにする
 model: gpt
 wave: 4
-status: in_progress
+status: done
 deps: [T-072]
 owns: [apps/server/src/projects/story-runtime.ts, apps/server/src/projects/atelier.test.ts]
 ---
@@ -19,3 +19,7 @@ owns: [apps/server/src/projects/story-runtime.ts, apps/server/src/projects/ateli
 - 回帰試験を追加してゲートを通す。
 
 ## 報告
+
+- 作った構想だけを、作品の持ち主に返す。作品に保存された構想を使い、生成の関門の内部データには新しい閲覧口を設けていない。
+- API試験で構想から利用者の言葉を読めること、他の利用者は404、無効な認証は401を確認。ゲート全段通過。
+- 既存の文章やページの配信を維持した。新しい依存、外部サービスの接続、公開操作はなし。

@@ -1,7 +1,7 @@
 import { LedgerError } from "@aurora/core";
 import type { CommandContext } from "../commands/types.ts";
 import { acceptProfile } from "../users/accept.ts";
-import { genreForRecipe, HomeId, RecipeId } from "@aurora/contracts";
+import { creativeRecipeIds, genreForRecipe, HomeId, RecipeId } from "@aurora/contracts";
 import { z } from "zod";
 import { buildApp, type AppDeps } from "../app.ts";
 import { readHomes } from "../homes/records.ts";
@@ -150,6 +150,21 @@ export async function buildStoryRuntime({
       "select result -> 'artifact' ->> 'mime' as mime from generation_jobs where artifact_key = $1 and user_id = $2 and status = 'done'",
       [key.data.key, request.user?.userId],
     );
+    if (row?.mime === "application/json") {
+      const [plan] = await db.query<{ data: unknown }>(
+        `select s.result -> 'data' as data from project_steps s
+         join projects p on p.id = s.project_id
+         where p.user_id = $1 and p.recipe ->> 'id' = any($2::text[])
+           and s.step_id = 'plan' and s.state = 'done' and s.result #>> '{artifact,id}' = $3`,
+        [request.user?.userId, creativeRecipeIds, key.data.key],
+      );
+      if (!plan?.data) return reply.code(404).send();
+      return reply
+        .header("Cache-Control", "private, no-store")
+        .header("X-Content-Type-Options", "nosniff")
+        .type("application/json; charset=utf-8")
+        .send(plan.data);
+    }
     const bytes = row?.mime === "text/plain" && (await ports.storage.get(key.data.key));
     if (!bytes) return reply.code(404).send();
     return reply
