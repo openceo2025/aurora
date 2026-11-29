@@ -3,7 +3,7 @@ id: T-075
 title: 港町をひとつの操作画面に作り直す
 model: gpt
 wave: 4
-status: pending
+status: in_progress
 deps: [T-074]
 owns: [apps/web/src/app/**, apps/web/src/features/world/**, apps/web/public/world/**, apps/web/scripts/world/**, docs/01-product.md, docs/03-ceo.md, docs/04-town-and-market.md, docs/08-quality-bar.md, docs/setup/local.md]
 ---
