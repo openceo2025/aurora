@@ -1,0 +1,1308 @@
+.wm-game {
+  --ink: #293d39;
+  --pine: #203d39;
+  --light: #f2ead4;
+  --gold: #dfbf79;
+  --paper: #faf5e9;
+  --line: #d4c9b2;
+  --sea: #407e80;
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  background: #4d9597;
+  font-family: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", system-ui, sans-serif;
+  color-scheme: light;
+  line-height: 1.55;
+}
+.wm-game *,
+.wm-game *::before,
+.wm-game *::after {
+  box-sizing: border-box;
+}
+.wm-game button,
+.wm-game input,
+.wm-game textarea,
+.wm-game select {
+  font: inherit;
+  color: inherit;
+}
+.wm-game button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.wm-game button:disabled {
+  cursor: default;
+  opacity: 0.54;
+}
+.wm-game button:focus-visible,
+.wm-game a:focus-visible,
+.wm-game input:focus-visible,
+.wm-game textarea:focus-visible,
+.wm-game select:focus-visible {
+  outline: 3px solid #dfa547;
+  outline-offset: 3px;
+}
+.wm-game button svg {
+  flex: none;
+}
+.wm-map-wrap,
+.wm-viewport {
+  position: absolute;
+  inset: 0;
+}
+.wm-map-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+.wm-viewport {
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  overscroll-behavior: none;
+}
+.wm-viewport.wm-drag,
+.wm-viewport.wm-drag button {
+  cursor: grabbing;
+}
+.wm-extent {
+  position: relative;
+  overflow: hidden;
+  width: 1600px;
+  height: 1040px;
+}
+.wm-plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 1040px;
+  transform-origin: 0 0;
+}
+.wm-terrain {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+  image-rendering: pixelated;
+}
+.wm-building {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  height: auto;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.wm-site,
+.wm-person {
+  position: absolute;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  outline-offset: -4px !important;
+  touch-action: none !important;
+  color: #fff;
+}
+.wm-site:hover {
+  background: linear-gradient(0deg, #f6d99025, transparent 40%);
+  border-radius: 10%;
+}
+.wm-sign {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  padding: 2px 7px 3px;
+  background: #263e37ed;
+  color: #fff5db;
+  border: 1px solid #d8c9a1;
+  outline: 1px solid #354940;
+  border-radius: 3px;
+  box-shadow: 1px 2px 0 #313d3a49;
+  opacity: 0;
+  transition: opacity 0.15s;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.wm-lot .wm-sign {
+  background: #eee8cfe8;
+  color: #495638;
+  border-color: #8c8d68;
+  outline: 0;
+}
+.wm-sign-on,
+.wm-site:hover .wm-sign,
+.wm-site:focus-visible .wm-sign {
+  opacity: 1;
+}
+.wm-person {
+  width: 34px;
+  height: 48px;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  z-index: 1;
+}
+.wm-person img {
+  width: 25px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+.wm-bubble,
+.wm-room-actor span {
+  position: absolute;
+  top: -1px;
+  right: 0;
+  padding: 0 4px;
+  height: 12px;
+  border-radius: 5px;
+  background: #fff3d6;
+  color: #4c5546;
+  box-shadow: 0 1px 0 1px #766c52;
+  font:
+    900 13px/10px Georgia,
+    serif;
+}
+.wm-bubble:after,
+.wm-room-actor span:after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  bottom: -3px;
+  border-width: 3px 4px 0 0;
+  border-style: solid;
+  border-color: #fff3d6 transparent transparent transparent;
+}
+.wm-fountain,
+.wm-ripple {
+  position: absolute;
+  pointer-events: none;
+}
+.wm-fountain {
+  width: 3px;
+  height: 4px;
+  background: #e6ffff;
+  box-shadow: -3px 4px #b1e1da;
+  animation: wm-spray 1s ease-out infinite;
+}
+.wm-ripple {
+  width: 25px;
+  height: 4px;
+  border-bottom: 2px solid #d6e9cd;
+  border-radius: 50%;
+  animation: wm-water 3.4s ease-in-out infinite;
+}
+@keyframes wm-spray {
+  0% {
+    transform: translateY(5px);
+    opacity: 0;
+  }
+  40% {
+    transform: translateY(-5px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(4px);
+    opacity: 0.1;
+  }
+}
+@keyframes wm-water {
+  0%,
+  100% {
+    transform: scaleX(0.5);
+    opacity: 0.14;
+  }
+  50% {
+    transform: scaleX(1.3);
+    opacity: 0.8;
+  }
+}
+.wm-hud {
+  position: absolute;
+  top: clamp(12px, 2vw, 24px);
+  left: clamp(12px, 2vw, 25px);
+  right: clamp(12px, 2vw, 25px);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.wm-brand,
+.wm-wallet,
+.wm-settings,
+.wm-dock,
+.wm-zoom,
+.wm-place {
+  background: #203d39f5;
+  color: #fff2d6;
+  border: 1px solid #c5ad76;
+  box-shadow:
+    0 2px 0 #26372f,
+    0 3px 14px #24322955;
+}
+.wm-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 19px 8px 10px;
+  border-radius: 7px 3px 8px 3px;
+  position: relative;
+  user-select: none;
+}
+.wm-brand-mark {
+  color: #e4c57e;
+  display: grid;
+  place-items: center;
+  border: 1px solid #bfa77488;
+  outline: 1px solid #c2a36e50;
+  outline-offset: 2px;
+  border-radius: 50%;
+  width: 37px;
+  height: 37px;
+}
+.wm-brand h1 {
+  font:
+    600 27px/0.94 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: 0.005em;
+  margin: 0;
+  color: #fff0d2;
+}
+.wm-brand div > span {
+  display: block;
+  font:
+    600 11px/1.4 "Yu Mincho",
+    "Hiragino Mincho ProN",
+    serif;
+  letter-spacing: 0.31em;
+  margin-top: 4px;
+  color: #dfcc9d;
+}
+.wm-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.wm-wallet,
+.wm-settings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 41px;
+  border-radius: 5px;
+}
+.wm-wallet {
+  gap: 7px;
+  padding: 2px 13px;
+}
+.wm-wallet svg,
+.wm-balance svg {
+  color: #e6b956;
+}
+.wm-wallet b {
+  font:
+    700 20px/1 Georgia,
+    serif;
+  font-variant-numeric: tabular-nums;
+}
+.wm-wallet small {
+  font-size: 11px;
+  color: #e5d9be;
+}
+.wm-settings {
+  width: 41px;
+}
+.wm-place {
+  position: absolute;
+  top: clamp(80px, 7.2vw, 94px);
+  left: clamp(12px, 2vw, 25px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 7px;
+  border-radius: 3px;
+  color: #3d4e3e;
+  background: #f3ecd7f2;
+  border-color: #aca787;
+  box-shadow: 0 1px 4px #33473444;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.wm-location-symbol {
+  display: flex;
+  color: #717d56;
+}
+.wm-dock {
+  position: absolute;
+  bottom: clamp(14px, 2.6vh, 26px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  border-radius: 7px;
+  padding: 5px;
+  white-space: nowrap;
+}
+.wm-dock button,
+.wm-zoom button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: transparent;
+  color: #f1e8d1;
+  font-weight: 650;
+  font-size: 14px;
+  border: 0;
+  border-radius: 3px;
+}
+.wm-dock button {
+  padding: 8px 16px;
+  min-height: 40px;
+}
+.wm-dock button + button {
+  border-left: 1px solid #a4aa8e52;
+}
+.wm-dock svg,
+.wm-zoom svg {
+  color: #e3c78b;
+}
+.wm-dock button:hover,
+.wm-zoom button:hover,
+.wm-settings:hover,
+.wm-wallet:hover {
+  background: #42594c;
+}
+.wm-zoom {
+  position: absolute;
+  bottom: clamp(17px, 3vh, 32px);
+  right: clamp(12px, 2vw, 25px);
+  display: grid;
+  border-radius: 5px;
+  padding: 2px;
+}
+.wm-zoom button {
+  width: 35px;
+  height: 34px;
+}
+.wm-zoom button + button {
+  border-top: 1px solid #a4aa8e52;
+}
+.wm-hint {
+  position: absolute;
+  bottom: clamp(16px, 2.7vh, 30px);
+  left: clamp(12px, 2vw, 25px);
+  margin: 0;
+  background: #213d37d9;
+  color: #f2ead5;
+  border-radius: 3px;
+  font-size: 12px;
+  padding: 4px 9px;
+  pointer-events: none;
+}
+.wm-toast {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 87px;
+  transform: translateX(-50%);
+  max-width: 90%;
+  background: #223d39f5;
+  color: #fff5de;
+  border-radius: 5px;
+  padding: 9px 17px;
+  font-size: 14px;
+  box-shadow: 0 4px 22px #172b2b44;
+  text-align: center;
+}
+.wm-room {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 43%, #465147, #233a35 70%, #1c322f);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 70px 16px 89px;
+  gap: 9px;
+}
+.wm-room-head {
+  width: min(94%, 986px);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: #f3e5c7;
+}
+.wm-room-head h2 {
+  margin: 0;
+  font:
+    650 clamp(19px, 3vw, 28px)/1.3 "Yu Mincho",
+    serif;
+  letter-spacing: 0.12em;
+}
+.wm-room-head button,
+.wm-room-talk {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background: #26433e;
+  border: 1px solid #a59d7b;
+  border-radius: 3px;
+  color: #f4e8cd;
+}
+.wm-room-art {
+  position: relative;
+  max-width: 1050px;
+  width: min(94vw, calc((100dvh - 210px) * 1.68));
+  line-height: 0;
+  box-shadow:
+    0 0 0 3px #655845,
+    0 0 0 5px #cfad76,
+    0 12px 35px #101e1d99;
+}
+.wm-room-art > img {
+  width: 100%;
+  image-rendering: pixelated;
+}
+.wm-room-point {
+  position: absolute;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #213f37e8;
+  border: 1px solid #ead3a7;
+  color: #fff6d9 !important;
+  border-radius: 3px;
+  font-size: 14px !important;
+  padding: 5px 9px;
+}
+.wm-room-shelf {
+  top: 31%;
+  left: 11%;
+}
+.wm-room-desk {
+  left: 66%;
+  top: 49%;
+}
+.wm-room-actor {
+  position: absolute;
+  top: 43%;
+  left: 47%;
+  width: 7%;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.wm-room-actor img {
+  width: 100%;
+  image-rendering: pixelated;
+}
+.wm-room-actor span {
+  top: -6px;
+  right: 0;
+}
+.wm-room-talk {
+  height: 45px;
+  gap: 10px;
+  align-self: center;
+  line-height: 1.2;
+  padding: 0 12px 0 0;
+}
+.wm-room-talk img {
+  height: 43px;
+  width: 44px;
+  object-fit: cover;
+  object-position: top;
+}
+.wm-room-talk span {
+  display: grid;
+  text-align: left;
+}
+.wm-room-talk small {
+  font-size: 10px;
+  color: var(--gold);
+}
+.wm-room-talk b {
+  font-size: 14px;
+}
+.wm-sheet {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: min(94vw, 540px);
+  width: 510px;
+  max-height: 88dvh;
+  overflow: visible;
+  color: var(--ink);
+}
+.wm-sheet.wm-wide {
+  width: 750px;
+  max-width: min(94vw, 750px);
+}
+.wm-sheet::backdrop {
+  background: #132e2ab3;
+}
+.wm-paper {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: 86dvh;
+  background: var(--paper);
+  border: 1px solid #a59a79;
+  border-radius: 9px;
+  box-shadow:
+    0 0 0 3px #394d41,
+    0 11px 52px #16292575;
+  color: #293d39;
+}
+.wm-paper > header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #f3ebd8;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 18px;
+  z-index: 2;
+}
+.wm-paper h2,
+.wm-content h3,
+.wm-form h3 {
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  letter-spacing: 0.055em;
+  margin: 0;
+  font-size: 21px;
+}
+.wm-paper .wm-iconbutton {
+  border: 1px solid #bfb59d;
+  border-radius: 50%;
+  background: #f9f4e7;
+  padding: 5px;
+  display: grid;
+  place-items: center;
+}
+.wm-content,
+.wm-form {
+  padding: 18px 22px 22px;
+}
+.wm-content > p,
+.wm-form > p {
+  margin: 0 0 14px;
+}
+.wm-content > h3 {
+  margin: 5px 0 10px;
+}
+.wm-form {
+  display: grid;
+  gap: 13px;
+}
+.wm-content label,
+.wm-form label,
+.wm-conversation label {
+  display: grid;
+  gap: 5px;
+  font-weight: 650;
+  font-size: 14px;
+}
+.wm-paper input:not([type="checkbox"]),
+.wm-paper textarea,
+.wm-paper select {
+  display: block;
+  width: 100%;
+  border: 1px solid #a99f89;
+  background: #fffdf6;
+  border-radius: 4px;
+  padding: 8px 10px;
+  color: #273c36;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.wm-paper textarea {
+  resize: vertical;
+  min-height: 78px;
+  max-height: 40dvh;
+}
+.wm-paper .wm-body-input {
+  min-height: 145px;
+}
+.wm-paper input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pine);
+}
+.wm-paper button:not(.wm-iconbutton) {
+  color: #28483d;
+}
+.wm-buttons,
+.wm-formrow,
+.wm-textlinks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wm-formrow {
+  align-items: end;
+  margin-top: 7px;
+}
+.wm-formrow label {
+  flex: 1;
+  min-width: 110px;
+}
+.wm-buttons button,
+.wm-primary,
+.wm-content > button,
+.wm-form > button,
+.wm-page button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #9a9980;
+  border-radius: 4px;
+  background: #f6eed9;
+  padding: 8px 13px;
+  font-weight: 650 !important;
+  min-height: 40px;
+}
+.wm-paper .wm-primary {
+  color: #f8efd9 !important;
+  background: #2b5346;
+  border-color: #264639;
+  box-shadow: 0 2px 0 #193c35;
+}
+.wm-textlinks {
+  margin-top: 13px;
+  gap: 15px;
+}
+.wm-textlinks a,
+.wm-textlinks button {
+  border: 0;
+  background: none;
+  color: #446c59;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 13px;
+  padding: 3px 0;
+}
+.wm-paper fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.wm-paper legend {
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 7px;
+}
+.wm-faces {
+  display: flex;
+  gap: 7px;
+}
+.wm-faces button {
+  width: 62px;
+  height: 69px;
+  padding: 0;
+  border: 1px solid #c2b89e;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #e1ddc6;
+}
+.wm-faces button[aria-pressed="true"] {
+  outline: 3px solid #526f54;
+}
+.wm-faces img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.wm-dialogue {
+  display: grid;
+  grid-template-columns: minmax(145px, 0.78fr) 1.5fr;
+}
+.wm-portrait {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 310px;
+  background: radial-gradient(ellipse at 42% 28%, #dfd3aa, #a9baa0 67%, #668777);
+  border-right: 1px solid var(--line);
+}
+.wm-portrait:after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid #fff6d94a;
+  pointer-events: none;
+}
+.wm-portrait img {
+  position: absolute;
+  max-width: none;
+  width: 100%;
+  height: 98%;
+  bottom: 0;
+  object-fit: contain;
+  object-position: bottom;
+}
+.wm-portrait span {
+  position: absolute;
+  left: 10px;
+  bottom: 9px;
+  z-index: 1;
+  padding: 2px 6px;
+  background: #28473ceb;
+  color: #fff4d8;
+  font-size: 11px;
+}
+.wm-conversation {
+  padding: 20px;
+}
+.wm-speaker,
+.wm-pref,
+.wm-empty {
+  font-size: 14px;
+  color: #64705f;
+  overflow-wrap: anywhere;
+}
+.wm-speaker {
+  margin: 0 0 8px;
+  font-weight: 650;
+}
+.wm-line {
+  font:
+    600 19px/1.7 "Yu Mincho",
+    "Hiragino Mincho ProN",
+    serif;
+  margin: 0 0 16px;
+}
+.wm-pref {
+  background: #eae5d48c;
+  border-left: 2px solid #a09e78;
+  padding: 6px 9px;
+}
+.wm-list {
+  display: grid;
+  gap: 7px;
+}
+.wm-list button,
+.wm-plot-link,
+.wm-chart-dirs button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 9px 12px;
+  background: #f6f0e2;
+}
+.wm-list button > span:nth-last-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wm-list b,
+.wm-list small {
+  display: block;
+}
+.wm-list small,
+.wm-chart-dirs small,
+.wm-plot-link small {
+  color: #617362;
+  font-size: 12px;
+}
+.wm-list img {
+  width: 27px;
+  image-rendering: pixelated;
+}
+.wm-list-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  background: #e4dfc9;
+  border-radius: 3px;
+}
+.wm-plot-link {
+  margin-top: 8px;
+}
+.wm-plot-link small,
+.wm-chart-dirs small {
+  margin-left: auto;
+}
+.wm-buttons {
+  margin-top: 12px;
+}
+.wm-chart-wrap {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 15px;
+  padding: 18px;
+}
+.wm-chart {
+  position: relative;
+  align-self: center;
+  border: 3px double #9e976f;
+  line-height: 0;
+}
+.wm-chart img {
+  width: 100%;
+}
+.wm-chart button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #fff0ce !important;
+  background: #365347;
+  border: 1px solid #f1d8a6;
+  border-radius: 50%;
+  padding: 2px;
+  display: grid;
+}
+.wm-chart-dirs {
+  display: grid;
+  gap: 5px;
+}
+.wm-chart-dirs button {
+  font-size: 13px;
+}
+.wm-content .wm-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.wm-balance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 16px;
+}
+.wm-balance b {
+  font:
+    700 34px/1 Georgia,
+    serif;
+}
+.wm-ledger p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.wm-page {
+  background: #fff9e9;
+  border: 3px double #c9b38e;
+  padding: 19px 20px;
+  overflow-wrap: anywhere;
+}
+.wm-page small {
+  color: #806e51;
+}
+.wm-page h3 {
+  font:
+    650 24px/1.45 "Yu Mincho",
+    serif;
+  margin: 10px 0;
+}
+.wm-page p,
+.wm-content details p {
+  white-space: pre-wrap;
+}
+.wm-page-2 {
+  background: linear-gradient(155deg, #e2d5a6, #e0ebd3 62%, #b7d6cd);
+  border-color: #789887;
+}
+.wm-model {
+  background: #e3e5cc;
+  border: 1px solid #b7b99b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 12px;
+}
+.wm-model img {
+  height: 92px;
+  image-rendering: pixelated;
+}
+.wm-model span {
+  font-size: 14px;
+}
+.wm-error {
+  background: #ffead9;
+  color: #8b3829;
+  padding: 6px 13px;
+  margin: 8px 10px;
+}
+.wm-content .wm-form {
+  padding: 10px 0;
+}
+.wm-content details {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 790px) {
+  .wm-hint {
+    display: none;
+  }
+  .wm-room-art {
+    width: min(94vw, calc((100dvh - 205px) * 1.68));
+  }
+}
+@media (max-width: 580px) {
+  .wm-brand {
+    padding: 7px 11px 7px 8px;
+    gap: 8px;
+  }
+  .wm-brand-mark {
+    width: 29px;
+    height: 29px;
+  }
+  .wm-brand-mark svg {
+    width: 24px;
+  }
+  .wm-brand h1 {
+    font-size: 23px;
+  }
+  .wm-brand div > span {
+    font-size: 10px;
+  }
+  .wm-place {
+    top: 74px;
+  }
+  .wm-wallet {
+    min-height: 38px;
+    padding: 2px 9px;
+  }
+  .wm-settings {
+    width: 37px;
+    min-height: 38px;
+  }
+  .wm-dock {
+    left: 12px;
+    transform: none;
+    bottom: 14px;
+  }
+  .wm-dock button {
+    padding: 7px 11px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .wm-zoom {
+    bottom: 14px;
+    right: 12px;
+  }
+  .wm-room {
+    padding: 85px 0 72px;
+  }
+  .wm-room-head {
+    margin-bottom: 9px;
+  }
+  .wm-room-art {
+    width: 97vw;
+  }
+  .wm-room-actor {
+    width: 11%;
+    top: 40%;
+  }
+  .wm-room-point {
+    font-size: 12px !important;
+    padding: 3px 6px;
+    min-height: 33px;
+  }
+  .wm-room-talk {
+    margin-top: 10px;
+  }
+  .wm-sheet,
+  .wm-sheet.wm-wide {
+    max-width: calc(100vw - 18px);
+    max-height: 87dvh;
+  }
+  .wm-paper {
+    max-height: 85dvh;
+  }
+  .wm-paper > header {
+    padding: 10px 13px;
+  }
+  .wm-content,
+  .wm-form {
+    padding: 14px;
+  }
+  .wm-dialogue {
+    display: block;
+    position: relative;
+  }
+  .wm-portrait {
+    float: left;
+    width: 38%;
+    min-height: 140px;
+    height: 154px;
+    margin: 10px 10px 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .wm-conversation {
+    padding: 14px 12px;
+  }
+  .wm-conversation form,
+  .wm-dialogue .wm-buttons {
+    clear: both;
+    padding-top: 7px;
+  }
+  .wm-line {
+    font-size: 17px;
+    line-height: 1.65;
+    min-height: 110px;
+  }
+  .wm-chart-wrap {
+    grid-template-columns: 1fr;
+  }
+  .wm-chart-dirs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .wm-chart-dirs button {
+    padding: 6px;
+    min-height: 40px;
+  }
+  .wm-chart {
+    width: min(100%, 330px);
+    margin: auto;
+  }
+  .wm-paper h2 {
+    font-size: 18px;
+  }
+}
+@media (max-height: 530px) and (min-width: 581px) {
+  .wm-room {
+    padding: 10px 0 55px;
+    gap: 3px;
+  }
+  .wm-room-art {
+    width: min(70vw, calc((100dvh - 120px) * 1.68));
+  }
+  .wm-room-talk {
+    height: 32px;
+  }
+  .wm-room-talk img {
+    height: 30px;
+  }
+  .wm-room-head {
+    justify-content: center;
+  }
+  .wm-portrait {
+    min-height: 210px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm-game *,
+  .wm-game *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The interior is a panoramic scene. Its labelled furniture remains reachable at any zoom. */
+.wm-game .wm-wallet,
+.wm-game .wm-settings,
+.wm-game .wm-room-talk {
+  color: #fff2d6;
+}
+.wm-room {
+  display: block;
+  padding: 0;
+  background: #243c36;
+}
+.wm-room-camera {
+  position: absolute;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #a78957 #2e3427;
+  overscroll-behavior-x: contain;
+}
+.wm-room-art {
+  height: 100%;
+  width: max(100%, 240dvh);
+  max-width: none;
+  box-shadow: none;
+}
+.wm-room-art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+  pointer-events: none;
+}
+.wm-room-head {
+  position: absolute;
+  z-index: 2;
+  top: 91px;
+  left: 22px;
+  width: auto;
+  gap: 9px;
+  align-items: stretch;
+  background: #203d39f5;
+  border: 1px solid #c5ad76;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px #19282055;
+}
+.wm-room-head h2 {
+  align-self: center;
+  padding: 0 13px 0 2px;
+  font-size: 19px;
+}
+.wm-room-head button {
+  min-height: 42px;
+  border: 0;
+  border-right: 1px solid #989576;
+  background: transparent;
+  border-radius: 0;
+}
+.wm-room-actions {
+  position: absolute;
+  z-index: 2;
+  bottom: 85px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0;
+  white-space: nowrap;
+  background: #203d39f5;
+  border: 1px solid #c5ad76;
+  border-radius: 5px;
+  color: #fff2d6;
+  box-shadow: 0 2px 8px #19282055;
+}
+.wm-room-actions button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 45px;
+  padding: 4px 12px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  border-radius: 0;
+}
+.wm-room-actions button + button {
+  border-left: 1px solid #b39a6e;
+}
+.wm-room-actions .wm-room-talk {
+  margin: 0;
+  padding-left: 5px;
+}
+.wm-room-shelf {
+  top: 47%;
+  left: 21%;
+}
+.wm-room-desk {
+  left: 81%;
+  top: 62%;
+}
+.wm-room-actor {
+  width: auto;
+  height: 25%;
+  top: 58%;
+  left: 64%;
+  filter: drop-shadow(4px 4px 2px #4d352878);
+}
+.wm-room-actor img {
+  height: 100%;
+  width: auto;
+}
+.wm-room-actor span {
+  right: 4%;
+  top: 1%;
+  z-index: 1;
+}
+.wm-person img {
+  filter: drop-shadow(1px 2px 1px #473b3377);
+}
+.wm-room-actions button:hover,
+.wm-room-head button:hover {
+  background: #50604c;
+}
+@media (max-width: 580px) {
+  .wm-room-head {
+    top: 77px;
+    left: 12px;
+  }
+  .wm-room-art {
+    width: max(100%, 200dvh);
+  }
+  .wm-room-actions {
+    bottom: 80px;
+  }
+  .wm-room-actions button {
+    min-height: 44px;
+  }
+  .wm-room-actor {
+    height: 22%;
+    left: 60%;
+    top: 62%;
+  }
+}
+@media (max-height: 530px) {
+  .wm-room-head {
+    top: 67px;
+  }
+  .wm-room-actions {
+    bottom: 62px;
+  }
+}
+
+.wm-own-portrait {
+  height: 76px;
+  max-width: 125px;
+  object-fit: contain;
+  object-position: left;
+}
+
+.wm-room-art {
+  width: max(100%, 300dvh);
+}
+.wm-person img,
+.wm-room-actor img {
+  transform-origin: center bottom;
+  animation: wm-breathe 3.8s ease-in-out infinite;
+}
+@keyframes wm-breathe {
+  50% {
+    transform: scaleY(0.983);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm-person img,
+  .wm-room-actor img {
+    animation: none;
+  }
+}
+@media (max-width: 580px) {
+  .wm-hint {
+    display: block;
+    left: 12px;
+    bottom: 68px;
+    font-size: 11px;
+  }
+}
