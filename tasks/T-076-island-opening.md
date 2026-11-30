@@ -3,7 +3,7 @@ id: T-076
 title: 三つの航海記録と島の開業・復興を作る
 model: gpt
 wave: 4
-status: todo
+status: in_progress
 deps: [T-075]
 owns: [apps/web/src/features/world/**, apps/web/src/app/**, apps/web/src/features/story/**, apps/web/public/world/**, apps/web/scripts/world/**, packages/contracts/src/**, apps/server/src/director/**, README.md, docs/01-product.md, docs/setup/local.md]
 ---
