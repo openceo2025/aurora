@@ -1,3 +1,4 @@
+import { islandPortrait } from "../../lab/launch-cast.ts";
 import { Emotion, type AgentId, type HomeId } from "@aurora/contracts";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
@@ -67,11 +68,10 @@ export function HomeScene({
   const pending = useRef(false);
   const [error, setError] = useState("");
   const line = scene.lines[index]!;
-  const final = index === scene.lines.length - 1;
-  const assetRoot = `/assets/looks/${agent.lookId}`;
-  const neutral = `${assetRoot}/neutral_2@1024.webp`;
-  const expression = `${assetRoot}/${line.emotion}_2@1024.webp`;
+  const expression = islandPortrait(agent.lookId, line.emotion + "_2");
+  const neutral = islandPortrait(agent.lookId);
   const [missing, setMissing] = useState<string>();
+  const final = index === scene.lines.length - 1;
   useEffect(() => {
     onLine?.({ index, emotion: line.emotion });
   }, [index, line.emotion, onLine]);
@@ -108,7 +108,11 @@ export function HomeScene({
       <div
         className="home-scene"
         onErrorCapture={(event) => {
-          if (event.target instanceof HTMLImageElement && event.target.getAttribute("src") === expression)
+          if (
+            expression !== neutral &&
+            event.target instanceof HTMLImageElement &&
+            event.target.getAttribute("src") === expression
+          )
             setMissing(expression);
         }}
       >

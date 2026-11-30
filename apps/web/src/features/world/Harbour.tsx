@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { balance, issued, newTown, plots, type Move, type Town, type Work } from "./game.ts";
-import { snapshot } from "./save.ts";
+import { scenery, type Slot } from "./files.ts";
 import { HarbourMap, type Camera, type LocationId } from "./HarbourMap.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { AgentPanel, Customize, EditWork, Reader, Sheet } from "./Panels.tsx";
@@ -34,23 +34,34 @@ const positions = [
   { label: "帆船桟橋", x: 603, y: 874 },
 ];
 const shelfTitle = (page: Page) => (page === "print" ? "刊行台" : page === "journal" ? "作品帳" : "書店の本棚");
-export default function Harbour({ start = "town" }: { start?: "town" | "studio" | "bookshop" }) {
+export default function Harbour({
+  start = "town",
+  game,
+  player,
+  slot,
+  onMove,
+  onTitle,
+}: {
+  start?: "town" | "studio";
+  game: Town;
+  player: string;
+  slot: Slot;
+  onMove: (action: Move) => Promise<void>;
+  onTitle: () => void;
+}) {
   const [query] = useSearchParams();
-  const [game, setGame] = useState<Town>(newTown),
-    [room, setRoom] = useState<string | null>(start === "town" ? null : start),
+  const [room, setRoom] = useState<string | null>(start === "studio" ? start : null),
     [companyId, setCompany] = useState("studio");
   const [page, setPage] = useState<Page | null>(null),
     [plotId, pickPlot] = useState<string>("west"),
     [draftName, namePlot] = useState(""),
     [workId, pickWork] = useState("");
-  const [saved, ready] = useState(false),
-    [busy, setBusy] = useState(false),
+  const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [toast, announce] = useState(""),
     [labels, setLabels] = useState(true);
   const [district, setDistrict] = useState("時計広場"),
     camera = useRef<Camera>(null),
-    channel = useRef<BroadcastChannel | null>(null),
     lock = useRef(false);
   const company = game.companies.find((c) => c.id === companyId) ?? game.companies[0] ?? newTown().companies[0]!;
   const plot = plots.find((p) => p.id === plotId) ?? plots[0],
@@ -62,34 +73,6 @@ export default function Harbour({ start = "town" }: { start?: "town" | "studio" 
     const area =
       y > 733 ? "帆船桟橋" : x > 1020 ? (y < 418 ? "風見の丘" : "東波止場") : x < 467 ? "運河西通り" : "時計広場";
     setDistrict(area);
-  }, []);
-  useEffect(() => {
-    let active = true;
-    const refresh = () => {
-      void snapshot().then(
-        (s) => {
-          if (active) {
-            setGame(s);
-            ready(true);
-          }
-        },
-        () => {
-          if (active) setError("街を保存できません。ブラウザのストレージを許可して、もう一度開いてください。");
-        },
-      );
-    };
-    refresh();
-    if (typeof BroadcastChannel !== "undefined") {
-      channel.current = new BroadcastChannel("aurora-harbour");
-      channel.current.onmessage = refresh;
-    }
-    window.addEventListener("focus", refresh);
-    return () => {
-      active = false;
-      window.removeEventListener("focus", refresh);
-      channel.current?.close();
-      channel.current = null;
-    };
   }, []);
   useEffect(() => {
     if (!toast) return;
@@ -109,15 +92,13 @@ export default function Harbour({ start = "town" }: { start?: "town" | "studio" 
     open("reader");
   }
   function commit(action: Move, after?: () => void) {
-    if (lock.current || !saved) return;
+    if (lock.current) return;
     lock.current = true;
     setBusy(true);
     setError("");
-    void snapshot(action)
+    void onMove(action)
       .then(
-        (s) => {
-          setGame(s);
-          channel.current?.postMessage(1);
+        () => {
           after?.();
         },
         (e) => setError(e instanceof Error ? e.message : "記録できませんでした。"),
@@ -316,7 +297,7 @@ export default function Harbour({ start = "town" }: { start?: "town" | "studio" 
           {page === "chart" && (
             <div className="wm-chart-wrap">
               <div className="wm-chart">
-                <img src="/world/chart.webp" alt="港の全景" />
+                <img src={scenery(game).chart} alt="港の全景" />
                 {positions.map((p) => (
                   <button
                     style={{ left: p.x / 16 + "%", top: p.y / 10.4 + "%" }}
@@ -345,7 +326,13 @@ export default function Harbour({ start = "town" }: { start?: "town" | "studio" 
                 <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} />
                 地図に建物名を表示
               </label>
-              <h3>街の保存</h3>
+              <h3>
+                ファイル {slot} · {player}
+              </h3>
+              <p>{scenery(game).label}</p>
+              <button className="wm-primary" onClick={onTitle} disabled={busy}>
+                航海記録に戻る
+              </button>
               <p>このブラウザに会社・作品・コインを保存します。社員との相談と製本はこの端末で動きます。</p>
               <div className="wm-textlinks">
                 <Link to="/account">アカウント</Link>
@@ -419,6 +406,7 @@ export default function Harbour({ start = "town" }: { start?: "town" | "studio" 
           )}
           {page === "agent" && (
             <AgentPanel
+              player={player}
               company={company}
               game={game}
               submit={commit}
@@ -440,9 +428,10 @@ export default function Harbour({ start = "town" }: { start?: "town" | "studio" 
               <div className="wm-conversation">
                 <p className="wm-speaker">灯台書房 ／ 律</p>
                 <p className="wm-line">
+                  {player}、
                   {num
-                    ? "また新しい一冊かい？ 前に届けてくれた作品も、棚に並んでいるよ。"
-                    : "ここの棚、ひと区画あけてあるよ。君の会社の最初の作品を置いてみる？"}
+                    ? "また新しい一冊かの？ あの時の本も、今じゃうちの棚の顔じゃよ。"
+                    : "この棚の一段、おぬしのために空けてあるんじゃ。最初の一冊ができたら持っておいで。"}
                 </p>
                 <div className="wm-buttons">
                   <button className="wm-primary" onClick={() => open("shelf")}>
@@ -486,7 +475,9 @@ export default function Harbour({ start = "town" }: { start?: "town" | "studio" 
               edit={() => open("editor")}
               submit={commit}
               after={() => {
-                announce("灯台書房の棚に作品が並びました。");
+                announce(
+                  num === 0 ? "最初の一冊が棚に並び、書房の前に本の台が出ました。" : "灯台書房の棚に作品が並びました。",
+                );
                 setRoom("bookshop");
                 open("shelf");
               }}
@@ -500,7 +491,14 @@ export default function Harbour({ start = "town" }: { start?: "town" | "studio" 
                 commit({ kind: "build", id: plot.id, name: draftName }, () => {
                   jump(plot.x, plot.y);
                   setCompany(plot.id);
-                  announce(draftName + "が建ちました。建物を押して中へ。");
+                  announce(
+                    draftName +
+                      (game.companies.length === 1
+                        ? "が開業しました。広場で修繕が始まっています。"
+                        : game.companies.length === 2
+                          ? "が開業しました。時計広場の足場が外れ、噴水を花が囲んでいます。"
+                          : "が開業しました。"),
+                  );
                   if (game.companies.length === 1) {
                     open("tools");
                   }
@@ -519,7 +517,7 @@ export default function Harbour({ start = "town" }: { start?: "town" | "studio" 
                 会社名
                 <input value={draftName} maxLength={42} onChange={(e) => namePlot(e.target.value)} required />
               </label>
-              <button className="wm-primary" disabled={num < plot.books || wallet < plot.cost || busy || !saved}>
+              <button className="wm-primary" disabled={num < plot.books || wallet < plot.cost || busy}>
                 設立する · {plot.cost}コイン
               </button>
             </form>
@@ -529,7 +527,7 @@ export default function Harbour({ start = "town" }: { start?: "town" | "studio" 
               <p className="wm-speaker">{company.agent}からの提案</p>
               {!game.press ? (
                 <>
-                  <h3>企画を一冊に仕立てませんか？</h3>
+                  <h3>{player}、企画を一冊に仕立てませんか？</h3>
                   <p>制作道具をそろえると、編集机で本文を整え、書店に置けます。準備は一度だけです。</p>
                   <button
                     className="wm-primary"
@@ -547,7 +545,7 @@ export default function Harbour({ start = "town" }: { start?: "town" | "studio" 
                 </>
               ) : !game.archive ? (
                 <>
-                  <h3>前の仕事を継続案件に</h3>
+                  <h3>{player}、前の仕事を継続案件に</h3>
                   {game.companies.length === 2 && company.id !== "studio" && (
                     <p>{company.name}の制作室が開きました。ここで前の仕事を引き継げます。</p>
                   )}

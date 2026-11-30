@@ -1,4 +1,12 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+async function begin(page: Page) {
+  await page.getByRole("button", { name: "はじめから" }).click();
+  await page.getByLabel("あなたの名前").fill("千景");
+  await page.getByRole("button", { name: "この名前で始める" }).click();
+  await page.getByRole("button", { name: "相棒に会う" }).click();
+  await page.getByRole("button", { name: "澪を相棒にする" }).click();
+  await page.getByRole("button", { name: "二人で会社を設立" }).click();
+}
 test("港の初回から、社員設定・刊行・二社目・次回の仕事まで", async ({ page, context }, info) => {
   const failures: string[] = [];
   const external: string[] = [];
@@ -15,6 +23,8 @@ test("港の初回から、社員設定・刊行・二社目・次回の仕事�
   const close = () => dialog().getByRole("button", { name: "閉じる" }).click();
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Aurora" })).toBeVisible();
+  await begin(page);
+  await expect(page.locator(".wm-terrain")).toHaveAttribute("data-stage", "weathered");
   await page.locator(".wm-terrain").evaluate((e: HTMLImageElement) => e.decode());
   await page.screenshot({ path: info.outputPath("01-town.png") });
   const map = page.locator(".wm-viewport");
@@ -76,6 +86,7 @@ test("港の初回から、社員設定・刊行・二社目・次回の仕事�
   await page.getByLabel("答え", { exact: true }).fill("灯台");
   await button("原稿を保存").click();
   await button("書店の棚に置く").click();
+  await expect(page.locator(".wm-terrain")).toHaveAttribute("data-stage", "firstlight");
   await expect(dialog()).toContainText("運河の手紙");
   await dialog()
     .getByRole("button", { name: /運河の手紙/ })
@@ -92,6 +103,7 @@ test("港の初回から、社員設定・刊行・二社目・次回の仕事�
   await dialog()
     .getByRole("button", { name: /設立する/ })
     .click();
+  await expect(page.locator(".wm-terrain")).toHaveAttribute("data-stage", "mending");
   await expect(dialog()).toContainText("前の仕事を継続案件に");
   await dialog()
     .getByRole("button", { name: /資料棚を置く/ })
@@ -106,6 +118,7 @@ test("港の初回から、社員設定・刊行・二社目・次回の仕事�
   await button("青灯編集社").click();
   await expect(page.getByRole("heading", { name: "青灯編集社" })).toBeVisible();
   await page.reload();
+  await button("続きから").click();
   await expect(button("青灯編集社")).toHaveCount(1);
   await expect(page.getByRole("button", { name: "コイン帳、残高 40 コイン" })).toHaveCount(1);
   await button("会社").click();
@@ -124,6 +137,7 @@ test("二つのタブの同時刊行は一回だけ入り、空地の条件を�
   const title = "岸壁のスケッチ";
   const second = await context.newPage();
   await page.goto("/home/office");
+  await begin(page);
   await page
     .getByRole("navigation", { name: "室内の操作" })
     .getByRole("button", { name: /澪に話す/ })
@@ -133,6 +147,7 @@ test("二つのタブの同時刊行は一回だけ入り、空地の条件を�
   await page.getByRole("button", { name: /制作道具をそろえる/ }).click();
   await page.getByRole("button", { name: "原稿を保存" }).click();
   await second.goto("/lab/world");
+  await second.getByRole("button", { name: "続きから" }).click();
   await second.getByRole("button", { name: "作品帳", exact: true }).click();
   await second
     .getByRole("dialog")

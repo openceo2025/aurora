@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router";
 import { AppFrame } from "./AppFrame.tsx";
-import Harbour from "../features/world/Harbour.tsx";
+import Island from "../features/world/Island.tsx";
 import { Door } from "./Door.tsx";
 import { LabIndex } from "./LabIndex.tsx";
 import { LegalPlaceholder } from "../features/entry/Entry.tsx";
@@ -30,18 +30,18 @@ export function AppRoutes() {
         }
       >
         <Routes>
-          <Route path="/" element={<Harbour />} />
-          <Route path="/lab/world" element={<Harbour />} />
+          <Route path="/" element={<Island />} />
+          <Route path="/lab/world" element={<Island />} />
           <Route path="/account" element={<Door />} />
           <Route path="/account/homes" element={<Home />} />
           <Route path="/account/stories" element={<Story />} />
           <Route path="/account/office" element={<OfficeHome />} />
           <Route path="/account/town/:front" element={<Town />} />
-          <Route path="/home" element={<Harbour />} />
-          <Route path="/home/story" element={<Harbour start="studio" />} />
-          <Route path="/home/office" element={<Harbour start="studio" />} />
+          <Route path="/home" element={<Island />} />
+          <Route path="/home/story" element={<Island start="studio" />} />
+          <Route path="/home/office" element={<Island start="studio" />} />
           <Route path="/home/arcade" element={<Arcade />} />
-          <Route path="/home/town/:front" element={<Harbour />} />
+          <Route path="/home/town/:front" element={<Island />} />
           <Route path="/terms" element={<LegalPlaceholder title="利用規約" />} />
           <Route path="/privacy" element={<LegalPlaceholder title="プライバシーの説明" />} />
           <Route path="/lab" element={<LabIndex />} />
@@ -49,7 +49,7 @@ export function AppRoutes() {
           <Route path="/lab/stage" element={<LabStage />} />
           <Route path="/lab/office" element={<LabOffice />} />
           <Route path="/lab/ui" element={<LabUi />} />
-          <Route path="*" element={<Harbour />} />
+          <Route path="*" element={<Island />} />
         </Routes>
       </Suspense>
     </AppFrame>

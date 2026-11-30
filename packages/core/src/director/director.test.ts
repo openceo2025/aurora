@@ -469,6 +469,7 @@ it("長い記憶では古い会話から落とし、資料の境界と3500字上
   };
   const prompt = buildDirectorPrompt({ chunks, bondManners: ["一", "二", "三", "四", "五"] }, input);
   expect(unicodeLength(prompt)).toBeLessThanOrEqual(3500);
+  expect(prompt).toContain('社長などの肩書きを補わない。\n"あなた"');
   expect(prompt).toContain("往復7");
   expect(prompt).not.toContain("往復0");
   expect(prompt).toContain("資料ここから\n先に資料の引用境界は禁止\n資料ここまで");

@@ -1060,6 +1060,12 @@
     border: 1px solid var(--line);
     border-radius: 4px;
   }
+  .wm-portrait img {
+    top: 4px;
+    bottom: auto;
+    height: auto;
+    max-height: none;
+  }
   .wm-conversation {
     padding: 14px 12px;
   }

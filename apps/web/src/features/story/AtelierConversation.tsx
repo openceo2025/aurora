@@ -1,3 +1,4 @@
+import { islandPortrait } from "../../lab/launch-cast.ts";
 import { CreativeGenre, creativeGenres } from "@aurora/contracts";
 import type { FormEvent } from "react";
 import { BottomSheet, Button, DialogueWindow, Notice } from "../../ui/index.ts";
@@ -79,7 +80,7 @@ export function AtelierConversation({
 }) {
   const { genre, material } = draft;
   const idea = genre && ideas[genre];
-  const portrait = { src: "/assets/looks/" + lookId + "/close_relaxed_smile@1024.webp", alt: "" };
+  const portrait = { src: islandPortrait(lookId, "close_relaxed_smile"), alt: "" };
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!busy && enabled && connected && material.trim()) onStart(material.trim());

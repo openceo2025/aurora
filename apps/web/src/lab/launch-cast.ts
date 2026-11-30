@@ -1,7 +1,6 @@
 import { LaunchLookId, LookId, SpriteId } from "@aurora/contracts";
 import type { StageActor } from "../stage/assets.ts";
 import { demoActors } from "../stage/placeholder-art.ts";
-import { loadSpriteManifest } from "../stage/manifest.ts";
 
 export const launchCast = LaunchLookId.options.map((id, index) => ({
   id,
@@ -23,17 +22,23 @@ export function saveSecretary(storage: Pick<Storage, "setItem">, character: Laun
   storage.setItem(secretaryKey, character.id);
 }
 
+export function islandPortrait(lookId: string, sprite = "neutral_2") {
+  if (lookId === "h14") return "/world/kai-portrait.webp";
+  if (lookId === "g12") return "/world/mio-portrait.webp";
+  return `/assets/looks/${encodeURIComponent(lookId)}/${encodeURIComponent(sprite)}@1024.webp`;
+}
+
 export function launchPortrait(character: LaunchCharacter) {
-  return `/assets/looks/${character.id}/neutral_2@1024.webp`;
+  return islandPortrait(character.id);
 }
 
 export async function loadLaunchActor(character: LaunchCharacter, signal: AbortSignal): Promise<StageActor> {
-  const manifest = await loadSpriteManifest(`/assets/looks/${character.id}/manifest.json`, signal);
+  signal.throwIfAborted();
+  const manifest = { defaultSprite: "neutral_2", sprites: { neutral_2: { "1024": launchPortrait(character) } } };
   return {
     id: character.agentId,
     name: character.label,
     manifest,
-    // 全身を描き直した瞬き素材は、通常の立ち絵と位置や輪郭が一致しない。
     blink: false,
     look: {
       id: LookId.parse(character.id),

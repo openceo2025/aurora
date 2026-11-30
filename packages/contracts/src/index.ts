@@ -2,6 +2,7 @@
 // 変えたいときは、タスク票の報告に「型の変更願い」を書く（AGENTS.md の3）。
 export * from "./ids.ts";
 export * from "./common.ts";
+export * from "./player-address.ts";
 export * from "./catalogue.ts";
 export * from "./atelier.ts";
 export * from "./sprites.ts";

@@ -51,6 +51,7 @@ export function Sheet({
 }
 type Submit = (move: Move, after?: () => void) => void;
 export function AgentPanel({
+  player,
   company,
   game,
   submit,
@@ -59,6 +60,7 @@ export function AgentPanel({
   work,
 }: {
   company: Company;
+  player: string;
   game: Town;
   submit: Submit;
   custom: () => void;
@@ -84,7 +86,9 @@ export function AgentPanel({
         <p className="wm-speaker">
           {company.name} ／ {company.agent}
         </p>
-        <p className="wm-line">{company.greeting || invite}</p>
+        <p className="wm-line">
+          {player}、{company.greeting || invite}
+        </p>
         {company.preference && <p className="wm-pref">あなたとの約束 {company.preference}</p>}
         <form
           onSubmit={(e) => {

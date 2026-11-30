@@ -1,8 +1,9 @@
 import { z } from "zod";
 
-export const castIds = ["mio", "ritsu", "nagi", "ren"] as const;
+export const castIds = ["mio", "kai", "ritsu", "nagi", "ren"] as const;
 export type CastId = (typeof castIds)[number];
 export const cast = {
+  kai: { name: "カイ", role: "企画・製本", tone: "気さく" },
   mio: { name: "澪", role: "企画・装丁", tone: "穏やか" },
   ritsu: { name: "航", role: "編集・印刷", tone: "気さく" },
   nagi: { name: "凪", role: "絵と彩色", tone: "端的" },

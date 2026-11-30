@@ -1,3 +1,4 @@
+import { playerAddress } from "@aurora/contracts";
 import type { EmotionDef, Gesture, Moment, PersonaRole, RecipeId, UserActId } from "@aurora/contracts";
 import { takeChars, unicodeLength } from "./reply.ts";
 
@@ -145,6 +146,7 @@ export function buildDirectorPrompt(template: DirectorTemplate, input: PromptCon
     }),
     intro,
     relation,
+    playerAddress(actor.callName).instruction,
   ];
   const render = () =>
     [

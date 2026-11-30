@@ -10,6 +10,7 @@ import {
 } from "react";
 import { plots, spots, type Town } from "./game.ts";
 import { Glyph, type IconName } from "./Glyph.tsx";
+import { scenery } from "./files.ts";
 const width = 1600,
   height = 1040;
 export type LocationId = keyof typeof spots | (typeof plots)[number]["id"];
@@ -222,6 +223,7 @@ export function HarbourMap({ game, camera, onSite, onPerson, onLook, labels }: P
       </button>
     );
   }
+  const landscape = scenery(game);
   return (
     <div
       ref={view}
@@ -261,7 +263,14 @@ export function HarbourMap({ game, camera, onSite, onPerson, onLook, labels }: P
     >
       <div className="wm-extent" ref={size}>
         <div ref={plane} className="wm-plane">
-          <img className="wm-terrain" alt="" draggable="false" src="/world/harbour.webp" fetchPriority="high" />
+          <img
+            className="wm-terrain"
+            alt=""
+            draggable="false"
+            data-stage={landscape.id}
+            src={landscape.map}
+            fetchPriority="high"
+          />
           {plots.map(
             (l, i) =>
               game.companies.some((c) => c.id === l.id) && (
@@ -324,13 +333,14 @@ export function HarbourMap({ game, camera, onSite, onPerson, onLook, labels }: P
             return person(l?.worker.x ?? 950, l?.worker.y ?? 580, c.id, c.face, c.agent);
           })}
           {person(615, 600, "bookseller", "seller", "書店員・律")}
-          {[
-            { x: 777, y: 627 },
-            { x: 771, y: 636 },
-            { x: 782, y: 633 },
-          ].map((pt, i) => (
-            <i key={i} className="wm-fountain" style={{ ...coords(pt.x, pt.y), animationDelay: i * -0.31 + "s" }} />
-          ))}
+          {(landscape.id === "restored" || landscape.id === "mending") &&
+            [
+              { x: 777, y: 627 },
+              { x: 771, y: 636 },
+              { x: 782, y: 633 },
+            ].map((pt, i) => (
+              <i key={i} className="wm-fountain" style={{ ...coords(pt.x, pt.y), animationDelay: i * -0.31 + "s" }} />
+            ))}
           {[
             { x: 566, y: 913 },
             { x: 698, y: 944 },
