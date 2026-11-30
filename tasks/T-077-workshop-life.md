@@ -3,7 +3,7 @@ id: T-077
 title: 五人の相棒と育つ制作室の会話・歩行を作る
 model: gpt
 wave: 4
-status: ready
+status: in_progress
 deps: [T-076]
 owns: [apps/web/src/features/world/**, apps/web/public/world/**, apps/web/scripts/world/**, docs/01-product.md, README.md]
 ---
