@@ -24,6 +24,8 @@ test("港の初回から、社員設定・刊行・二社目・次回の仕事�
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Aurora" })).toBeVisible();
   await begin(page);
+  await button("部屋を見てみる").click();
+  await button("街に戻る").click();
   await expect(page.locator(".wm-terrain")).toHaveAttribute("data-stage", "weathered");
   await page.locator(".wm-terrain").evaluate((e: HTMLImageElement) => e.decode());
   await page.screenshot({ path: info.outputPath("01-town.png") });
@@ -47,6 +49,8 @@ test("港の初回から、社員設定・刊行・二社目・次回の仕事�
   await button("街案内").click();
   await dialog().getByRole("button", { name: "時計広場を見る" }).click();
   await button("灯台書房").click();
+  await expect(page.locator(".ws-entering")).toHaveAccessibleName("灯台書房");
+  await expect(page.locator(".ws-entering")).toHaveCSS("border-top-style", "dashed");
   await expect(page.getByRole("heading", { name: "灯台書房" })).toBeVisible();
   await page.locator(".wm-room-art>img").evaluate((e: HTMLImageElement) => e.decode());
   await page.screenshot({ path: info.outputPath("02-bookshop.png") });
@@ -72,8 +76,9 @@ test("港の初回から、社員設定・刊行・二社目・次回の仕事�
   });
   await expect(page.getByRole("img", { name: "選んだ立ち絵" })).toBeVisible();
   await button("この社員設定を保存").click();
-  await expect(dialog().locator(".wm-portrait img")).toHaveAttribute("src", /^data:image\/webp/);
+  await expect(dialog().locator(".ws-standing")).toHaveAttribute("src", /^data:image\/webp/);
   await expect(dialog()).toContainText("この港で何を仕立てよう？");
+  await button("企画を相談する").click();
   await page.getByLabel("作りたいもの").fill("運河に届いた謎の手紙");
   await page.getByLabel("仕立て方").selectOption("謎解き");
   await button("企画を残す").click();
@@ -138,10 +143,7 @@ test("二つのタブの同時刊行は一回だけ入り、空地の条件を�
   const second = await context.newPage();
   await page.goto("/home/office");
   await begin(page);
-  await page
-    .getByRole("navigation", { name: "室内の操作" })
-    .getByRole("button", { name: /澪に話す/ })
-    .click();
+  await page.getByRole("button", { name: "企画を相談する" }).click();
   await page.getByLabel("作りたいもの").fill(title);
   await page.getByRole("button", { name: "企画を残す" }).click();
   await page.getByRole("button", { name: /制作道具をそろえる/ }).click();

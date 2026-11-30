@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { balance, issued, newTown, plots, type Move, type Town, type Work } from "./game.ts";
+import { balance, issued, newTown, openingWords, plots, type Move, type Town, type Work } from "./game.ts";
 import { scenery, type Slot } from "./files.ts";
 import { HarbourMap, type Camera, type LocationId } from "./HarbourMap.tsx";
 import { Glyph } from "./Glyph.tsx";
-import { AgentPanel, Customize, EditWork, Reader, Sheet } from "./Panels.tsx";
+import { Brief, Customize, EditWork, Reader, Sheet } from "./Panels.tsx";
 import { Room } from "./Room.tsx";
+import { Dialogue } from "./Dialogue.tsx";
+import { Equipment, Telescope } from "./Equipment.tsx";
 import "./world.css";
+import "./workshop.css";
 
 type Page =
   | "chart"
@@ -17,6 +20,10 @@ type Page =
   | "options"
   | "coins"
   | "agent"
+  | "welcome"
+  | "brief"
+  | "equipment"
+  | "scope"
   | "seller"
   | "custom"
   | "plot"
@@ -41,6 +48,7 @@ export default function Harbour({
   slot,
   onMove,
   onTitle,
+  onRename,
 }: {
   start?: "town" | "studio";
   game: Town;
@@ -48,11 +56,12 @@ export default function Harbour({
   slot: Slot;
   onMove: (action: Move) => Promise<void>;
   onTitle: () => void;
+  onRename: (name: string) => Promise<void>;
 }) {
   const [query] = useSearchParams();
-  const [room, setRoom] = useState<string | null>(start === "studio" ? start : null),
+  const [room, setRoom] = useState<string | null>(game.welcome || start === "studio" ? "studio" : null),
     [companyId, setCompany] = useState("studio");
-  const [page, setPage] = useState<Page | null>(null),
+  const [page, setPage] = useState<Page | null>(game.welcome ? "welcome" : null),
     [plotId, pickPlot] = useState<string>("west"),
     [draftName, namePlot] = useState(""),
     [workId, pickWork] = useState("");
@@ -60,6 +69,10 @@ export default function Harbour({
     [error, setError] = useState(""),
     [toast, announce] = useState(""),
     [labels, setLabels] = useState(true);
+  const [seed, setSeed] = useState(""),
+    [entering, setEntering] = useState<LocationId | null>(null);
+  const doorway = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(doorway.current), []);
   const [district, setDistrict] = useState("時計広場"),
     camera = useRef<Camera>(null),
     lock = useRef(false);
@@ -80,6 +93,8 @@ export default function Harbour({
     return () => clearTimeout(t);
   }, [toast]);
   function open(p: Page | null) {
+    clearTimeout(doorway.current);
+    setEntering(null);
     setError("");
     setPage(p);
   }
@@ -138,6 +153,18 @@ export default function Harbour({
       open("plot");
     }
   }
+  function tapSite(id: LocationId) {
+    clearTimeout(doorway.current);
+    if (id !== "bookshop" && !game.companies.some((c) => c.id === id)) {
+      enter(id);
+      return;
+    }
+    setEntering(id);
+    doorway.current = setTimeout(() => enter(id), 360);
+  }
+  function leaveWelcome(next: Page | null) {
+    commit({ kind: "greeted" }, () => open(next));
+  }
   function agent(id: string) {
     if (id === "bookseller") {
       open("seller");
@@ -147,6 +174,10 @@ export default function Harbour({
     open("agent");
   }
   function back() {
+    if (page === "welcome") {
+      leaveWelcome(null);
+      return;
+    }
     if (page) {
       open(null);
       return;
@@ -163,6 +194,10 @@ export default function Harbour({
     options: "街の設定",
     coins: "コイン帳",
     agent: company.agent + "と相談",
+    welcome: "開業の日",
+    brief: "企画の相談",
+    equipment: "制作室の設備",
+    scope: "窓辺の望遠鏡",
     seller: "書店員・律",
     custom: "社員の設定",
     plot: plot.name,
@@ -202,12 +237,24 @@ export default function Harbour({
   return (
     <main className="wm-game" aria-busy={busy}>
       <div className={"wm-map-wrap " + (room ? "wm-map-hidden" : "")} inert={room ? true : undefined}>
-        <HarbourMap game={game} camera={camera} onSite={enter} onPerson={agent} onLook={look} labels={labels} />
+        <HarbourMap
+          game={game}
+          camera={camera}
+          entering={entering}
+          onSite={tapSite}
+          onPerson={agent}
+          onLook={look}
+          labels={labels}
+        />
       </div>
       {room && (
         <Room
           company={company}
+          game={game}
           books={isBooks}
+          paused={page !== null}
+          equipment={() => open("equipment")}
+          scope={() => open("scope")}
           person={() => agent(isBooks ? "bookseller" : company.id)}
           shelf={() => open(isBooks ? "shelf" : "archive")}
           desk={() => open(isBooks ? "print" : "journal")}
@@ -285,7 +332,8 @@ export default function Harbour({
       {page && (
         <Sheet
           key={page}
-          wide={page === "agent" || page === "seller" || page === "chart"}
+          scene={page === "agent" || page === "seller" || page === "welcome" || page === "tools"}
+          wide={page === "chart"}
           title={titles[page]}
           onClose={back}
         >
@@ -329,6 +377,31 @@ export default function Harbour({
               <h3>
                 ファイル {slot} · {player}
               </h3>
+              <form
+                className="wm-form"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const value = new FormData(e.currentTarget).get("player");
+                  if (typeof value !== "string" || busy) return;
+                  setBusy(true);
+                  setError("");
+                  try {
+                    await onRename(value);
+                    open(null);
+                    announce("呼び名を変更しました。");
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : "変更できませんでした。");
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                <label>
+                  あなたの呼び名
+                  <input name="player" defaultValue={player} maxLength={20} required />
+                </label>
+                <button disabled={busy}>呼び名を保存</button>
+              </form>
               <p>{scenery(game).label}</p>
               <button className="wm-primary" onClick={onTitle} disabled={busy}>
                 航海記録に戻る
@@ -404,43 +477,103 @@ export default function Harbour({
               </div>
             </div>
           )}
-          {page === "agent" && (
-            <AgentPanel
-              player={player}
-              company={company}
+          {(page === "agent" || page === "welcome") && (
+            <Dialogue
+              name={company.agent}
+              role="AI社員"
+              portrait={company.portrait ?? "/world/" + company.face + "-portrait.webp"}
+              line={
+                player +
+                "、" +
+                (page === "welcome"
+                  ? openingWords[company.face]
+                  : company.greeting ||
+                    (company.tone === "気さく"
+                      ? "今日は何を作ろうか。思いついたことから聞かせて。"
+                      : company.tone === "端的"
+                        ? "何を作る？ まず、案を聞かせて。"
+                        : "今日は何を作りましょうか。まだ名前のないアイデアでも、聞かせてください。"))
+              }
+            >
+              <button
+                onClick={() => {
+                  setSeed("");
+                  if (page === "welcome") leaveWelcome("brief");
+                  else open("brief");
+                }}
+              >
+                企画を相談する
+              </button>
+              {page === "welcome" ? (
+                <button onClick={() => leaveWelcome(null)}>部屋を見てみる</button>
+              ) : (
+                <>
+                  <button onClick={() => open("equipment")}>設備の相談</button>
+                  <button onClick={() => open("custom")}>社員の設定</button>
+                </>
+              )}
+            </Dialogue>
+          )}
+          {page === "brief" && (
+            <>
+              {company.preference && <p className="wm-pref">あなたとの約束 {company.preference}</p>}
+              <Brief
+                seed={seed}
+                company={company}
+                game={game}
+                submit={commit}
+                work={(id) => {
+                  pickWork(id);
+                  open(game.press ? "editor" : "tools");
+                }}
+              />
+            </>
+          )}
+          {page === "equipment" && (
+            <Equipment
               game={game}
-              submit={commit}
-              custom={() => open("custom")}
-              tools={() => open("tools")}
-              work={(id) => {
-                pickWork(id);
-                open(game.press ? "editor" : "tools");
+              busy={busy}
+              buy={(id) =>
+                commit({ kind: "tool", id }, () => {
+                  setRoom(company.id);
+                  open(null);
+                  announce(
+                    {
+                      press: "編集机と椅子を置きました。机で原稿を編集できます。",
+                      archive: "資料棚を置きました。次の仕事に資料を引き継げます。",
+                      telescope: "望遠鏡を置きました。公開記事を調べられます。",
+                    }[id],
+                  );
+                })
+              }
+              use={(id) => open(id === "press" ? "journal" : id === "archive" ? "archive" : "scope")}
+            />
+          )}
+          {page === "scope" && game.telescope && (
+            <Telescope
+              take={(source) => {
+                setSeed(source);
+                open("brief");
               }}
             />
           )}
           {page === "custom" && <Customize company={company} submit={commit} back={() => open("agent")} />}
           {page === "seller" && (
-            <div className="wm-dialogue">
-              <aside className="wm-portrait">
-                <img src="/world/seller-portrait.webp" alt="律の立ち絵" />
-                <span>AI書店員</span>
-              </aside>
-              <div className="wm-conversation">
-                <p className="wm-speaker">灯台書房 ／ 律</p>
-                <p className="wm-line">
-                  {player}、
-                  {num
-                    ? "また新しい一冊かの？ あの時の本も、今じゃうちの棚の顔じゃよ。"
-                    : "この棚の一段、おぬしのために空けてあるんじゃ。最初の一冊ができたら持っておいで。"}
-                </p>
-                <div className="wm-buttons">
-                  <button className="wm-primary" onClick={() => open("shelf")}>
-                    本棚をのぞく
-                  </button>
-                  <button onClick={() => open("print")}>刊行台へ</button>
-                </div>
-              </div>
-            </div>
+            <Dialogue
+              name="律"
+              role="AI書店員"
+              portrait="/world/seller-portrait.webp"
+              line={
+                player +
+                "、" +
+                (num
+                  ? "また新しい一冊かの？ あの時の本も、今じゃうちの棚の顔じゃよ。"
+                  : "この棚の一段、おぬしのために空けてあるんじゃ。最初の一冊ができたら持っておいで。")
+              }
+            >
+              <button onClick={() => open("shelf")}>本棚をのぞく</button>
+              <button onClick={() => open("print")}>刊行台へ</button>
+            </Dialogue>
           )}
           {(page === "shelf" || page === "print" || page === "journal") && (
             <div className="wm-content">
@@ -523,48 +656,45 @@ export default function Harbour({
             </form>
           )}
           {page === "tools" && (
-            <div className="wm-content">
-              <p className="wm-speaker">{company.agent}からの提案</p>
+            <Dialogue
+              name={company.agent}
+              role="AI社員"
+              portrait={company.portrait ?? "/world/" + company.face + "-portrait.webp"}
+              line={
+                player +
+                "、" +
+                (!game.press
+                  ? "企画を一冊に仕立てませんか？ 編集机と椅子があれば、ここで原稿を整えられます。"
+                  : !game.archive
+                    ? "前の仕事を継続案件にしましょう。資料棚があれば、作品のメモと旧稿をしまっておけます。"
+                    : "制作室で道具を使って、次の仕事を始めましょう。")
+              }
+            >
               {!game.press ? (
-                <>
-                  <h3>{player}、企画を一冊に仕立てませんか？</h3>
-                  <p>制作道具をそろえると、編集机で本文を整え、書店に置けます。準備は一度だけです。</p>
-                  <button
-                    className="wm-primary"
-                    disabled={!game.works.length || wallet < 20 || busy}
-                    onClick={() =>
-                      commit({ kind: "tool", id: "press" }, () => {
-                        const w = item ?? game.works.filter((w) => w.company === company.id).at(-1);
-                        if (w) selectWork(w, "editor");
-                        else open("journal");
-                      })
-                    }
-                  >
-                    制作道具をそろえる · 20コイン
-                  </button>
-                </>
+                <button
+                  disabled={!game.works.length || wallet < 20 || busy}
+                  onClick={() =>
+                    commit({ kind: "tool", id: "press" }, () => {
+                      const w = item ?? game.works.filter((w) => w.company === company.id).at(-1);
+                      if (w) selectWork(w, "editor");
+                      else open("journal");
+                    })
+                  }
+                >
+                  制作道具をそろえる · 20コイン
+                </button>
               ) : !game.archive ? (
-                <>
-                  <h3>{player}、前の仕事を継続案件に</h3>
-                  {game.companies.length === 2 && company.id !== "studio" && (
-                    <p>{company.name}の制作室が開きました。ここで前の仕事を引き継げます。</p>
-                  )}
-                  <p>資料棚には、作品ごとの資料と改訂前の原稿を残せます。最初の刊行と二社目の設立で開きます。</p>
-                  <button
-                    className="wm-primary"
-                    disabled={!num || game.companies.length < 2 || wallet < 40 || busy}
-                    onClick={() => commit({ kind: "tool", id: "archive" }, () => open("archive"))}
-                  >
-                    資料棚を置く · 40コイン
-                  </button>
-                </>
+                <button
+                  disabled={!num || game.companies.length < 2 || wallet < 40 || busy}
+                  onClick={() => commit({ kind: "tool", id: "archive" }, () => open("archive"))}
+                >
+                  資料棚を置く · 40コイン
+                </button>
               ) : (
-                <>
-                  <p>制作道具と継続案件の資料棚が使えます。</p>
-                  <button onClick={() => open("archive")}>資料棚を開く</button>
-                </>
+                <button onClick={() => open("archive")}>資料棚を開く</button>
               )}
-            </div>
+              <button onClick={() => open("equipment")}>設備を見る</button>
+            </Dialogue>
           )}
           {page === "archive" && (
             <div className="wm-content">

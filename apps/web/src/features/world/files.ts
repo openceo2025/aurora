@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { applyMove, cast, issued, newTown, townSchema, type Move, type Town } from "./game.ts";
+import { applyMove, cast, castIds, issued, newTown, townSchema, type Move, type Town } from "./game.ts";
 
 export const slots = [1, 2, 3] as const;
 export type Slot = (typeof slots)[number];
-export const founders = ["mio", "kai"] as const;
+export const founders = castIds;
 export type Founder = (typeof founders)[number];
 const playerNameSchema = z
   .string()
@@ -33,6 +33,7 @@ export type FileChange =
   | { type: "choose"; partner: Founder }
   | { type: "reconsider" }
   | { type: "found"; name: string }
+  | { type: "rename"; player: string }
   | { type: "work"; move: Move }
   | { type: "erase" };
 
@@ -80,6 +81,7 @@ export function transition(
       return { ...common, phase: "partners", player: current.player };
     if (current.phase === "founding" && change.type === "found") {
       const town = newTown();
+      town.welcome = true;
       const lead = town.companies[0]!;
       lead.name = readName(companyNameSchema, change.name);
       lead.face = current.partner;
@@ -87,6 +89,8 @@ export function transition(
       lead.tone = cast[current.partner].tone;
       return { ...common, phase: "harbour", player: current.player, town };
     }
+    if (current.phase === "harbour" && change.type === "rename")
+      return { ...current, ...common, player: readName(playerNameSchema, change.player) };
     if (current.phase === "harbour" && change.type === "work") {
       const town = applyMove(current.town, change.move);
       return town === current.town ? current : { ...current, town, savedAt: now };

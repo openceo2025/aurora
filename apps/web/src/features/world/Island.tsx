@@ -121,6 +121,9 @@ export default function Island({ start = "town" }: { start?: "town" | "studio" }
         game={active.town}
         player={playerAddress(active.player).name}
         slot={slot}
+        onRename={async (player) => {
+          await write({ type: "rename", player }, active.token);
+        }}
         onMove={work}
         onTitle={menu}
       />
@@ -252,7 +255,7 @@ function Prologue({
   busy: boolean;
   error: string;
 }) {
-  const [value, setValue] = useState(file?.phase === "founding" ? "汐風制作室" : "");
+  const [value, setValue] = useState(file?.phase === "founding" ? "汐風制作室" : "社長");
   const name = file && file.phase !== "legacy" ? playerAddress(file.player).name : "";
   const naming = !file || file.phase === "legacy",
     partner = file?.phase === "founding" ? file.partner : null;
@@ -282,9 +285,9 @@ function Prologue({
               >
                 <img src={"/world/" + id + "-portrait.webp"} alt="" />
                 <span>
-                  <small>{id === "mio" ? "女性" : "男性"}の相棒</small>
+                  <small>{cast[id].role}</small>
                   <b>{cast[id].name}</b>
-                  <em>{id === "mio" ? "装丁と図案を学んだ島の娘。" : "船で活字を運んでいた青年。"}</em>
+
                   <Glyph name="arrow" />
                 </span>
               </button>
@@ -345,9 +348,15 @@ function Prologue({
               >
                 <h1>{name}、一緒に会社を始めよう。</h1>
                 <p>
-                  {partner === "mio"
-                    ? "時計広場の空き家、窓辺だけは明るいんです。机を置けば、今日から二人の制作室になります。"
-                    : "広場の古い工房に、まだ使える机があったんだ。あの窓に、僕らの会社の看板を出そう。"}
+                  {
+                    {
+                      mio: "時計広場の空き家、窓辺だけは明るいんです。あそこに二人の看板を出しませんか。",
+                      kai: "あの海の見える部屋、借りられるって。看板の文字は僕が刷るよ。",
+                      ritsu: "ずっと閉まっていた広場の工房だ。僕らの名前で、もう一度扉を開けよう。",
+                      nagi: "あの窓、午前中がいちばんいい光。二人で使うなら、看板は私が描く。",
+                      ren: "広場にちょうどいい部屋があるんです。さあ、僕らの工房に名前を付けましょう。",
+                    }[partner]
+                  }
                 </p>
                 <label>
                   会社の名前

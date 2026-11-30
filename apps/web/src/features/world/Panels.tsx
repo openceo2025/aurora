@@ -7,11 +7,13 @@ export function Sheet({
   onClose,
   children,
   wide = false,
+  scene = false,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   wide?: boolean;
+  scene?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -27,7 +29,7 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
-      className={"wm-sheet " + (wide ? "wm-wide" : "")}
+      className={scene ? "ws-dialog" : "wm-sheet " + (wide ? "wm-wide" : "")}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();
@@ -37,117 +39,97 @@ export function Sheet({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <section className="wm-paper">
-        <header>
-          <h2>{title}</h2>
-          <button className="wm-iconbutton" aria-label="閉じる" onClick={onClose}>
-            <Glyph name="close" />
+      {scene ? (
+        <>
+          {children}
+          <button className="ws-leave" aria-label="閉じる" onClick={onClose}>
+            <Glyph name="back" /> 戻る
           </button>
-        </header>
-        {children}
-      </section>
+        </>
+      ) : (
+        <section className="wm-paper">
+          <header>
+            <h2>{title}</h2>
+            <button className="wm-iconbutton" aria-label="閉じる" onClick={onClose}>
+              <Glyph name="close" />
+            </button>
+          </header>
+          {children}
+        </section>
+      )}
     </dialog>
   );
 }
 type Submit = (move: Move, after?: () => void) => void;
-export function AgentPanel({
-  player,
+export function Brief({
   company,
   game,
   submit,
-  custom,
-  tools,
   work,
+  seed,
 }: {
   company: Company;
-  player: string;
   game: Town;
   submit: Submit;
-  custom: () => void;
-  tools: () => void;
   work: (id: string) => void;
+  seed: string;
 }) {
-  const [brief, setBrief] = useState(""),
+  const [brief, setBrief] = useState(seed),
     [format, setFormat] = useState<Work["format"]>("小冊子");
   const recent = game.works.filter((w) => w.company === company.id).at(-1);
-  const invite =
-    company.tone === "端的"
-      ? "何を作る？ まず、あなたの案を聞かせて。"
-      : company.tone === "気さく"
-        ? "今日は何を作ろうか。思いついたことから聞かせて。"
-        : "今日は、何を作りましょうか。まだ名前のないアイデアでも、聞かせてください。";
   return (
-    <div className="wm-dialogue">
-      <aside className="wm-portrait">
-        <img alt={company.agent + "の立ち絵"} src={company.portrait ?? "/world/" + company.face + "-portrait.webp"} />
-        <span>AI社員</span>
-      </aside>
-      <div className="wm-conversation">
-        <p className="wm-speaker">
-          {company.name} ／ {company.agent}
-        </p>
-        <p className="wm-line">
-          {player}、{company.greeting || invite}
-        </p>
-        {company.preference && <p className="wm-pref">あなたとの約束 {company.preference}</p>}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
-              n.toString(16).padStart(2, "0"),
-            ).join("");
-            submit({ kind: "idea", id, company: company.id, brief, format }, () => work(id));
-          }}
-        >
+    <div className="wm-content ws-brief">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
+            n.toString(16).padStart(2, "0"),
+          ).join("");
+          submit({ kind: "idea", id, company: company.id, brief, format }, () => work(id));
+        }}
+      >
+        <label>
+          作りたいもの
+          <textarea
+            autoComplete="off"
+            value={brief}
+            onChange={(e) => setBrief(e.target.value)}
+            maxLength={1600}
+            placeholder="たとえば、夜の港で見つけた手紙の話"
+            required
+          />
+        </label>
+        <div className="wm-formrow">
           <label>
-            作りたいもの
-            <textarea
-              autoComplete="off"
-              value={brief}
-              onChange={(e) => setBrief(e.target.value)}
-              maxLength={1600}
-              placeholder="たとえば、夜の港で見つけた手紙の話"
-              required
-            />
-          </label>
-          <div className="wm-formrow">
-            <label>
-              仕立て方
-              <select
-                value={format}
-                onChange={(e) => {
-                  const f = formats.find((v) => v === e.target.value);
-                  if (f) setFormat(f);
-                }}
-              >
-                {formats.map((f) => (
-                  <option key={f}>{f}</option>
-                ))}
-              </select>
-            </label>
-            <button className="wm-primary" disabled={!brief.trim()}>
-              企画を残す
-            </button>
-          </div>
-        </form>
-        <div className="wm-textlinks">
-          {!brief && (
-            <button
-              onClick={() =>
-                setBrief(
-                  recent
-                    ? "「" + recent.title + "」の続きを、違う視点から描く"
-                    : "灯台守が集めた、港に届く手紙の小冊子",
-                )
-              }
+            仕立て方
+            <select
+              value={format}
+              onChange={(e) => {
+                const f = formats.find((v) => v === e.target.value);
+                if (f) setFormat(f);
+              }}
             >
-              企画のたたき台をおまかせ
-            </button>
-          )}
-          <button onClick={custom}>社員の設定</button>
-          {game.companies.length > 1 && !game.archive && <button onClick={tools}>継続案件の相談</button>}
-          {recent && <button onClick={() => work(recent.id)}>前の企画を開く</button>}
+              {formats.map((f) => (
+                <option key={f}>{f}</option>
+              ))}
+            </select>
+          </label>
+          <button className="wm-primary" disabled={!brief.trim()}>
+            企画を残す
+          </button>
         </div>
+      </form>
+      <div className="wm-textlinks">
+        <button
+          onClick={() =>
+            setBrief(
+              recent ? "「" + recent.title + "」の続きを、違う視点から描く" : "灯台守が集めた、港に届く手紙の小冊子",
+            )
+          }
+        >
+          企画のたたき台をおまかせ
+        </button>
+        {recent && <button onClick={() => work(recent.id)}>前の企画を開く</button>}
       </div>
     </div>
   );

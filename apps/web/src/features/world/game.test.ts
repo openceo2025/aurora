@@ -36,6 +36,22 @@ describe("港の仕事とコイン", () => {
     expect(townSchema.parse(state).companies.map((c) => c.name)).toEqual(["汐風制作室", "西社", "東社", "丘社"]);
     expect(balance(previous)).toBe(160);
   });
+  it("望遠鏡を初刊行後に一度だけ購入でき、旧版の部屋に家具を増やさない", () => {
+    const fresh = newTown();
+    expect(townSchema.parse({ ...fresh, telescope: undefined }).telescope).toBe(false);
+    expect(() => applyMove(fresh, { kind: "tool", id: "telescope" })).toThrow("刊行");
+    const before = print(fresh, "book");
+    const next = applyMove(before, { kind: "tool", id: "telescope" });
+    expect(balance(next)).toBe(balance(before) - 30);
+    expect(applyMove(next, { kind: "tool", id: "telescope" })).toBe(next);
+    expect(() => applyMove({ ...before, ledger: [] }, { kind: "tool", id: "telescope" })).toThrow("コイン");
+  });
+  it("既に創業者に選んだ社員を同じ街に二度配属しない", () => {
+    const town = print(newTown(), "first");
+    town.companies[0]!.face = "ritsu";
+    const built = applyMove(town, { kind: "build", id: "west", name: "印刷所" });
+    expect(built.companies[1]?.face).not.toBe("ritsu");
+  });
   it("別会社の資料・旧稿・口調を独立して復元する", () => {
     const west = applyMove(print(newTown(), "a"), { kind: "build", id: "west", name: "西社" });
     const archive = applyMove(west, { kind: "tool", id: "archive" });

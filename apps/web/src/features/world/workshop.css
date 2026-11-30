@@ -1,0 +1,502 @@
+/* Stage, figure, and text window are separate layers, as in the island's opening. */
+.ws-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: #fff2db;
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+}
+.ws-dialog::backdrop {
+  background: linear-gradient(0deg, #0c202b85, transparent 60%);
+}
+.wm-game:has(.ws-dialog[open]) :is(.wm-hud, .wm-dock, .wm-room-actions, .wm-room-head, .wm-hint, .wm-zoom, .wm-place) {
+  opacity: 0;
+  pointer-events: none;
+}
+.ws-scene {
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+  --frame: clamp(17px, 4vw, 70px);
+}
+.ws-standing {
+  position: absolute;
+  left: max(8vw, calc(50vw - 485px));
+  height: min(88dvh, 900px);
+  width: min(44vw, 530px);
+  bottom: 6vh;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(3px 5px 5px #25332e60);
+  pointer-events: none;
+}
+.ws-script,
+.is-prologue .is-speech {
+  color: #fff2d9;
+  background: linear-gradient(112deg, #0d2b3af7, #12293cf7 60%, #142638fa);
+  border: 1px solid #e7c894;
+  outline: 1px solid #ac8958;
+  outline-offset: 3px;
+  box-shadow:
+    inset 0 0 0 4px #142b37,
+    inset 0 0 0 5px #ae99734d,
+    0 8px 28px #07192882;
+  border-radius: 2px;
+}
+.ws-script {
+  position: absolute;
+  bottom: max(26px, 4dvh, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1080px, calc(100% - 2 * var(--frame)));
+  padding: clamp(25px, 3.4dvh, 40px) clamp(24px, 4vw, 58px) 18px;
+}
+.ws-name {
+  position: absolute;
+  left: 22px;
+  top: 0;
+  transform: translateY(-70%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 3px 20px;
+  color: #fff2d6;
+  border: 1px solid #d5b477;
+  background: #214047;
+  box-shadow: 0 2px 4px #101d24aa;
+  font-size: clamp(20px, 2.5vw, 30px);
+  letter-spacing: 0.08em;
+}
+.ws-name small {
+  color: #e6cc9a;
+  font:
+    11px/1.3 "Yu Gothic UI",
+    sans-serif;
+  letter-spacing: 0.08em;
+}
+.ws-line {
+  font-size: clamp(19px, 1.7vw, 25px);
+  line-height: 1.8;
+  margin: 0 0 12px;
+  min-height: 1.8em;
+  overflow-wrap: anywhere;
+}
+.ws-choices {
+  display: flex;
+  gap: 8px 23px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  border-top: 1px solid #c6aa732f;
+  padding-top: 5px;
+}
+.ws-dialog button,
+.ws-choices button {
+  cursor: pointer;
+  font-family: inherit;
+}
+.ws-choices button,
+.wm-game .ws-choices button {
+  min-height: 38px;
+  padding: 3px 2px;
+  color: #fff0d2;
+  background: transparent;
+  border: 0;
+  font-size: 16px;
+}
+.ws-choices button:before {
+  content: "";
+  display: inline-block;
+  border-left: 6px solid #e3bd74;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  vertical-align: 0.12em;
+  margin-right: 7px;
+  color: #e3bd74;
+}
+.ws-choices button:hover,
+.ws-choices button:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ws-choices button:disabled {
+  opacity: 0.47;
+}
+.ws-dialog .ws-leave {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: 3vw;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 5px 13px;
+  background: #132b38df;
+  color: #fce8c4;
+  border: 1px solid #bea26f;
+  border-radius: 2px;
+}
+.ws-dialog .wm-error {
+  position: absolute;
+  right: 8vw;
+  top: 12%;
+  background: #fff1d0;
+  color: #63392b;
+  z-index: 1;
+}
+.ws-workshop .wm-room-art {
+  width: max(100%, 180dvh);
+}
+.ws-workshop .wm-room-art > img {
+  object-fit: cover;
+  object-position: center;
+}
+.ws-walker,
+.ws-prop {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+}
+.ws-walker {
+  top: 78%;
+  left: 50%;
+  height: 32%;
+  aspect-ratio: 112/156;
+  z-index: 2;
+  filter: drop-shadow(1px 2px 1px #6a472644);
+}
+.ws-walker b {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  background-position: left;
+  image-rendering: pixelated;
+}
+.ws-walker[data-pose="step-a"] b {
+  background-position: center;
+}
+.ws-walker[data-pose="step-b"] b {
+  background-position: right;
+}
+.ws-walker[data-direction="left"] b {
+  transform: scaleX(-1);
+}
+.ws-walker i {
+  position: absolute;
+  width: 63%;
+  height: 5%;
+  bottom: 0;
+  left: 18%;
+  border-radius: 50%;
+  background: #62412954;
+  filter: blur(2px);
+}
+.ws-walker span {
+  position: absolute;
+  top: 1%;
+  right: 5%;
+  padding: 0 6px;
+  background: #fff1ca;
+  color: #25363b;
+  border: 1px solid #ac895a;
+  border-radius: 7px;
+  font: bold 13px/1 sans-serif;
+}
+.ws-prop {
+  z-index: 1;
+  filter: drop-shadow(2px 4px 2px #533f2550);
+}
+.ws-prop img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  display: block;
+}
+.ws-prop-shelf {
+  left: 34%;
+  top: 68%;
+  height: 36%;
+  aspect-ratio: 0.72;
+}
+.ws-prop-desk {
+  left: 35%;
+  top: 85%;
+  height: 29%;
+  aspect-ratio: 1.07;
+}
+.ws-prop-scope {
+  left: 66%;
+  top: 72%;
+  height: 30%;
+  aspect-ratio: 0.72;
+}
+.ws-prop span {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  background: #183632ee;
+  border: 1px solid #d9bd83;
+  color: #fff0cf;
+  white-space: nowrap;
+  font:
+    13px "Yu Mincho",
+    serif;
+}
+.wm-site.ws-entering {
+  z-index: 6;
+  border: 4px dashed #ffeab0 !important;
+  border-radius: 8%;
+  background: #ffe6a82c;
+  box-shadow:
+    inset 0 0 0 2px #614528,
+    0 0 0 2px #614528,
+    0 0 18px #fff0b9aa;
+}
+.wm-site.ws-entering .wm-sign {
+  opacity: 1;
+}
+.ws-equipment {
+  padding: 9px 18px 16px;
+}
+.ws-equipment section {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 10px 0;
+  border-bottom: 1px solid #cfc2a5;
+}
+.ws-equipment section:last-child {
+  border: 0;
+}
+.ws-equipment img {
+  width: 68px;
+  height: 84px;
+  object-fit: contain;
+}
+.ws-equipment h3,
+.ws-equipment p {
+  margin: 0 0 4px;
+}
+.ws-hit {
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.is-prologue .is-cast-choice {
+  width: min(1140px, 96%);
+  padding: 20px 18px 18px;
+}
+.is-prologue .is-cast-choice > div {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.is-prologue .is-cast-choice button img {
+  height: clamp(140px, 40dvh, 375px);
+}
+.is-prologue .is-cast-choice button span {
+  padding: 10px 12px;
+}
+.is-prologue:not(.is-choosing) .is-scene {
+  height: min(83dvh, 780px);
+  width: min(1080px, 100%);
+  align-items: end;
+}
+.is-prologue:not(.is-choosing) .is-standing {
+  left: 6%;
+  height: 100%;
+  top: auto;
+  bottom: 0;
+  max-width: 46%;
+  object-position: bottom;
+}
+.is-prologue .is-speech {
+  width: 100%;
+  padding: 20px clamp(20px, 4vw, 50px) 15px;
+}
+.is-prologue .is-speaker {
+  position: absolute;
+  left: 20px;
+  top: -17px;
+  gap: 10px;
+  align-items: center;
+  padding: 3px 14px;
+  border: 1px solid #cdaf75;
+  background: #204047;
+}
+.is-prologue .is-speech label {
+  display: inline-flex;
+  margin: 0 12px 6px 0;
+  vertical-align: middle;
+}
+.is-prologue .is-speech button {
+  vertical-align: middle;
+}
+@media (max-width: 700px) {
+  .ws-standing {
+    height: 76dvh;
+    width: 84vw;
+    left: 4vw;
+    bottom: 18dvh;
+  }
+  .ws-script {
+    width: calc(100% - 28px);
+    padding: 22px 16px 12px;
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  .ws-name {
+    left: 13px;
+    padding: 2px 12px;
+    font-size: 21px;
+  }
+  .ws-line {
+    font-size: 18px;
+    line-height: 1.65;
+  }
+  .ws-choices {
+    gap: 0 14px;
+  }
+  .ws-choices button {
+    font-size: 15px;
+  }
+  .ws-workshop .wm-room-art {
+    width: max(100%, 125dvh);
+  }
+  .wm-room-actions {
+    max-width: 95vw;
+    overflow-x: auto;
+  }
+  .wm-room-actions button {
+    flex-shrink: 0;
+  }
+  .is-prologue .is-cast-choice {
+    width: min(430px, 100%);
+    padding: 12px 10px;
+  }
+  .is-prologue .is-cast-choice > div {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .is-prologue .is-cast-choice button {
+    display: grid;
+    grid-template-columns: 28% 1fr;
+    height: clamp(53px, 10.7dvh, 84px);
+    align-items: stretch;
+  }
+  .is-prologue .is-cast-choice button img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    object-fit: cover;
+    object-position: center 7%;
+  }
+  .is-prologue .is-cast-choice button span {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 3px 12px;
+  }
+  .is-prologue .is-cast-choice b {
+    font-size: 21px;
+  }
+  .is-prologue .is-cast-choice span svg {
+    top: 40%;
+  }
+  .is-prologue:not(.is-choosing) .is-scene {
+    height: calc(100dvh - 80px);
+  }
+  .is-prologue:not(.is-choosing) .is-standing {
+    max-width: 90%;
+    height: 80%;
+    left: 8%;
+    top: 0;
+    bottom: auto;
+    object-position: center top;
+  }
+  .is-prologue .is-speech {
+    max-height: 58dvh;
+    overflow: visible;
+    padding: 20px 13px 10px;
+  }
+  .is-prologue .is-speech label {
+    margin-bottom: 6px;
+  }
+}
+@media (max-height: 530px) and (min-width: 601px) {
+  .ws-script {
+    bottom: 10px;
+    padding: 15px 20px 5px;
+  }
+  .ws-line {
+    font-size: 17px;
+    line-height: 1.4;
+    margin: 3px;
+  }
+  .ws-choices {
+    padding: 0;
+  }
+  .ws-standing {
+    bottom: 5%;
+    height: 90%;
+  }
+  .is-prologue .is-cast-choice button img {
+    height: 38dvh;
+  }
+}
+
+.wm-game:has(.ws-dialog[open]) .ws-walker {
+  opacity: 0;
+  transition: opacity 0.18s ease 0.18s;
+}
+.ws-dialog .ws-script {
+  animation: ws-window-in 0.2s ease-out;
+}
+.ws-dialog .ws-standing {
+  animation: ws-portrait-in 0.24s ease-out;
+}
+@keyframes ws-window-in {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes ws-portrait-in {
+  from {
+    opacity: 0;
+    translate: -8px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm-game:has(.ws-dialog[open]) .ws-walker,
+  .ws-dialog .ws-standing,
+  .ws-dialog .ws-script {
+    animation: none;
+    transition: none;
+  }
+}

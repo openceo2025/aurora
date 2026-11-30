@@ -3,9 +3,9 @@ id: T-077
 title: 五人の相棒と育つ制作室の会話・歩行を作る
 model: gpt
 wave: 4
-status: in_progress
+status: done
 deps: [T-076]
-owns: [apps/web/src/features/world/**, apps/web/public/world/**, apps/web/scripts/world/**, docs/01-product.md, README.md]
+owns: [apps/web/src/features/world/**, apps/web/public/world/**, packages/contracts/src/ports.ts, apps/web/scripts/world/**, docs/01-product.md, README.md]
 ---
 
 ## 目的
@@ -23,4 +23,14 @@ AGENTS.md、T-076、docs/01-product.md、docs/08-quality-bar.md、港の序章�
 - 社員は同じデフォルメ具合の歩行差分で室内を歩き、会話中は止まって正面を向く。透過立ち絵と画面下の台詞枠で会話する。
 - 地図で入れる建物を押すと点線で対象を示してから入室する。既存記録とスマホ幅・PC幅を検査する。
 
+望遠鏡の読み取り専用検索について、既存の接続口ファイルに型を一つ加えてよい。
+
 ## 報告
+
+- 港の序章・地図・制作室・会話と航海記録、標準美術、接続口の型、製品文書・READMEを更新した。美術の参照と指示は `apps/web/scripts/world/workshop.md` に記録した。
+- 相棒は既存社員五人全員。律は書店主を続ける。既定の呼び名は社長。開始時と街の設定で変えられ、既存の記録の名前は引き継ぐ。既存の記録に開業の会話を割り込ませず、新規開業の会話中に閉じた場合はその場面から続く。
+- 室内の社員は一人につき正面一枚と歩行二枚を使う。床を移動し、話しかけると正面を向いて停止する。動きを減らす端末設定では静止する。地図の建物は入力直後に点線を出し、0.36秒で入室する。
+- 制作室の窓と外の景色を残した空の背景を作った。設備は航海記録で共用する。編集机・椅子は企画後20コイン、資料棚は初刊行と二社目のあと40コイン。望遠鏡は初刊行後30コインとし、公開記事の題名と出典を新しい企画に引き継げる。
+- 望遠鏡は日本語版Wikipediaに対する読み取り専用検索。使用者が送信した検索語だけを問い合わせる。仕様は[MediaWikiの検索API](https://www.mediawiki.org/wiki/API:Search)と[クロスオリジンの読み取り](https://www.mediawiki.org/wiki/API:Cross-site_requests)を参照した。
+- 通常の `corepack pnpm run gate` と、港のChrome試験をデスクトップ幅・スマホ幅で実施した。全員の選択、改名、初回再開、移動中のクリック・タップ、会話中の停止、点線、設備に対応する操作、旧データ、残高と重複購入を検査した。外部検索の失敗・再試行・結果の企画への引き継ぎは模擬応答で確認した。
+- 制作時に内蔵の画像生成を利用した。実機や外部検索の本番応答は未確認。本番配置、決済、外部AIとの接続は行っていない。

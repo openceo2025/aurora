@@ -46,19 +46,18 @@ test("航海記録ごとに名前・相棒・会社を保存し、開業前で�
   await button(page, "澪を相棒にする").click();
   await page.getByLabel("会社の名前").fill("海辺の装丁室");
   await button(page, "二人で会社を設立").click();
-  await expect(button(page, "海辺の装丁室")).toBeVisible();
+  await expect(page.getByRole("dialog")).toContainText("海音、");
+  await button(page, "部屋を見てみる").click();
+  await expect(page.getByRole("heading", { name: "海辺の装丁室" })).toBeVisible();
   await menu(page);
   await resume(page, 1);
   await expect(page.getByRole("img", { name: "カイの立ち絵" })).toBeVisible();
   await page.getByLabel("会社の名前").fill("北灯舎");
   await button(page, "二人で会社を設立").click();
-  await button(page, "北灯舎").click();
-  await page
-    .getByRole("navigation", { name: "室内の操作" })
-    .getByRole("button", { name: /カイに話す/ })
-    .click();
   await expect(page.getByRole("dialog")).toContainText("花音、");
   await expect(page.getByRole("img", { name: "カイの立ち絵" })).toHaveAttribute("src", "/world/kai-portrait.webp");
+  await page.locator(".ws-standing").evaluate((e: HTMLImageElement) => e.decode());
+  await page.screenshot({ path: info.outputPath("kai-opening.png"), animations: "disabled" });
   const second = await context.newPage();
   await second.goto("/");
   await slot(second, 1).click();

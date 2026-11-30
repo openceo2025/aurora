@@ -151,6 +151,11 @@ export interface StoragePort {
   delete(key: string): Promise<void>;
 }
 
+/** 航海記録や認証情報を送らず、調べたい言葉に合う公開記事を探す。 */
+export interface ReferenceSearchPort<Signal> {
+  search(words: string, signal: Signal): Promise<{ title: string; url: string }[]>;
+}
+
 /** 関門が持つ接続口の一式。 */
 export interface Ports {
   text: { house: TextPort; premium: TextPort };

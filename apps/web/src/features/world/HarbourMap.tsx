@@ -23,9 +23,10 @@ type Props = {
   onPerson: (id: string) => void;
   onLook: (x: number, y: number) => void;
   labels: boolean;
+  entering: LocationId | null;
 };
 const coords = (x: number, y: number): CSSProperties => ({ left: x, top: y });
-export function HarbourMap({ game, camera, onSite, onPerson, onLook, labels }: Props) {
+export function HarbourMap({ game, camera, onSite, onPerson, onLook, labels, entering }: Props) {
   const view = useRef<HTMLDivElement>(null),
     size = useRef<HTMLDivElement>(null),
     plane = useRef<HTMLDivElement>(null);
@@ -197,7 +198,7 @@ export function HarbourMap({ game, camera, onSite, onPerson, onLook, labels }: P
     return (
       <button
         key={id}
-        className={"wm-site " + extra}
+        className={"wm-site " + extra + (entering === id ? " ws-entering" : "")}
         style={{ ...coords(x - w / 2, y - h + 3), width: w, height: h }}
         aria-label={name}
         onClick={() => onSite(id)}

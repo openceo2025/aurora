@@ -9,6 +9,13 @@ export const cast = {
   nagi: { name: "凪", role: "絵と彩色", tone: "端的" },
   ren: { name: "蓮", role: "設計・制作", tone: "穏やか" },
 } as const;
+export const openingWords: Record<CastId, string> = {
+  mio: "見てください。窓からの光で、紙の色がよく分かります。ここで最初の一冊の装丁を考えませんか。",
+  kai: "床がきしむな。いい音だ。今は何もないけど、いつかこの部屋から船いっぱいの本を送り出そう。",
+  ritsu: "声が響くね。印刷機を入れたら、どんな音になるだろう。まずは一枚、ここで刷るものを決めようか。",
+  nagi: "壁も床も、まだまっさら。窓から見える海の青、忘れないうちに描きたい。最初は何を作る？",
+  ren: "この窓、港をひと目で見渡せますね。机を置く場所はあとで測るとして、まず二人の最初の仕事を決めましょう。",
+};
 export const plots = [
   {
     id: "west",
@@ -93,6 +100,8 @@ export const townSchema = z.object({
   ledger: z.array(entry),
   press: z.boolean(),
   archive: z.boolean(),
+  telescope: z.boolean().default(false),
+  welcome: z.boolean().optional(),
 });
 export type Town = z.infer<typeof townSchema>;
 export type Company = z.infer<typeof companySchema>;
@@ -106,13 +115,15 @@ export const newTown = (): Town => ({
   ledger: [{ id: "welcome", label: "開業支度金", amount: 100 }],
   press: false,
   archive: false,
+  telescope: false,
 });
 export type Move =
   | { kind: "idea"; id: string; company: string; brief: string; format: Work["format"] }
   | { kind: "edit"; id: string; title: string; body: string; answer: string }
   | { kind: "shelve"; id: string }
   | { kind: "build"; id: string; name: string }
-  | { kind: "tool"; id: "press" | "archive" }
+  | { kind: "greeted" }
+  | { kind: "tool"; id: "press" | "archive" | "telescope" }
   | {
       kind: "custom";
       id: string;
@@ -141,6 +152,10 @@ export function applyMove(previous: Town, action: Move): Town {
     next.ledger.push({ id, label, amount });
   }
   switch (action.kind) {
+    case "greeted":
+      if (!next.welcome) return previous;
+      next.welcome = false;
+      break;
     case "idea": {
       company(action.company);
       if (next.works.some((w) => w.id === action.id)) return previous;
@@ -165,8 +180,10 @@ export function applyMove(previous: Town, action: Move): Town {
       if (action.id === "press" && !next.works.length) fail("先に社員と企画を一つ残しましょう。");
       if (action.id === "archive" && (!issued(next) || next.companies.length < 2))
         fail("刊行した作品と二社目が必要です。");
-      const press = action.id === "press";
-      pay(action.id, press ? "制作道具" : "継続案件の資料棚", press ? -20 : -40);
+      if (action.id === "telescope" && !issued(next)) fail("最初の一冊を刊行すると望遠鏡を設置できます。");
+      const cost = { press: 20, archive: 40, telescope: 30 };
+      const label = { press: "制作道具", archive: "継続案件の資料棚", telescope: "調査用の望遠鏡" };
+      pay(action.id, label[action.id], -cost[action.id]);
       next[action.id] = true;
       break;
     }
@@ -199,12 +216,14 @@ export function applyMove(previous: Town, action: Move): Town {
       const name = short.safeParse(action.name);
       if (!name.success) fail("会社の名前を入力してください。");
       pay("build-" + plot.id, name.data + "の設立", -plot.cost);
-      const person = cast[plot.face];
+      const occupied = new Set(next.companies.map((c) => c.face));
+      const face = occupied.has(plot.face) ? (castIds.find((id) => !occupied.has(id)) ?? plot.face) : plot.face;
+      const person = cast[face];
       next.companies.push({
         id: plot.id,
         name: name.data,
         agent: person.name,
-        face: plot.face,
+        face,
         tone: person.tone,
         preference: "",
       });
