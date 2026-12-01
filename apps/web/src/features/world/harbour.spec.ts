@@ -52,7 +52,7 @@ test("港の初回から、社員設定・刊行・二社目・次回の仕事�
   await expect(page.locator(".ws-entering")).toHaveAccessibleName("灯台書房");
   await expect(page.locator(".ws-entering")).toHaveCSS("border-top-style", "dashed");
   await expect(page.getByRole("heading", { name: "灯台書房" })).toBeVisible();
-  await page.locator(".wm-room-art>img").evaluate((e: HTMLImageElement) => e.decode());
+  await page.locator(".ws-floor-art").evaluate((e: HTMLImageElement) => e.decode());
   await page.screenshot({ path: info.outputPath("02-bookshop.png") });
   await page.getByRole("navigation", { name: "室内の操作" }).getByRole("button", { name: "本棚", exact: true }).click();
   await expect(dialog()).toContainText("まだ作品がありません");

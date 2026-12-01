@@ -156,8 +156,7 @@
   height: 40px;
   image-rendering: pixelated;
 }
-.wm-bubble,
-.wm-room-actor span {
+.wm-bubble {
   position: absolute;
   top: -1px;
   right: 0;
@@ -171,8 +170,7 @@
     900 13px/10px Georgia,
     serif;
 }
-.wm-bubble:after,
-.wm-room-actor span:after {
+.wm-bubble:after {
   content: "";
   position: absolute;
   left: 3px;
@@ -426,17 +424,6 @@
   box-shadow: 0 4px 22px #172b2b44;
   text-align: center;
 }
-.wm-room {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 43%, #465147, #233a35 70%, #1c322f);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 70px 16px 89px;
-  gap: 9px;
-}
 .wm-room-head {
   width: min(94%, 986px);
   display: flex;
@@ -461,58 +448,6 @@
   border: 1px solid #a59d7b;
   border-radius: 3px;
   color: #f4e8cd;
-}
-.wm-room-art {
-  position: relative;
-  max-width: 1050px;
-  width: min(94vw, calc((100dvh - 210px) * 1.68));
-  line-height: 0;
-  box-shadow:
-    0 0 0 3px #655845,
-    0 0 0 5px #cfad76,
-    0 12px 35px #101e1d99;
-}
-.wm-room-art > img {
-  width: 100%;
-  image-rendering: pixelated;
-}
-.wm-room-point {
-  position: absolute;
-  line-height: 1.4;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: #213f37e8;
-  border: 1px solid #ead3a7;
-  color: #fff6d9 !important;
-  border-radius: 3px;
-  font-size: 14px !important;
-  padding: 5px 9px;
-}
-.wm-room-shelf {
-  top: 31%;
-  left: 11%;
-}
-.wm-room-desk {
-  left: 66%;
-  top: 49%;
-}
-.wm-room-actor {
-  position: absolute;
-  top: 43%;
-  left: 47%;
-  width: 7%;
-  border: 0;
-  background: none;
-  padding: 0;
-}
-.wm-room-actor img {
-  width: 100%;
-  image-rendering: pixelated;
-}
-.wm-room-actor span {
-  top: -6px;
-  right: 0;
 }
 .wm-room-talk {
   height: 45px;
@@ -964,9 +899,6 @@
   .wm-hint {
     display: none;
   }
-  .wm-room-art {
-    width: min(94vw, calc((100dvh - 205px) * 1.68));
-  }
 }
 @media (max-width: 580px) {
   .wm-brand {
@@ -1011,23 +943,8 @@
     bottom: 14px;
     right: 12px;
   }
-  .wm-room {
-    padding: 85px 0 72px;
-  }
   .wm-room-head {
     margin-bottom: 9px;
-  }
-  .wm-room-art {
-    width: 97vw;
-  }
-  .wm-room-actor {
-    width: 11%;
-    top: 40%;
-  }
-  .wm-room-point {
-    font-size: 12px !important;
-    padding: 3px 6px;
-    min-height: 33px;
   }
   .wm-room-talk {
     margin-top: 10px;
@@ -1098,13 +1015,6 @@
   }
 }
 @media (max-height: 530px) and (min-width: 581px) {
-  .wm-room {
-    padding: 10px 0 55px;
-    gap: 3px;
-  }
-  .wm-room-art {
-    width: min(70vw, calc((100dvh - 120px) * 1.68));
-  }
   .wm-room-talk {
     height: 32px;
   }
@@ -1126,38 +1036,10 @@
   }
 }
 
-/* The interior is a panoramic scene. Its labelled furniture remains reachable at any zoom. */
 .wm-game .wm-wallet,
 .wm-game .wm-settings,
 .wm-game .wm-room-talk {
   color: #fff2d6;
-}
-.wm-room {
-  display: block;
-  padding: 0;
-  background: #243c36;
-}
-.wm-room-camera {
-  position: absolute;
-  inset: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: #a78957 #2e3427;
-  overscroll-behavior-x: contain;
-}
-.wm-room-art {
-  height: 100%;
-  width: max(100%, 240dvh);
-  max-width: none;
-  box-shadow: none;
-}
-.wm-room-art > img {
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  user-select: none;
-  pointer-events: none;
 }
 .wm-room-head {
   position: absolute;
@@ -1218,30 +1100,6 @@
   margin: 0;
   padding-left: 5px;
 }
-.wm-room-shelf {
-  top: 47%;
-  left: 21%;
-}
-.wm-room-desk {
-  left: 81%;
-  top: 62%;
-}
-.wm-room-actor {
-  width: auto;
-  height: 25%;
-  top: 58%;
-  left: 64%;
-  filter: drop-shadow(4px 4px 2px #4d352878);
-}
-.wm-room-actor img {
-  height: 100%;
-  width: auto;
-}
-.wm-room-actor span {
-  right: 4%;
-  top: 1%;
-  z-index: 1;
-}
 .wm-person img {
   filter: drop-shadow(1px 2px 1px #473b3377);
 }
@@ -1254,19 +1112,11 @@
     top: 77px;
     left: 12px;
   }
-  .wm-room-art {
-    width: max(100%, 200dvh);
-  }
   .wm-room-actions {
     bottom: 80px;
   }
   .wm-room-actions button {
     min-height: 44px;
-  }
-  .wm-room-actor {
-    height: 22%;
-    left: 60%;
-    top: 62%;
   }
 }
 @media (max-height: 530px) {
@@ -1285,11 +1135,7 @@
   object-position: left;
 }
 
-.wm-room-art {
-  width: max(100%, 300dvh);
-}
-.wm-person img,
-.wm-room-actor img {
+.wm-person img {
   transform-origin: center bottom;
   animation: wm-breathe 3.8s ease-in-out infinite;
 }
@@ -1299,8 +1145,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wm-person img,
-  .wm-room-actor img {
+  .wm-person img {
     animation: none;
   }
 }

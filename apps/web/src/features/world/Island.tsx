@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useSearchParams } from "react-router";
+import { InteriorLab } from "./InteriorLab.tsx";
+import { isInterior } from "./interiors.ts";
 import { playerAddress } from "@aurora/contracts";
 import { cast, type Move } from "./game.ts";
 import { founders, slots, scenery, type FileChange, type IslandFile, type Slot } from "./files.ts";
@@ -24,6 +27,14 @@ function description(file: IslandFile) {
 }
 
 export default function Island({ start = "town" }: { start?: "town" | "studio" }) {
+  const { pathname } = useLocation();
+  const [search] = useSearchParams();
+  const id = search.get("interior");
+  if (pathname === "/lab/world" && isInterior(id)) return <InteriorLab key={id} id={id} />;
+  return <Voyage start={start} />;
+}
+
+function Voyage({ start }: { start: "town" | "studio" }) {
   const [files, setFiles] = useState<(IslandFile | null)[]>(EMPTY),
     [slot, setSlot] = useState<Slot>(1),
     [token, enter] = useState<string | null>(null);

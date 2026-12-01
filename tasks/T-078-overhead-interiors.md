@@ -3,9 +3,9 @@ id: T-078
 title: 港の建物を縦画面向けの俯瞰の部屋にする
 model: gpt
 wave: 4
-status: in_progress
+status: done
 deps: [T-077]
-owns: [apps/web/src/features/world/**, apps/web/public/world/**, apps/web/scripts/world/**, docs/01-product.md, README.md]
+owns: [apps/web/src/features/world/**, apps/web/public/world/**, apps/web/scripts/world/**, docs/01-product.md, docs/08-quality-bar.md, README.md]
 ---
 
 ## 目的
@@ -23,3 +23,9 @@ AGENTS.md、T-077、docs/01-product.md、docs/08-quality-bar.md、港の建物�
 - スマホ縦画面を優先して見切れと重なりを検査する。設備の取得・使用、会話、退出、既存の試験を確かめる。
 
 ## 報告
+
+- 最初の制作室、運河西、東波止場、風見の丘と灯台書房の背景をそれぞれ制作した。12列×16行の俯瞰の床を一画面に収める。会社の名前を変えた既存記録でも区画IDで内観を選ぶ。書房も「建物の中」に含めた。
+- `interiors.ts` に各室の背景・寸法・通路・入口・設備の占有範囲を集めた。`Room.tsx` と `Worker.tsx` が床座標と足元の前後関係を共有する。設置した設備を避けて社員が歩き、会話中は正面で止まる。素材は `public/world/interiors/`、作画と差し替えの手順は `apps/web/scripts/world/interiors.md` にある。
+- `Harbour.tsx`、`Island.tsx`、`InteriorLab.tsx`、港のスタイル・設備画面・製品文書・READMEを更新した。試遊リンクでは通常の航海記録を開かず、その場限りの港を使う。最初の制作室は空の状態、増設後の会社は既存の道具をそろえた状態で確認できる。
+- `corepack pnpm run gate` が通過した。港のChrome試験はPC・スマホ設定の計16件が通過した。新規・旧版の記録、地図からの出入り、会社切り替え、家具・社員・出口の直接操作、会話での停止、320×568・390×844・844×390での操作領域を確認した。経路の単体試験は四社それぞれで全8通りの設備の組み合わせを確認した。
+- 内蔵の画像生成を使用した。スマホの実機確認、ユーザー向け内観・歩行絵の編集画面は今後の作業。外部AIの実行基盤、課金、本番の変更や公開は行っていない。

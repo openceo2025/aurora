@@ -10,6 +10,8 @@ import { Dialogue } from "./Dialogue.tsx";
 import { Equipment, Telescope } from "./Equipment.tsx";
 import "./world.css";
 import "./workshop.css";
+import "./interior.css";
+import type { InteriorId } from "./interiors.ts";
 
 type Page =
   | "chart"
@@ -50,7 +52,7 @@ export default function Harbour({
   onTitle,
   onRename,
 }: {
-  start?: "town" | "studio";
+  start?: "town" | InteriorId;
   game: Town;
   player: string;
   slot: Slot;
@@ -59,8 +61,8 @@ export default function Harbour({
   onRename: (name: string) => Promise<void>;
 }) {
   const [query] = useSearchParams();
-  const [room, setRoom] = useState<string | null>(game.welcome || start === "studio" ? "studio" : null),
-    [companyId, setCompany] = useState("studio");
+  const [room, setRoom] = useState<string | null>(game.welcome ? "studio" : start === "town" ? null : start),
+    [companyId, setCompany] = useState<string>(game.companies.find((c) => c.id === start)?.id ?? "studio");
   const [page, setPage] = useState<Page | null>(game.welcome ? "welcome" : null),
     [plotId, pickPlot] = useState<string>("west"),
     [draftName, namePlot] = useState(""),
@@ -77,6 +79,7 @@ export default function Harbour({
     camera = useRef<Camera>(null),
     lock = useRef(false);
   const company = game.companies.find((c) => c.id === companyId) ?? game.companies[0] ?? newTown().companies[0]!;
+  const roomCompany = game.companies.find((c) => c.id === room) ?? company;
   const plot = plots.find((p) => p.id === plotId) ?? plots[0],
     item = game.works.find((w) => w.id === workId);
   const wallet = balance(game),
@@ -249,13 +252,13 @@ export default function Harbour({
       </div>
       {room && (
         <Room
-          company={company}
+          company={roomCompany}
           game={game}
           books={isBooks}
           paused={page !== null}
           equipment={() => open("equipment")}
           scope={() => open("scope")}
-          person={() => agent(isBooks ? "bookseller" : company.id)}
+          person={() => agent(isBooks ? "bookseller" : roomCompany.id)}
           shelf={() => open(isBooks ? "shelf" : "archive")}
           desk={() => open(isBooks ? "print" : "journal")}
           back={() => setRoom(null)}

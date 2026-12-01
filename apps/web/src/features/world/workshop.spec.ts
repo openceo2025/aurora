@@ -29,8 +29,8 @@ test("五人から相棒を選び、空の制作室で開業し、歩行と呼�
   await button("部屋を見てみる").click();
   const worker = page.locator(".ws-walker");
   await expect.poll(() => worker.getAttribute("data-pose")).toMatch(/step-/);
-  const initial = await worker.evaluate((e) => e.style.left);
-  await expect.poll(() => worker.evaluate((e) => e.style.left)).not.toBe(initial);
+  const initial = await worker.evaluate((e) => [e.style.left, e.style.top].join("/"));
+  await expect.poll(() => worker.evaluate((e) => [e.style.left, e.style.top].join("/"))).not.toBe(initial);
   await page.screenshot({ path: info.outputPath("empty-office.png") });
   const rect = await worker.boundingBox();
   if (!rect) throw Error("社員の位置を取得できません");
@@ -38,9 +38,9 @@ test("五人から相棒を選び、空の制作室で開業し、歩行と呼�
   else await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
   await expect(worker).toHaveAttribute("data-pose", "front");
   await expect(worker).toHaveAttribute("data-direction", "front");
-  const stopped = await worker.evaluate((e) => e.style.left);
+  const stopped = await worker.evaluate((e) => [e.style.left, e.style.top].join("/"));
   await page.waitForTimeout(450);
-  expect(await worker.evaluate((e) => e.style.left)).toBe(stopped);
+  expect(await worker.evaluate((e) => [e.style.left, e.style.top].join("/"))).toBe(stopped);
   await button("閉じる").click();
   await button("街の設定").click();
   await page.getByLabel("あなたの呼び名").fill("空");

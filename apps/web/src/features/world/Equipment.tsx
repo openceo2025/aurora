@@ -48,7 +48,7 @@ export function Equipment({
       <p>設備は、この航海記録の制作室で共用します。</p>
       {items.map((f) => (
         <section key={f.id}>
-          <img src={"/world/prop-" + f.art + ".webp"} alt="" />
+          <img src={"/world/interiors/" + f.art + ".webp"} alt="" />
           <div>
             <h3>{f.name}</h3>
             <p>{f.ability}</p>

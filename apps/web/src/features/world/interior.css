@@ -1,0 +1,308 @@
+/* The painted floor, props and feet scale together inside this single uncropped board. */
+.wm-room {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  padding: max(69px, calc(env(safe-area-inset-top) + 56px)) 12px max(86px, calc(env(safe-area-inset-bottom) + 72px));
+  gap: 10px;
+  isolation: isolate;
+  background: #122b2a;
+  overflow: hidden;
+}
+.wm-room::before {
+  content: "";
+  position: absolute;
+  inset: -35px;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #0a2324e8, #112e2bb8 52%, #0e2929e3),
+    var(--interior-art) center 46% / cover;
+  filter: blur(17px);
+  pointer-events: none;
+}
+.ws-floor-view {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+  container-type: size;
+}
+.ws-floor {
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--interior-ratio)));
+  aspect-ratio: var(--interior-ratio);
+  isolation: isolate;
+  outline: 1px solid #c7b58674;
+  box-shadow: 0 4px 38px #081c19b0;
+}
+.ws-floor-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.wm-game:has(.wm-room) .wm-brand {
+  display: none;
+}
+.wm-game:has(.wm-room) .wm-hud {
+  justify-content: flex-end;
+}
+.wm-room .wm-room-head {
+  top: clamp(12px, 2vw, 24px);
+  left: clamp(12px, 2vw, 25px);
+  max-width: calc(100% - 190px);
+  margin: 0;
+  gap: 0;
+}
+.wm-room .wm-room-head h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(14px, 2vw, 19px);
+  padding: 0 12px;
+}
+.wm-room-head button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.wm-room .wm-room-actions {
+  position: relative;
+  inset: auto;
+  transform: none;
+  max-width: 100%;
+  overflow: visible;
+}
+.wm-room-actions .wm-room-talk span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wm-room-actions .wm-room-talk {
+  min-width: 0;
+  flex-shrink: 1;
+}
+.ws-walker,
+.ws-seller,
+.ws-prop,
+.ws-shop-spot,
+.ws-door {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ws-walker,
+.ws-seller,
+.ws-prop {
+  transform: translate(-50%, -100%);
+}
+.ws-walker,
+.ws-seller {
+  aspect-ratio: 112/156;
+  filter: drop-shadow(1px 2px 1px #62412966);
+}
+.ws-walker b {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-size: 700% 100%;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  image-rendering: pixelated;
+}
+.ws-walker[data-pose="step-a"] b {
+  background-position-x: 16.6667%;
+}
+.ws-walker[data-pose="step-b"] b {
+  background-position-x: 33.3333%;
+}
+.ws-walker[data-direction="left"] b {
+  transform: scaleX(-1);
+}
+.ws-walker[data-direction="down"][data-pose="step-a"] b {
+  background-position-x: 50%;
+}
+.ws-walker[data-direction="down"][data-pose="step-b"] b {
+  background-position-x: 66.6667%;
+}
+.ws-walker[data-direction="up"][data-pose="step-a"] b {
+  background-position-x: 83.3333%;
+}
+.ws-walker[data-direction="up"][data-pose="step-b"] b {
+  background-position-x: 100%;
+}
+.ws-walker i {
+  position: absolute;
+  width: 60%;
+  height: 5%;
+  bottom: 0;
+  left: 20%;
+  border-radius: 50%;
+  background: #50392259;
+}
+.ws-walker span,
+.ws-seller span {
+  position: absolute;
+  top: -4px;
+  right: -7px;
+  padding: 1px 5px 2px;
+  background: #fff1ca;
+  color: #25363b;
+  border: 1px solid #97774a;
+  border-radius: 6px 6px 6px 0;
+  font: bold 13px/1 sans-serif;
+}
+.ws-prop img,
+.ws-seller img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.ws-prop img {
+  filter: drop-shadow(1px 2px 1px #49351c70);
+}
+.ws-prop span,
+.ws-shop-spot span {
+  padding: 2px 7px;
+  border: 1px solid #d1b682;
+  border-radius: 3px;
+  color: #fff3d5;
+  background: #203d39f2;
+  font:
+    13px/1.4 "Yu Mincho",
+    serif;
+  white-space: nowrap;
+}
+.ws-prop span {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  opacity: 0;
+  pointer-events: none;
+}
+.ws-prop:focus-visible span {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .ws-prop:hover span {
+    opacity: 1;
+  }
+}
+.ws-shop-spot {
+  z-index: 2;
+  display: grid;
+  place-items: center;
+}
+.ws-shop-spot span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.ws-door {
+  transform: translate(-50%, -50%);
+  width: 12%;
+  height: 9%;
+  display: grid;
+  place-items: center;
+}
+.ws-door svg {
+  transform: rotate(90deg);
+  color: #fff3ce;
+  background: #21382edb;
+  border: 1px solid #c4a56a;
+  border-radius: 50%;
+}
+@media (pointer: coarse) {
+  .ws-floor :is(.ws-walker, .ws-seller, .ws-door)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+  }
+}
+.ws-floor button:focus-visible {
+  outline: 3px dashed #ffeda7;
+  outline-offset: 1px;
+}
+.wm-game:has(.ws-dialog[open]) :is(.ws-seller, .ws-shop-spot, .ws-door) {
+  visibility: hidden;
+}
+@media (max-width: 580px) {
+  .wm-room {
+    padding-inline: 0;
+    padding-top: 60px;
+    padding-bottom: max(74px, calc(env(safe-area-inset-bottom) + 65px));
+    gap: 6px;
+  }
+  .wm-room .wm-room-head {
+    max-width: calc(100% - 132px);
+    left: 8px;
+  }
+  .wm-room .wm-room-head h2 {
+    padding: 0 7px;
+    letter-spacing: 0.02em;
+  }
+  .wm-room-head button {
+    font-size: 13px;
+    gap: 1px;
+    padding: 0 5px;
+  }
+  .wm-room .wm-room-actions {
+    max-width: calc(100% - 12px);
+  }
+  .wm-room .wm-room-actions button {
+    font-size: 13px;
+    padding: 3px 7px;
+    gap: 3px;
+  }
+  .wm-room-actions svg {
+    width: 15px;
+    flex-shrink: 0;
+  }
+}
+@media (max-height: 540px) and (min-width: 581px) {
+  .wm-room {
+    padding: 6px 150px;
+  }
+  .wm-room .wm-room-head {
+    left: 7px;
+    top: 7px;
+    max-width: 140px;
+    flex-direction: column;
+  }
+  .wm-room .wm-room-head h2 {
+    font-size: 14px;
+  }
+  .wm-room .wm-room-actions {
+    position: absolute;
+    left: 9px;
+    bottom: 65px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .wm-room .wm-room-actions button {
+    min-height: 30px;
+    height: auto;
+    border: 0;
+    font-size: 13px;
+  }
+  .wm-game:has(.wm-room) .wm-dock {
+    left: auto;
+    right: 8px;
+    bottom: 8px;
+    transform: none;
+  }
+}
