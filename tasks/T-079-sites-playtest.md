@@ -3,7 +3,7 @@ id: T-079
 title: スマホ試遊用の汐灯港をSitesに載せる
 model: gpt
 wave: 4
-status: ready
+status: in_progress
 deps: [T-078]
 owns: [apps/web/src/features/world/Island.tsx, apps/web/src/features/world/interiors.spec.ts, docs/setup/sites.md, README.md]
 ---
