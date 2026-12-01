@@ -30,7 +30,7 @@ export default function Island({ start = "town" }: { start?: "town" | "studio" }
   const { pathname } = useLocation();
   const [search] = useSearchParams();
   const id = search.get("interior");
-  if (pathname === "/lab/world" && isInterior(id)) return <InteriorLab key={id} id={id} />;
+  if ((pathname === "/" || pathname === "/lab/world") && isInterior(id)) return <InteriorLab key={id} id={id} />;
   return <Voyage start={start} />;
 }
 

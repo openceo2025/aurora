@@ -14,7 +14,7 @@ test("四社と書房を一画面で見渡し、床の設備・人・出口を�
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const dialog = page.getByRole("dialog");
   const board = page.locator(".ws-floor");
-  await page.goto("/lab/world?interior=west");
+  await page.goto("/?interior=west");
   const offices = [{ id: "studio", idea: "汐風制作室" }, ...plots];
   for (const office of offices) {
     await button("会社").click();
@@ -58,7 +58,7 @@ test("四社と書房を一画面で見渡し、床の設備・人・出口を�
 });
 
 test("縦横の小画面でも部屋・出口・設備・メニューを同時に押せる", async ({ page }, info) => {
-  await page.goto("/lab/world?interior=quay");
+  await page.goto("/?interior=quay");
   const board = page.locator(".ws-floor");
   for (const [width, height] of [
     [320, 568],
