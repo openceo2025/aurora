@@ -3,7 +3,7 @@ id: T-078
 title: 港の建物を縦画面向けの俯瞰の部屋にする
 model: gpt
 wave: 4
-status: ready
+status: in_progress
 deps: [T-077]
 owns: [apps/web/src/features/world/**, apps/web/public/world/**, apps/web/scripts/world/**, docs/01-product.md, README.md]
 ---
