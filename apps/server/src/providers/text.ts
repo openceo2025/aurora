@@ -143,8 +143,9 @@ export function createCompatibleTextPort({
         });
         if (!response.ok) {
           await response.body?.cancel();
-          if ([400, 401, 402, 403, 404, 413, 422, 429].includes(response.status)) {
-            throw new ProviderRejected(response.status === 429);
+          // 503 は、提供元が一時的に受け付けなかった（処理していない）。500・502・504 は結果が分からない。
+          if ([400, 401, 402, 403, 404, 413, 422, 429, 503].includes(response.status)) {
+            throw new ProviderRejected(response.status === 429 || response.status === 503);
           }
           throw new Error("文章の提供元が応答できませんでした。");
         }

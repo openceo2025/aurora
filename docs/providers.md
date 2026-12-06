@@ -36,6 +36,8 @@
 
 2026-12-07のオーナー決定：標準の頭脳は DeepInfra の GLM-5.3-Flash にする。T-083の比較で、材料がそろった相談に企画を出す割合が高く（10件中7件。DeepSeek は4件）、原価が約4割低かった。DeepSeek V4.1 Flash は同じ DeepInfra での控えにする。GLM は太字の記号を使い、300字を超えることがあるので、指示で抑える。
 
+控えに切り替えるのは、標準が処理の前に断ったとき（429・503ほか）だけ。応答の途中で切れたときなど、結果が分からない失敗では切り替えず、同じ依頼を2つのモデルに処理させない（T-084）。
+
 3社ともOpenAI互換のチャット接続口を持ちます。DeepInfra は [公式案内](https://docs.deepinfra.com)、Fireworks は [モデルのAPI例](https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash)、Together は [互換表](https://docs.together.ai/docs/inference/openai-compatibility) で確認（2026-11-15）。互換は同じ挙動の保証ではなく、JSON、ストリーム末尾のusage、reasoningの設定は接続時に試験します。
 
 主の米国処理は公式説明を根拠にした選定です。契約上の米国内固定保証やアカウント設定まで調査済みとはしません。必要な保証が取れなければ、Fireworksの地域設定、または次のOpenRouter Businessを使う方針です。

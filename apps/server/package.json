@@ -9,6 +9,7 @@
     "live:text": "node --env-file-if-exists=../../.env src/providers/live-text.ts",
     "live:moderation": "node --env-file-if-exists=../../.env src/providers/live-moderation.ts",
     "live:compare": "node --env-file-if-exists=../../.env src/providers/live-compare.ts",
+    "live:harbour": "node --env-file-if-exists=../../.env src/harbour/live-harbour.ts",
     "migrate": "node --env-file-if-exists=../../.env src/db/migrate-cli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"

@@ -56,6 +56,114 @@ it("明示有効化を要求し、無効な設定や未登録単価を拒否す�
   ).rejects.toThrow("有効な原価");
 });
 
+it("OpenAIの審査は STORY_SAFETY で選び、控えのモデルは標準と別で単価があるものにする", async () => {
+  // 省略時は OpenAI の審査を先に通すので、鍵が要る。
+  expect(() => loadStorySettings({ ...env, OPENAI_API_KEY: "" }, config)).toThrow("OPENAI_API_KEY");
+  expect(loadStorySettings({ ...env, OPENAI_API_KEY: "", STORY_SAFETY: "deepinfra" }, config)).toMatchObject({
+    STORY_SAFETY: "deepinfra",
+    OPENAI_API_KEY: undefined,
+    TEXT_HOUSE_FALLBACK_MODEL: undefined,
+  });
+  expect(() => loadStorySettings({ ...env, STORY_SAFETY: "none" }, config)).toThrow("STORY_SAFETY");
+  expect(() => loadStorySettings({ ...env, TEXT_HOUSE_FALLBACK_MODEL: model }, config)).toThrow(
+    "TEXT_HOUSE_FALLBACK_MODEL",
+  );
+  const request = vi.fn<typeof fetch>();
+  await expect(
+    prepareStoryRuntime(loadStorySettings({ ...env, TEXT_HOUSE_FALLBACK_MODEL: "unset" }, config)!, request),
+  ).rejects.toThrow("有効な原価");
+  expect(request).not.toHaveBeenCalled();
+});
+
+it("港を DeepInfra だけの審査でつなぎ、標準が断ったら控えで原稿を書く", async () => {
+  const glm = "zai-org/GLM-5.3-Flash";
+  const root = await mkdtemp(join(tmpdir(), "aurora-story-harbour-"));
+  const db = await createPgliteDb();
+  let app: Awaited<ReturnType<Awaited<ReturnType<typeof prepareStoryRuntime>>>> | undefined;
+  const calls: { model: string; key: string; draft: boolean }[] = [];
+  const request = vi.fn<typeof fetch>(async (url, options) => {
+    expect(String(url)).toBe("https://api.deepinfra.com/v1/openai/chat/completions");
+    const body = JSON.parse(String(options?.body));
+    const draft = body.messages[0].content.includes("汐灯港の原稿");
+    calls.push({ model: body.model, key: new Headers(options?.headers).get("Idempotency-Key") ?? "", draft });
+    if (draft && body.model === glm) return new Response("busy", { status: 429 });
+    const text = draft
+      ? JSON.stringify({ title: "灯台守の手紙", body: "嵐の夜、灯台守は古い手紙を開いた。", answer: "" })
+      : '{"allowed":true,"reasons":[],"crisis":false}';
+    return new Response(
+      "data: " +
+        JSON.stringify({
+          choices: [{ delta: { content: text }, finish_reason: "stop" }],
+          usage: { prompt_tokens: 2, completion_tokens: 2 },
+        }) +
+        "\n\ndata: [DONE]\n\n",
+    );
+  });
+  try {
+    await runMigrations(db, await loadMigrations(fileURLToPath(new URL("../../migrations/", import.meta.url))));
+    const user = UserId.parse(randomUUID());
+    const browser = randomToken();
+    const token = randomToken();
+    await db.query("insert into users (id,google_sub,display_name,created_at) values ($1,'harbour','港',now())", [
+      user,
+    ]);
+    await db.query("insert into sessions (token_hash,user_id,expires_at) values ($1,$2,now()+interval '1 day')", [
+      digest(config.sessionSecret, "session", browser, token),
+      user,
+    ]);
+    await db.query(
+      "insert into consents (user_id,consent_version,processing_countries,adult,accepted_at) values ($1,$2,$3,true,now())",
+      [user, config.consent.version, config.consent.countries],
+    );
+    const settings = loadStorySettings(
+      {
+        ...env,
+        OPENAI_API_KEY: "",
+        STORY_SAFETY: "deepinfra",
+        TEXT_HOUSE_MODEL: glm,
+        TEXT_HOUSE_FALLBACK_MODEL: model,
+        STORY_MODERATION_MODEL: glm,
+        STORY_MEDIA_DIR: root,
+        AURORA_LIVE_HARBOUR: "1",
+      },
+      config,
+    )!;
+    app = await (await prepareStoryRuntime(settings, request))(config, db);
+    const server = app;
+    const headers = {
+      origin: config.publicOrigin,
+      cookie: cookieNames.browser + "=" + browser + "; " + cookieNames.session + "=" + token,
+    };
+    const command = async (command: object) =>
+      (
+        await server.inject({
+          method: "POST",
+          url: "/api/command",
+          headers,
+          payload: { commandId: randomUUID(), command },
+        })
+      ).json();
+    const view = async () => WorldView.parse((await server.inject({ url: "/api/view", headers })).json());
+    const bookId = randomUUID();
+    expect(
+      await command({ type: "harbour.commission", bookId, companyId: "studio", format: "小冊子", brief: "灯台の手紙" }),
+    ).toMatchObject({ ok: true });
+    await vi.waitFor(async () => expect((await view()).harbour?.books[0]?.state).toBe("drafted"), { timeout: 6000 });
+    expect((await view()).harbour?.books[0]).toMatchObject({ title: "灯台守の手紙" });
+    expect(await command({ type: "harbour.shelve", bookId })).toMatchObject({ ok: true, data: { coins: 120 } });
+
+    const drafts = calls.filter(({ draft }) => draft);
+    expect(drafts.map(({ model }) => model)).toEqual([glm, model]);
+    expect(drafts[1]?.key).toBe(`${drafts[0]?.key}:fallback`);
+    // 審査は DeepInfra の GLM だけ。OpenAI は呼ばない。
+    expect(calls.filter(({ draft }) => !draft).map(({ model }) => model)).toEqual([glm, glm, glm]);
+  } finally {
+    await app?.close();
+    await db.close();
+    await rm(root, { recursive: true });
+  }
+}, 20_000);
+
 it.each([false, true])(
   "初回の贈り物で物語を制作して審査する（同意済み: %s）",
   async (alreadyAccepted) => {

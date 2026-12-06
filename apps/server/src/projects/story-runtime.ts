@@ -26,7 +26,7 @@ type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
     worksOrigin?: string;
     officeProduction?: boolean;
     reviewMode?: ReviewMode;
-    /** 汐灯港の依頼・原稿・刊行をつなぐ。いまはローカルの試用だけ（T-081）。 */
+    /** 汐灯港の依頼・原稿・刊行をつなぐ。ローカルの試用（T-081）と、AURORA_LIVE_HARBOUR=1 の実AI（T-084）。 */
     harbour?: boolean;
   };
 

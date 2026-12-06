@@ -19,7 +19,8 @@ export function draftRequest(book: Pick<HarbourBookView, "format" | "brief">, mo
         'JSONだけを返します。形は {"title":"42字以内の題名","body":"1600字以内の本文","answer":"謎解きの答え。ほかの形式は空文字"}。',
       ].join("\n"),
       messages: [{ role: "user", content: JSON.stringify({ format: book.format, brief: book.brief }) }],
-      maxOutputTokens: 2000,
+      // 日本語の本文1600字とJSONの記号は、2000トークンでは途中で切れることがある。
+      maxOutputTokens: 3000,
       json: true,
     },
   };

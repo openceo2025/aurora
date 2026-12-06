@@ -5,7 +5,7 @@ model: opus
 wave: 4
 status: in_progress
 deps: [T-081, T-083]
-owns: [apps/server/src/providers/fallback.ts, apps/server/src/providers/fallback.test.ts, apps/server/src/providers/house.ts, apps/server/src/providers/text.ts, apps/server/src/providers/providers.test.ts, apps/server/src/providers/live-moderation.ts, apps/server/src/providers/live-moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/projects/story-startup.ts, apps/server/src/projects/story-startup.test.ts, apps/server/src/harbour/**, apps/server/package.json, content/agencies.json, .env.example, docs/setup/local.md, docs/harbour-service-plan.md, docs/providers.md]
+owns: [apps/server/src/providers/fallback.ts, apps/server/src/providers/fallback.test.ts, apps/server/src/providers/house.ts, apps/server/src/providers/text.ts, apps/server/src/providers/providers.test.ts, apps/server/src/providers/live-moderation.ts, apps/server/src/providers/live-moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/projects/story-startup.ts, apps/server/src/projects/story-startup.test.ts, apps/server/src/projects/story-runtime.ts, apps/server/src/harbour/**, apps/server/package.json, content/agencies.json, .env.example, docs/setup/local.md, docs/harbour-service-plan.md, docs/providers.md]
 ---
 
 ## 目的

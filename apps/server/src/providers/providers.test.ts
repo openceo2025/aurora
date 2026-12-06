@@ -3,6 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { ProviderRejected } from "./errors.ts";
 import { loadPrices, priceTokenUsage, textPrice } from "./prices.ts";
 import { createDiskStorage } from "./storage.ts";
 import { createCompatibleTextPort } from "./text.ts";
@@ -73,6 +74,36 @@ describe("文章の接続口", () => {
     await expect(collectChunks(port.stream(input, { idempotencyKey: "one" }))).rejects.toThrow(
       /^文章の生成結果を確かめられませんでした。$/,
     );
+  });
+
+  it.each([
+    [429, true],
+    [503, true],
+    [404, false],
+  ])("処理の前に断った応答（%i）を、拒否として返す（再試行できる: %s）", async (status, retryable) => {
+    const request = vi.fn<typeof fetch>().mockResolvedValue(new Response("secret-content", { status }));
+    const port = createCompatibleTextPort({
+      baseUrl: "https://api.example.test/v1",
+      apiKey: "secret-api-key",
+      request,
+      routes: [{ model: input.model, price }],
+    });
+    const error = await collectChunks(port.stream(input, { idempotencyKey: "one" })).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ProviderRejected);
+    expect(error).toMatchObject({ retryable });
+  });
+
+  it.each([500, 502, 504])("結果が分からない応答（%i）は、拒否にしない", async (status) => {
+    const request = vi.fn<typeof fetch>().mockResolvedValue(new Response("secret-content", { status }));
+    const port = createCompatibleTextPort({
+      baseUrl: "https://api.example.test/v1",
+      apiKey: "secret-api-key",
+      request,
+      routes: [{ model: input.model, price }],
+    });
+    const error = await collectChunks(port.stream(input, { idempotencyKey: "one" })).catch((e: unknown) => e);
+    expect(error).not.toBeInstanceOf(ProviderRejected);
+    expect(String(error)).not.toMatch(/secret|example\.test/);
   });
 
   it("単価の丸めで小さい料金を失わず、参考価格を呼び出し用の単価に使わない", async () => {

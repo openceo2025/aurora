@@ -8,7 +8,7 @@
       "strengths": ["毎日の会話", "文章の下書き"],
       "route": {
         "adapter": "house",
-        "model": "deepseek-ai/DeepSeek-V4.1-Flash"
+        "model": "zai-org/GLM-5.3-Flash"
       },
       "talkMilliEnergy": 0,
       "workPermille": 1000

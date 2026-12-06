@@ -5,11 +5,8 @@ import type { Db } from "../db/types.ts";
 import { appendEvent } from "../events/store.ts";
 import { createLedger } from "../ledger/index.ts";
 import { ProviderRejected } from "../providers/errors.ts";
-import { createModerationPort } from "../providers/moderation.ts";
-import { loadPrices, textPrice } from "../providers/prices.ts";
-import { createSafetyModerationPort, layerModeration } from "../providers/safety-moderation.ts";
+import { createHousePorts, type HouseOptions } from "../providers/house.ts";
 import { createDiskStorage } from "../providers/storage.ts";
-import { createCompatibleTextPort, deepInfraBaseUrl } from "../providers/text.ts";
 import { buildStoryRuntime } from "./story-runtime.ts";
 
 const positive = z
@@ -21,10 +18,14 @@ const model = z.string().trim().min(1).max(180);
 const Settings = z.object({
   AURORA_LIVE_OFFICE: z.enum(["0", "1"]).optional(),
   AURORA_LIVE_REVIEW: z.enum(["0", "1"]).optional(),
+  AURORA_LIVE_HARBOUR: z.enum(["0", "1"]).optional(),
   WORKS_ORIGIN: z.url().optional(),
-  OPENAI_API_KEY: z.string().trim().min(1),
+  /** deepinfra は DeepInfra の作品審査だけ。openai は OpenAI の一般審査を先に通す（鍵が要る）。 */
+  STORY_SAFETY: z.enum(["deepinfra", "openai"]).default("openai"),
+  OPENAI_API_KEY: z.string().trim().min(1).optional(),
   TEXT_HOUSE_API_KEY: z.string().trim().min(1),
   TEXT_HOUSE_MODEL: model,
+  TEXT_HOUSE_FALLBACK_MODEL: model.optional(),
   STORY_MODERATION_MODEL: model,
   STORY_MEDIA_DIR: z.string().trim().min(1),
   STORY_JOB_ESTIMATE_MICRO_USD: positive,
@@ -42,7 +43,14 @@ export function loadStorySettings(env: NodeJS.ProcessEnv, config: Config) {
       },
     ]);
   }
-  const parsed = Settings.safeParse({ ...env, WORKS_ORIGIN: env.WORKS_ORIGIN?.trim() || undefined });
+  const optional = (name: string) => env[name]?.trim() || undefined;
+  const parsed = Settings.safeParse({
+    ...env,
+    WORKS_ORIGIN: optional("WORKS_ORIGIN"),
+    STORY_SAFETY: optional("STORY_SAFETY"),
+    OPENAI_API_KEY: optional("OPENAI_API_KEY"),
+    TEXT_HOUSE_FALLBACK_MODEL: optional("TEXT_HOUSE_FALLBACK_MODEL"),
+  });
   if (!parsed.success) {
     throw new ConfigError(
       parsed.error.issues.map(({ path }) => ({
@@ -52,6 +60,17 @@ export function loadStorySettings(env: NodeJS.ProcessEnv, config: Config) {
     );
   }
   const settings = parsed.data;
+  if (settings.STORY_SAFETY === "openai" && !settings.OPENAI_API_KEY) {
+    throw new ConfigError([
+      {
+        name: "OPENAI_API_KEY",
+        reason: "OpenAIの審査を使うときは設定してください（使わないときは STORY_SAFETY=deepinfra）",
+      },
+    ]);
+  }
+  if (settings.TEXT_HOUSE_FALLBACK_MODEL === settings.TEXT_HOUSE_MODEL) {
+    throw new ConfigError([{ name: "TEXT_HOUSE_FALLBACK_MODEL", reason: "標準と別のモデルを指定してください" }]);
+  }
   if (
     settings.STORY_JOB_ESTIMATE_MICRO_USD > settings.STORY_USER_CAP_MICRO_USD ||
     settings.STORY_USER_CAP_MICRO_USD > settings.STORY_GLOBAL_CAP_MICRO_USD
@@ -85,34 +104,30 @@ async function unsupported(): Promise<never> {
 
 export async function prepareStoryRuntime(
   settings: NonNullable<ReturnType<typeof loadStorySettings>>,
-  request?: Parameters<typeof createCompatibleTextPort>[0]["request"],
+  request?: HouseOptions["request"],
 ) {
   const generationModel = settings.TEXT_HOUSE_MODEL;
-  const moderationModel = settings.STORY_MODERATION_MODEL;
-  const book = await loadPrices();
-  const routes = [...new Set([generationModel, moderationModel])].map((model) => ({
-    model,
-    price: textPrice(book, "deepinfra", model),
-  }));
-  const house = createCompatibleTextPort({
-    baseUrl: deepInfraBaseUrl,
+  const house = await createHousePorts({
     apiKey: settings.TEXT_HOUSE_API_KEY,
-    routes,
+    model: generationModel,
+    fallbackModel: settings.TEXT_HOUSE_FALLBACK_MODEL,
+    moderationModel: settings.STORY_MODERATION_MODEL,
+    safety:
+      settings.STORY_SAFETY === "openai" && settings.OPENAI_API_KEY
+        ? { mode: "openai", apiKey: settings.OPENAI_API_KEY }
+        : { mode: "deepinfra" },
     request,
   });
   const ports: Ports = {
     text: {
-      house,
+      house: house.text,
       premium: {
         stream() {
           throw new ProviderRejected(false);
         },
       },
     },
-    moderation: layerModeration(
-      createSafetyModerationPort(settings.OPENAI_API_KEY, request),
-      createModerationPort(house, moderationModel),
-    ),
+    moderation: house.moderation,
     image: { generate: unsupported },
     music: { generate: unsupported },
     speech: { speak: unsupported },
@@ -133,6 +148,7 @@ export async function prepareStoryRuntime(
       welcomeEnergy: true,
       officeProduction: settings.AURORA_LIVE_OFFICE === "1",
       reviewMode: settings.AURORA_LIVE_REVIEW === "1" ? "model" : undefined,
+      harbour: settings.AURORA_LIVE_HARBOUR === "1",
       worksOrigin: settings.WORKS_ORIGIN,
       ports,
       models: { text: generationModel, image: "disabled" },

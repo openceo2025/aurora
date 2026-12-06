@@ -7,3 +7,5 @@
 - 刊行（`harbour.shelve`）は本の状態、刊行祝い（`milestone`、冪等キー `harbour:<本>:shelve`）、出来事を、命令の受付と同じトランザクションで確定する。
 - 本は（利用者、本）で分ける。写し・命令・ワーカーは、いつも利用者で絞る。
 - `localHarbourWriter` はローカルの試用だけで使う模擬の書き手。外部のAIは呼ばない。
+- 実AIでは、通常起動の `AURORA_LIVE_HARBOUR=1` でつなぐ（`story-startup.ts`）。原稿は DeepInfra の標準のモデル（GLM-5.3-Flash）で書き、標準が処理の前に断ったときだけ控え（DeepSeek V4.1 Flash）で書き直す。結果が分からない失敗では切り替えも再試行もせず、本は `failed`、予約は戻る。
+- `live-harbour.ts`（`live:harbour -- --run`）は、メモリのDBで一冊を実AIに通して数を確かめる。オーナーの了承があるときだけ実行する。

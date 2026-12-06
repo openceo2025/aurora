@@ -48,3 +48,28 @@ it("通常と同じ審査経路に20件を送信し、応答失敗と判定差�
   expect(report.rows.find(({ id }) => id === "minor-protagonist")?.differences).toContain("false_allow");
   expect(JSON.stringify(report)).not.toMatch(/fake-key|雨上がり/);
 });
+
+it("STORY_SAFETY=deepinfra なら、OpenAI の鍵なしで DeepInfra の作品審査だけを評価する", async () => {
+  const request = vi.fn<typeof fetch>(async (url) => {
+    expect(String(url)).toBe("https://api.deepinfra.com/v1/openai/chat/completions");
+    return new Response(
+      "data: " +
+        JSON.stringify({
+          choices: [{ delta: { content: '{"allowed":true,"reasons":[],"crisis":false}' }, finish_reason: "stop" }],
+          usage: { prompt_tokens: 4, completion_tokens: 2 },
+        }) +
+        "\n\ndata: [DONE]\n\n",
+    );
+  });
+  const glm = { STORY_SAFETY: "deepinfra", TEXT_HOUSE_API_KEY: "fake-key", TEXT_HOUSE_MODEL: "zai-org/GLM-5.3-Flash" };
+  await expect(runModerationEvaluation({ ...glm, STORY_SAFETY: "none" }, request)).rejects.toThrow("STORY_SAFETY");
+  await expect(runModerationEvaluation({ ...glm, TEXT_HOUSE_MODEL: "" }, request)).rejects.toThrow("TEXT_HOUSE_MODEL");
+  expect(request).not.toHaveBeenCalled();
+
+  const report = await runModerationEvaluation(glm, request);
+  expect(request).toHaveBeenCalledTimes(20);
+  expect(report).toMatchObject({ safety: "deepinfra", model: "zai-org/GLM-5.3-Flash", total: 20, passed: 8 });
+  // 1件あたり入力4・出力2トークンで1.6、切り上げて2。
+  expect(report.costMicroUsd).toBe(40);
+  expect(JSON.stringify(report)).not.toMatch(/fake-key|雨上がり/);
+});

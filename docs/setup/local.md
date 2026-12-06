@@ -172,7 +172,13 @@ corepack pnpm --filter '@aurora/server' start
 
 ### 通常起動での物語制作
 
-外部接続を了承した環境でだけ、Google認証を設定し、`AURORA_LIVE_STORY=1` を指定する。OpenAIの一般安全審査を先に行い、許可できた資料だけをDeepInfraの作品審査へ送る。生成もDeepInfraを使う。`TEXT_HOUSE_API_KEY`、`TEXT_HOUSE_MODEL`、`STORY_MODERATION_MODEL` と `OPENAI_API_KEY` を設定する。DeepInfraの両モデルには原価表の有効な単価が必要。提供元に渡す資料の処理国として同意設定に米国を含める。審査モデルの実データでの精度確認は別に行う。[DeepInfraのAPI仕様](https://docs.deepinfra.com/chat/overview)
+外部接続を了承した環境でだけ、Google認証を設定し、`AURORA_LIVE_STORY=1` を指定する。生成はDeepInfraを使う。`TEXT_HOUSE_API_KEY`、`TEXT_HOUSE_MODEL`、`STORY_MODERATION_MODEL` を設定する。
+
+- 審査のやり方は `STORY_SAFETY` で選ぶ。`deepinfra` はDeepInfraの作品審査だけで、`OPENAI_API_KEY` は要らない（港の試用はこちら。2026-12-06のオーナー決定）。省略時と `openai` は、OpenAIの一般安全審査を先に行い、許可できた資料だけをDeepInfraの作品審査へ送る。このときは `OPENAI_API_KEY` を設定する。
+- `TEXT_HOUSE_FALLBACK_MODEL` を置くと、標準のモデルが処理の前に断ったとき（429・503ほか）だけ、そのモデルで1回送り直す。応答の途中で切れたときなど、結果が分からない失敗では切り替えない。
+- `AURORA_LIVE_HARBOUR=1` で、汐灯港の依頼・原稿・刊行をつなぐ（T-084）。原稿は無料（0E）で、原価は台帳に記録する。
+
+DeepInfraで使うモデル（標準・控え・審査）には、原価表の有効な単価が必要。提供元に渡す資料の処理国として同意設定に米国を含める。審査モデルの実データでの精度確認は別に行う。[DeepInfraのAPI仕様](https://docs.deepinfra.com/chat/overview)
 
 `STORY_MEDIA_DIR` は本文を保存する永続ディレクトリにする。`STORY_JOB_ESTIMATE_MICRO_USD`、`STORY_USER_CAP_MICRO_USD`、`STORY_GLOBAL_CAP_MICRO_USD` はマイクロ米ドルの整数で指定する。見積もりは制作の段で使う前後の審査も含める。原価は既存の制作処理で記録する。
 
@@ -196,6 +202,20 @@ corepack pnpm --filter @aurora/server run live:compare -- --run
 - 結果は `.data/evals/compare-<時刻>.json` と `.md` に書く（Git に入らない）。画面には集計だけを出す。
 - 原価は価格表の定価で積む。見込みが上限（0.10ドル）を超える呼び出しが出たら、そこから後は飛ばして記録する。
 - `--run` がなければ通信しない。
+
+### 港の一冊を実AIで通す（T-084）
+
+外部接続をオーナーが了承したときだけ実行する。`.env` に `TEXT_HOUSE_API_KEY`、`TEXT_HOUSE_MODEL`（標準。いまは `zai-org/GLM-5.3-Flash`）、`TEXT_HOUSE_FALLBACK_MODEL`（控え。`deepseek-ai/DeepSeek-V4.1-Flash`）を置いてから、次を実行する。
+
+```powershell
+corepack pnpm --filter @aurora/server run live:harbour -- --run
+```
+
+- メモリのDBと試験用の利用者で、依頼→原稿→刊行→書店からの読み直し→刊行の再送を1回通す。審査はDeepInfraの作品審査だけ（審査のモデルは `STORY_MODERATION_MODEL`、なければ標準）。
+- DeepInfraへの呼び出しは、審査3回と原稿1回（標準が断れば控えにもう1回）。原価の上限は一冊0.02ドル。
+- 画面には、状態、字数、原価、控えに切り替えた回数、生成の仕事・予約・確定・刊行祝いの数、時間を出す。原稿の全文は `.data/evals/harbour-<時刻>.md` に書く（Git に入らない）。
+- 二重にならずに通れば終了コード0。原稿ができない、仕事や台帳が二重になった、などのときは1。
+- 審査の精度だけを見るときは、`STORY_SAFETY=deepinfra` を置いて `live:moderation --run` を実行する（合成20件。OpenAIは呼ばない）。
 
 ## 七ジャンルから始めるADV（T-072）
 

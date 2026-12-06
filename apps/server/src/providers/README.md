@@ -6,10 +6,12 @@
 
 `corepack pnpm --filter @aurora/server run live:text` は標準の接続を1回試し、原価・所要時間を出す。必要な環境変数は `TEXT_HOUSE_BASE_URL`、`TEXT_HOUSE_API_KEY`、`TEXT_HOUSE_MODEL`。オーナーが実接続を了承した場合に実行する。
 
+`createHousePorts` は DeepInfra の文章と審査の接続口を作る。標準・控え・審査のモデルは、価格表に有効な単価が要る。審査は `deepinfra`（作品審査だけ）か `openai`（OpenAI の一般審査を先に通す）。`withFallback` は、標準のモデルが処理の前に断ったとき（`ProviderRejected`。429・503ほか）だけ、控えのモデルに別の冪等キーで1回送り直す。応答が届き始めたあとや、結果が分からない失敗では切り替えない。
+
 `createModerationPort` は設定済みの文章モデルを Aurora の検査口につなぐ。画像を検査するときは画像入力に対応するモデルが必要。通常起動では物語制作を明示的に有効にした構成で使う。採用前に、実際の入力で判定精度、指示を含む資料への耐性、価格と処理地域を確かめる。
 
 `evaluateModeration(port)` に検査口を渡すと、日本語の合成20件を順に評価する。結果はケースID、誤許可・誤拒否・危機・理由・判定不能の差分、取得できた原価。試験では偽の検査口を使う。実サービスを渡す評価は別途了承が必要で、結果は画像の精度や本番全体の合格を示さない。
 
-オーナーが実接続を了承した場合は、`OPENAI_API_KEY`、`TEXT_HOUSE_API_KEY`、`STORY_MODERATION_MODEL` を設定して `corepack pnpm --filter @aurora/server run live:moderation --run` を実行する。1回で合成文20件をOpenAIの一般安全審査へ送り、許可された文をDeepInfraの作品審査へ送る。判定差分または判定不能が1件でもあれば終了コード1を返す。通常起動やgateからは実行しない。
+オーナーが実接続を了承した場合は、`TEXT_HOUSE_API_KEY` と審査のモデル（`STORY_MODERATION_MODEL`、なければ `TEXT_HOUSE_MODEL`）を設定して `corepack pnpm --filter @aurora/server run live:moderation --run` を実行する。`STORY_SAFETY=deepinfra` なら、合成文20件をDeepInfraの作品審査だけへ送る（OpenAIは呼ばない）。省略時と `openai` は `OPENAI_API_KEY` も要り、20件をOpenAIの一般安全審査へ送り、許可された文をDeepInfraの作品審査へ送る。判定差分または判定不能が1件でもあれば終了コード1を返す。通常起動やgateからは実行しない。
 
 `createSafetyModerationPort` はOpenAIの一般安全審査を既存の検査口に変換する部品。作品固有の判定と組み合わせて使う。通常起動で物語制作を有効にするときと接続評価で使う。[審査のAPI仕様](https://developers.openai.com/api/docs/guides/moderation)
