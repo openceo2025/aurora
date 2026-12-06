@@ -3,7 +3,7 @@ id: T-083
 title: DeepInfra の DeepSeek と GLM を、港の日本語の相談20件で比べる道具を作る
 model: opus
 wave: 4
-status: in_progress
+status: done
 deps: [T-017, T-081]
 owns: [apps/server/src/providers/tool-probe.ts, apps/server/src/providers/tool-probe.test.ts, apps/server/src/providers/brief-eval.ts, apps/server/src/providers/brief-eval.test.ts, apps/server/src/providers/live-compare.ts, apps/server/src/providers/live-compare.test.ts, apps/server/package.json, content/prices.json, docs/providers.md, docs/setup/local.md]
 ---
@@ -54,4 +54,13 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が埋める）
+- 価格表 `content/prices.json` に `zai-org/GLM-5.3-Flash` の定価（100万トークンあたり入力0.15、キャッシュ入力0.03、出力0.50ドル）を足した。DeepSeek の行は変えていない（キャッシュ入力の単価を持たないので、キャッシュ分も入力の定価で積む。原価を少なく見積もることはない）。
+- `apps/server/src/providers/tool-probe.ts`：比べる道具だけで使う、OpenAI 互換のツール呼び出し（流さずに受け取る）。DeepInfra の案内に合わせ、システムの指示を使わず、指示は利用者の発言に入れる。429と、それ以外の受付拒否を分ける。例外に鍵・接続先・指示・応答本文を入れない。製品の文章の接続口（`packages/contracts`）は変えていない。
+- `apps/server/src/providers/brief-eval.ts`：港の相談20件（企画書を書ける10件、質問を1つ返す5件、制作室を勧める5件）と、3つのツール（`write_plan`・`ask_question`・`open_workshop`）。ツールの引数の型は zod で書き、JSON Schema はそこから作る。企画書の形式は港の `小冊子・謎解き・絵札`。モデルごとに、返事は最初の文字と全体の時間、トークン、定価の原価、字数、日本語の割合、疑問符の数、禁止語（稼げ・儲か・必ず売れ）を、ツールは選んだものと引数の正否を記録する。中央値と95パーセンタイル、正答数、原価の合計、失敗と飛ばした数をまとめ、Markdown の報告にする。
+- `apps/server/src/providers/live-compare.ts` と `live:compare` の命令：`--run` があるときだけ、DeepInfra の2モデルに20件を送る（1件2回、計80回）。結果は Git に入らない `.data/evals/compare-<時刻>.json` と `.md` に書き、画面には集計だけを出す。原価の上限は0.10ドル。1回ぶんの見込み（入力2,000トークンと出力の上限）が上限を超える呼び出しが出たら、そこから後は飛ばして記録する。
+- 試験（偽の提供元・オフライン）：`tool-probe.test.ts` 4件、`brief-eval.test.ts` 4件、`live-compare.test.ts` 2件。送る中身（ツール、`tool_choice`、利用者の発言だけ）、読めない引数、拒否と障害の分け方、時間・原価・ツールの正否・集計、失敗を記録して続けること、上限で止まること、鍵がなければ通信しないこと、出力に鍵と接続先が入らないことを確かめた。`--run` なしで実行すると、通信せずに止まることも手で確かめた。
+- `corepack pnpm run gate` が通過（サーバー144件、Web 107件、contracts 152件ほか）。
+- 手順を `docs/setup/local.md` に、GLM の定価と確認日を `docs/providers.md` に書いた。
+- 仮定：比べるのは返事の流れ方とツールの選び方で、返事の良し悪しはオーナーが報告の全文を読んで決める。返事の温度は0.7、ツールは0.2。出力の上限は返事800、ツール600トークン。思考に使うトークンも出力に数えて原価に入る。
+- 見つけたこと：DeepInfra のツール呼び出しの案内には、対応するモデルの一覧がない。DeepSeek V4.1 Flash にはモデルのページに「Function」の印があるが、GLM-5.3-Flash が対応するかは、実際に流すまで分からない。DeepSeek V4.1 Flash のキャッシュ入力の定価は、モデルのページで0.006、料金の一覧で0.0042と食い違う。
+- 実際の20件の実行は、まだ行っていない（オーナーの了承待ち）。外に出る操作は、この票では行っていない。
