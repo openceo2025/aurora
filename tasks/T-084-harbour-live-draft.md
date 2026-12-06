@@ -3,7 +3,7 @@ id: T-084
 title: 港の原稿を DeepInfra の GLM で書く（控えは DeepSeek、審査は DeepInfra だけ）
 model: opus
 wave: 4
-status: in_progress
+status: done
 deps: [T-081, T-083]
 owns: [apps/server/src/providers/fallback.ts, apps/server/src/providers/fallback.test.ts, apps/server/src/providers/house.ts, apps/server/src/providers/text.ts, apps/server/src/providers/providers.test.ts, apps/server/src/providers/live-moderation.ts, apps/server/src/providers/live-moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/projects/story-startup.ts, apps/server/src/projects/story-startup.test.ts, apps/server/src/projects/story-runtime.ts, apps/server/src/harbour/**, apps/server/package.json, content/agencies.json, .env.example, docs/setup/local.md, docs/harbour-service-plan.md, docs/providers.md]
 ---
@@ -73,3 +73,36 @@ corepack pnpm --filter '@aurora/server' exec vitest run src/harbour src/provider
 
 ## 報告
 
+- **控えへの切り替え**：`apps/server/src/providers/fallback.ts` の `withFallback`。標準のモデルが処理の前に断ったとき（`ProviderRejected`）だけ、控えのモデルに冪等キー `<元のキー>:fallback` で1回送り直す。応答が1文字でも届いたあと、結果が分からない失敗、中断された依頼では切り替えない。両方が断ったら、どちらかが再試行できる拒否なら、再試行できる拒否を返す。標準以外のモデル名の依頼はそのまま通す。
+- **503**：`text.ts` で、503を「再試行できる拒否」にした。500・502・504は、これまでどおり結果が分からない失敗。
+- **接続口**：`apps/server/src/providers/house.ts` の `createHousePorts`。鍵、標準・控え・審査のモデル、審査のやり方（`deepinfra`／`openai`）から、文章と審査の接続口を作る。価格表に単価のないモデルは、通信の前に断る。審査も同じ文章の接続口を通るので、審査のモデルが標準と同じなら、審査も控えに切り替わる。
+- **本番の設定**（`story-startup.ts`）：`STORY_SAFETY`（`deepinfra` なら OpenAI の鍵が要らず、OpenAI を呼ばない）、`TEXT_HOUSE_FALLBACK_MODEL`（標準と同じなら断る）、`AURORA_LIVE_HARBOUR=1`（港をつなぐ）を足した。
+- **原稿**：出力の上限を3000トークンにした（`draft.ts`）。`content/agencies.json` の標準の経路を GLM-5.3-Flash にした。
+- **一冊の確かめ**：`apps/server/src/harbour/live-harbour.ts` と `live:harbour` の命令。`--run` があるときだけ、メモリのDBと試験用の利用者で、依頼→原稿→刊行→読み直し→刊行の再送を通す。画面には集計（状態、字数、原価、試した回数、控えへの切り替え、仕事・予約・確定・戻し・刊行祝いの数、コイン、時間）だけを出す。原稿の全文は `.data/evals/harbour-<時刻>.md` に書く。二重にならずに通れば終了コード0。
+- **審査の評価**：`live:moderation` は `STORY_SAFETY=deepinfra` のとき、OpenAI を使わず、DeepInfra の作品審査だけで合成20件を評価する。審査のモデルは `STORY_MODERATION_MODEL`、なければ `TEXT_HOUSE_MODEL`。報告に原価の合計を足した。
+- **試験**（偽の提供元・オフライン）：
+  - `fallback.test.ts`：11件。切り替えの条件、別の冪等キー、結果が分からない失敗と途中の切断で切り替えないこと、両方の拒否、中断、標準以外のモデル。
+  - `providers.test.ts`：6件を追加。429・503・404は拒否、500・502・504は拒否にしない。
+  - `live-harbour.test.ts`：5件。鍵や単価がなければ通信しない。一冊を通して、刊行の再送でコインが増えない（原価710）。標準が429のとき控えで書く（原価は控えの単価で860、仕事1つ）。応答の途中で切れたら、切り替えも再試行もせず、本は `failed`、予約は戻り、原価の枠に見込み額が残る。標準と控えが両方503なら、あとで試し直して1回だけ反映する。出力とファイルに鍵と接続先が入らない。
+  - `story-startup.test.ts`：2件を追加。`STORY_SAFETY` と控えのモデルの検査。通常起動の経路で、港を DeepInfra だけの審査でつなぎ、標準が断ったら控えで原稿を書き、刊行できる（OpenAI は呼ばない）。
+  - `live-moderation.test.ts`：1件を追加。DeepInfra だけの評価は OpenAI を呼ばない。
+- **確かめた結果**：
+  - `gate` は、タスク票・書式・型・lint・道具の試験・データ・ビルド・空白が通った。
+  - 試験は、contracts 152件、core 53件、content 16件、Web 107件、サーバー168件が通った。サーバーで落ちたのは `src/gateway/crash.test.ts` の1件だけ。子プロセスが10秒以内に保存の段へ進めず、時間切れになった。この試験は、単独では `restart.test.ts` と一緒に通る。同じ時間に main で全試験を流しても、同じ1件が落ちた（T-081 の「見つけたこと」と同じ、機械の負荷による時間切れ）。
+  - `live:harbour` を `--run` なしで実行すると、通信せずに止まり、終了コード1を返すことも手で確かめた。
+- **仮定**：
+  - `STORY_SAFETY` の省略時は `openai` にして、これまでの物語の設定を変えないようにした。港の試用では `deepinfra` を置く。
+  - 控えに回すのは、処理の前の拒否すべて（400・401・402・403・404・413・422・429・503）。鍵や残高の拒否で控えを呼んでも、処理されないので原価は増えない。
+  - 503を再試行できる拒否にしたので、物語など港以外の生成でも、503は「結果不明で失敗」から「あとで試し直す」に変わる。
+  - `live:harbour` は、港の試用の決まりどおり、いつも DeepInfra の作品審査だけを使う。原価の上限は、一冊0.02ドル、一日0.05ドルに固定した。
+  - 港の本の原稿は、これまでどおり無料（0E）で、原価は台帳に記録する。
+- **見つけたこと**：
+  - `docs/setup/local.md` に「七ジャンルから始めるADV（T-072）」の節が残っている。旧ADVはやめたので、消すかどうかはオーナーの判断が要る。直していない。
+  - 通常起動の文章の接続先は、`TEXT_HOUSE_BASE_URL` ではなく、DeepInfra に固定されている（`live:text` だけがこの名前を読む）。
+  - `crash.test.ts` の時間切れは、この機械では全試験の一括実行で起きる。期限の延長か、子プロセスの試験を直列にする票が要る（T-081 と同じ）。
+- **残り**：
+  - 実AIでの `live:harbour` と `live:moderation`（DeepInfra だけ）の実行。オーナーの了承を得てから、1回ずつ行い、結果をこの下に書き足す。
+  - 社員と会話する「相談」。
+  - 港の画面からサーバーの本を使うこと。
+  - Google認証での通し。
+- **外に出る操作**：なし。DeepInfra、OpenAI、GitHub、本番には触れていない。
