@@ -4,6 +4,7 @@ import type { Config } from "../config.ts";
 import type { Db } from "../db/types.ts";
 import { appendEvent } from "../events/store.ts";
 import { createLedger } from "../ledger/index.ts";
+import { localHarbourWriter } from "../harbour/index.ts";
 import { createFakePorts } from "../providers/fakes.ts";
 import { createDiskStorage } from "../providers/storage.ts";
 import { buildStoryRuntime } from "./story-runtime.ts";
@@ -37,7 +38,7 @@ export async function buildLocalStory(config: Config, db: Db, root: string) {
     });
   }
   const ports = createFakePorts({ delayMs: 250 });
-  ports.text.house = localAtelier(localMinigame(localQuiz(ports.text.house)));
+  ports.text.house = localHarbourWriter(localAtelier(localMinigame(localQuiz(ports.text.house))));
   ports.storage = createDiskStorage(join(root, "media"));
   const fake = createFakeAuth(config.env);
   return buildStoryRuntime({
@@ -47,6 +48,7 @@ export async function buildLocalStory(config: Config, db: Db, root: string) {
     ports,
     officeProduction: true,
     reviewMode: "local",
+    harbour: true,
     prices: { story: { standard: 2000 } },
     models: { text: "local-preview", image: "local-preview" },
     quote: () => ({

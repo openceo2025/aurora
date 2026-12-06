@@ -5,7 +5,7 @@ import { lastSeq } from "../events/store.ts";
 import { readHomes } from "../homes/records.ts";
 import { energyHistory, readCoins } from "../ledger/records.ts";
 
-type Projection = Partial<Pick<WorldView, "profile" | "wallet" | "homes" | "activeHomeId">>;
+type Projection = Partial<Pick<WorldView, "profile" | "wallet" | "homes" | "activeHomeId" | "harbour">>;
 export type ReadProjection = (tx: Queryable, userId: UserId, at: IsoTime) => Promise<Projection>;
 
 export async function readGameView(tx: Queryable, userId: UserId, at: IsoTime, project?: ReadProjection) {
@@ -33,6 +33,7 @@ export async function readGameView(tx: Queryable, userId: UserId, at: IsoTime, p
       voicedLinesLeftToday: 0,
     },
     activeHomeId: selected.activeHomeId ?? homes.activeHomeId,
+    harbour: selected.harbour,
     homes: (homes.homes ?? []).map((home) => ({
       ...home,
       agents: home.agents.map((agent) => ({

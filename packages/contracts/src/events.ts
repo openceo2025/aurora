@@ -26,6 +26,7 @@ import {
   VenueId,
   WorkId,
 } from "./ids.ts";
+import { HarbourBookView } from "./harbour.ts";
 import { ArtifactRef, Meter, QuestionView, Review, WorkView } from "./world.ts";
 
 const stepRef = { projectId: ProjectId, stepId: StepId, index: z.number().int().nonnegative().optional() };
@@ -105,6 +106,10 @@ export const Event = z.discriminatedUnion("type", [
     text: z.string().optional(),
     coins: Coins.nonnegative().optional(),
   }),
+
+  // ── 汐灯港 ──
+  /** 本の依頼・原稿・編集・刊行。本の写しをそのまま運ぶ。 */
+  z.object({ type: z.literal("harbour.book_changed"), book: HarbourBookView }),
 
   // ── 残高と持ち物 ──
   z.object({

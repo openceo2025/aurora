@@ -17,6 +17,7 @@ import { loadProjectRecipes } from "./recipe-data.ts";
 import { registerArcade } from "./arcade.ts";
 import { registerTown } from "./town.ts";
 import { registerHomeScenes } from "./home-scenes.ts";
+import { createHarbour } from "../harbour/index.ts";
 
 type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
   Pick<ProjectOptions, "ports" | "models" | "prices" | "quote"> & {
@@ -25,6 +26,8 @@ type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
     worksOrigin?: string;
     officeProduction?: boolean;
     reviewMode?: ReviewMode;
+    /** 汐灯港の依頼・原稿・刊行をつなぐ。いまはローカルの試用だけ（T-081）。 */
+    harbour?: boolean;
   };
 
 export async function buildStoryRuntime({
@@ -40,6 +43,7 @@ export async function buildStoryRuntime({
   worksOrigin,
   officeProduction = false,
   reviewMode,
+  harbour: harbourEnabled = false,
 }: StoryRuntimeOptions) {
   const available = await loadProjectRecipes();
   const story = available.find(({ id }) => id === "story");
@@ -101,7 +105,14 @@ export async function buildStoryRuntime({
     model: models.text,
     residentTags: [...new Set(marketData.residents.flatMap(({ tastes }) => Object.keys(tastes)))],
   });
-  const commands = { ...projects.commands, ...(hiring && { "shop.hire": hireStaff(hiring, ledger) }) };
+  const harbour = harbourEnabled
+    ? createHarbour({ db, ledger, generation: projects.generation, storage: ports.storage, model: models.text })
+    : undefined;
+  const commands = {
+    ...projects.commands,
+    ...(hiring && { "shop.hire": hireStaff(hiring, ledger) }),
+    ...harbour?.commands,
+  };
   const app = await buildApp({
     config,
     db,
@@ -133,6 +144,7 @@ export async function buildStoryRuntime({
             recipePrices,
             ...(home.front === "oshi" && worksOrigin ? { canPublishExternal: true } : {}),
           })),
+          ...(harbour && { harbour: await harbour.read(tx, id) }),
         };
       },
     },
@@ -180,6 +192,7 @@ export async function buildStoryRuntime({
     pending = projects
       .workOne()
       .then(async () => {
+        await harbour?.workOne();
         await reviews.workOne();
         await market.workOne();
       })
