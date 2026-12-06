@@ -3,7 +3,7 @@ id: T-083
 title: DeepInfra の DeepSeek と GLM を、港の日本語の相談20件で比べる道具を作る
 model: opus
 wave: 4
-status: pending
+status: in_progress
 deps: [T-017, T-081]
 owns: [apps/server/src/providers/tool-probe.ts, apps/server/src/providers/tool-probe.test.ts, apps/server/src/providers/brief-eval.ts, apps/server/src/providers/brief-eval.test.ts, apps/server/src/providers/live-compare.ts, apps/server/src/providers/live-compare.test.ts, apps/server/package.json, content/prices.json, docs/providers.md, docs/setup/local.md]
 ---
