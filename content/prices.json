@@ -10,6 +10,15 @@
       }
     },
     {
+      "provider": "deepinfra",
+      "model": "zai-org/GLM-5.3-Flash",
+      "price": {
+        "input": 150000,
+        "output": 500000,
+        "cachedInput": 30000
+      }
+    },
+    {
       "provider": "fireworks",
       "model": "accounts/fireworks/models/deepseek-v4p1-flash",
       "price": {
