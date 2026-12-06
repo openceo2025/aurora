@@ -68,3 +68,4 @@ corepack pnpm run gate
   - ツール：DeepSeek は20件とも期待どおり。GLM は19件で、「地図を一枚つける」謎解き（tide-riddle）で制作室を選んだ。引数は両方とも20件すべて型どおり。GLM-5.3-Flash もツール呼び出しに対応していた。
   - 返事：日本語の割合が低い返事と、禁止語はどちらも0件。平均の字数は DeepSeek 167字、GLM 204字。GLM は2件で300字を超え、太字の記号（`**`）を使う返事が多い。DeepSeek は企画書を書ける10件のうち6件で、企画を示さずに質問だけを返した（GLM は3件）。疑問符が2つ以上の返事は DeepSeek 3件、GLM 0件。質問するときは、両方ともおすすめと「おまかせ」を添えていた。
   - 外に出る操作：DeepInfra への80回の呼び出しだけ。
+- オーナーの決定（2026-12-07）：標準の頭脳は GLM-5.3-Flash、控えは DeepSeek V4.1 Flash（同じ DeepInfra）。`docs/providers.md`、`docs/providers/values.md`、`docs/harbour-service-plan.md` に書いた。`content/agencies.json` の標準の経路（いまは DeepSeek）は、港の相談と原稿を実AIにつなぐ票で替える。

@@ -8,7 +8,7 @@
 
 | 接続口 | これを使う | だめなら次 | 使い始める条件 | 確認日・公式の出どころ |
 |---|---|---|---|---|
-| 文章・標準 | DeepInfra / DeepSeek-V4.1-Flash | Fireworks / DeepSeek V4.1 Flash | 主控えそれぞれの鍵、JSONの形と20場面の試験、p50/p95、利用条件の最終照合。控えの規約本文は下記の未確認あり | 2026-11-15：[DeepInfra](https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash)、[Fireworks](https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash) |
+| 文章・標準 | DeepInfra / GLM-5.3-Flash（2026-12-07にオーナー決定） | DeepInfra / DeepSeek-V4.1-Flash。提供元ごと止まったときは Fireworks / DeepSeek V4.1 Flash | 港の相談20件の試験は済み（T-083）。JSONの形、利用条件の最終照合。Fireworks の鍵と規約本文は下記の未確認あり | 2026-12-06：[GLM](https://deepinfra.com/glm)。2026-11-15：[DeepInfra](https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash)、[Fireworks](https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash) |
 | 文章・上位 | OpenRouter Standard | 同じ選択モデルの公式API（利用者のキーを含む） | 設定した予算・地域・学習利用条件を満たす接続先があること。別モデルへ替える場合は利用者に価格を示して選んでもらう | 2026-11-15：[価格](https://openrouter.ai/pricing)、[接続先の制御](https://openrouter.ai/docs/guides/routing/provider-selection) |
 | 絵・標準 | fal / FLUX.1 schnell | fal / SDXL Lightning（価格再確認後） | 1MP以下、商用表示、入力出力検査。控えの読めない料金を0円にしない | 2026-11-15：[schnell](https://fal.ai/models/fal-ai/flux/schnell)、[Lightning](https://fal.ai/models/fal-ai/fast-lightning-sdxl) |
 | 絵・高品質 | fal / FLUX Kontext Pro | fal / Nano Banana edit | 参照画像の同意と権利、同一人物の評価、出力検査 | 2026-11-15：[Kontext](https://fal.ai/models/fal-ai/flux-pro/kontext)、[Nano Banana](https://fal.ai/models/fal-ai/nano-banana/edit) |
@@ -33,6 +33,8 @@
 | Together AI（比較。現時点で採らない） | 通常 **0.30 / 1.20**。米国固定は1.25倍＝**0.375 / 1.50** | 学習は明示的同意制。保存・学習を両方 No にしてZDR。米国内固定は **us-api.together.ai/v1**。通常のAPIは米国内を保証しない | 規約に金融・医療情報、機微な個人情報を送らない条件、サービス単体の再販売をしない条件あり。自由会話の送信設計との照合が要るため、今回は控えに選ばない | **未確認**：同条件の実測なし | 2026-11-15：[価格](https://www.together.ai/pricing)、[米国固定](https://docs.together.ai/docs/serverless/geo-specific-inference)、[データ](https://www.together.ai/privacy)、[規約](https://www.together.ai/terms-of-service) |
 
 2026-12-06：港の相談室の比較候補に、DeepInfra の GLM-5.3-Flash（`zai-org/GLM-5.3-Flash`）を足した。定価は入力0.15、キャッシュ入力0.03、出力0.50。同じ日の DeepSeek V4.1 Flash の表示は、定価0.20 / 0.60（割引後0.14 / 0.42）、キャッシュ入力0.006。比べる手順はT-083。2026-12-07に港の相談20件で測ると、返事の最初の文字の中央値／95パーセンタイルは DeepSeek 621／866ミリ秒、GLM 741／940ミリ秒（この口座・日本から、1回の計測）（[GLM](https://deepinfra.com/glm)、[DeepSeek V4.1 Flash](https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash)）。
+
+2026-12-07のオーナー決定：標準の頭脳は DeepInfra の GLM-5.3-Flash にする。T-083の比較で、材料がそろった相談に企画を出す割合が高く（10件中7件。DeepSeek は4件）、原価が約4割低かった。DeepSeek V4.1 Flash は同じ DeepInfra での控えにする。GLM は太字の記号を使い、300字を超えることがあるので、指示で抑える。
 
 3社ともOpenAI互換のチャット接続口を持ちます。DeepInfra は [公式案内](https://docs.deepinfra.com)、Fireworks は [モデルのAPI例](https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash)、Together は [互換表](https://docs.together.ai/docs/inference/openai-compatibility) で確認（2026-11-15）。互換は同じ挙動の保証ではなく、JSON、ストリーム末尾のusage、reasoningの設定は接続時に試験します。
 
@@ -173,7 +175,7 @@ Fishの50字の台詞は上の仮定で0.3375円、2.5倍なら0.84375Eです。
 
 | 元の項目 | 状態・理由 | 確認日・公式の出どころ |
 |---|---|---|
-| 標準の頭脳の価格・速さ・データ・組み込み | **価格・データは確認済み、選定済み**。速度と口座ごとの条件は未確認。主DeepInfra・控えFireworks。本文2の通り | 2026-11-15：[主の価格](https://deepinfra.com/pricing)、[控えのモデル](https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash) |
+| 標準の頭脳の価格・速さ・データ・組み込み | **価格・データは確認済み、選定済み**。速度と口座ごとの条件は未確認。主DeepInfra。2026-12-07からモデルはGLM-5.3-Flash、同じ提供元の控えはDeepSeek-V4.1-Flash、提供元の控えはFireworks。本文2の通り | 2026-11-15：[主の価格](https://deepinfra.com/pricing)、[控えのモデル](https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash) |
 | OpenRouterの手数料と利用条件 | **確認済み**。5.5%と8%を区別。全モデルの条件と提供元ごとの価格は有効化前に再照合 | 2026-11-15：[価格](https://openrouter.ai/pricing)、[規約](https://openrouter.ai/terms) |
 | 標準と高品質の絵 | **候補と主の価格は確認済み**。控えLightningの価格、透過、人物保持の実測は未確認 | 2026-11-15：[schnell](https://fal.ai/models/fal-ai/flux/schnell)、[Kontext](https://fal.ai/models/fal-ai/flux-pro/kontext) |
 | 日本語の歌・商用・費用 | **主候補の単位・価格・条件は確認済み**。試聴、Lyria/MiniMaxの動的料金、MiniMaxの日本語は未確認 | 2026-11-15：[ACE](https://fal.ai/models/fal-ai/ace-step/api)、[Eleven](https://fal.ai/models/fal-ai/elevenlabs/music) |

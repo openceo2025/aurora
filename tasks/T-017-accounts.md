@@ -22,7 +22,7 @@ owns: []
 
 | すること | 置く名前（`.env`） |
 |---|---|
-| DeepInfra の口座と鍵。少額を前払い | `TEXT_HOUSE_API_KEY`。あわせて `TEXT_HOUSE_BASE_URL=https://api.deepinfra.com/v1/openai`、`TEXT_HOUSE_MODEL=deepseek-ai/DeepSeek-V4.1-Flash` |
+| DeepInfra の口座と鍵。少額を前払い | `TEXT_HOUSE_API_KEY`。あわせて `TEXT_HOUSE_BASE_URL=https://api.deepinfra.com/v1/openai`、`TEXT_HOUSE_MODEL=zai-org/GLM-5.3-Flash`（2026-12-07に DeepSeek から変更） |
 
 - 使った分は、管理画面と DeepInfra の画面の両方で見る。
 - 口座や鍵を作る操作を、開発エージェントに任せない。
