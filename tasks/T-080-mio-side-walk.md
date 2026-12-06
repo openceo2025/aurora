@@ -3,7 +3,7 @@ id: T-080
 title: 澪の横歩きを、踏み出しとすれ違いのコマで前へ進んで見せる
 model: opus
 wave: 4
-status: pending
+status: in_progress
 deps: [T-078]
 owns: [apps/web/public/world/interiors/mio.webp, apps/web/scripts/world/**, apps/web/src/features/world/Worker.tsx, apps/web/src/features/world/interiors.ts, apps/web/src/features/world/interiors.test.ts, apps/web/src/features/world/walk.spec.ts, apps/web/src/features/world/playwright.config.ts, docs/media/T-080/**]
 ---
