@@ -3,7 +3,7 @@ id: T-082
 title: カイ・律・凪・蓮の横歩きを、踏み出しとすれ違いのコマにそろえる
 model: opus
 wave: 4
-status: pending
+status: in_progress
 deps: [T-080]
 owns: [apps/web/public/world/interiors/kai.webp, apps/web/public/world/interiors/ritsu.webp, apps/web/public/world/interiors/nagi.webp, apps/web/public/world/interiors/ren.webp, apps/web/scripts/world/**, apps/web/src/features/world/walk.spec.ts, docs/media/T-082/**]
 ---
