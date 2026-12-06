@@ -1,73 +1,83 @@
 import { expect, test } from "@playwright/test";
+import { cast, castIds } from "./game.ts";
 import { halfStride, interiors } from "./interiors.ts";
 
 type Sample = { left: number; direction: string; pose: string; cell: string; flip: string };
 
-test("澪の横歩きのシートは、上半身が同じで、すれ違いで足が体の下に寄る", async ({ page }) => {
-  await page.goto("/lab/world");
-  const sheet = await page.evaluate(async () => {
-    const image = new Image();
-    image.src = "/world/interiors/mio.webp";
-    await image.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = image.width;
-    canvas.height = image.height;
-    const context = canvas.getContext("2d", { willReadFrequently: true })!;
-    context.drawImage(image, 0, 0);
-    const { data } = context.getImageData(0, 0, image.width, image.height);
-    const [width, height] = [112, 156];
-    const pixel = (cell: number, x: number, y: number) => {
-      if (x < 0 || y < 0 || x >= width || y >= height) return [0, 0, 0, 0];
-      const p = (y * image.width + cell * width + x) * 4;
-      return [data[p]!, data[p + 1]!, data[p + 2]!, data[p + 3]!];
-    };
-    const solid = (cell: number, x: number, y: number) => pixel(cell, x, y)[3]! > 128;
-    // Horizontal centre of the torso, the lowest painted row, and the width of the boots.
-    const centre = (cell: number) => {
-      let sum = 0,
+// Each sheet: front, two right-walk drawings (contact and passing), two down, two up.
+for (const id of castIds) {
+  test(`${cast[id].name}の横歩きのシートは、上半身が同じで、すれ違いで足が体の下に寄り、背丈と足元がそろう`, async ({
+    page,
+  }) => {
+    await page.goto("/lab/world");
+    const sheet = await page.evaluate(async (id) => {
+      const image = new Image();
+      image.src = `/world/interiors/${id}.webp`;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext("2d", { willReadFrequently: true })!;
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, image.width, image.height);
+      const [width, height] = [112, 156];
+      const pixel = (cell: number, x: number, y: number) => {
+        if (x < 0 || y < 0 || x >= width || y >= height) return [0, 0, 0, 0];
+        const p = (y * image.width + cell * width + x) * 4;
+        return [data[p]!, data[p + 1]!, data[p + 2]!, data[p + 3]!];
+      };
+      const solid = (cell: number, x: number, y: number) => pixel(cell, x, y)[3]! > 128;
+      const painted = (cell: number, y: number) =>
+        Array.from({ length: width }, (_, x) => x).some((x) => solid(cell, x, y));
+      const rows = Array.from({ length: height }, (_, y) => y);
+      // Horizontal centre of the torso, the highest and lowest painted rows, and the width of the boots.
+      const centre = (cell: number) => {
+        let sum = 0,
+          count = 0;
+        for (let y = 60; y < 110; y++)
+          for (let x = 0; x < width; x++)
+            if (solid(cell, x, y)) {
+              sum += x;
+              count++;
+            }
+        return sum / count;
+      };
+      const ground = (cell: number) => rows.findLast((y) => painted(cell, y)) ?? -1;
+      const top = (cell: number) => rows.find((y) => painted(cell, y)) ?? -1;
+      const feet = (cell: number) => {
+        const xs: number[] = [];
+        for (let y = height - 16; y < height; y++) for (let x = 0; x < width; x++) if (solid(cell, x, y)) xs.push(x);
+        return Math.max(...xs) - Math.min(...xs);
+      };
+      // The passing drawing raises the same upper body by one pixel.
+      let differ = 0,
         count = 0;
-      for (let y = 60; y < 110; y++)
-        for (let x = 0; x < width; x++)
-          if (solid(cell, x, y)) {
-            sum += x;
-            count++;
-          }
-      return sum / count;
-    };
-    const ground = (cell: number) => {
-      for (let y = height - 1; y >= 0; y--) for (let x = 0; x < width; x++) if (solid(cell, x, y)) return y;
-      return -1;
-    };
-    const feet = (cell: number) => {
-      const xs: number[] = [];
-      for (let y = height - 16; y < height; y++) for (let x = 0; x < width; x++) if (solid(cell, x, y)) xs.push(x);
-      return Math.max(...xs) - Math.min(...xs);
-    };
-    // The passing drawing raises the same upper body by one pixel.
-    let differ = 0,
-      painted = 0;
-    for (let y = 1; y < 112; y++)
-      for (let x = 0; x < width; x++) {
-        const a = pixel(1, x, y),
-          b = pixel(2, x, y - 1);
-        if (a[3]! < 129 && b[3]! < 129) continue;
-        painted++;
-        if (a.some((v, i) => Math.abs(v - b[i]!) > 24)) differ++;
-      }
-    return {
-      size: [image.width, image.height],
-      centres: [0, 1, 2].map(centre),
-      grounds: [0, 1, 2].map(ground),
-      feet: [1, 2].map(feet),
-      upper: differ / painted,
-    };
+      for (let y = 1; y < 112; y++)
+        for (let x = 0; x < width; x++) {
+          const a = pixel(1, x, y),
+            b = pixel(2, x, y - 1);
+          if (a[3]! < 129 && b[3]! < 129) continue;
+          count++;
+          if (a.some((v, i) => Math.abs(v - b[i]!) > 24)) differ++;
+        }
+      const cells = [0, 1, 2, 3, 4, 5, 6];
+      return {
+        size: [image.width, image.height],
+        centres: [0, 1, 2].map(centre),
+        grounds: cells.map(ground),
+        heights: cells.map((cell) => ground(cell) - top(cell)),
+        feet: [1, 2].map(feet),
+        upper: differ / count,
+      };
+    }, id);
+    expect(sheet.size).toEqual([784, 156]);
+    for (const centre of sheet.centres) expect(Math.abs(centre - 56)).toBeLessThanOrEqual(1.5);
+    expect(Math.max(...sheet.grounds) - Math.min(...sheet.grounds)).toBeLessThanOrEqual(1);
+    expect(Math.max(...sheet.heights) - Math.min(...sheet.heights)).toBeLessThanOrEqual(3);
+    expect(sheet.upper).toBeLessThan(0.01);
+    expect(sheet.feet[0]! - sheet.feet[1]!).toBeGreaterThan(25);
   });
-  expect(sheet.size).toEqual([784, 156]);
-  for (const centre of sheet.centres) expect(Math.abs(centre - 56)).toBeLessThanOrEqual(1.5);
-  for (const ground of sheet.grounds) expect(Math.abs(ground - sheet.grounds[0]!)).toBeLessThanOrEqual(1);
-  expect(sheet.upper).toBeLessThan(0.01);
-  expect(sheet.feet[0]! - sheet.feet[1]!).toBeGreaterThan(25);
-});
+}
 
 test("左右へ歩く澪は、顔の向き・移動方向・半歩ごとのコマ送りがそろう", async ({ page }) => {
   test.setTimeout(45000);
