@@ -18,6 +18,8 @@
 | 検査 | OpenAI / omni-moderation-latest ＋標準の頭脳の分類 | Azure AI Content Safety の Text / Image API | 失敗時は公開保留。モデルの分類と作品固有の決まりを別に確かめる | 2026-11-15：[OpenAI](https://developers.openai.com/api/docs/guides/moderation)、[Azure](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview) |
 | 映像 | 手元のサーバーで ffmpeg により静止画と音を束ねる | 完成した絵・音の個別表示 | 動画生成APIを初回体験に足さない。ffmpegの採用ビルドとライセンスは実装時に確認 | 2026-11-15：[ffmpeg法的情報](https://ffmpeg.org/legal.html)。実装方針は docs/07-architecture.md の6 |
 
+2026-12-06のオーナー決定：港の試用の検査は OpenAI を使わず、DeepInfra の作品審査（標準の頭脳による分類）だけで行う。上の表の「検査」の行は、港の試用には当てはめない。
+
 控えへの変更も、見積もり→残高予約→実費確定の対象です。高い控えを、最初の安い見積もりのまま呼びません。未確認の控えは選んでありますが、設定値の `enabled` を偽にします。
 
 ## 2. 標準の頭脳：米国の事業者3社

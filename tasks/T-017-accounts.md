@@ -1,33 +1,37 @@
 ---
 id: T-017
-title: 外部の準備（口座、鍵、名前、ドメイン、ログイン、決済）
+title: 外部の準備（文章のAI：DeepInfraの口座と鍵）
 model: owner
 wave: 1
-status: pending
+status: done
 deps: []
 owns: []
 ---
 
 ## 目的
 
-オーナーにしか出来ない準備を、日付どおりに済ませる。鍵は `.env` にだけ置き、チャットにもリポジトリにも貼らない。
+オーナーにしか出来ない外部の準備を済ませる。鍵は `.env` にだけ置き、チャットにもリポジトリにも貼らない。
+
+## 決まったこと（2026-12-06、オーナー決定）
+
+- 文章の標準の頭脳は DeepInfra にした（[providers.md](../docs/providers.md) の2）。はじめに OpenRouter を通す案はやめた。
+- 港の試用の安全審査は OpenAI を使わず、DeepInfra の作品審査だけで行う。OpenAI の契約枠連携の申請は要らない。
+- 絵・音・声の口座、公開する名前、ドメイン、Googleログイン、Stripe、規約の見直し、専門家の確認は、この票に含めない。使う段階で、[Webサービス計画](../docs/harbour-service-plan.md) の「契約後の着手順と出荷判定」に沿って準備する。
 
 ## やること
 
-| 期限 | すること | 置く名前（`.env`） |
-|---|---|---|
-| 11/14 | OpenRouter の口座と鍵。少額を前払い | `OPENROUTER_API_KEY`。標準の頭脳も、はじめはここを通す（`TEXT_HOUSE_*`。値は T-015 の結果から） |
-| 11/14 | fal.ai の口座と鍵。少額を前払い | `FAL_API_KEY` |
-| 11/14 | Fish Audio の口座と鍵（T-015 で別の提供元に決まったら、そちら） | `FISH_AUDIO_API_KEY` |
-| 11/15 | 公開する名前を決める | ― |
-| 11/15 | ドメインを2つ取る（本体用と、作品用） | `PUBLIC_ORIGIN`、`WORKS_ORIGIN` |
-| 11/16 | Google ログインの設定（手順は `docs/setup/google-login.md`。T-002 が書く） | `GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET` |
-| 11/16 | Stripe に商品を足す（まず試験用。手順は決済の票が書く） | `STRIPE_SECRET_KEY`、`STRIPE_WEBHOOK_SECRET` |
-| 11/17まで | OpenAI の契約枠連携の申請フォームを出す（場所は T-015 が調べる） | ― |
-| 11/22 | 規約、プライバシーの説明、特定商取引法の表示を読んで直す | ― |
-| 公開の前 | 専門家に確認する（資金決済法、個人情報の国外での処理、規約） | ― |
+| すること | 置く名前（`.env`） |
+|---|---|
+| DeepInfra の口座と鍵。少額を前払い | `TEXT_HOUSE_API_KEY`。あわせて `TEXT_HOUSE_BASE_URL=https://api.deepinfra.com/v1/openai`、`TEXT_HOUSE_MODEL=deepseek-ai/DeepSeek-V4.1-Flash` |
 
-- 前払いは、1か所につき1,000〜2,000円から。使った分は、管理画面と各サービスの画面の両方で見る。
+- 使った分は、管理画面と DeepInfra の画面の両方で見る。
 - 口座や鍵を作る操作を、開発エージェントに任せない。
 
+## 出来上がりの条件
+
+- DeepInfra の鍵があり、前払いのクレジットが入っている。
+
 ## 報告
+
+- 2026-12-06、オーナーが DeepInfra の鍵を用意し、クレジットを入れた。鍵の値は、チャットにもリポジトリにも出していない。
+- `.env` への登録はオーナーが行う。実AIへの最初の接続確認（`corepack pnpm --filter @aurora/server run live:text`）は、オーナーの了承を得てから、この票の外で行う。
