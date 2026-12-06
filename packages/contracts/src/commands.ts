@@ -16,6 +16,15 @@ import {
   StudioId,
   WorkId,
 } from "./ids.ts";
+import {
+  HarbourAnswer,
+  HarbourBody,
+  HarbourBookId,
+  HarbourBrief,
+  HarbourCompanyId,
+  HarbourFormat,
+  HarbourTitle,
+} from "./harbour.ts";
 import { AgentBuild, LaunchLookId } from "./parts.ts";
 
 const omakase = z.literal("omakase");
@@ -66,6 +75,27 @@ export const Command = z.discriminatedUnion("type", [
   z.object({ type: z.literal("work.release"), workId: WorkId }),
   z.object({ type: z.literal("work.publish_external"), workId: WorkId }),
   z.object({ type: z.literal("work.withdraw"), workId: WorkId }),
+
+  // ── 汐灯港（harbour.ts） ──
+  // 知らない項目を持つ命令は通さない。コインや残高を、画面から申告させない。
+  /** 社員に企画を頼む。原稿はサーバーが作る。 */
+  z.strictObject({
+    type: z.literal("harbour.commission"),
+    bookId: HarbourBookId,
+    companyId: HarbourCompanyId,
+    format: HarbourFormat,
+    brief: HarbourBrief,
+  }),
+  /** 原稿の題名・本文・答えを直す。 */
+  z.strictObject({
+    type: z.literal("harbour.edit"),
+    bookId: HarbourBookId,
+    title: HarbourTitle,
+    body: HarbourBody,
+    answer: HarbourAnswer,
+  }),
+  /** 書店に並べる。刊行祝いはサーバーが台帳に付ける。 */
+  z.strictObject({ type: z.literal("harbour.shelve"), bookId: HarbourBookId }),
 
   // ── 広げる（コイン） ──
   z.object({ type: z.literal("shop.buy_studio"), homeId: HomeId, studioId: StudioId }),

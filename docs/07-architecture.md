@@ -74,6 +74,7 @@ apps/server（Node 1プロセス）───── PostgreSQL
 | agents | 利用者ごとのつくり手・秘書・社員（人物の定義は content、状態はここ） |
 | memories | 出来事の記録（追記）と、要約、利用者について覚えた事実 |
 | projects, project_steps | 進行中の仕事と段 |
+| harbour_books | 汐灯港の本（依頼・原稿・刊行）。利用者ごとに分ける（T-081） |
 | works, artifacts | 作品と、その部品（ファイルの場所、内容の指紋） |
 | questions | 分かれ道の質問と答え |
 | releases, market_events | 発表と、予定された反応 |

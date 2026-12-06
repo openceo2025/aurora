@@ -157,6 +157,19 @@ corepack pnpm --filter '@aurora/server' start
 
 最初の拍手が届いたADVと、初めてAI住民に購入された箱庭に、それぞれ一度だけ会話が出る。発表の場面と未読の「昨日の結果」があればそちらから先に開く。
 
+### 汐灯港の依頼・原稿・刊行をサーバーで試す（T-081）
+
+上の物語のローカル試用（`AURORA_LOCAL_STORY=1`）のサーバーは、港の本も受け付ける。画面の港はまだ端末の記録だけを使うので、HTTPで試す。原稿は模擬の書き手が依頼文から作る。外部のAIは呼ばない。
+
+1. `POST /api/command` に `harbour.commission`（`bookId` は自分で作るUUID、`companyId` は `studio`、`format` は 小冊子・謎解き・絵札、`brief` は1〜1600字）を送る。`commandId` もUUID。
+2. 数秒後に `GET /api/view` の `harbour.books` で、本が `drafted` になり、題名と本文が入る。
+3. `harbour.edit`（`bookId`・`title`・`body`・`answer`）で直し、`harbour.shelve`（`bookId`）で書店に並べる。刊行祝い120コインがサーバーの台帳に入り、`wallet.coins` に出る。
+
+- 偽の認証の利用者を替えるには、要求に `x-dev-user: <UUID>` を付ける。試用の利用者以外は、利用条件への同意（`profile.accept`）が先に要る。
+- 同じ `bookId` の再送は同じ本になる。命令の結果は `commandId` ごとに1回だけ確定する。
+- 端末のコインや航海記録は、サーバーへ移さない。命令にコインや残高を書くと断られる。
+- 会社は最初の制作室（`studio`）だけ。設立・道具・資料棚・改訂・社員の設定は、まだ端末の記録にある。
+
 ### 通常起動での物語制作
 
 外部接続を了承した環境でだけ、Google認証を設定し、`AURORA_LIVE_STORY=1` を指定する。OpenAIの一般安全審査を先に行い、許可できた資料だけをDeepInfraの作品審査へ送る。生成もDeepInfraを使う。`TEXT_HOUSE_API_KEY`、`TEXT_HOUSE_MODEL`、`STORY_MODERATION_MODEL` と `OPENAI_API_KEY` を設定する。DeepInfraの両モデルには原価表の有効な単価が必要。提供元に渡す資料の処理国として同意設定に米国を含める。審査モデルの実データでの精度確認は別に行う。[DeepInfraのAPI仕様](https://docs.deepinfra.com/chat/overview)
