@@ -129,6 +129,34 @@ export function pathBetween(cells: readonly Cell[], from: Cell, to: Cell): Cell[
   return [];
 }
 
+// Walkers cross the floor in tiles per millisecond. The sprite is 1.75 tiles tall, so a half
+// stride of the side-walk drawings is about a quarter tile: advancing one drawing per half stride
+// keeps the planted boot on the same floorboard instead of sliding.
+export const walkSpeed = 0.00165;
+export const halfStride = 0.25;
+export type Heading = "right" | "left" | "down" | "up";
+export type WalkPose = "step-a" | "step-b";
+
+export function heading(dx: number, dy: number): Heading {
+  return dx ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
+}
+
+export function walkPose(travelled: number): WalkPose {
+  return Math.floor(travelled / halfStride) % 2 ? "step-b" : "step-a";
+}
+
+// One frame of walking toward the next cell of a route. `travelled` counts tiles since the walk began.
+export function walkToward([x, y]: Cell, next: Cell, travelled: number, dt: number) {
+  const dx = next[0] - x,
+    dy = next[1] - y;
+  const remaining = Math.abs(dx) + Math.abs(dy);
+  const step = dt * walkSpeed;
+  const arrived = remaining <= step;
+  const moved = travelled + (arrived ? remaining : step);
+  const position: Cell = arrived ? next : [x + Math.sign(dx) * step, y + Math.sign(dy) * step];
+  return { position, arrived, direction: heading(dx, dy), pose: walkPose(moved), travelled: moved };
+}
+
 // Actors and scenery use their feet for both screen position and drawing order.
 export function groundStyle([x, y]: Cell, [cols, rows]: Cell) {
   return { left: (100 * (x + 0.5)) / cols + "%", top: (100 * (y + 0.5)) / rows + "%", zIndex: 10 + Math.round(y * 10) };

@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { plots } from "./game.ts";
-import { contains, floorCells, interiorFor, interiors, pathBetween, type Footprint, type Cell } from "./interiors.ts";
+import {
+  contains,
+  floorCells,
+  halfStride,
+  interiorFor,
+  interiors,
+  pathBetween,
+  walkPose,
+  walkSpeed,
+  walkToward,
+  type Cell,
+  type Footprint,
+} from "./interiors.ts";
 
 describe("港の俯瞰の部屋", () => {
   it("すべての建物に固有の床と、画面内の南の玄関がある", () => {
@@ -49,4 +61,64 @@ describe("港の俯瞰の部屋", () => {
       ),
     ).toEqual([]);
   });
+});
+
+// Walks a straight route frame by frame and notes where the drawing changes.
+function walkRoute(from: Cell, to: Cell, dt: number) {
+  const route = pathBetween(floorCells(interiors.studio, []), from, to);
+  let position = from,
+    travelled = 0,
+    pose = walkPose(0);
+  const frames: { x: number; direction: string; pose: string }[] = [];
+  const changes: number[] = [];
+  while (route.length) {
+    const move = walkToward(position, route[0]!, travelled, dt);
+    if (move.pose !== pose) changes.push(move.travelled);
+    ({ position, travelled, pose } = move);
+    frames.push({ x: position[0], direction: move.direction, pose });
+    if (move.arrived) route.shift();
+  }
+  return { frames, changes, travelled };
+}
+
+describe("社員の横歩き", () => {
+  it("半歩進むごとに、踏み出しとすれ違いの絵を交互に出す", () => {
+    expect([0, 0.24, 0.25, 0.49, 0.5, 0.74, 0.75].map(walkPose)).toEqual([
+      "step-a",
+      "step-a",
+      "step-b",
+      "step-b",
+      "step-a",
+      "step-a",
+      "step-b",
+    ]);
+  });
+  it("右へは右向き、左へは左向きで、後ろへ戻らずに進む", () => {
+    for (const [from, to, direction] of [
+      [[2, 10], [9, 10], "right"],
+      [[9, 10], [2, 10], "left"],
+    ] as const) {
+      const { frames } = walkRoute(from, to, 16);
+      expect(frames.every((f) => f.direction === direction)).toBe(true);
+      const sign = direction === "right" ? 1 : -1;
+      let x: number = from[0];
+      for (const frame of frames) {
+        expect(sign * (frame.x - x)).toBeGreaterThan(0);
+        x = frame.x;
+      }
+      expect(x).toBe(to[0]);
+    }
+  });
+  for (const dt of [8, 16, 33, 64]) {
+    it(dt + "ミリ秒ごとの描画でも、絵は進んだ距離に合わせて替わる", () => {
+      const { changes, travelled } = walkRoute([2, 10], [9, 10], dt);
+      expect(travelled).toBeCloseTo(7, 9);
+      expect(changes).toHaveLength(Math.floor(travelled / halfStride));
+      changes.forEach((at, i) => {
+        const mark = (i + 1) * halfStride;
+        expect(at).toBeGreaterThanOrEqual(mark - 1e-9);
+        expect(at - mark).toBeLessThanOrEqual(dt * walkSpeed + 1e-9);
+      });
+    });
+  }
 });

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Company } from "./game.ts";
-import { groundStyle, pathBetween, type Cell, type FloorPlan } from "./interiors.ts";
+import { groundStyle, pathBetween, walkToward, type Cell, type FloorPlan } from "./interiors.ts";
 
 export function Worker({
   company,
@@ -50,7 +50,7 @@ export function Worker({
       const element = actor;
       let previous = 0,
         rest = 500,
-        stride = 0;
+        travelled = 0;
       function tick(now: number) {
         const dt = previous ? Math.min(now - previous, 64) : 0;
         previous = now;
@@ -60,25 +60,22 @@ export function Worker({
           const target = choices[Math.floor(Math.random() * choices.length)];
           if (target) state.route = pathBetween(cells, state.last, target);
           if (!state.route.length) rest = 800;
+          travelled = 0;
         } else {
-          const next = state.route[0]!;
-          const [x, y] = state.position;
-          const dx = next[0] - x,
-            dy = next[1] - y;
-          const distance = Math.abs(dx) + Math.abs(dy);
-          const step = dt * 0.00165;
-          element.dataset.direction = dx ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
-          stride += dt;
-          element.dataset.pose = Math.floor(stride / 185) % 2 ? "step-b" : "step-a";
-          if (distance <= step) {
-            state.last = next;
-            state.position = next;
+          // The drawing follows the distance walked, so the feet keep pace with the floor at any frame rate.
+          const move = walkToward(state.position, state.route[0]!, travelled, dt);
+          travelled = move.travelled;
+          element.dataset.direction = move.direction;
+          element.dataset.pose = move.pose;
+          state.position = move.position;
+          if (move.arrived) {
+            state.last = move.position;
             state.route.shift();
             if (!state.route.length) {
               front();
               rest = 700 + Math.random() * 950;
             }
-          } else state.position = [x + Math.sign(dx) * step, y + Math.sign(dy) * step];
+          }
           paint();
         }
         frame = requestAnimationFrame(tick);

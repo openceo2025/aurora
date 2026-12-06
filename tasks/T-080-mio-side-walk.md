@@ -3,7 +3,7 @@ id: T-080
 title: 澪の横歩きを、踏み出しとすれ違いのコマで前へ進んで見せる
 model: opus
 wave: 4
-status: in_progress
+status: done
 deps: [T-078]
 owns: [apps/web/public/world/interiors/mio.webp, apps/web/scripts/world/**, apps/web/src/features/world/Worker.tsx, apps/web/src/features/world/interiors.ts, apps/web/src/features/world/interiors.test.ts, apps/web/src/features/world/walk.spec.ts, apps/web/src/features/world/playwright.config.ts, docs/media/T-080/**]
 ---
@@ -54,4 +54,12 @@ corepack pnpm --filter '@aurora/web' exec playwright test -c src/features/world/
 
 ## 報告
 
-（作業した人が埋める）
+- 澪の歩行シート `apps/web/public/world/interiors/mio.webp` の右歩き2コマを、踏み出しとすれ違いに作り直した。踏み出しは元の2番目のコマを2px右へ寄せ、胴の横中心をコマの中央（56px）にそろえた。すれ違いは同じ上半身を1px上げ、後ろ足のブーツを体の下で接地させ、前足のブーツを4px浮かせて少し後ろに置いた。裾の線は引き直した。正面・手前・奥のコマは画素まで元のまま。可逆圧縮のWebPにしたため、70KBから143KBになった。
+- 作り直しの道具 `apps/web/scripts/world/side-walk.mjs` を足した（ルートの `sharp` を使用。依存の追加なし）。2番目のコマだけを材料にするので、二度実行しても同じファイルになることを確かめた。手順と横歩きの決まりを `apps/web/scripts/world/interiors.md` に書いた。
+- `interiors.ts` に歩く速さ・半歩の長さ（0.25マス）・向き・コマを決める純粋な関数 `walkToward` を足し、`Worker.tsx` から使う。コマは経過時間（185ミリ秒ごと）ではなく進んだ距離で替わり、歩き始めは踏み出しのコマから出る。歩く速さ、経路、休む時間、正面での停止は変えていない。
+- 試験：`interiors.test.ts` に、半歩ごとの交互のコマ、左右の向きと後戻りしない移動、8・16・33・64ミリ秒の描画間隔でも距離に合わせてコマが替わることの6件を足した。新しい `walk.spec.ts`（港のPlaywright設定に追加）で、澪のシートの上半身・足の寄り・横中心と足元の基準線、乱数を固定した左右の歩行での反転・移動方向・半歩ごとのコマ送り、動きを減らす設定で歩かないことを、PC幅とスマホ幅で確かめる。シートと歩行の試験は、修正前のコードと絵（main 2cd2f95）に向けるとPC・スマホの4件とも落ち、修正後は通った。
+- `corepack pnpm run gate` が通過（Web 107件、サーバー124件ほか）。港のPlaywrightはPC・スマホ幅で全22件が通過。設備を避ける経路（既存の経路の単体試験）、会話で正面を向いて止まること（`workshop.spec.ts`）、旧版の記録の読み込み（`opening.spec.ts`）は従来どおり通る。
+- 録画：`docs/media/T-080/` に修正前後を上下に並べた4本（PC幅・スマホ幅、床の帯と歩く列の拡大、各6.2秒、計約830KB）と撮影条件を置いた。Playwrightの録画用ffmpegは未導入だったため取得せず、Chromeの画面配信の連番画像を手元のffmpegで動画にした。
+- 仮定：澪の不具合は絵の2コマの描き分けとコマ送りが原因とみなし、顔の向きと左右反転は正しいので変えなかった。半歩は絵の接地点の移り（約22px）を1.75マスの背丈で割って0.25マスとした。他の社員にも同じ距離のコマ送りを使う。
+- 見つけたこと：カイ・律・凪・蓮のシートも横歩き2コマの足の開きが同じで、脚が入れ替わらない（腕の振りは入れ替わる）。同じ道具で直せるかは靴と裾の形しだいで、絵ごとに確認が要る。`docs/08-quality-bar.md` の「歩きは8コマ以上。止まるとき、曲がるときに、ゆるめる」は、現行の1方向2コマのシートと等速の歩行では満たしていない。`../aurora-worktrees/T-072` に、Gitに登録されていない古いフォルダが残っている（触っていない）。
+- 実機のスマホでの見え方と操作感は未確認。外に出る操作（外部API、画像生成、Sites更新、push、本番）は行っていない。
