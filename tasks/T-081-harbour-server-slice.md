@@ -3,7 +3,7 @@ id: T-081
 title: 港の依頼・原稿・刊行を、模擬の提供元とローカルのDBでサーバーに通す
 model: opus
 wave: 4
-status: pending
+status: in_progress
 deps: [T-078]
 owns: [packages/contracts/src/harbour.ts, packages/contracts/src/harbour.test.ts, packages/contracts/src/commands.ts, packages/contracts/src/events.ts, packages/contracts/src/world.ts, packages/contracts/src/index.ts, apps/server/migrations/0140_harbour.sql, apps/server/src/harbour/**, apps/server/src/api/view.ts, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/local-preview.ts, docs/harbour-service-plan.md, docs/07-architecture.md, docs/setup/local.md]
 ---
