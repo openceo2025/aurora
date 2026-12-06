@@ -1,0 +1,75 @@
+---
+id: T-084
+title: 港の原稿を DeepInfra の GLM で書く（控えは DeepSeek、審査は DeepInfra だけ）
+model: opus
+wave: 4
+status: pending
+deps: [T-081, T-083]
+owns: [apps/server/src/providers/fallback.ts, apps/server/src/providers/fallback.test.ts, apps/server/src/providers/house.ts, apps/server/src/providers/text.ts, apps/server/src/providers/providers.test.ts, apps/server/src/providers/live-moderation.ts, apps/server/src/providers/live-moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/projects/story-startup.ts, apps/server/src/projects/story-startup.test.ts, apps/server/src/harbour/**, apps/server/package.json, content/agencies.json, .env.example, docs/setup/local.md, docs/harbour-service-plan.md, docs/providers.md]
+---
+
+## 目的
+
+汐灯港の原稿を、模擬の書き手ではなく DeepInfra の実AIで書けるようにする。標準は GLM-5.3-Flash、控えは DeepSeek V4.1 Flash（2026-12-07のオーナー決定）。安全審査は OpenAI を使わず、DeepInfra の作品審査だけで行う（2026-12-06のオーナー決定）。回線が切れても、提供元が止まっても、仕事・原価・コインが二重にならない。[Webサービス計画](../docs/harbour-service-plan.md) の「契約後の着手順と出荷判定」の2の後半。
+
+## 読むもの
+
+AGENTS.md、`docs/harbour-service-plan.md`、`docs/providers.md` の1と2、T-081、T-083 の報告。
+`apps/server/src/harbour/*`、`apps/server/src/gateway/{index.ts,provider-call.ts,requests.ts}`、`apps/server/src/providers/{text.ts,errors.ts,moderation.ts,safety-moderation.ts,moderation-eval.ts,live-moderation.ts,live-text.ts,fakes.ts}`、`apps/server/src/projects/{story-startup.ts,story-runtime.ts,local-preview.ts}`、`content/prices.json`、`content/agencies.json`。
+
+## 決まっていること
+
+- 港の画面にもサーバーにも、社員と会話する「相談」はまだない。この票でつなぐのは、依頼から原稿を作るところだけ。
+- 生成の関門は、提供元への呼び出しの前に「処理中」を記録する。結果が分からないまま止まった呼び出し（回線断、応答の途中の切断、500・504など）は再試行せず、本は `failed`、利用者の予約は戻し、原価の枠には見込み額を残す（T-081 までの仕組み）。この性質は変えない。
+
+## やること
+
+1. **控えへの切り替え**（`providers/fallback.ts`）：文章の接続口を包み、標準のモデルが処理の前に断ったとき（`ProviderRejected`）だけ、控えのモデルで同じ依頼を1回送り直す。
+   - 標準の応答が1文字でも届いたあと、または結果が分からない失敗では、切り替えない。
+   - 控えへの呼び出しは、別の冪等キーを使う。
+   - 控えも断ったら、どちらかが再試行できる拒否なら、再試行できる拒否として返す（関門があとで仕事ごと試し直す）。
+   - 標準以外のモデル名の依頼は、そのまま通す。
+2. **503**：`text.ts` で、提供元の503（一時的に受け付けない）を、再試行できる拒否にする。500・502・504は、これまでどおり結果が分からない失敗。
+3. **DeepInfra の接続口をまとめる**（`providers/house.ts`）：鍵、標準のモデル、控えのモデル、審査のモデル、審査のやり方（DeepInfra だけ／OpenAI を先に通す）から、文章と審査の接続口を作る。価格表に単価がないモデルは断る。`story-startup.ts` はこれを使う。
+4. **本番の設定**（`story-startup.ts`）：
+   - `TEXT_HOUSE_FALLBACK_MODEL`（省略できる）で控えを足す。
+   - `STORY_SAFETY`（`deepinfra` か `openai`、省略時は `openai`）。`deepinfra` のとき、`OPENAI_API_KEY` は要らず、OpenAI を呼ばない。
+   - `AURORA_LIVE_HARBOUR=1` で、港の依頼・原稿・刊行をつなぐ。
+5. **原稿の長さ**：原稿の出力の上限を2000から3000トークンに上げる。日本語の本文1600字とJSONの記号は、2000では途中で切れることがある。
+6. **一冊を実AIで通す命令**（`harbour/live-harbour.ts`、`live:harbour`）：`--run` があるときだけ動く。メモリのDBと試験用の利用者で、依頼→原稿→刊行→読み直し→刊行の再送を通す。
+   - 原稿は、DeepInfra の GLM（控えは DeepSeek）と DeepInfra の作品審査で作る。
+   - 画面には、状態、字数、原価、控えに切り替えた回数、生成の仕事・予約・確定・刊行祝いの数、所要時間を出す。原稿の全文は Git に入らない `.data/evals/harbour-<時刻>.md` に書く。
+   - 鍵、接続先のURL、指示文を、例外や出力に含めない。
+7. **審査の評価**（`live:moderation`）：`STORY_SAFETY=deepinfra` なら、OpenAI を使わず、DeepInfra の作品審査だけで合成20件を評価する。審査のモデルは `STORY_MODERATION_MODEL`、なければ `TEXT_HOUSE_MODEL`。
+8. `content/agencies.json` の標準の経路を GLM-5.3-Flash にする。
+9. 試験（偽の提供元・オフライン）：
+   - 切り替え：標準が429・503で断る→控えで原稿ができる（仕事1つ、原価は控えの単価）。応答の途中で切れる→控えへ切り替えず、再試行せず、本は `failed`、予約は戻る。標準と控えが両方断る→あとで試し直して、原稿は1回だけ反映。
+   - 設定：`STORY_SAFETY=deepinfra` で OpenAI の鍵なしに起動でき、OpenAI を呼ばない。控えのモデルに単価がなければ断る。`AURORA_LIVE_HARBOUR=1` で港が動く。
+   - `live:harbour`：`--run` なしと鍵なしでは通信しない。偽の提供元で一冊を通し、刊行の再送でコインが増えず、出力に鍵と接続先が入らない。
+   - `live:moderation`：DeepInfra だけのとき、OpenAI を呼ばない。
+10. 文書：`docs/setup/local.md`（`live:harbour` と設定の名前）、`apps/server/src/providers/README.md`、`apps/server/src/harbour/README.md`、`docs/harbour-service-plan.md`（着手順2の進み具合）、`docs/providers.md`、`.env.example`（名前だけ）。
+
+## やらないこと
+
+- 実際の `live:harbour` と `live:moderation` の実行（オーナーの了承を得てから、1回ずつ行い、結果を報告に足す）。
+- 社員と会話する「相談」の画面とサーバー。
+- 港の画面からサーバーの本を使うこと（接続前後の表示、端末の航海記録との切り分け）。
+- Google認証、VPSへの配置、本番の設定、決済。
+- `packages/contracts` の変更。
+
+## 出来上がりの条件
+
+- 標準のモデルが処理の前に断ったときだけ控えに切り替わり、結果が分からない失敗では切り替えも再試行もしない。どちらの場合も、仕事・原稿の反映・予約・刊行祝いは1回だけ。
+- `STORY_SAFETY=deepinfra` では、OpenAI の鍵が要らず、OpenAI を呼ばない。
+- `live:harbour` は `--run` と鍵がそろうまで通信せず、出力に鍵と接続先が入らない。
+- `gate` が通る。
+
+## 確かめ方
+
+```powershell
+corepack pnpm run gate
+corepack pnpm --filter '@aurora/server' exec vitest run src/harbour src/providers src/projects/story-startup.test.ts
+```
+
+## 報告
+
