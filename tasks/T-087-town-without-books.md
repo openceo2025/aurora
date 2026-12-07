@@ -3,7 +3,7 @@ id: T-087
 title: 港の街から「本・刊行・書房」を外し、作ったものをそのものの名前で呼ぶ
 model: opus
 wave: 4
-status: pending
+status: in_progress
 deps: [T-086]
 owns: [apps/web/src/features/world/**, apps/web/src/stage/README.md, docs/01-product.md, docs/harbour-service-plan.md]
 ---
