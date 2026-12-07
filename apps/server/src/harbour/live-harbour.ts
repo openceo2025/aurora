@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
-import { HarbourBookId, UserId, WorldView, type Ports } from "@aurora/contracts";
+import { HarbourWorkId, UserId, WorldView, type Ports } from "@aurora/contracts";
 import { buildApp } from "../app.ts";
 import { createFakeAuth, DEV_USER_HEADER } from "../auth/fake.ts";
 import { loadConfig } from "../config.ts";
@@ -18,14 +18,14 @@ import { createHousePorts, type HouseOptions } from "../providers/house.ts";
 import { foreignFragments } from "./foreign.ts";
 import { createHarbour } from "./index.ts";
 
-/** 試しに頼む一冊。 */
+/** 試しに頼む作品。 */
 export const trialBrief = "港の灯台守が、嵐の夜に届いた古い手紙を読む短い話。最後は朝の光で終わる。";
 
 const required = ["TEXT_HOUSE_API_KEY", "TEXT_HOUSE_MODEL"] as const;
 
 export interface TrialOptions {
   request?: HouseOptions["request"];
-  /** 原稿の全文を書く場所。既定はリポジトリの `.data/evals`（Git に入らない）。 */
+  /** 文章の全文を書く場所。既定はリポジトリの `.data/evals`（Git に入らない）。 */
   folder?: string;
   now?: () => Date;
   pollMs?: number;
@@ -34,17 +34,17 @@ export interface TrialOptions {
 
 export interface TrialSummary {
   models: { standard: string; fallback: string | null; moderation: string };
-  /** 原稿ができたあとの本の状態。 */
+  /** 文章ができたあとの作品の状態。 */
   drafted: string;
   /** 最後の生成の仕事の結果。失敗なら関門の理由（例：provider_unknown、blocked_content）。 */
   outcome: string;
-  /** 刊行と、刊行の再送のあとの状態。 */
-  shelved: string;
-  /** 書店から読み直した本文が、原稿と同じか。 */
+  /** 街に出したあとと、その再送のあとの状態。 */
+  released: string;
+  /** 写しから読み直した題と本文が、できた文章と同じか。 */
   reread: boolean;
   titleChars: number;
   bodyChars: number;
-  /** 仕上がった原稿に残った外国語の断片の数。刊行できる原稿なら0。 */
+  /** 仕上がった文章に残った外国語の断片の数。街に出せる文章なら0。 */
   strays: number;
   /** 外国語の断片のために書き直した回数（0か1）。 */
   rewrites: number;
@@ -55,7 +55,8 @@ export interface TrialSummary {
   jobs: number;
   reserves: number;
   settles: number;
-  releases: number;
+  /** 予約が戻った回数（生成に失敗したとき）。 */
+  returns: number;
   milestones: number;
   coins: number;
   draftMs: number;
@@ -65,7 +66,7 @@ export interface TrialSummary {
 const chars = (text: string) => Array.from(text).length;
 
 /**
- * 実AI（DeepInfra）で港の本を一冊通す。メモリのDBと試験用の利用者で、依頼→原稿→刊行→読み直し→刊行の再送を行う。
+ * 実AI（DeepInfra）で港の作品を一つ通す。メモリのDBと試験用の利用者で、依頼→文章→街に出す→読み直し→街に出す再送を行う。
  * 審査は DeepInfra の作品審査だけ（OpenAI を呼ばない）。鍵、接続先、指示を、例外と出力に含めない。
  */
 export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOptions = {}) {
@@ -126,7 +127,7 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
       ports,
       ledger,
       now,
-      // 原稿は無料（予約0E）。原価は台帳に記録し、一冊0.02ドル、一日0.05ドルを上限にする。
+      // 文章は無料（予約0E）。原価は台帳に記録し、一作品0.02ドル、一日0.05ドルを上限にする。
       quote: () => ({
         estimateMicroUsd: 20_000,
         reserveMilliEnergy: 0,
@@ -165,30 +166,30 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
         return WorldView.parse(reply.json());
       };
       const started = performance.now();
-      const bookId = HarbourBookId.parse(randomUUID());
-      await post({ type: "harbour.commission", bookId, companyId: "studio", format: "小冊子", brief: trialBrief });
+      const workId = HarbourWorkId.parse(randomUUID());
+      await post({ type: "harbour.commission", workId, companyId: "studio", kind: "text", brief: trialBrief });
 
       const until = Date.now() + timeoutMs;
-      let book = (await view()).harbour?.books.find(({ id }) => id === bookId);
-      while (book?.state === "drafting") {
-        if (Date.now() > until) throw new Error("原稿が時間内にできませんでした。");
+      let work = (await view()).harbour?.works.find(({ id }) => id === workId);
+      while (work?.state === "drafting") {
+        if (Date.now() > until) throw new Error("文章が時間内にできませんでした。");
         const worked = await gateway.workOne();
         const advanced = await harbour.workOne();
         if (!worked && !advanced) await new Promise((resolve) => setTimeout(resolve, pollMs));
-        book = (await view()).harbour?.books.find(({ id }) => id === bookId);
+        work = (await view()).harbour?.works.find(({ id }) => id === workId);
       }
       const draftMs = Math.round(performance.now() - started);
-      if (!book) throw new Error("本を読み直せませんでした。");
-      const draft = book;
+      if (!work) throw new Error("作品を読み直せませんでした。");
+      const draft = work;
 
-      let shelved: string = draft.state;
+      let released: string = draft.state;
       let reread = false;
       if (draft.state === "drafted") {
-        await post({ type: "harbour.shelve", bookId });
-        // 刊行の再送（応答が届かなかったとき）。コインは増えない。
-        await post({ type: "harbour.shelve", bookId });
-        const again = (await view()).harbour?.books.find(({ id }) => id === bookId);
-        shelved = again?.state ?? "missing";
+        await post({ type: "harbour.release", workId });
+        // 街に出す命令の再送（応答が届かなかったとき）。コインは増えない。
+        await post({ type: "harbour.release", workId });
+        const again = (await view()).harbour?.works.find(({ id }) => id === workId);
+        released = again?.state ?? "missing";
         reread = again?.body === draft.body && again.title === draft.title;
       }
 
@@ -206,11 +207,11 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
         models: { standard: model, fallback: fallbackModel ?? null, moderation: moderationModel },
         drafted: draft.state,
         outcome: job?.code ?? (job?.status === "done" ? "ok" : (job?.status ?? "none")),
-        shelved,
+        released,
         reread,
         titleChars: chars(draft.title),
         bodyChars: chars(draft.body),
-        strays: foreignFragments([draft.title, draft.body, draft.answer], trialBrief).length,
+        strays: foreignFragments([draft.title, draft.body], trialBrief).length,
         rewrites: jobs.filter(({ key }) => key.endsWith(":rewrite")).length,
         costMicroUsd: jobs.reduce((sum, { cost }) => sum + Number(cost), 0),
         attempts: jobs.reduce((sum, { attempts }) => sum + attempts, 0),
@@ -218,7 +219,7 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
         jobs: await count("select 1 from generation_jobs where user_id = $1"),
         reserves: await count("select 1 from energy_ledger where user_id = $1 and kind = 'reserve'"),
         settles: await count("select 1 from energy_ledger where user_id = $1 and kind = 'settle'"),
-        releases: await count("select 1 from energy_ledger where user_id = $1 and kind = 'release'"),
+        returns: await count("select 1 from energy_ledger where user_id = $1 and kind = 'release'"),
         milestones: await count("select 1 from coin_ledger where user_id = $1 and kind = 'milestone'"),
         coins: (await view()).wallet.coins,
         draftMs,
@@ -232,10 +233,10 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
       await writeFile(
         file,
         [
-          `# 港の一冊（実AI）`,
+          `# 港の作品（実AI）`,
           ``,
           `- 依頼：${trialBrief}`,
-          `- 形式：小冊子`,
+          `- 種類：文章`,
           "```json",
           JSON.stringify(summary, null, 2),
           "```",
@@ -256,18 +257,18 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
   }
 }
 
-/** 一冊が、二重にならずに最後まで通ったか。外国語の断片による書き直しは1回まで（仕事は2つまで）。 */
+/** 作品が、二重にならずに最後まで通ったか。外国語の断片による書き直しは1回まで（仕事は2つまで）。 */
 export function trialPassed(summary: TrialSummary) {
   return (
     summary.drafted === "drafted" &&
-    summary.shelved === "shelved" &&
+    summary.released === "released" &&
     summary.reread &&
     summary.strays === 0 &&
     summary.rewrites <= 1 &&
     summary.jobs === 1 + summary.rewrites &&
     summary.reserves === summary.jobs &&
     summary.settles === summary.jobs &&
-    summary.releases === 0 &&
+    summary.returns === 0 &&
     summary.milestones === 1 &&
     summary.coins === 120
   );
@@ -281,15 +282,15 @@ async function main() {
   }
   const { summary, file } = await runHarbourTrial(process.env);
   console.log(JSON.stringify(summary, null, 2));
-  console.log(`原稿の全文: ${path.relative(process.cwd(), file)}`);
+  console.log(`文章の全文: ${path.relative(process.cwd(), file)}`);
   if (!trialPassed(summary)) process.exitCode = 1;
 }
 
 if (import.meta.main) {
   main().catch((error: unknown) => {
     const known =
-      error instanceof Error && /^(必要な設定|原稿が時間内|命令が通り|写しを読め|本を読み直せ)/.test(error.message);
-    console.error(known ? error.message : "港の一冊を通せませんでした。設定と価格表を確かめてください。");
+      error instanceof Error && /^(必要な設定|文章が時間内|命令が通り|写しを読め|作品を読み直せ)/.test(error.message);
+    console.error(known ? error.message : "港の作品を通せませんでした。設定と価格表を確かめてください。");
     process.exitCode = 1;
   });
 }

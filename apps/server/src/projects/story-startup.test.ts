@@ -75,7 +75,7 @@ it("OpenAIの審査は STORY_SAFETY で選び、控えのモデルは標準と�
   expect(request).not.toHaveBeenCalled();
 });
 
-it("港を DeepInfra だけの審査でつなぎ、標準が断ったら控えで原稿を書く", async () => {
+it("港を DeepInfra だけの審査でつなぎ、標準が断ったら控えで文章を書く", async () => {
   const glm = "zai-org/GLM-5.3-Flash";
   const root = await mkdtemp(join(tmpdir(), "aurora-story-harbour-"));
   const db = await createPgliteDb();
@@ -84,11 +84,11 @@ it("港を DeepInfra だけの審査でつなぎ、標準が断ったら控え�
   const request = vi.fn<typeof fetch>(async (url, options) => {
     expect(String(url)).toBe("https://api.deepinfra.com/v1/openai/chat/completions");
     const body = JSON.parse(String(options?.body));
-    const draft = body.messages[0].content.includes("汐灯港の原稿");
+    const draft = body.messages[0].content.includes("汐灯港の文章の仕事");
     calls.push({ model: body.model, key: new Headers(options?.headers).get("Idempotency-Key") ?? "", draft });
     if (draft && body.model === glm) return new Response("busy", { status: 429 });
     const text = draft
-      ? JSON.stringify({ title: "灯台守の手紙", body: "嵐の夜、灯台守は古い手紙を開いた。", answer: "" })
+      ? JSON.stringify({ title: "灯台守の手紙", body: "嵐の夜、灯台守は古い手紙を開いた。" })
       : '{"allowed":true,"reasons":[],"crisis":false}';
     return new Response(
       "data: " +
@@ -144,13 +144,13 @@ it("港を DeepInfra だけの審査でつなぎ、標準が断ったら控え�
         })
       ).json();
     const view = async () => WorldView.parse((await server.inject({ url: "/api/view", headers })).json());
-    const bookId = randomUUID();
+    const workId = randomUUID();
     expect(
-      await command({ type: "harbour.commission", bookId, companyId: "studio", format: "小冊子", brief: "灯台の手紙" }),
+      await command({ type: "harbour.commission", workId, companyId: "studio", kind: "text", brief: "灯台の手紙" }),
     ).toMatchObject({ ok: true });
-    await vi.waitFor(async () => expect((await view()).harbour?.books[0]?.state).toBe("drafted"), { timeout: 6000 });
-    expect((await view()).harbour?.books[0]).toMatchObject({ title: "灯台守の手紙" });
-    expect(await command({ type: "harbour.shelve", bookId })).toMatchObject({ ok: true, data: { coins: 120 } });
+    await vi.waitFor(async () => expect((await view()).harbour?.works[0]?.state).toBe("drafted"), { timeout: 6000 });
+    expect((await view()).harbour?.works[0]).toMatchObject({ title: "灯台守の手紙" });
+    expect(await command({ type: "harbour.release", workId })).toMatchObject({ ok: true, data: { coins: 120 } });
 
     const drafts = calls.filter(({ draft }) => draft);
     expect(drafts.map(({ model }) => model)).toEqual([glm, model]);

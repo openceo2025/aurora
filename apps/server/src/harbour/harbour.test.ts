@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { HarbourBookId, UserId, WorldView, type Ports } from "@aurora/contracts";
+import { HarbourWorkId, UserId, WorldView, type Ports } from "@aurora/contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { buildApp } from "../app.ts";
 import { createFakeAuth, DEV_USER_HEADER } from "../auth/fake.ts";
@@ -22,7 +22,7 @@ const alice = UserId.parse("aaaaaaaa-0000-4000-8000-0000000000a1");
 const bob = UserId.parse("bbbbbbbb-0000-4000-8000-0000000000b2");
 const carol = UserId.parse("cccccccc-0000-4000-8000-0000000000c3");
 const uuid = (prefix: string, n: number) => `${prefix}-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const book = (n: number) => HarbourBookId.parse(uuid("81818181", n));
+const work = (n: number) => HarbourWorkId.parse(uuid("81818181", n));
 const cmd = (n: number) => uuid("c0c0c0c0", n);
 
 function harbourPorts(): Ports {
@@ -31,13 +31,13 @@ function harbourPorts(): Ports {
   return ports;
 }
 
-/** 最初の dirty 回は、英字の断片と中国語の字が混じった原稿を返す書き手（T-084 の実AIの原稿に混じったもの）。 */
+/** 最初の dirty 回は、英字の断片と中国語の字が混じった文章を返す書き手（T-084 の実AIの文章に混じったもの）。 */
 function strayWriter(dirty: number) {
   const ports = createFakePorts({ costMicroUsd: 3 });
   const drafts: string[] = [];
   ports.text.house = {
     async *stream(input) {
-      if (!input.system.includes(harbourDraftMarker)) throw new Error("港の原稿だけを書く書き手です。");
+      if (!input.system.includes(harbourDraftMarker)) throw new Error("港の文章だけを書く書き手です。");
       drafts.push(input.system);
       const body =
         drafts.length <= dirty
@@ -45,7 +45,7 @@ function strayWriter(dirty: number) {
           : "嵐の夜、灯台の灯りに導かれた。父の字だった。";
       yield {
         type: "done",
-        text: JSON.stringify({ title: "灯台の手紙", body, answer: "" }),
+        text: JSON.stringify({ title: "灯台の手紙", body }),
         usage: { costMicroUsd: 0 },
       };
     },
@@ -61,9 +61,10 @@ describe("汐灯港をサーバーに通す", () => {
     db = await createPgliteDb();
     migrations = await loadMigrations(fileURLToPath(new URL("../../migrations/", import.meta.url)));
   });
-  beforeEach(async () => {
+  /** 空のデータベースに、list の移行と試験の利用者を入れる。 */
+  async function reset(list: Migration[]) {
     await db.exec("drop schema public cascade; create schema public;");
-    await runMigrations(db, migrations);
+    await runMigrations(db, list);
     clock = start;
     for (const [index, id] of [alice, bob, carol].entries()) {
       await db.query("insert into users (id, google_sub, display_name, created_at) values ($1, $2, $3, $4)", [
@@ -80,6 +81,9 @@ describe("汐灯港をサーバーに通す", () => {
         [id, config.consent.version, config.consent.countries, now().toISOString()],
       );
     }
+  }
+  beforeEach(async () => {
+    await reset(migrations);
   });
   afterAll(async () => {
     await db.close();
@@ -140,14 +144,14 @@ describe("汐灯港をサーバーに通す", () => {
       }
       throw new Error("港の処理が止まりませんでした。");
     };
-    const commission = (user: UserId, commandId: string, bookId: string, brief: string, format = "小冊子") =>
-      post(user, commandId, { type: "harbour.commission", bookId, companyId: "studio", format, brief });
+    const commission = (user: UserId, commandId: string, workId: string, brief: string) =>
+      post(user, commandId, { type: "harbour.commission", workId, companyId: "studio", kind: "text", brief });
     return { app, ledger, gateway, harbour, worker, post, view, drain, commission };
   }
 
   async function journal(user: UserId) {
     return db.query<{ type: string; state: string | null; text: string }>(
-      `select envelope #>> '{event,type}' as type, envelope #>> '{event,book,state}' as state, envelope::text as text
+      `select envelope #>> '{event,type}' as type, envelope #>> '{event,work,state}' as state, envelope::text as text
        from events where user_id = $1 order by seq`,
       [user],
     );
@@ -157,46 +161,48 @@ describe("汐灯港をサーバーに通す", () => {
     return Number(row?.n);
   }
 
-  it("一人のアカウントで、依頼→原稿→編集→刊行をHTTPで通す", async () => {
+  it("一人のアカウントで、依頼→文章→編集→街に出すをHTTPで通す", async () => {
     const { app, view, post, drain, commission } = await runtime();
     try {
-      const reply = await commission(alice, cmd(1), book(1), "灯台の謎を作って", "謎解き");
+      const reply = await commission(alice, cmd(1), work(1), "朝市の案内を作って");
       expect(reply.statusCode).toBe(200);
-      expect(reply.json()).toEqual({ ok: true, data: { bookId: book(1) } });
-      expect((await view(alice)).harbour?.books).toMatchObject([{ id: book(1), state: "drafting", title: "" }]);
+      expect(reply.json()).toEqual({ ok: true, data: { workId: work(1) } });
+      expect((await view(alice)).harbour?.works).toMatchObject([{ id: work(1), state: "drafting", title: "" }]);
 
       await drain();
-      const drafted = (await view(alice)).harbour?.books[0];
-      expect(drafted).toMatchObject({ state: "drafted", title: "灯台の謎を作って", answer: "三" });
-      expect(drafted?.body).toContain("灯台の謎を作って");
+      const drafted = (await view(alice)).harbour?.works[0];
+      expect(drafted).toMatchObject({ state: "drafted", kind: "text", title: "朝市の案内を作って" });
+      expect(drafted?.body).toContain("朝市の案内を作って");
+      expect(drafted).not.toHaveProperty("answer");
       expect(drafted?.draftedAt).toBe(new Date(start).toISOString());
 
       clock += 60_000;
       const edit = {
         type: "harbour.edit",
-        bookId: book(1),
-        title: "三度の灯",
-        body: "灯は三度またたく。",
-        answer: "三",
+        workId: work(1),
+        title: "朝市の案内",
+        body: "朝市は灯台の下で、日の出から開きます。",
       };
       expect((await post(alice, cmd(2), edit)).statusCode).toBe(200);
-      const shelved = await post(alice, cmd(3), { type: "harbour.shelve", bookId: book(1) });
-      expect(shelved.json()).toEqual({ ok: true, data: { bookId: book(1), coins: 120 } });
+      const released = await post(alice, cmd(3), { type: "harbour.release", workId: work(1) });
+      expect(released.json()).toEqual({ ok: true, data: { workId: work(1), coins: 120 } });
 
       const after = await view(alice);
-      expect(after.harbour?.books).toMatchObject([{ state: "shelved", title: "三度の灯", body: "灯は三度またたく。" }]);
-      expect(after.harbour?.books[0]?.shelvedAt).toBe(now().toISOString());
+      expect(after.harbour?.works).toMatchObject([
+        { state: "released", title: "朝市の案内", body: "朝市は灯台の下で、日の出から開きます。" },
+      ]);
+      expect(after.harbour?.works[0]?.releasedAt).toBe(now().toISOString());
       expect(after.wallet).toMatchObject({ coins: 120, milliEnergy: 0 });
 
       const events = await journal(alice);
       expect(events.map(({ type, state }) => (state ? `${type}:${state}` : type))).toEqual([
-        "harbour.book_changed:drafting",
-        "harbour.book_changed:drafted",
-        "harbour.book_changed:drafted",
+        "harbour.work_changed:drafting",
+        "harbour.work_changed:drafted",
+        "harbour.work_changed:drafted",
         "wallet.changed",
-        "harbour.book_changed:shelved",
+        "harbour.work_changed:released",
       ]);
-      // 原稿の生成は関門を通り、予約0Eで、原価を台帳に記録する。
+      // 文章の生成は関門を通り、予約0Eで、原価を台帳に記録する。
       const energy = await db.query<{ kind: string; milliEnergy: number; cost: number | null }>(
         `select kind, milli_energy as "milliEnergy", cost_micro_usd as cost from energy_ledger
          where user_id = $1 order by position`,
@@ -212,37 +218,37 @@ describe("汐灯港をサーバーに通す", () => {
     }
   });
 
-  it("2つのアカウントで、本・出来事・生成の仕事・残高が交差しない", async () => {
+  it("2つのアカウントで、作品・出来事・生成の仕事・残高が交差しない", async () => {
     const { app, view, post, drain, commission, gateway } = await runtime();
     try {
-      expect((await commission(alice, cmd(1), book(1), "アリスの企画")).statusCode).toBe(200);
-      expect((await commission(bob, cmd(1), book(2), "ボブの企画")).statusCode).toBe(200);
+      expect((await commission(alice, cmd(1), work(1), "アリスの企画")).statusCode).toBe(200);
+      expect((await commission(bob, cmd(1), work(2), "ボブの企画")).statusCode).toBe(200);
       await drain();
 
-      expect((await view(alice)).harbour?.books.map(({ id }) => id)).toEqual([book(1)]);
-      expect((await view(bob)).harbour?.books.map(({ id }) => id)).toEqual([book(2)]);
+      expect((await view(alice)).harbour?.works.map(({ id }) => id)).toEqual([work(1)]);
+      expect((await view(bob)).harbour?.works.map(({ id }) => id)).toEqual([work(2)]);
 
-      // 他人の本は、編集も刊行もできない。存在も明かさない。
-      const steal = { type: "harbour.edit", bookId: book(1), title: "盗作", body: "書き換え", answer: "" };
+      // 他人の作品は、編集も街に出すこともできない。存在も明かさない。
+      const steal = { type: "harbour.edit", workId: work(1), title: "盗作", body: "書き換え" };
       expect((await post(bob, cmd(2), steal)).json()).toMatchObject({ ok: false, code: "not_found" });
-      const shelveOther = await post(bob, cmd(3), { type: "harbour.shelve", bookId: book(1) });
-      expect(shelveOther.statusCode).toBe(404);
-      expect((await view(alice)).harbour?.books[0]).toMatchObject({ state: "drafted", title: "アリスの企画" });
+      const releaseOther = await post(bob, cmd(3), { type: "harbour.release", workId: work(1) });
+      expect(releaseOther.statusCode).toBe(404);
+      expect((await view(alice)).harbour?.works[0]).toMatchObject({ state: "drafted", title: "アリスの企画" });
 
-      // 同じ本の番号を使っても、別の利用者の別の本になる。
+      // 同じ作品の番号を使っても、別の利用者の別の作品になる。
       clock += 1000;
-      expect((await commission(bob, cmd(4), book(1), "ボブの二作目", "絵札")).statusCode).toBe(200);
+      expect((await commission(bob, cmd(4), work(1), "ボブの二作目")).statusCode).toBe(200);
       await drain();
-      expect((await view(bob)).harbour?.books.map(({ id, brief }) => [id, brief])).toEqual([
-        [book(1), "ボブの二作目"],
-        [book(2), "ボブの企画"],
+      expect((await view(bob)).harbour?.works.map(({ id, brief }) => [id, brief])).toEqual([
+        [work(1), "ボブの二作目"],
+        [work(2), "ボブの企画"],
       ]);
-      expect((await view(alice)).harbour?.books).toMatchObject([{ id: book(1), brief: "アリスの企画" }]);
+      expect((await view(alice)).harbour?.works).toMatchObject([{ id: work(1), brief: "アリスの企画" }]);
 
-      expect((await post(alice, cmd(5), { type: "harbour.shelve", bookId: book(1) })).statusCode).toBe(200);
+      expect((await post(alice, cmd(5), { type: "harbour.release", workId: work(1) })).statusCode).toBe(200);
       expect((await view(alice)).wallet.coins).toBe(120);
       expect((await view(bob)).wallet.coins).toBe(0);
-      expect((await view(bob)).harbour?.books.find(({ id }) => id === book(1))?.state).toBe("drafted");
+      expect((await view(bob)).harbour?.works.find(({ id }) => id === work(1))?.state).toBe("drafted");
 
       for (const [user, foreign] of [
         [alice, "ボブ"],
@@ -254,33 +260,33 @@ describe("汐灯港をサーバーに通す", () => {
         'select user_id as "userId", idempotency_key as key from generation_jobs order by user_id, idempotency_key',
       );
       expect(jobs).toEqual([
-        { userId: alice, key: draftKey(book(1)) },
-        { userId: bob, key: draftKey(book(1)) },
-        { userId: bob, key: draftKey(book(2)) },
+        { userId: alice, key: draftKey(work(1)) },
+        { userId: bob, key: draftKey(work(1)) },
+        { userId: bob, key: draftKey(work(2)) },
       ]);
-      expect(await gateway.get(bob, draftKey(book(1)))).not.toEqual(await gateway.get(alice, draftKey(book(1))));
+      expect(await gateway.get(bob, draftKey(work(1)))).not.toEqual(await gateway.get(alice, draftKey(work(1))));
     } finally {
       await app.close();
     }
   });
 
-  it("再送・再読み込み・ワーカーの重複で、本・仕事・台帳・刊行が二重にならない", async () => {
+  it("再送・再読み込み・ワーカーの重複で、作品・仕事・台帳・お祝いが二重にならない", async () => {
     const { app, view, post, drain, commission, gateway, worker } = await runtime();
     try {
-      const first = await commission(alice, cmd(1), book(1), "港の朝");
+      const first = await commission(alice, cmd(1), work(1), "港の朝");
       // 同じ命令の再送（応答が届かなかったなど）。
-      expect((await commission(alice, cmd(1), book(1), "港の朝")).json()).toEqual(first.json());
+      expect((await commission(alice, cmd(1), work(1), "港の朝")).json()).toEqual(first.json());
       // 命令の番号を替えた同じ依頼（再読み込みのあと）。
-      expect((await commission(alice, cmd(2), book(1), "港の朝")).json()).toEqual(first.json());
-      // 同じ本の番号で中身が違えば断る。
-      expect((await commission(alice, cmd(3), book(1), "港の夜")).statusCode).toBe(400);
-      expect(await count("select 1 from harbour_books")).toBe(1);
+      expect((await commission(alice, cmd(2), work(1), "港の朝")).json()).toEqual(first.json());
+      // 同じ作品の番号で中身が違えば断る。
+      expect((await commission(alice, cmd(3), work(1), "港の夜")).statusCode).toBe(400);
+      expect(await count("select 1 from harbour_works")).toBe(1);
       expect(await journal(alice)).toHaveLength(1);
 
       // 写しを何度読んでも変わらない。
       expect((await view(alice)).harbour).toEqual((await view(alice)).harbour);
 
-      // ワーカーが同時に2つ動いても、再起動しても、生成の仕事は1冊に1つ。
+      // ワーカーが同時に2つ動いても、再起動しても、生成の仕事は1作品に1つ。
       expect(await Promise.all([worker().workOne(), worker().workOne()])).toContain(true);
       expect(await count("select 1 from generation_jobs")).toBe(1);
       expect(await worker().workOne()).toBe(false);
@@ -290,17 +296,17 @@ describe("汐灯港をサーバーに通す", () => {
       expect(await count("select 1 from energy_ledger where kind = 'reserve'")).toBe(1);
       expect(await count("select 1 from energy_ledger where kind = 'settle'")).toBe(1);
 
-      const shelve = { type: "harbour.shelve", bookId: book(1) };
-      const shelved = await post(alice, cmd(4), shelve);
-      expect((await post(alice, cmd(4), shelve)).json()).toEqual(shelved.json());
-      expect((await post(alice, cmd(5), shelve)).json()).toEqual({ ok: true, data: { bookId: book(1) } });
-      // 刊行のあとに依頼を再送しても、本は戻らない。
-      expect((await commission(alice, cmd(6), book(1), "港の朝")).statusCode).toBe(200);
+      const release = { type: "harbour.release", workId: work(1) };
+      const released = await post(alice, cmd(4), release);
+      expect((await post(alice, cmd(4), release)).json()).toEqual(released.json());
+      expect((await post(alice, cmd(5), release)).json()).toEqual({ ok: true, data: { workId: work(1) } });
+      // 街に出したあとに依頼を再送しても、作品は戻らない。
+      expect((await commission(alice, cmd(6), work(1), "港の朝")).statusCode).toBe(200);
 
-      expect((await view(alice)).harbour?.books[0]?.state).toBe("shelved");
+      expect((await view(alice)).harbour?.works[0]?.state).toBe("released");
       expect((await view(alice)).wallet.coins).toBe(120);
       expect(await count("select 1 from coin_ledger")).toBe(1);
-      expect((await journal(alice)).filter(({ state }) => state === "shelved")).toHaveLength(1);
+      expect((await journal(alice)).filter(({ state }) => state === "released")).toHaveLength(1);
     } finally {
       await app.close();
     }
@@ -312,7 +318,7 @@ describe("汐灯港をサーバーに通す", () => {
       create table reject_harbour_state (state text primary key);
       create function reject_harbour_event() returns trigger language plpgsql as $$
       begin
-        if exists (select 1 from reject_harbour_state where state = new.envelope #>> '{event,book,state}') then
+        if exists (select 1 from reject_harbour_state where state = new.envelope #>> '{event,work,state}') then
           raise exception '出来事の追記に失敗しました（試験）';
         end if;
         return new;
@@ -326,54 +332,54 @@ describe("汐灯港をサーバーに通す", () => {
         `delete from reject_harbour_state;${state ? ` insert into reject_harbour_state values ('${state}');` : ""}`,
       );
     try {
-      // 依頼：本も、命令の結果も残らない。
+      // 依頼：作品も、命令の結果も残らない。
       await reject("drafting");
-      expect((await commission(alice, cmd(1), book(1), "港の朝")).statusCode).toBe(500);
-      expect(await count("select 1 from harbour_books")).toBe(0);
+      expect((await commission(alice, cmd(1), work(1), "港の朝")).statusCode).toBe(500);
+      expect(await count("select 1 from harbour_works")).toBe(0);
       expect(await count("select 1 from command_results")).toBe(0);
       expect(await count("select 1 from events")).toBe(0);
 
-      // 原稿の反映：本は drafting のまま。出来事が残せるようになれば、続きから反映する。
+      // 文章の反映：作品は drafting のまま。出来事が残せるようになれば、続きから反映する。
       await reject("drafted");
-      expect((await commission(alice, cmd(1), book(1), "港の朝")).statusCode).toBe(200);
+      expect((await commission(alice, cmd(1), work(1), "港の朝")).statusCode).toBe(200);
       await expect(drain()).rejects.toThrow();
-      expect((await view(alice)).harbour?.books[0]?.state).toBe("drafting");
+      expect((await view(alice)).harbour?.works[0]?.state).toBe("drafting");
       expect((await journal(alice)).map(({ state }) => state)).toEqual(["drafting"]);
       await reject(null);
       expect(await harbour.workOne()).toBe(true);
-      expect((await view(alice)).harbour?.books[0]?.state).toBe("drafted");
+      expect((await view(alice)).harbour?.works[0]?.state).toBe("drafted");
 
-      // 刊行：本の状態も、刊行祝いのコインも、残高の出来事も残らない。
-      await reject("shelved");
-      expect((await post(alice, cmd(2), { type: "harbour.shelve", bookId: book(1) })).statusCode).toBe(500);
-      expect((await view(alice)).harbour?.books[0]?.state).toBe("drafted");
+      // 街に出す：作品の状態も、お祝いのコインも、残高の出来事も残らない。
+      await reject("released");
+      expect((await post(alice, cmd(2), { type: "harbour.release", workId: work(1) })).statusCode).toBe(500);
+      expect((await view(alice)).harbour?.works[0]?.state).toBe("drafted");
       expect(await count("select 1 from coin_ledger")).toBe(0);
       expect((await journal(alice)).map(({ type }) => type)).not.toContain("wallet.changed");
       await reject(null);
-      expect((await post(alice, cmd(2), { type: "harbour.shelve", bookId: book(1) })).statusCode).toBe(200);
+      expect((await post(alice, cmd(2), { type: "harbour.release", workId: work(1) })).statusCode).toBe(200);
       expect((await view(alice)).wallet.coins).toBe(120);
     } finally {
       await app.close();
     }
   });
 
-  it("ブラウザ内のコインはサーバーの残高に入らない。残高はサーバーが付けた刊行祝いだけ", async () => {
+  it("ブラウザ内のコインはサーバーの残高に入らない。残高はサーバーが付けたお祝いだけ", async () => {
     const { app, view, post, drain, commission } = await runtime();
     try {
       const withCoins = await post(alice, cmd(1), {
         type: "harbour.commission",
-        bookId: book(1),
+        workId: work(1),
         companyId: "studio",
-        format: "小冊子",
+        kind: "text",
         brief: "港の朝",
         ledger: [{ id: "welcome", label: "開業支度金", amount: 100 }],
       });
       expect(withCoins.statusCode).toBe(400);
-      expect(await count("select 1 from harbour_books")).toBe(0);
+      expect(await count("select 1 from harbour_works")).toBe(0);
 
-      expect((await commission(alice, cmd(2), book(1), "港の朝")).statusCode).toBe(200);
+      expect((await commission(alice, cmd(2), work(1), "港の朝")).statusCode).toBe(200);
       await drain();
-      const claimed = await post(alice, cmd(3), { type: "harbour.shelve", bookId: book(1), coins: 5000 });
+      const claimed = await post(alice, cmd(3), { type: "harbour.release", workId: work(1), coins: 5000 });
       expect(claimed.statusCode).toBe(400);
       expect((await view(alice)).wallet.coins).toBe(0);
 
@@ -386,13 +392,13 @@ describe("汐灯港をサーバーに通す", () => {
       });
       expect(imported.statusCode).toBe(404);
 
-      expect((await post(alice, cmd(4), { type: "harbour.shelve", bookId: book(1) })).statusCode).toBe(200);
+      expect((await post(alice, cmd(4), { type: "harbour.release", workId: work(1) })).statusCode).toBe(200);
       expect((await view(alice)).wallet.coins).toBe(120);
       const coins = await db.query<{ kind: string; coins: number; ref: string }>(
         "select kind, coins, ref from coin_ledger where user_id = $1",
         [alice],
       );
-      expect(coins).toEqual([{ kind: "milestone", coins: 120, ref: `harbour:${book(1)}` }]);
+      expect(coins).toEqual([{ kind: "milestone", coins: 120, ref: `harbour:${work(1)}` }]);
     } finally {
       await app.close();
     }
@@ -401,32 +407,32 @@ describe("汐灯港をサーバーに通す", () => {
   it("依頼できるのは、同意した本人の最初の制作室だけ", async () => {
     const { app, post, commission } = await runtime();
     try {
-      expect((await commission(carol, cmd(1), book(1), "港の朝")).json()).toMatchObject({ code: "not_accepted" });
+      expect((await commission(carol, cmd(1), work(1), "港の朝")).json()).toMatchObject({ code: "not_accepted" });
       const west = await post(alice, cmd(2), {
         type: "harbour.commission",
-        bookId: book(2),
+        workId: work(2),
         companyId: "west",
-        format: "小冊子",
+        kind: "text",
         brief: "運河の話",
       });
       expect(west.statusCode).toBe(404);
-      expect(await count("select 1 from harbour_books")).toBe(0);
+      expect(await count("select 1 from harbour_works")).toBe(0);
     } finally {
       await app.close();
     }
   });
 
-  it("原稿を作れなければ本は failed になり、予約は戻り、刊行できない", async () => {
+  it("文章を作れなければ作品は failed になり、予約は戻り、街に出せない", async () => {
     const ports = createFakePorts({ fail: (kind) => (kind === "text" ? "reject" : undefined) });
     const { app, view, post, drain, commission } = await runtime(ports);
     try {
-      expect((await commission(alice, cmd(1), book(1), "港の朝")).statusCode).toBe(200);
-      const early = await post(alice, cmd(2), { type: "harbour.shelve", bookId: book(1) });
+      expect((await commission(alice, cmd(1), work(1), "港の朝")).statusCode).toBe(200);
+      const early = await post(alice, cmd(2), { type: "harbour.release", workId: work(1) });
       expect(early.json()).toMatchObject({ ok: false, code: "busy" });
       await drain();
-      expect((await view(alice)).harbour?.books[0]?.state).toBe("failed");
+      expect((await view(alice)).harbour?.works[0]?.state).toBe("failed");
       expect(await count("select 1 from energy_ledger where kind = 'release'")).toBe(1);
-      const late = await post(alice, cmd(3), { type: "harbour.shelve", bookId: book(1) });
+      const late = await post(alice, cmd(3), { type: "harbour.release", workId: work(1) });
       expect(late.json()).toMatchObject({ ok: false, code: "locked" });
       expect((await view(alice)).wallet.coins).toBe(0);
     } finally {
@@ -434,18 +440,18 @@ describe("汐灯港をサーバーに通す", () => {
     }
   });
 
-  it("外国語の断片が混じった原稿は、別の仕事で1回だけ書き直して刊行できる（ワーカーが重なっても）", async () => {
+  it("外国語の断片が混じった文章は、別の仕事で1回だけ書き直して街に出せる（ワーカーが重なっても）", async () => {
     const { ports, drafts } = strayWriter(1);
     const { app, view, post, gateway, harbour, worker, commission } = await runtime(ports);
     try {
-      expect((await commission(alice, cmd(1), book(1), "灯台の手紙")).statusCode).toBe(200);
+      expect((await commission(alice, cmd(1), work(1), "灯台の手紙")).statusCode).toBe(200);
       const other = worker();
       for (let index = 0; index < 50; index++) {
         const generated = await gateway.workOne();
         const advanced = await Promise.all([harbour.workOne(), other.workOne()]);
         if (!generated && !advanced.some(Boolean)) break;
       }
-      const drafted = (await view(alice)).harbour?.books[0];
+      const drafted = (await view(alice)).harbour?.works[0];
       expect(drafted).toMatchObject({ state: "drafted", body: "嵐の夜、灯台の灯りに導かれた。父の字だった。" });
       expect(drafts).toHaveLength(2);
       expect(
@@ -454,9 +460,9 @@ describe("汐灯港をサーバーに通す", () => {
             "select idempotency_key as key from generation_jobs order by created_at, idempotency_key",
           )
         ).map(({ key }) => key),
-      ).toEqual([draftKey(book(1)), rewriteKey(book(1))]);
+      ).toEqual([draftKey(work(1)), rewriteKey(work(1))]);
       expect((await journal(alice)).filter(({ state }) => state === "drafted")).toHaveLength(1);
-      expect((await post(alice, cmd(2), { type: "harbour.shelve", bookId: book(1) })).json()).toMatchObject({
+      expect((await post(alice, cmd(2), { type: "harbour.release", workId: work(1) })).json()).toMatchObject({
         ok: true,
       });
       expect((await view(alice)).wallet.coins).toBe(120);
@@ -468,17 +474,17 @@ describe("汐灯港をサーバーに通す", () => {
     }
   });
 
-  it("書き直しにも断片が残れば、本は failed になり、仕事は2つで止まる", async () => {
+  it("書き直しにも断片が残れば、作品は failed になり、仕事は2つで止まる", async () => {
     const { ports, drafts } = strayWriter(Number.POSITIVE_INFINITY);
     const { app, view, post, drain, commission } = await runtime(ports);
     try {
-      expect((await commission(alice, cmd(1), book(1), "灯台の手紙")).statusCode).toBe(200);
+      expect((await commission(alice, cmd(1), work(1), "灯台の手紙")).statusCode).toBe(200);
       await drain();
-      expect((await view(alice)).harbour?.books[0]?.state).toBe("failed");
+      expect((await view(alice)).harbour?.works[0]?.state).toBe("failed");
       await drain();
       expect(drafts).toHaveLength(2);
       expect(await count("select 1 from generation_jobs")).toBe(2);
-      const late = await post(alice, cmd(2), { type: "harbour.shelve", bookId: book(1) });
+      const late = await post(alice, cmd(2), { type: "harbour.release", workId: work(1) });
       expect(late.json()).toMatchObject({ ok: false, code: "locked" });
       expect((await view(alice)).wallet.coins).toBe(0);
     } finally {
@@ -490,10 +496,120 @@ describe("汐灯港をサーバーに通す", () => {
     const ports = harbourPorts();
     const { app, view, drain, commission } = await runtime(ports);
     try {
-      expect((await commission(alice, cmd(1), book(1), "ジャズ喫茶Blueの夜")).statusCode).toBe(200);
+      expect((await commission(alice, cmd(1), work(1), "ジャズ喫茶Blueの夜")).statusCode).toBe(200);
       await drain();
-      expect((await view(alice)).harbour?.books[0]).toMatchObject({ state: "drafted", title: "ジャズ喫茶Blueの夜" });
+      expect((await view(alice)).harbour?.works[0]).toMatchObject({ state: "drafted", title: "ジャズ喫茶Blueの夜" });
       expect(await count("select 1 from generation_jobs")).toBe(1);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("0140 の本を、作品・状態・時刻・お祝いを失わずに作品へ移す（T-088）", async () => {
+    // 0140 までのデータベースに、古い形の本を入れる。
+    await reset(migrations.filter(({ version }) => version < "0150"));
+    const requested = "2026-12-06T03:00:00.000Z";
+    const drafted = "2026-12-06T03:00:05.000Z";
+    const shelved = "2026-12-06T03:01:00.000Z";
+    const insert = (row: unknown[]) =>
+      db.query(
+        `insert into harbour_books
+           (user_id, id, company_id, format, brief, state, title, body, answer, requested_at, drafted_at, shelved_at)
+         values ($1, $2, 'studio', $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+        row,
+      );
+    const long = "あ".repeat(1600);
+    await insert([
+      alice,
+      work(1),
+      "謎解き",
+      "灯台の謎",
+      "shelved",
+      "灯台の謎",
+      "灯は三度またたく。",
+      "三",
+      requested,
+      drafted,
+      shelved,
+    ]);
+    await insert([
+      alice,
+      work(2),
+      "小冊子",
+      "朝市の案内",
+      "drafted",
+      "朝市",
+      "日の出から開く。",
+      "",
+      requested,
+      drafted,
+      null,
+    ]);
+    await insert([alice, work(3), "絵札", "波止場の色", "drafting", "", "", "", requested, null, null]);
+    await insert([alice, work(4), "謎解き", "長い謎", "drafted", "長い謎", long, "灯台", requested, drafted, null]);
+    await insert([bob, work(1), "小冊子", "ボブの本", "failed", "", "", "", requested, null, null]);
+    // 刊行祝いは、古い冪等キー（harbour:<本>:shelve）で台帳に入っている。
+    const oldLedger = createLedger({
+      db,
+      now,
+      async appendWalletChanged(tx, userId, event) {
+        await appendEvent(tx, userId, now().toISOString(), event);
+      },
+    });
+    await db.transaction((tx) =>
+      oldLedger.changeCoinsIn(tx, alice, shelved, `harbour:${work(1)}:shelve`, {
+        kind: "milestone",
+        ref: `harbour:${work(1)}`,
+        coins: 120,
+      }),
+    );
+
+    await runMigrations(db, migrations);
+    expect(await db.query("select to_regclass('public.harbour_books') as old")).toEqual([{ old: null }]);
+
+    const { app, view, post } = await runtime();
+    try {
+      const works = (await view(alice)).harbour?.works ?? [];
+      const byId = new Map(works.map((w) => [w.id, w]));
+      expect(works).toHaveLength(4);
+      expect(works.every(({ kind }) => kind === "text")).toBe(true);
+      expect(byId.get(work(1))).toEqual({
+        id: work(1),
+        companyId: "studio",
+        kind: "text",
+        brief: "灯台の謎",
+        state: "released",
+        title: "灯台の謎",
+        body: "灯は三度またたく。\n\n答え：三",
+        requestedAt: requested,
+        draftedAt: drafted,
+        releasedAt: shelved,
+      });
+      expect(byId.get(work(2))).toMatchObject({ state: "drafted", body: "日の出から開く。" });
+      expect(byId.get(work(2))).not.toHaveProperty("releasedAt");
+      expect(byId.get(work(3))).toMatchObject({ state: "drafting", title: "", body: "" });
+      // 答えを足しても、本文は1600字に収める。
+      const body = byId.get(work(4))?.body ?? "";
+      expect(Array.from(body)).toHaveLength(1600);
+      expect(body.endsWith("\n\n答え：灯台")).toBe(true);
+      expect((await view(bob)).harbour?.works).toMatchObject([{ id: work(1), brief: "ボブの本", state: "failed" }]);
+
+      // 移した作品の再送ではお祝いは付かず、まだ出していない作品は一度だけ付く。
+      expect((await view(alice)).wallet.coins).toBe(120);
+      const again = await post(alice, cmd(1), { type: "harbour.release", workId: work(1) });
+      expect(again.json()).toEqual({ ok: true, data: { workId: work(1) } });
+      const next = await post(alice, cmd(2), { type: "harbour.release", workId: work(2) });
+      expect(next.json()).toEqual({ ok: true, data: { workId: work(2), coins: 120 } });
+      expect((await view(alice)).wallet.coins).toBe(240);
+
+      // 本の形の命令は通らない。
+      for (const [index, old] of [
+        { type: "harbour.shelve", bookId: work(2) },
+        { type: "harbour.commission", bookId: work(5), companyId: "studio", format: "謎解き", brief: "港" },
+        { type: "harbour.edit", workId: work(2), title: "題", body: "本文", answer: "三" },
+      ].entries()) {
+        expect((await post(alice, cmd(3 + index), old)).statusCode).toBe(400);
+      }
     } finally {
       await app.close();
     }

@@ -3,7 +3,7 @@ id: T-088
 title: サーバーの港の「本」を「作品」にし、種類（いまは文章）で持つ
 model: opus
 wave: 4
-status: in_progress
+status: done
 deps: [T-087]
 owns: [packages/contracts/src/harbour.ts, packages/contracts/src/harbour.test.ts, packages/contracts/src/commands.ts, packages/contracts/src/events.ts, apps/server/src/harbour/**, apps/server/migrations/0150_harbour_works.sql, apps/server/src/projects/story-startup.test.ts, docs/07-architecture.md, docs/setup/local.md, docs/harbour-service-plan.md]
 ---
@@ -72,4 +72,49 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が書く）
+2026-12-08、Opus。
+
+### 変えたこと
+
+- 型（`packages/contracts/src/harbour.ts`）：`HarbourWorkId`・`HarbourWorkView`・`HarbourWorkState`（`drafting`・`drafted`・`released`・`failed`）・`HarbourKind`（`text`）。写しは `{ works }`。形式・答え（`HarbourFormat`・`HarbourAnswer`）はなくした。
+- 命令：`harbour.commission`（`workId`・`companyId`・`kind`・`brief`）、`harbour.edit`（`workId`・`title`・`body`）、`harbour.release`（`workId`）。出来事は `harbour.work_changed`（`work`）。
+- データベース：`0150_harbour_works.sql` で `harbour_works` を作り、`harbour_books` から移して古い表を消す。
+  - 種類は全部 `text`。
+  - 謎解きの答えは、本文の末尾に「答え：…」として残す（1600字に収める）。
+  - `shelved` → `released`、`shelved_at` → `released_at`。
+- サーバー（`apps/server/src/harbour`）：
+  - 命令・写し・ワーカーを作品の形にした。お祝いは `harbour:<作品>:release`、120コイン、1作に1回。
+  - 文章の依頼文は「物語に限りません。案内、手紙、メッセージ、紹介文など」とし、答えを求めない。返す形は `{"title","body"}`。
+  - 模擬の書き手の締めの一文も、本の言葉をやめた。
+  - `live:harbour` の集計は、`shelved` → `released`。予約が戻った数は `releases` → `returns`（「街に出す」と紛れないように）。
+- 試験：
+  - 契約の試験：新しい命令と出来事。本の形の命令（形式・答え・`harbour.shelve`・`bookId`）は通らない。
+  - サーバーの港の試験を新しい形で書き直した。
+  - 移行の試験を足した。0140 までのデータベースに、刊行済みの謎解き（古い冪等キーの刊行祝いつき）、原稿済み、原稿中、1600字の本文と答え、別の利用者の失敗した本を入れて、0150 で移す。作品・状態・時刻・本文と答え・利用者の分離が残ること、移した作品の再送でお祝いが増えないこと、まだ出していない作品は一度だけ120付くこと、本の形の命令がHTTPで400になることを確かめる。
+  - 依頼文の試験（物語に限らない、本の言葉と答えを求めない）。
+- 文書：`apps/server/src/harbour/README.md`、`docs/07-architecture.md`（表）、`docs/setup/local.md`（サーバーで試す段、通常起動、実AIで通す段）、`docs/harbour-service-plan.md`。
+
+### 確かめ方
+
+- `corepack pnpm run gate`：全段通過。
+- 港の試験だけなら `corepack pnpm --filter @aurora/server exec vitest run src/harbour src/projects/story-startup.test.ts`（32件通過）。
+- 実AI（`live:harbour`）では確かめていない。依頼文を変えたので、実AIでの書きぶりと外国語の断片の数は、次に了承を得て `live:harbour -- --run` で見る。
+
+### 置いた仮定
+
+- 本番のデータベースはまだない。ローカルの試用のデータベースにある本は、消さずに作品へ移す。
+- 古い出来事（`harbour.book_changed`）は書き換えない（出来事は追記だけ）。画面は読めない出来事を読み飛ばし、番号だけ進める（`apps/web/src/net/store.ts`）。
+- お祝いの冪等キーは `:shelve` から `:release` に変えた。移した作品は `released` なので、命令は台帳に触れる前に終わり、お祝いは二度付かない（試験で確かめた）。台帳の `ref`（`harbour:<作品>`）は変えていない。
+- 生成の仕事の冪等キー（`harbour:<作品>:draft`、`:rewrite`）は、本の言葉を含まないので変えていない。
+- 依頼文に種類（`{"kind":"text","brief":…}`）を入れた。種類が増えたときに、同じ依頼文の形で見分けられるようにするため。
+- `live:harbour` の集計の名前を変えた（`released`、`returns`）。外の道具はこの名前を読んでいない。
+
+### 見つけたこと（直していない）
+
+- 利用者の削除の処理はまだない（0140 の注記の「各表を利用者で消す」は、作る時に `harbour_works` も含める）。
+- `docs/harbour-service-plan.md` と `docs/providers.md` の2026-12-07の実AIの記録は、当時の形（原稿・刊行・一冊）のまま残した。過去の記録なので書き換えない。
+- `docs/05-catalogue.md` の会場「書店」は旧い市場の仕様で、この票の外。
+
+### 外に出る操作
+
+なし（外部AI・API、GitHub、Sites、本番のいずれも触れていない）。

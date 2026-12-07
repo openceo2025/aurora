@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { foreignFragments } from "./foreign.ts";
 
-describe("原稿に混じった外国語の断片", () => {
-  it("T-084 の実AIの原稿に混じった英字の断片と中国語の字を見つける", () => {
+describe("文章に混じった外国語の断片", () => {
+  it("T-084 の実AIの文章に混じった英字の断片と中国語の字を見つける", () => {
     const body = [
       "あの.Restrict一筋の光だけは、沖に向かって回り続ける。",
       "嵐の夜、 stampa灯台の灯りに導かれて港へ帰り着いた。",

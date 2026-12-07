@@ -157,16 +157,17 @@ corepack pnpm --filter '@aurora/server' start
 
 最初の拍手が届いたADVと、初めてAI住民に購入された箱庭に、それぞれ一度だけ会話が出る。発表の場面と未読の「昨日の結果」があればそちらから先に開く。
 
-### 汐灯港の依頼・原稿・刊行をサーバーで試す（T-081）
+### 汐灯港の依頼・文章・街に出すことをサーバーで試す（T-081、T-088）
 
-上の物語のローカル試用（`AURORA_LOCAL_STORY=1`）のサーバーは、港の本も受け付ける。画面の港はまだ端末の記録だけを使うので、HTTPで試す。原稿は模擬の書き手が依頼文から作る。外部のAIは呼ばない。
+上の物語のローカル試用（`AURORA_LOCAL_STORY=1`）のサーバーは、港の作品も受け付ける。画面の港はまだ端末の記録だけを使うので、HTTPで試す。文章は模擬の書き手が依頼文から作る。外部のAIは呼ばない。
 
-1. `POST /api/command` に `harbour.commission`（`bookId` は自分で作るUUID、`companyId` は `studio`、`format` は 小冊子・謎解き・絵札、`brief` は1〜1600字）を送る。`commandId` もUUID。
-2. 数秒後に `GET /api/view` の `harbour.books` で、本が `drafted` になり、題名と本文が入る。
-3. `harbour.edit`（`bookId`・`title`・`body`・`answer`）で直し、`harbour.shelve`（`bookId`）で書店に並べる。刊行祝い120コインがサーバーの台帳に入り、`wallet.coins` に出る。
+1. `POST /api/command` に `harbour.commission`（`workId` は自分で作るUUID、`companyId` は `studio`、`kind` は `text`、`brief` は1〜1600字）を送る。`commandId` もUUID。
+2. 数秒後に `GET /api/view` の `harbour.works` で、作品が `drafted` になり、題名と本文が入る。
+3. `harbour.edit`（`workId`・`title`・`body`）で直し、`harbour.release`（`workId`）で街に出す。お祝いの120コインがサーバーの台帳に入り、`wallet.coins` に出る。
 
 - 偽の認証の利用者を替えるには、要求に `x-dev-user: <UUID>` を付ける。試用の利用者以外は、利用条件への同意（`profile.accept`）が先に要る。
-- 同じ `bookId` の再送は同じ本になる。命令の結果は `commandId` ごとに1回だけ確定する。
+- 同じ `workId` の再送は同じ作品になる。命令の結果は `commandId` ごとに1回だけ確定する。
+- 2026-12-08より前のローカルのデータベースにある本は、移行 `0150_harbour_works` で作品に移る（謎解きの答えは本文の末尾に「答え：…」として残る）。前の形の出来事（`harbour.book_changed`）は画面が読み飛ばす。
 - 端末のコインや航海記録は、サーバーへ移さない。命令にコインや残高を書くと断られる。
 - 会社は最初の制作室（`studio`）だけ。設立・道具・資料棚・改訂・社員の設定は、まだ端末の記録にある。
 
@@ -176,7 +177,7 @@ corepack pnpm --filter '@aurora/server' start
 
 - 審査のやり方は `STORY_SAFETY` で選ぶ。`deepinfra` はDeepInfraの作品審査だけで、`OPENAI_API_KEY` は要らない（港の試用はこちら。2026-12-06のオーナー決定）。省略時と `openai` は、OpenAIの一般安全審査を先に行い、許可できた資料だけをDeepInfraの作品審査へ送る。このときは `OPENAI_API_KEY` を設定する。
 - `TEXT_HOUSE_FALLBACK_MODEL` を置くと、標準のモデルが処理の前に断ったとき（429・503ほか）だけ、そのモデルで1回送り直す。応答の途中で切れたときなど、結果が分からない失敗では切り替えない。
-- `AURORA_LIVE_HARBOUR=1` で、汐灯港の依頼・原稿・刊行をつなぐ（T-084）。原稿は無料（0E）で、原価は台帳に記録する。
+- `AURORA_LIVE_HARBOUR=1` で、汐灯港の依頼・文章・街に出すことをつなぐ（T-084）。文章は無料（0E）で、原価は台帳に記録する。
 
 DeepInfraで使うモデル（標準・控え・審査）には、原価表の有効な単価が必要。提供元に渡す資料の処理国として同意設定に米国を含める。審査モデルの実データでの精度確認は別に行う。[DeepInfraのAPI仕様](https://docs.deepinfra.com/chat/overview)
 
@@ -203,7 +204,7 @@ corepack pnpm --filter @aurora/server run live:compare -- --run
 - 原価は価格表の定価で積む。見込みが上限（0.10ドル）を超える呼び出しが出たら、そこから後は飛ばして記録する。
 - `--run` がなければ通信しない。
 
-### 港の一冊を実AIで通す（T-084）
+### 港の作品を実AIで通す（T-084）
 
 外部接続をオーナーが了承したときだけ実行する。`.env` に `TEXT_HOUSE_API_KEY`、`TEXT_HOUSE_MODEL`（標準。いまは `zai-org/GLM-5.3-Flash`）、`TEXT_HOUSE_FALLBACK_MODEL`（控え。`deepseek-ai/DeepSeek-V4.1-Flash`）を置いてから、次を実行する。
 
@@ -211,10 +212,10 @@ corepack pnpm --filter @aurora/server run live:compare -- --run
 corepack pnpm --filter @aurora/server run live:harbour -- --run
 ```
 
-- メモリのDBと試験用の利用者で、依頼→原稿→刊行→書店からの読み直し→刊行の再送を1回通す。審査はDeepInfraの作品審査だけ（審査のモデルは `STORY_MODERATION_MODEL`、なければ標準）。
-- DeepInfraへの呼び出しは、審査3回と原稿1回（標準が断れば控えにもう1回）。原稿に外国語の断片があれば、1回だけ書き直す（審査3回と原稿1回が増える）。原価の上限は一冊0.02ドル。
-- 画面には、状態、字数、残った外国語の断片の数、書き直しの回数、原価、控えに切り替えた回数、生成の仕事・予約・確定・刊行祝いの数、時間を出す。原稿の全文は `.data/evals/harbour-<時刻>.md` に書く（Git に入らない）。
-- 二重にならずに通れば終了コード0（書き直しがあれば、仕事・予約・確定は2つ）。原稿ができない、断片が残った、仕事や台帳が二重になった、などのときは1。
+- メモリのDBと試験用の利用者で、依頼→文章→街に出す→写しからの読み直し→街に出す再送を1回通す。審査はDeepInfraの作品審査だけ（審査のモデルは `STORY_MODERATION_MODEL`、なければ標準）。
+- DeepInfraへの呼び出しは、審査3回と文章1回（標準が断れば控えにもう1回）。文章に外国語の断片があれば、1回だけ書き直す（審査3回と文章1回が増える）。原価の上限は一作品0.02ドル。
+- 画面には、状態、字数、残った外国語の断片の数、書き直しの回数、原価、控えに切り替えた回数、生成の仕事・予約・確定・予約の戻り（`returns`）・お祝いの数、時間を出す。文章の全文は `.data/evals/harbour-<時刻>.md` に書く（Git に入らない）。
+- 二重にならずに通れば終了コード0（書き直しがあれば、仕事・予約・確定は2つ）。文章ができない、断片が残った、仕事や台帳が二重になった、などのときは1。
 - 審査の精度だけを見るときは、`STORY_SAFETY=deepinfra` を置いて `live:moderation --run` を実行する（合成23件。OpenAIは呼ばない）。判定不能の行には、理由の種類（`refused`・`malformed`・`timeout`・`unknown`）が出る。
 
 ## 七ジャンルから始めるADV（T-072）

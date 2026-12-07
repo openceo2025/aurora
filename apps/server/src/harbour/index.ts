@@ -1,4 +1,4 @@
-import { HarbourBookId, UserId, type HarbourBookView, type StoragePort } from "@aurora/contracts";
+import { HarbourWorkId, UserId, type HarbourWorkView, type StoragePort } from "@aurora/contracts";
 import { z } from "zod";
 import type { Db } from "../db/types.ts";
 import { appendEvent } from "../events/store.ts";
@@ -8,7 +8,7 @@ import type { createLedger } from "../ledger/index.ts";
 import { harbourCommands } from "./commands.ts";
 import { draftRequest, readDraft } from "./draft.ts";
 import { foreignFragments } from "./foreign.ts";
-import { bookFor, readHarbour } from "./records.ts";
+import { readHarbour, workFor } from "./records.ts";
 
 export { localHarbourWriter } from "./local-writer.ts";
 
@@ -18,22 +18,22 @@ export interface HarbourOptions {
   /** 生成の関門。仕事を進める（workOne）のは呼び出し側。 */
   generation: Pick<ReturnType<typeof createGateway>, "submit" | "get">;
   storage: Pick<StoragePort, "get">;
-  /** 原稿を書く文章モデル。 */
+  /** 文章を書くモデル。 */
   model: string;
   now?: () => Date;
 }
 
-/** 生成の仕事の冪等キー。1冊に1つ。 */
-export const draftKey = (bookId: HarbourBookId) => `harbour:${bookId}:draft`;
-/** 外国語の断片が混じった原稿を書き直す仕事の冪等キー。1冊に1回まで（T-085）。 */
-export const rewriteKey = (bookId: HarbourBookId) => `harbour:${bookId}:rewrite`;
+/** 生成の仕事の冪等キー。1作品に1つ。 */
+export const draftKey = (workId: HarbourWorkId) => `harbour:${workId}:draft`;
+/** 外国語の断片が混じった文章を書き直す仕事の冪等キー。1作品に1回まで（T-085）。 */
+export const rewriteKey = (workId: HarbourWorkId) => `harbour:${workId}:rewrite`;
 
-/** 原稿の題・本文・答えに混じった外国語の断片。依頼文にある語は許す。 */
-function strays(book: Pick<HarbourBookView, "brief">, draft: { title: string; body: string; answer: string }) {
-  return foreignFragments([draft.title, draft.body, draft.answer], book.brief);
+/** 文章の題・本文に混じった外国語の断片。依頼文にある語は許す。 */
+function strays(work: Pick<HarbourWorkView, "brief">, draft: { title: string; body: string }) {
+  return foreignFragments([draft.title, draft.body], work.brief);
 }
 
-const Drafting = z.object({ userId: UserId, id: HarbourBookId });
+const Drafting = z.object({ userId: UserId, id: HarbourWorkId });
 
 export function createHarbour({ db, ledger, generation, storage, model, now = () => new Date() }: HarbourOptions) {
   async function readText(outcome: Outcome) {
@@ -42,38 +42,38 @@ export function createHarbour({ db, ledger, generation, storage, model, now = ()
     return bytes && Buffer.from(bytes).toString("utf8");
   }
 
-  /** 生成の結果を本に写す。本の状態と出来事を、同じトランザクションで確定する。 */
-  async function finish(userId: UserId, id: HarbourBookId, outcome: Outcome) {
+  /** 生成の結果を作品に写す。作品の状態と出来事を、同じトランザクションで確定する。 */
+  async function finish(userId: UserId, id: HarbourWorkId, outcome: Outcome) {
     const text = await readText(outcome);
     return db.transaction(async (tx) => {
       await tx.exec("set transaction isolation level read committed");
-      const book = await bookFor(tx, userId, id, true);
-      if (book?.state !== "drafting") return false;
+      const work = await workFor(tx, userId, id, true);
+      if (work?.state !== "drafting") return false;
       const at = now().toISOString();
-      const draft = text === undefined ? undefined : readDraft(book, text);
-      // 書き直しても外国語の断片が残る原稿は、刊行させない。
-      if (draft && strays(book, draft).length === 0) {
+      const draft = text === undefined ? undefined : readDraft(work, text);
+      // 書き直しても外国語の断片が残る文章は、街に出させない。
+      if (draft && strays(work, draft).length === 0) {
         await tx.query(
-          `update harbour_books set state = 'drafted', title = $3, body = $4, answer = $5, drafted_at = $6
+          `update harbour_works set state = 'drafted', title = $3, body = $4, drafted_at = $5
            where user_id = $1 and id = $2`,
-          [userId, id, draft.title, draft.body, draft.answer, at],
+          [userId, id, draft.title, draft.body, at],
         );
       } else {
-        await tx.query("update harbour_books set state = 'failed' where user_id = $1 and id = $2", [userId, id]);
+        await tx.query("update harbour_works set state = 'failed' where user_id = $1 and id = $2", [userId, id]);
       }
-      const next = await bookFor(tx, userId, id);
-      if (!next) throw new Error("本を読み直せませんでした。");
-      await appendEvent(tx, userId, at, { type: "harbour.book_changed", book: next });
+      const next = await workFor(tx, userId, id);
+      if (!next) throw new Error("作品を読み直せませんでした。");
+      await appendEvent(tx, userId, at, { type: "harbour.work_changed", work: next });
       return true;
     });
   }
 
-  /** 原稿の仕事を出す。同じ本からは同じ依頼を作るので、ワーカーが重なっても仕事は1つにまとまる。 */
-  async function submit(userId: UserId, id: HarbourBookId, key: string) {
-    const book: HarbourBookView | undefined = await bookFor(db, userId, id);
-    if (book?.state !== "drafting") return false;
+  /** 文章の仕事を出す。同じ作品からは同じ依頼を作るので、ワーカーが重なっても仕事は1つにまとまる。 */
+  async function submit(userId: UserId, id: HarbourWorkId, key: string) {
+    const work: HarbourWorkView | undefined = await workFor(db, userId, id);
+    if (work?.state !== "drafting") return false;
     try {
-      await generation.submit(userId, key, draftRequest(book, model));
+      await generation.submit(userId, key, draftRequest(work, model));
     } catch (error) {
       if (!(error instanceof GenerationError)) throw error;
       return finish(userId, id, { ok: false, code: error.code });
@@ -81,23 +81,23 @@ export function createHarbour({ db, ledger, generation, storage, model, now = ()
     return true;
   }
 
-  /** 最初の原稿に外国語の断片が混じっていて、書き直しが要るか。 */
-  async function needsRewrite(userId: UserId, id: HarbourBookId, outcome: Outcome) {
+  /** 最初の文章に外国語の断片が混じっていて、書き直しが要るか。 */
+  async function needsRewrite(userId: UserId, id: HarbourWorkId, outcome: Outcome) {
     const text = await readText(outcome);
     if (text === undefined) return false;
-    const book = await bookFor(db, userId, id);
-    if (book?.state !== "drafting") return false;
-    const draft = readDraft(book, text);
-    return draft !== undefined && strays(book, draft).length > 0;
+    const work = await workFor(db, userId, id);
+    if (work?.state !== "drafting") return false;
+    const draft = readDraft(work, text);
+    return draft !== undefined && strays(work, draft).length > 0;
   }
 
-  /** 原稿を作っている本を1冊進める。進めたら true。 */
-  async function advance(userId: UserId, id: HarbourBookId): Promise<boolean> {
+  /** 文章を作っている作品を1つ進める。進めたら true。 */
+  async function advance(userId: UserId, id: HarbourWorkId): Promise<boolean> {
     const first = await generation.get(userId, draftKey(id));
     if (!first) return submit(userId, id, draftKey(id));
     if (!first.result) return false;
     if (!(await needsRewrite(userId, id, first.result))) return finish(userId, id, first.result);
-    // 断片が混じった原稿は、別の冪等キーで1回だけ書き直す。書き直しの結果で本を決める。
+    // 断片が混じった文章は、別の冪等キーで1回だけ書き直す。書き直しの結果で作品を決める。
     const second = await generation.get(userId, rewriteKey(id));
     if (!second) return submit(userId, id, rewriteKey(id));
     return second.result ? finish(userId, id, second.result) : false;
@@ -109,7 +109,7 @@ export function createHarbour({ db, ledger, generation, storage, model, now = ()
     async workOne(): Promise<boolean> {
       const rows = z.array(Drafting).parse(
         await db.query(
-          `select user_id as "userId", id from harbour_books where state = 'drafting'
+          `select user_id as "userId", id from harbour_works where state = 'drafting'
              order by requested_at, user_id, id limit 50`,
         ),
       );
