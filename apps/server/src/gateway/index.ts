@@ -18,7 +18,7 @@ import type { createLedger } from "../ledger/index.ts";
 import { ProviderRejected } from "../providers/errors.ts";
 import { createPrivateCalls, privatePrefix } from "./private.ts";
 import { executeProvider, validateTextOutput } from "./provider-call.ts";
-import { GenerationRequest, ModerationResult, Output, inputChecks, validMedia } from "./requests.ts";
+import { GenerationRequest, ModerationResult, Output, conversationCheck, inputChecks, validMedia } from "./requests.ts";
 
 const maxAttempts = 4;
 const encode = (value: unknown) => serialize(value).toString("base64");
@@ -204,7 +204,7 @@ export function createGateway({
         if (input.kind === "text" || input.kind === "image") {
           const request =
             input.kind === "text"
-              ? { text: output.text, forRelease: false }
+              ? { text: output.text, forRelease: false, ...conversationCheck(input) }
               : { image: { bytes: output.content.bytes, mime: output.content.mime }, forRelease: false };
           const decision = await metered(
             "output",

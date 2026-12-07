@@ -75,6 +75,7 @@ apps/server（Node 1プロセス）───── PostgreSQL
 | memories | 出来事の記録（追記）と、要約、利用者について覚えた事実 |
 | projects, project_steps | 進行中の仕事と段 |
 | harbour_works | 汐灯港の作品（依頼・文章・街に出す）。種類（いまは文章）で持つ。利用者ごとに分ける（T-081、T-088で本から作品へ） |
+| harbour_consults, harbour_consult_turns | 汐灯港の社員との相談と、発言・返事。止めた発言は文を消し、危機は回数だけ数える。利用者ごとに分ける（T-091） |
 | works, artifacts | 作品と、その部品（ファイルの場所、内容の指紋） |
 | questions | 分かれ道の質問と答え |
 | releases, market_events | 発表と、予定された反応 |

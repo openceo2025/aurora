@@ -1,4 +1,4 @@
-import type { HarbourWorkId } from "@aurora/contracts";
+import type { HarbourCompanyId, HarbourKind, HarbourWorkId } from "@aurora/contracts";
 import { commandHandler, failure, type CommandContext } from "../commands/types.ts";
 import type { createLedger } from "../ledger/index.ts";
 import { workFor } from "./records.ts";
@@ -16,26 +16,38 @@ async function changed(context: CommandContext, workId: HarbourWorkId) {
   await context.emit({ type: "harbour.work_changed", work });
 }
 
+/**
+ * 作品を頼む。作品と出来事を、命令の受付のトランザクションの中で足す。
+ * 新しく足したら created、同じ番号・同じ内容の作品があれば same、内容が違えば conflict。
+ * 依頼（harbour.commission）と、相談の企画を受けること（harbour.accept_plan、T-091）が使う。
+ */
+export async function commissionWork(
+  context: CommandContext,
+  work: { workId: HarbourWorkId; companyId: HarbourCompanyId; kind: HarbourKind; brief: string },
+): Promise<"created" | "same" | "conflict"> {
+  const prior = await workFor(context.tx, context.userId, work.workId, true);
+  if (prior) {
+    const same = prior.companyId === work.companyId && prior.kind === work.kind && prior.brief === work.brief;
+    return same ? "same" : "conflict";
+  }
+  await context.tx.query(
+    `insert into harbour_works (user_id, id, company_id, kind, brief, state, requested_at)
+     values ($1, $2, $3, $4, $5, 'drafting', $6)`,
+    [context.userId, work.workId, work.companyId, work.kind, work.brief, context.at],
+  );
+  await changed(context, work.workId);
+  return "created";
+}
+
 // どの命令も、命令の受付（dispatch）が開いた1つのトランザクションの中で、状態・台帳・出来事を変える。
 export function harbourCommands({ ledger }: { ledger: Ledger }) {
   return {
     "harbour.commission": commandHandler("harbour.commission", async (command, context) => {
       // 会社の設立はまだ端末の記録にある。サーバーにある会社は、最初の制作室だけ。
       if (command.companyId !== "studio") return failure("not_found");
-      const prior = await workFor(context.tx, context.userId, command.workId, true);
-      if (prior) {
-        // 命令の番号を替えた再送（再読み込みのあとなど）は、同じ作品を返して何も足さない。
-        const same =
-          prior.companyId === command.companyId && prior.kind === command.kind && prior.brief === command.brief;
-        return same ? { ok: true, data: { workId: prior.id } } : failure("invalid");
-      }
-      await context.tx.query(
-        `insert into harbour_works (user_id, id, company_id, kind, brief, state, requested_at)
-         values ($1, $2, $3, $4, $5, 'drafting', $6)`,
-        [context.userId, command.workId, command.companyId, command.kind, command.brief, context.at],
-      );
-      await changed(context, command.workId);
-      return { ok: true, data: { workId: command.workId } };
+      // 命令の番号を替えた再送（再読み込みのあとなど）は、同じ作品を返して何も足さない。
+      const result = await commissionWork(context, command);
+      return result === "conflict" ? failure("invalid") : { ok: true, data: { workId: command.workId } };
     }),
 
     "harbour.edit": commandHandler("harbour.edit", async (command, context) => {

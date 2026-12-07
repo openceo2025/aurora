@@ -36,7 +36,13 @@ const moderation = z
   .refine((input) => Boolean(input.text?.trim() || input.image));
 
 export const GenerationRequest = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("text"), route: z.enum(["house", "premium"]), request: textRequest }),
+  z.object({
+    kind: z.literal("text"),
+    route: z.enum(["house", "premium"]),
+    request: textRequest,
+    /** 利用者と社員の会話か（T-091）。入力と出力の審査を、会話の検査にする。 */
+    conversation: z.boolean().optional(),
+  }),
   z.object({
     kind: z.literal("image"),
     request: z.object({
@@ -94,10 +100,16 @@ export const Output = z.object({
 });
 export type Output = z.infer<typeof Output>;
 
+/** 審査を会話の検査にするか。会話の検査は、文章の依頼が会話と名乗ったときだけ（T-091）。 */
+export function conversationCheck(input: GenerationRequest): { conversation?: true } {
+  return input.kind === "text" && input.conversation === true ? { conversation: true } : {};
+}
+
 export function inputChecks(input: GenerationRequest): ModerationRequest[] {
   const checks: ModerationRequest[] = [];
+  const talk = conversationCheck(input);
   const addText = (text: string) => {
-    if (text.trim()) checks.push({ text, forRelease: false });
+    if (text.trim()) checks.push({ text, forRelease: false, ...talk });
   };
   const addImage = (image: z.infer<typeof picture>) => checks.push({ image, forRelease: false });
   switch (input.kind) {

@@ -17,7 +17,7 @@ import { loadProjectRecipes } from "./recipe-data.ts";
 import { registerArcade } from "./arcade.ts";
 import { registerTown } from "./town.ts";
 import { registerHomeScenes } from "./home-scenes.ts";
-import { createHarbour } from "../harbour/index.ts";
+import { createHarbour, loadCrisisText } from "../harbour/index.ts";
 
 type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
   Pick<ProjectOptions, "ports" | "models" | "prices" | "quote"> & {
@@ -26,7 +26,10 @@ type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
     worksOrigin?: string;
     officeProduction?: boolean;
     reviewMode?: ReviewMode;
-    /** 汐灯港の依頼・原稿・刊行をつなぐ。ローカルの試用（T-081）と、AURORA_LIVE_HARBOUR=1 の実AI（T-084）。 */
+    /**
+     * 汐灯港の作品（依頼・文章・街に出す）と、社員との相談（T-091）をつなぐ。
+     * ローカルの試用（T-081）と、AURORA_LIVE_HARBOUR=1 の実AI（T-084）。
+     */
     harbour?: boolean;
   };
 
@@ -106,7 +109,14 @@ export async function buildStoryRuntime({
     residentTags: [...new Set(marketData.residents.flatMap(({ tastes }) => Object.keys(tastes)))],
   });
   const harbour = harbourEnabled
-    ? createHarbour({ db, ledger, generation: projects.generation, storage: ports.storage, model: models.text })
+    ? createHarbour({
+        db,
+        ledger,
+        generation: projects.generation,
+        storage: ports.storage,
+        model: models.text,
+        crisisText: await loadCrisisText(),
+      })
     : undefined;
   const commands = {
     ...projects.commands,

@@ -112,7 +112,16 @@ describe("汐灯港をサーバーに通す", () => {
       }),
       async appendOutcome() {},
     });
-    const worker = () => createHarbour({ db, ledger, generation: gateway, storage: ports.storage, model: "fake", now });
+    const worker = () =>
+      createHarbour({
+        db,
+        ledger,
+        generation: gateway,
+        storage: ports.storage,
+        model: "fake",
+        crisisText: "（危機の定型文）",
+        now,
+      });
     const harbour = worker();
     const app = await buildApp({
       config,

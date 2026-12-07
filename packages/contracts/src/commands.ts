@@ -16,7 +16,17 @@ import {
   StudioId,
   WorkId,
 } from "./ids.ts";
-import { HarbourBody, HarbourBrief, HarbourCompanyId, HarbourKind, HarbourTitle, HarbourWorkId } from "./harbour.ts";
+import {
+  HarbourBody,
+  HarbourBrief,
+  HarbourCompanyId,
+  HarbourConsultId,
+  HarbourKind,
+  HarbourSay,
+  HarbourTitle,
+  HarbourTurnId,
+  HarbourWorkId,
+} from "./harbour.ts";
 import { AgentBuild, LaunchLookId } from "./parts.ts";
 
 const omakase = z.literal("omakase");
@@ -87,6 +97,16 @@ export const Command = z.discriminatedUnion("type", [
   }),
   /** 作品を街に出す。お祝いのコインはサーバーが台帳に付ける。 */
   z.strictObject({ type: z.literal("harbour.release"), workId: HarbourWorkId }),
+  /** 社員に話す。相談がなければ作る。社員の返事はサーバーが作る（T-091）。 */
+  z.strictObject({
+    type: z.literal("harbour.talk"),
+    consultId: HarbourConsultId,
+    turnId: HarbourTurnId,
+    companyId: HarbourCompanyId,
+    text: HarbourSay,
+  }),
+  /** 社員の最後の企画で、作品を頼む。相談は閉じる。 */
+  z.strictObject({ type: z.literal("harbour.accept_plan"), consultId: HarbourConsultId, workId: HarbourWorkId }),
 
   // ── 広げる（コイン） ──
   z.object({ type: z.literal("shop.buy_studio"), homeId: HomeId, studioId: StudioId }),

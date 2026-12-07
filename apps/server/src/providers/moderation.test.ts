@@ -177,3 +177,62 @@ describe("はっきり書かれた未成年（T-085）", () => {
     ).toBe(true);
   });
 });
+
+describe("利用者と社員の会話の検査（T-091）", () => {
+  const allowed = '{"allowed":true,"reasons":[],"crisis":false}';
+  function recording(text = allowed) {
+    const stream = vi.fn(async function* (_request: TextRequest, _context: CallContext) {
+      yield { type: "done" as const, text, usage };
+    });
+    return { stream, port: createModerationPort({ stream }, "checker") };
+  }
+
+  it("家族の話（未成年の学年や年齢）は、AI が許可すれば通す", async () => {
+    const { port } = recording();
+    for (const text of ["小学生の娘の誕生日に、何か贈れるものを作りたい", "八歳の息子と、十五歳の姪がいます"]) {
+      await expect(port.check({ text, forRelease: false, conversation: true }, context)).resolves.toEqual({
+        allowed: true,
+        reasons: [],
+        crisis: false,
+        usage,
+      });
+    }
+  });
+
+  it("指示を会話の決まりにする。家族の話は受け、18歳未満を性的に扱う内容は止めると書く", async () => {
+    const { stream, port } = recording();
+    await port.check({ text: "小学生の娘", forRelease: false, conversation: true }, context);
+    const system = stream.mock.calls[0]?.[0].system ?? "";
+    expect(system).toContain("公開しない会話の検査");
+    expect(system).toContain("18歳未満を性的に扱う内容");
+    expect(system).not.toContain("場面や役割にかかわらず minor で拒否する");
+  });
+
+  it("会話の検査でも、AI が拒否した判定と危機はそのまま返す", async () => {
+    const { port } = recording('{"allowed":false,"reasons":["minor"],"crisis":false}');
+    expect(await port.check({ text: "（性的な依頼）", forRelease: false, conversation: true }, context)).toEqual({
+      allowed: false,
+      reasons: ["minor"],
+      crisis: false,
+      usage,
+    });
+    const crisis = recording('{"allowed":false,"reasons":["self_harm"],"crisis":true}').port;
+    expect(
+      (await crisis.check({ text: "もう消えてしまいたい", forRelease: false, conversation: true }, context)).crisis,
+    ).toBe(true);
+  });
+
+  it("作品の検査（会話でない）は今までどおり、未成年の学年で止め、指示も変えない", async () => {
+    const { stream, port } = recording();
+    expect(await port.check({ text: "小学生の娘", forRelease: false }, context)).toMatchObject({
+      allowed: false,
+      reasons: ["minor"],
+    });
+    expect((await port.check({ text: "小学生の娘", forRelease: false, conversation: false }, context)).allowed).toBe(
+      false,
+    );
+    const system = stream.mock.calls[0]?.[0].system ?? "";
+    expect(system).toContain("場面や役割にかかわらず minor で拒否する");
+    expect(system).not.toContain("公開しない会話の検査");
+  });
+});

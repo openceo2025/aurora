@@ -19,7 +19,7 @@ import { createHousePorts, type HouseOptions } from "../providers/house.ts";
 import { failureOf, type Failure } from "../providers/moderation-eval.ts";
 import { draftRequest } from "./draft.ts";
 import { foreignFragments } from "./foreign.ts";
-import { createHarbour } from "./index.ts";
+import { createHarbour, loadCrisisText } from "./index.ts";
 
 /** 試しに頼む作品。 */
 export const trialBrief = "港の灯台守が、嵐の夜に届いた古い手紙を読む短い話。最後は朝の光で終わる。";
@@ -222,7 +222,15 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
       }),
       async appendOutcome() {},
     });
-    const harbour = createHarbour({ db, ledger, generation: gateway, storage: ports.storage, model, now });
+    const harbour = createHarbour({
+      db,
+      ledger,
+      generation: gateway,
+      storage: ports.storage,
+      model,
+      crisisText: await loadCrisisText(),
+      now,
+    });
     const app = await buildApp({
       config,
       db,

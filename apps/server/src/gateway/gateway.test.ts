@@ -112,6 +112,30 @@ describe("生成の関門", () => {
     expect(await ledger.getBalance(alice)).toEqual({ coins: 0, milliEnergy: 10_000 });
   });
 
+  it("会話と名乗った文章の依頼だけ、入力と出力の審査を会話の検査にする（T-091）", async () => {
+    const checks: { text?: string; conversation?: boolean }[] = [];
+    const ports = createFakePorts({
+      block: ({ text: checked, conversation }) => {
+        checks.push({ text: checked, ...(conversation === undefined ? {} : { conversation }) });
+        return false;
+      },
+    });
+    const { gateway } = await setup(ports);
+    const talk = { ...text, request: { ...text.request, system: "相談の指示" }, conversation: true };
+    await gateway.submitPrivate(alice, "talk", talk);
+    await gateway.workOne();
+    expect(await gateway.takePrivateText(alice, "talk")).toBe("試験用の文章です。");
+    expect(checks).toEqual([
+      { text: "相談の指示", conversation: true },
+      { text: "短い文章", conversation: true },
+      { text: "試験用の文章です。", conversation: true },
+    ]);
+    checks.length = 0;
+    await gateway.submit(alice, "work", { ...text, conversation: false });
+    await gateway.workOne();
+    expect(checks).toEqual([{ text: "短い文章" }, { text: "試験用の文章です。" }]);
+  });
+
   it("提供元の失敗で全額戻し、結果不明なら再送せず、原文をエラー欄に残さない", async () => {
     const ports = createFakePorts({ fail: (kind) => (kind === "text" ? "reject" : undefined) });
     const { gateway, ledger } = await setup(ports);

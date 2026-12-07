@@ -3,9 +3,9 @@ id: T-091
 title: 港の社員と相談し、選んだ企画を作品にする（サーバー）
 model: opus
 wave: 4
-status: in_progress
+status: done
 deps: [T-090]
-owns: [packages/contracts/src/harbour.ts, packages/contracts/src/commands.ts, packages/contracts/src/events.ts, packages/contracts/src/ports.ts, packages/contracts/src/harbour.test.ts, apps/server/migrations/0160_harbour_consults.sql, apps/server/src/harbour/consult.ts, apps/server/src/harbour/consult-records.ts, apps/server/src/harbour/consult-prompt.ts, apps/server/src/harbour/consult.test.ts, apps/server/src/harbour/consult-prompt.test.ts, apps/server/src/harbour/local-staff.ts, apps/server/src/harbour/crisis.ts, apps/server/src/harbour/commands.ts, apps/server/src/harbour/records.ts, apps/server/src/harbour/index.ts, apps/server/src/harbour/harbour.test.ts, apps/server/src/harbour/README.md, apps/server/src/gateway/requests.ts, apps/server/src/gateway/index.ts, apps/server/src/gateway/*.test.ts, apps/server/src/providers/moderation.ts, apps/server/src/providers/moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/local-preview.ts, docs/01-product.md, docs/07-architecture.md, docs/harbour-service-plan.md, docs/setup/local.md, content/safety/crisis.md]
+owns: [packages/contracts/src/harbour.ts, packages/contracts/src/commands.ts, packages/contracts/src/events.ts, packages/contracts/src/ports.ts, packages/contracts/src/harbour.test.ts, apps/server/migrations/0160_harbour_consults.sql, apps/server/src/harbour/consult.ts, apps/server/src/harbour/consult-records.ts, apps/server/src/harbour/consult-prompt.ts, apps/server/src/harbour/consult.test.ts, apps/server/src/harbour/consult-prompt.test.ts, apps/server/src/harbour/local-staff.ts, apps/server/src/harbour/crisis.ts, apps/server/src/harbour/commands.ts, apps/server/src/harbour/records.ts, apps/server/src/harbour/index.ts, apps/server/src/harbour/harbour.test.ts, apps/server/src/harbour/live-harbour.ts, apps/server/src/harbour/README.md, apps/server/src/gateway/requests.ts, apps/server/src/gateway/index.ts, apps/server/src/gateway/*.test.ts, apps/server/src/providers/moderation.ts, apps/server/src/providers/moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/local-preview.ts, docs/01-product.md, docs/07-architecture.md, docs/harbour-service-plan.md, docs/setup/local.md, content/safety/crisis.md]
 ---
 
 ## 目的
@@ -134,4 +134,86 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が書く）
+2026-12-08、Opus。
+
+### 変えたこと
+
+- **型**（`packages/contracts`。この票の許可による）：
+  - `harbour.ts`：相談の番号、発言の番号、発言（600字）、部屋の物（9つ）、質問、企画、やりとり、相談の状態と写し。`HarbourView.consults`（新しい順に20まで）。
+  - `commands.ts`：`harbour.talk`、`harbour.accept_plan`。どちらも知らない項目を断る（社員の返事や企画の中身を、画面から申告させない）。
+  - `events.ts`：`harbour.consult_changed`。
+  - `ports.ts`：`ModerationRequest.conversation`。
+- **移行** `0160_harbour_consults.sql`：
+  - `harbour_consults`：状態、止めた理由、頼んだ作品、危機の回数。
+  - `harbour_consult_turns`：発言、返事、質問、企画、勧めた物。止めた発言は文を持たない決まりを、表の検査に入れた。
+- **関門**（`gateway/requests.ts`・`index.ts`）：文章の依頼の `conversation` を、入力と出力の審査に渡す。
+- **審査**（`providers/moderation.ts`）：
+  - 会話の検査の指示を足した。家族の話は受け、18歳未満を性的に扱う内容・危害をあおる内容は minor で止める。
+  - 会話の検査では `mentionsMinor` を使わない。
+  - 作品の検査の指示は、1字も変えていない。
+- **相談**（`apps/server/src/harbour/`）：
+  - `consult-prompt.ts`：社員への指示、材料、返事の読み方、作り直しの判定と理由。
+  - `consult-records.ts`：相談と発言の読み出し、写しの形。
+  - `consult.ts`：命令（`harbour.talk`・`harbour.accept_plan`）と、ワーカー（返事・作り直し・止める・危機）。
+  - `crisis.ts`：危機の定型文を content/safety/crisis.md から読む。
+  - `local-staff.ts`：模擬の社員。
+  - `commands.ts`：作品を頼む処理を `commissionWork` にまとめ、依頼と、企画を受けることで共用した。
+  - `records.ts`・`index.ts`：写しに相談を入れる。ワーカーは、作品のあとに相談を進める。
+- **つなぎ込み**：
+  - `story-runtime.ts`：起動時に危機の定型文を読む。
+  - `local-preview.ts`：模擬の社員をつなぐ。
+  - `live-harbour.ts`：危機の定型文を渡すだけ（`owns` に足した）。
+- **文書**：harbour と providers の README、docs/01-product.md の6の5、docs/07-architecture.md、docs/harbour-service-plan.md、docs/setup/local.md、content/safety/crisis.md。
+
+### 確かめ方
+
+- `corepack pnpm run gate`：全段通過（lint の警告もなし）。
+- 足した試験：
+  - 型（3件）：相談の命令と出来事。
+  - 関門（1件）：会話と名乗った依頼だけ、入力と出力の審査に `conversation` が付く。
+  - 審査（4件）：
+    - 会話の検査で、家族の話が通る。
+    - 指示が会話の決まりになる。
+    - 拒否と危機は、そのまま返す。
+    - 作品の検査は今までどおり。
+  - 相談の指示と返事の読み方（13件）。
+  - 相談（12件）：
+    - HTTPで、話す → 質問 → おまかせ → 企画 → 受ける → 文章 → 街に出す。
+    - 再送、返事を待つ間、別の会社。
+    - 2人の分離。
+    - 質問は1回、同じ物は二度勧めない。
+    - 未成年の企画の作り直しと、企画外し。
+    - 「稼げる」の作り直しと失敗。
+    - 読めない返事と、提供元の断り。
+    - 審査で止める。
+    - 危機。
+    - 家族の話（本物の審査の部品で、会話は通り、作品は止まる）。
+    - 10回の上限。
+    - 危機の定型文の読み出し。
+
+### 置いた仮定
+
+- 社員の返事は、ツール呼び出しではなく、JSON の返事にした。
+  - 今の文章の接続口と関門（審査・予約・原価・メモリだけの呼び出し）を、そのまま使えるため。
+  - T-083 のツールは、比べ方の部品として残した。
+- 会話の検査では、本人や家族・知人の話を real_person・personal_data にしない（公開しない会話のため）。作品の検査は変えない。
+- 返事を待つ発言の文は、データベースの相談の表にだけ置き、写しと出来事には入れない（審査の前のため）。画面は、返事が届いてから発言を出すことになる。
+- 止めた発言は、行を消さずに文だけ消す。同じ番号の再送で、もう一度AIを呼ばないため。
+- 危機で止めた相談には、もう話せない（`locked`、「この相談では、作品づくりの話を止めています。」）。
+  - 新しい相談は始められる。
+  - 定型文の「ここで聞きます」と、静かに聞く形をどうするかは、画面をつなぐときに決める。
+- 企画を受けた作品の依頼文は、「題＋改行＋依頼文」。
+- 作り直しても残る外国語の断片は、会話なのでそのまま出す（作品では失敗にしている）。
+- やりとりの上限は10回。材料が1万8千字を超えたら、古いやりとりから外す。
+- 部屋の物の名前：資料棚は web の道具に合わせて `archive`、作業用サーバーは `sandbox`。
+
+### 見つけたこと（直していない）
+
+- 返事を待つ間にサーバーが止まると、メモリだけの呼び出しが消える。その発言は、関門の期限（15分）が来て失敗になるまで、待ちのままになる。
+- 作品の検査の `real_person` は、家族への手紙やメッセージ（「母に贈る手紙」など）を止めるかもしれない。物語でない依頼を実AIで確かめるときに見る。
+- 監督（director）の会話の審査は作品の検査のままなので、住民との会話で家族の話をすると止まる。
+- 相談の会話の消し方と保管期限は、まだ決めていない（作品と同じ）。
+
+### 外に出る操作
+
+なし（外部のAIは呼んでいない）。

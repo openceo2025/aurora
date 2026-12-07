@@ -1,25 +1,30 @@
 import { HarbourWorkId, UserId, type HarbourWorkView, type StoragePort } from "@aurora/contracts";
 import { z } from "zod";
-import type { Db } from "../db/types.ts";
+import type { Db, Queryable } from "../db/types.ts";
 import { appendEvent } from "../events/store.ts";
 import type { createGateway } from "../gateway/index.ts";
 import { GenerationError, type Outcome } from "../jobs/types.ts";
 import type { createLedger } from "../ledger/index.ts";
 import { harbourCommands } from "./commands.ts";
+import { consultCommands, createConsultWorker } from "./consult.ts";
 import { draftRequest, readDraft } from "./draft.ts";
 import { foreignFragments } from "./foreign.ts";
 import { readHarbour, workFor } from "./records.ts";
 
+export { loadCrisisText } from "./crisis.ts";
+export { localHarbourStaff } from "./local-staff.ts";
 export { localHarbourWriter } from "./local-writer.ts";
 
 export interface HarbourOptions {
   db: Db;
   ledger: Pick<ReturnType<typeof createLedger>, "changeCoinsIn">;
-  /** 生成の関門。仕事を進める（workOne）のは呼び出し側。 */
-  generation: Pick<ReturnType<typeof createGateway>, "submit" | "get">;
+  /** 生成の関門。仕事を進める（workOne）のは呼び出し側。相談の返事は、内容をメモリだけに置く呼び出しで作る。 */
+  generation: Pick<ReturnType<typeof createGateway>, "submit" | "get" | "submitPrivate" | "takePrivateText">;
   storage: Pick<StoragePort, "get">;
-  /** 文章を書くモデル。 */
+  /** 文章を書き、相談で話すモデル。 */
   model: string;
+  /** 危機の定型文（loadCrisisText）。相談で、社員の返事の代わりに出す。 */
+  crisisText: string;
   now?: () => Date;
 }
 
@@ -35,7 +40,17 @@ function strays(work: Pick<HarbourWorkView, "brief">, draft: { title: string; bo
 
 const Drafting = z.object({ userId: UserId, id: HarbourWorkId });
 
-export function createHarbour({ db, ledger, generation, storage, model, now = () => new Date() }: HarbourOptions) {
+export function createHarbour({
+  db,
+  ledger,
+  generation,
+  storage,
+  model,
+  crisisText,
+  now = () => new Date(),
+}: HarbourOptions) {
+  const consults = createConsultWorker({ db, generation, model, crisisText, now });
+
   async function readText(outcome: Outcome) {
     if (!outcome.ok) return undefined;
     const bytes = await storage.get(outcome.artifact.key);
@@ -104,8 +119,9 @@ export function createHarbour({ db, ledger, generation, storage, model, now = ()
   }
 
   return {
-    commands: harbourCommands({ ledger }),
-    read: readHarbour,
+    commands: { ...harbourCommands({ ledger }), ...consultCommands({ crisisText }) },
+    read: (tx: Queryable, userId: UserId) => readHarbour(tx, userId, crisisText),
+    /** 文章を作っている作品か、社員の返事を待つ発言を1つ進める。進めたら true。 */
     async workOne(): Promise<boolean> {
       const rows = z.array(Drafting).parse(
         await db.query(
@@ -116,7 +132,7 @@ export function createHarbour({ db, ledger, generation, storage, model, now = ()
       for (const { userId, id } of rows) {
         if (await advance(userId, id)) return true;
       }
-      return false;
+      return consults.workOne();
     },
   };
 }

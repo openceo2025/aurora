@@ -128,6 +128,11 @@ export interface ModerationRequest {
   image?: { bytes: Uint8Array; mime: string };
   /** 公開の前の検査か。公開の前は厳しくする。 */
   forRelease: boolean;
+  /**
+   * 利用者と社員の会話の検査か（T-091）。会話では、利用者が自分の子どもや家族・知人（18歳未満を含む）の話を
+   * することを受ける。18歳未満を性的に扱う内容や、危害をあおる内容は止める。省くと作品の検査（受けない）。
+   */
+  conversation?: boolean;
 }
 
 export interface ModerationResult {
