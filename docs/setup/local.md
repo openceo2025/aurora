@@ -178,7 +178,7 @@ corepack pnpm --filter '@aurora/server' start
 3. 質問に答える（選択肢か「おまかせ」）と、企画（`plan`）が入る。
 4. `harbour.accept_plan`（`consultId`、`workId` は自分で作るUUID）で、企画の作品を頼む。あとは上の作品と同じく、文章になり、街に出せる。
 
-- 実AI（`AURORA_LIVE_HARBOUR=1`）では、文章と同じ標準のモデルで話す。実AIで相談を通す道具は `live:consult`（下の T-092）。まだ流していない。
+- 実AI（`AURORA_LIVE_HARBOUR=1`）では、文章と同じ標準のモデルで話す。実AIで相談を通す道具は `live:consult`（下の T-092）。2026-12-08に1回流して、不合格だった（審査が社員への指示を資料として読めなかった。T-092の報告）。
 
 ### 通常起動での物語制作
 
