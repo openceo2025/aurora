@@ -3,7 +3,7 @@ id: T-085
 title: 審査で未成年の登場人物を確実に止め、港の原稿に外国語の断片を残さない
 model: opus
 wave: 4
-status: pending
+status: in_progress
 deps: [T-084]
 owns: [apps/server/src/providers/moderation.ts, apps/server/src/providers/moderation.test.ts, apps/server/src/providers/minor-age.ts, apps/server/src/providers/minor-age.test.ts, apps/server/src/providers/moderation-eval.ts, apps/server/src/providers/live-moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/harbour/**, docs/harbour-service-plan.md, docs/providers.md, docs/setup/local.md]
 ---
