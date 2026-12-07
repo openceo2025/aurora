@@ -3,7 +3,7 @@ id: T-092
 title: 実AIで港の社員との相談を通して確かめる（live:consult）
 model: opus
 wave: 4
-status: pending
+status: in_progress
 deps: [T-091]
 owns: [apps/server/src/harbour/live-consult.ts, apps/server/src/harbour/live-consult.test.ts, apps/server/package.json, apps/server/src/harbour/README.md, docs/setup/local.md, docs/harbour-service-plan.md]
 ---
