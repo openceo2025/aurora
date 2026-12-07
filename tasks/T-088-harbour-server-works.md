@@ -3,7 +3,7 @@ id: T-088
 title: サーバーの港の「本」を「作品」にし、種類（いまは文章）で持つ
 model: opus
 wave: 4
-status: pending
+status: in_progress
 deps: [T-087]
 owns: [packages/contracts/src/harbour.ts, packages/contracts/src/harbour.test.ts, packages/contracts/src/commands.ts, packages/contracts/src/events.ts, apps/server/src/harbour/**, apps/server/migrations/0150_harbour_works.sql, apps/server/src/projects/story-startup.test.ts, docs/07-architecture.md, docs/setup/local.md, docs/harbour-service-plan.md]
 ---
