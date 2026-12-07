@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { ProviderRejected } from "./errors.ts";
+import { ProviderRejected, ProviderUnknown } from "./errors.ts";
 import { loadPrices, priceTokenUsage, textPrice } from "./prices.ts";
 import { createDiskStorage } from "./storage.ts";
 import { createCompatibleTextPort } from "./text.ts";
@@ -104,6 +104,63 @@ describe("文章の接続口", () => {
     const error = await collectChunks(port.stream(input, { idempotencyKey: "one" })).catch((e: unknown) => e);
     expect(error).not.toBeInstanceOf(ProviderRejected);
     expect(String(error)).not.toMatch(/secret|example\.test/);
+  });
+
+  const packet = (value: object) => "data: " + JSON.stringify(value) + "\n\n";
+  const usage = { usage: { prompt_tokens: 1, completion_tokens: 1 } };
+  it.each([
+    ["http_500", () => new Response("secret-content", { status: 500 })],
+    ["error_packet", () => new Response(packet({ error: { message: "secret-content" } }))],
+    ["bad_packet", () => new Response("data: secret-content\n\n")],
+    [
+      "finish_content_filter",
+      () => new Response(packet({ choices: [{ delta: { content: "secret" }, finish_reason: "content_filter" }] })),
+    ],
+    ["no_done", () => new Response(packet({ choices: [{ delta: { content: "secret" } }] }) + packet(usage))],
+    ["no_usage", () => new Response(packet({ choices: [{ delta: { content: "secret" } }] }) + "data: [DONE]\n\n")],
+    [
+      "no_text",
+      () => new Response(packet({ choices: [{ delta: { content: "" } }] }) + packet(usage) + "data: [DONE]\n\n"),
+    ],
+  ])("結果が分からない失敗に、中身を含まない理由（%s）を付ける", async (reason, reply) => {
+    const request = vi.fn<typeof fetch>().mockImplementation(async () => reply());
+    const port = createCompatibleTextPort({
+      baseUrl: "https://api.example.test/v1",
+      apiKey: "secret-api-key",
+      request,
+      routes: [{ model: input.model, price }],
+    });
+    const error = await collectChunks(port.stream(input, { idempotencyKey: "one" })).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ProviderUnknown);
+    expect(error).toMatchObject({ reason, message: "文章の生成結果を確かめられませんでした。" });
+    expect(JSON.stringify({ reason: (error as ProviderUnknown).reason, message: String(error) })).not.toMatch(
+      /secret|example\.test/,
+    );
+  });
+
+  it("接続できない失敗は network、時間切れや中止は aborted", async () => {
+    const options = { baseUrl: "https://api.example.test/v1", apiKey: "secret-api-key" };
+    const routes = [{ model: input.model, price }];
+    const offline = createCompatibleTextPort({
+      ...options,
+      routes,
+      request: vi.fn<typeof fetch>().mockRejectedValue(new TypeError("fetch failed: secret-host")),
+    });
+    await expect(collectChunks(offline.stream(input, { idempotencyKey: "one" }))).rejects.toMatchObject({
+      reason: "network",
+    });
+    const controller = new AbortController();
+    const stopped = createCompatibleTextPort({
+      ...options,
+      routes,
+      request: vi.fn<typeof fetch>().mockImplementation(async () => {
+        controller.abort();
+        throw new DOMException("The operation was aborted.", "AbortError");
+      }),
+    });
+    await expect(
+      collectChunks(stopped.stream(input, { idempotencyKey: "one", signal: controller.signal })),
+    ).rejects.toMatchObject({ reason: "aborted" });
   });
 
   it("単価の丸めで小さい料金を失わず、参考価格を呼び出し用の単価に使わない", async () => {

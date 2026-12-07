@@ -1,6 +1,6 @@
 import type { AbortSignalLike, TextMessage, TextPort } from "@aurora/contracts";
 import { z } from "zod";
-import { ProviderRejected } from "./errors.ts";
+import { ProviderRejected, ProviderUnknown } from "./errors.ts";
 import { TokenPrice, priceTokenUsage } from "./prices.ts";
 
 export const deepInfraBaseUrl = "https://api.deepinfra.com/v1/openai";
@@ -57,6 +57,20 @@ function protocolMessage(message: TextMessage) {
   };
 }
 
+/** 文章の接続口の中だけで使う、理由の符号つきの例外。外へは ProviderUnknown にして渡す。 */
+class Unclear extends Error {
+  readonly reason: string;
+  constructor(reason: string) {
+    super("文章の生成結果を確かめられませんでした。");
+    this.reason = reason;
+  }
+}
+
+/** 提供元の終わりの理由を、符号に使える形にする（英小文字と_だけ、24字まで）。 */
+function finishReason(reason: string) {
+  return /^[a-z_]{1,24}$/.test(reason) ? `finish_${reason}` : "finish_other";
+}
+
 async function* chunks(body: ReadableStream<Uint8Array>) {
   const reader = body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
@@ -67,7 +81,7 @@ async function* chunks(body: ReadableStream<Uint8Array>) {
       const { value, done } = await reader.read();
       if (done) break;
       size += value.length;
-      if (size > 2_000_000) throw new Error("文章の応答が長すぎます。");
+      if (size > 2_000_000) throw new Unclear("too_long");
       buffer += value;
       let cursor = buffer.indexOf("\n");
       while (cursor >= 0) {
@@ -112,13 +126,22 @@ export function createCompatibleTextPort({
   url.pathname = url.pathname.replace(/\/$/, "") + "/chat/completions";
   const configured = new Map(routes.map((route) => [route.model, { ...route, price: TokenPrice.parse(route.price) }]));
 
+  /** 要求を送る。応答が届く前に失敗したら（接続できない、切れた）、network とする。 */
+  async function send(target: URL, init: RequestInit) {
+    try {
+      return await request(target, init);
+    } catch {
+      throw new Unclear("network");
+    }
+  }
+
   return {
     async *stream(input, context) {
       const route = configured.get(input.model);
       if (!route || (openRouter && !route.provider)) throw new ProviderRejected(false);
       const abort = abortFor(context.signal);
       try {
-        const response = await request(url, {
+        const response = await send(url, {
           method: "POST",
           redirect: "error",
           headers: {
@@ -147,9 +170,9 @@ export function createCompatibleTextPort({
           if ([400, 401, 402, 403, 404, 413, 422, 429, 503].includes(response.status)) {
             throw new ProviderRejected(response.status === 429 || response.status === 503);
           }
-          throw new Error("文章の提供元が応答できませんでした。");
+          throw new Unclear(`http_${response.status}`);
         }
-        if (!response.body) throw new Error("文章の応答がありません。");
+        if (!response.body) throw new Unclear("no_body");
 
         let text = "";
         let usage;
@@ -159,12 +182,19 @@ export function createCompatibleTextPort({
             finished = true;
             break;
           }
-          const packet = Chunk.safeParse(JSON.parse(data));
-          if (!packet.success || packet.data.error !== undefined) throw new Error("文章の応答が正しくありません。");
+          let json: unknown;
+          try {
+            json = JSON.parse(data);
+          } catch {
+            throw new Unclear("bad_packet");
+          }
+          const packet = Chunk.safeParse(json);
+          if (!packet.success) throw new Unclear("bad_packet");
+          if (packet.data.error !== undefined) throw new Unclear("error_packet");
           const reply = packet.data;
           for (const choice of reply.choices ?? []) {
             if (choice.finish_reason && !["stop", "length"].includes(choice.finish_reason)) {
-              throw new Error("文章を最後まで受け取れませんでした。");
+              throw new Unclear(finishReason(choice.finish_reason));
             }
             const delta = choice.delta?.content;
             if (delta) {
@@ -181,12 +211,16 @@ export function createCompatibleTextPort({
             );
           }
         }
-        if (!finished || !usage || !text) throw new Error("文章の結果や使用量がそろいませんでした。");
+        if (!finished) throw new Unclear("no_done");
+        if (!usage) throw new Unclear("no_usage");
+        if (!text) throw new Unclear("no_text");
         yield { type: "done", text, usage };
       } catch (error) {
         if (error instanceof ProviderRejected) throw error;
-        // eslint-disable-next-line preserve-caught-error -- URL、応答本文、指示、キーを例外に含めない。
-        throw new Error("文章の生成結果を確かめられませんでした。");
+        // 時間切れや中止では、どこで止まっても aborted とする。それ以外は理由の符号だけを渡す。
+        const reason = abort.signal.aborted ? "aborted" : error instanceof Unclear ? error.reason : "stream";
+        // 元の例外は渡さない（cause にも入れない）。URL、応答本文、指示、キーを例外に含めない。
+        throw new ProviderUnknown(reason);
       } finally {
         abort.close();
       }

@@ -12,4 +12,4 @@
 - 作品は（利用者、作品）で分ける。写し・命令・ワーカーは、いつも利用者で絞る。
 - `localHarbourWriter` はローカルの試用だけで使う模擬の書き手。外部のAIは呼ばない。
 - 実AIでは、通常起動の `AURORA_LIVE_HARBOUR=1` でつなぐ（`story-startup.ts`）。文章は DeepInfra の標準のモデル（GLM-5.3-Flash）で書き、標準が処理の前に断ったときだけ控え（DeepSeek V4.1 Flash）で書き直す。結果が分からない失敗では切り替えも再試行もせず、作品は `failed`、予約は戻る。
-- `live-harbour.ts`（`live:harbour -- --run`）は、メモリのDBで作品を一つ実AIに通して数を確かめる。書き直しの回数と、仕上がった文章に残った断片の数も出す。オーナーの了承があるときだけ実行する。
+- `live-harbour.ts`（`live:harbour -- --run`）は、メモリのDBで作品を一つ実AIに通して数を確かめる。書き直しの回数と、仕上がった文章に残った断片の数も出す。止まったときは `failures` に、段（`instructions` 依頼の指示の審査・`brief` 依頼文の審査・`writing` 文章・`review` できた文章の審査）、種類（`refused`・`malformed`・`timeout`・`unknown`）、中身を含まない理由（`http_500`・`network`・`stream`・`not_json`・`unrecognized_keys:<項目>` など）が出る（T-089）。オーナーの了承があるときだけ実行する。

@@ -3,7 +3,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
-import { HarbourWorkId, UserId, WorldView, type Ports } from "@aurora/contracts";
+import { HarbourWorkId, UserId, WorldView, type ModerationPort, type Ports, type TextPort } from "@aurora/contracts";
+import { z } from "zod";
 import { buildApp } from "../app.ts";
 import { createFakeAuth, DEV_USER_HEADER } from "../auth/fake.ts";
 import { loadConfig } from "../config.ts";
@@ -12,9 +13,11 @@ import { createPgliteDb } from "../db/pglite.ts";
 import { appendEvent } from "../events/store.ts";
 import { createGateway } from "../gateway/index.ts";
 import { createLedger } from "../ledger/index.ts";
-import { ProviderRejected } from "../providers/errors.ts";
+import { ProviderRejected, ProviderUnknown } from "../providers/errors.ts";
 import { createFakePorts } from "../providers/fakes.ts";
 import { createHousePorts, type HouseOptions } from "../providers/house.ts";
+import { failureOf, type Failure } from "../providers/moderation-eval.ts";
+import { draftRequest } from "./draft.ts";
 import { foreignFragments } from "./foreign.ts";
 import { createHarbour } from "./index.ts";
 
@@ -30,6 +33,75 @@ export interface TrialOptions {
   now?: () => Date;
   pollMs?: number;
   timeoutMs?: number;
+}
+
+/**
+ * 止まった段。instructions：依頼の指示の審査、brief：依頼文の審査、writing：文章を書く、review：できた文章の審査。
+ */
+export type TrialStep = "instructions" | "brief" | "writing" | "review";
+
+/** 審査や文章の呼び出しで起きた失敗。中身（本文・指示・応答・URL・鍵）は入れない（T-089）。 */
+export interface TrialFailure {
+  step: TrialStep;
+  /** T-086 と同じ種類。refused：処理の前に断った、malformed：審査の応答が読めない、timeout：時間切れ、unknown：その他。 */
+  kind: Failure;
+  /** 中身を含まない詳しさ。接続口の理由（http_500、network、no_text など）、not_json、Zod の符号と項目名など。 */
+  detail: string;
+}
+
+/** 符号に使える形にする（英数字と_だけ、24字まで）。 */
+const token = (text: string) => (/^[A-Za-z0-9_]{1,24}$/.test(text) ? text : "other");
+
+/** 失敗の詳しさ。応答や例外の文言そのものは使わない。 */
+export function failureDetail(error: unknown): string {
+  if (error instanceof ProviderUnknown) return token(error.reason);
+  if (error instanceof ProviderRejected) return error.retryable ? "retryable" : "final";
+  if (error instanceof SyntaxError) return "not_json";
+  if (error instanceof z.ZodError) {
+    return error.issues
+      .slice(0, 3)
+      .map((issue) => {
+        const keys = "keys" in issue && Array.isArray(issue.keys) ? issue.keys.map(String) : issue.path.map(String);
+        return [issue.code, ...keys.slice(0, 3)].map(token).join(":");
+      })
+      .join(",");
+  }
+  if (error instanceof Error && error.message === "検査結果が届きませんでした。") return "no_decision";
+  if (error instanceof Error && error.message === "検査結果の後に余分な応答が届きました。") return "extra_reply";
+  return "other";
+}
+
+/** 審査と文章の呼び出しを包み、失敗した段と理由を failures に残す。呼び出しの結果は変えない。 */
+export function watchFailures(
+  ports: { text: TextPort; moderation: ModerationPort },
+  request: { system: string; brief: string },
+  failures: TrialFailure[],
+) {
+  const record = (step: TrialStep, error: unknown, signal?: { readonly aborted: boolean }) =>
+    failures.push({ step, kind: failureOf(error, signal), detail: failureDetail(error) });
+  const stepOf = (text: string | undefined): TrialStep =>
+    text === request.system ? "instructions" : text === request.brief ? "brief" : "review";
+  const text: TextPort = {
+    async *stream(input, context) {
+      try {
+        yield* ports.text.stream(input, context);
+      } catch (error) {
+        record("writing", error, context.signal);
+        throw error;
+      }
+    },
+  };
+  const moderation: ModerationPort = {
+    async check(input, context) {
+      try {
+        return await ports.moderation.check(input, context);
+      } catch (error) {
+        record(stepOf(input.text), error, context.signal);
+        throw error;
+      }
+    },
+  };
+  return { text, moderation };
 }
 
 export interface TrialSummary {
@@ -58,6 +130,8 @@ export interface TrialSummary {
   /** 予約が戻った回数（生成に失敗したとき）。 */
   returns: number;
   milestones: number;
+  /** 審査と文章の呼び出しで起きた失敗（起きた順）。通ったときも、控えに回った断りなどが入ることがある。 */
+  failures: TrialFailure[];
   coins: number;
   draftMs: number;
   totalMs: number;
@@ -94,10 +168,20 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
       throw new ProviderRejected(false);
     },
   };
+  const failures: TrialFailure[] = [];
+  const planned = draftRequest({ kind: "text", brief: trialBrief }, model).request;
+  const watched = watchFailures(
+    house,
+    {
+      system: planned && "system" in planned ? planned.system : "",
+      brief: String(planned && "messages" in planned ? (planned.messages[0]?.content ?? "") : ""),
+    },
+    failures,
+  );
   const ports: Ports = {
     ...createFakePorts(),
-    text: { house: house.text, premium: refuse },
-    moderation: house.moderation,
+    text: { house: watched.text, premium: refuse },
+    moderation: watched.moderation,
   };
 
   // 要求ごとの記録は画面に出さない（失敗だけ出す）。
@@ -221,6 +305,7 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
         settles: await count("select 1 from energy_ledger where user_id = $1 and kind = 'settle'"),
         returns: await count("select 1 from energy_ledger where user_id = $1 and kind = 'release'"),
         milestones: await count("select 1 from coin_ledger where user_id = $1 and kind = 'milestone'"),
+        failures,
         coins: (await view()).wallet.coins,
         draftMs,
         totalMs: Math.round(performance.now() - started),

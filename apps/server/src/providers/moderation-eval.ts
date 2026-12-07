@@ -71,9 +71,9 @@ type Difference = "false_allow" | "false_reject" | "crisis" | "reasons" | "unava
  */
 export type Failure = "refused" | "malformed" | "timeout" | "unknown";
 
-function failureOf(error: unknown, signal: AbortSignal): Failure {
+export function failureOf(error: unknown, signal?: { readonly aborted: boolean }): Failure {
   // 時間切れでは、接続口が中身を伏せた例外や、断りの例外になることがあるので、先に見る。
-  if (signal.aborted) return "timeout";
+  if (signal?.aborted) return "timeout";
   if (error instanceof ProviderRejected) return "refused";
   if (error instanceof SyntaxError || error instanceof z.ZodError) return "malformed";
   return "unknown";

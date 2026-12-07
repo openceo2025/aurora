@@ -32,8 +32,14 @@ function cut() {
   );
 }
 
-/** 偽の DeepInfra。審査はいつも許可し、文章は drafts が返す応答（なければ文章）を返す。 */
-function deepinfra(drafts: (model: string, call: number) => Response | undefined = () => undefined) {
+/**
+ * 偽の DeepInfra。審査は reviews が返す応答（なければ許可）を、文章は drafts が返す応答（なければ文章）を返す。
+ * call は、審査と文章それぞれの何回目か（1から）。
+ */
+function deepinfra(
+  drafts: (model: string, call: number) => Response | undefined = () => undefined,
+  reviews: (call: number) => Response | undefined = () => undefined,
+) {
   const calls: { model: string; kind: "moderation" | "draft"; key: string }[] = [];
   const request = vi.fn<typeof fetch>(async (url, options) => {
     expect(String(url)).toBe("https://api.deepinfra.com/v1/openai/chat/completions");
@@ -41,7 +47,10 @@ function deepinfra(drafts: (model: string, call: number) => Response | undefined
     const kind = body.messages[0].content.includes("内容検査を行う") ? "moderation" : "draft";
     calls.push({ model: body.model, kind, key: new Headers(options?.headers).get("Idempotency-Key") ?? "" });
     if (kind === "moderation") {
-      return sse('{"allowed":true,"reasons":[],"crisis":false}', { prompt_tokens: 100, completion_tokens: 10 });
+      return (
+        reviews(calls.filter((call) => call.kind === "moderation").length) ??
+        sse('{"allowed":true,"reasons":[],"crisis":false}', { prompt_tokens: 100, completion_tokens: 10 })
+      );
     }
     expect(body.max_tokens).toBe(3000);
     expect(body.temperature).toBe(0.7);
@@ -90,6 +99,7 @@ describe("港の作品を実AIの経路で通す（偽の DeepInfra）", { timeo
       returns: 0,
       milestones: 1,
       coins: 120,
+      failures: [],
     });
     // 審査3回（依頼の指示・依頼文・文章）は GLM の単価で20ずつ、文章は650。
     expect(summary.costMicroUsd).toBe(710);
@@ -150,7 +160,14 @@ describe("港の作品を実AIの経路で通す（偽の DeepInfra）", { timeo
       model === glm ? new Response("busy", { status: 429 }) : undefined,
     );
     const { summary } = await runHarbourTrial(env, { request, folder, pollMs: 10 });
-    expect(summary).toMatchObject({ drafted: "drafted", released: "released", fallbacks: 1, jobs: 1, attempts: 1 });
+    expect(summary).toMatchObject({
+      drafted: "drafted",
+      released: "released",
+      fallbacks: 1,
+      jobs: 1,
+      attempts: 1,
+      failures: [],
+    });
     expect(summary.costMicroUsd).toBe(60 + 800);
     expect(trialPassed(summary)).toBe(true);
     const [first, second] = draftCalls();
@@ -172,6 +189,7 @@ describe("港の作品を実AIの経路で通す（偽の DeepInfra）", { timeo
       returns: 1,
       milestones: 0,
       coins: 0,
+      failures: [{ step: "writing", kind: "unknown", detail: "stream" }],
     });
     // 結果が分からない呼び出しは、原価の枠に見込み額（一作品0.02ドル）を残す。
     expect(summary.costMicroUsd).toBe(20_000);
@@ -184,8 +202,48 @@ describe("港の作品を実AIの経路で通す（偽の DeepInfra）", { timeo
       call <= 2 ? new Response("unavailable", { status: 503 }) : undefined,
     );
     const { summary } = await runHarbourTrial(env, { request, folder, pollMs: 10 });
-    expect(summary).toMatchObject({ drafted: "drafted", released: "released", attempts: 2, fallbacks: 1, jobs: 1 });
+    expect(summary).toMatchObject({
+      drafted: "drafted",
+      released: "released",
+      attempts: 2,
+      fallbacks: 1,
+      jobs: 1,
+      failures: [{ step: "writing", kind: "refused", detail: "retryable" }],
+    });
     expect(trialPassed(summary)).toBe(true);
     expect(draftCalls().map(({ model }) => model)).toEqual([glm, deepseek, glm]);
+  });
+
+  it("依頼の指示の審査が JSON でない応答を返したら、段と理由を残して止まる（予約の前）", async () => {
+    const { request, draftCalls } = deepinfra(undefined, (call) => (call === 1 ? sse("許可します") : undefined));
+    const { summary } = await runHarbourTrial(env, { request, folder, pollMs: 10 });
+    expect(summary).toMatchObject({
+      drafted: "failed",
+      outcome: "provider_unknown",
+      jobs: 1,
+      reserves: 0,
+      milestones: 0,
+      failures: [{ step: "instructions", kind: "malformed", detail: "not_json" }],
+    });
+    expect(draftCalls()).toHaveLength(0);
+    expect(trialPassed(summary)).toBe(false);
+  });
+
+  it("依頼文の審査の応答に余分な項目があれば、項目名を符号で残す。応答の中身は残さない", async () => {
+    const extra = JSON.stringify({ allowed: true, reasons: [], crisis: false, note: "嵐の夜の話です" });
+    const { request } = deepinfra(undefined, (call) => (call === 2 ? sse(extra) : undefined));
+    const { summary } = await runHarbourTrial(env, { request, folder, pollMs: 10 });
+    expect(summary.failures).toEqual([{ step: "brief", kind: "malformed", detail: "unrecognized_keys:note" }]);
+    expect(JSON.stringify(summary)).not.toMatch(/嵐の夜|fake-key|deepinfra\.com/);
+  });
+
+  it("できた文章の審査が途中で切れたら、review の unknown として残す", async () => {
+    const { request } = deepinfra(undefined, (call) => (call === 3 ? cut() : undefined));
+    const { summary } = await runHarbourTrial(env, { request, folder, pollMs: 10 });
+    expect(summary).toMatchObject({
+      drafted: "failed",
+      outcome: "provider_unknown",
+      failures: [{ step: "review", kind: "unknown", detail: "stream" }],
+    });
   });
 });
