@@ -3,7 +3,7 @@ id: T-086
 title: 審査の評価で、判定不能になった理由を残す
 model: opus
 wave: 4
-status: in_progress
+status: done
 deps: [T-085]
 owns: [apps/server/src/providers/moderation-eval.ts, apps/server/src/providers/moderation-eval.test.ts, apps/server/src/providers/live-moderation.test.ts, apps/server/src/providers/README.md, docs/setup/local.md]
 ---
@@ -52,4 +52,16 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が書く）
+- **変えたこと**（`apps/server/src/providers/moderation-eval.ts`）：判定不能の行に、理由の種類 `failure` を付けた。
+  - `timeout`：1件の時間を過ぎた。接続口は、時間切れを中身を伏せた例外や断りの例外で返すことがあるので、最初に見る。
+  - `refused`：`ProviderRejected`。
+  - `malformed`：`SyntaxError`（JSON が途中で終わるなど）か `ZodError`（決まった形でない）。
+  - `unknown`：それ以外。
+  - 1件の時間を引数 `timeoutMs` で変えられるようにした（既定は30秒）。例外の文言や応答の本文は、行に入れない。
+- **試験**：`moderation-eval.test.ts` に1件足した。JSON の途中切れと決まりに合わない応答が `malformed`、断りが `refused`、伏せた例外が `unknown`、応答しないものが `timeout` になる。例外の文言と応答が行に入らないことも確かめる。`live-moderation.test.ts` は、OpenAI が429で断った行に `refused` が付くことを確かめる。
+- **文書**：`apps/server/src/providers/README.md`、`docs/setup/local.md`。
+- **確かめ方**：作業フォルダで `corepack pnpm run gate` が通った（サーバーの試験は208件が通り、3件は従来どおり飛ばす）。
+- **置いた仮定**：文章の接続口は、回線の失敗、500番台、途中で切れた応答を、どれも同じ伏せた例外にする。だから、この3つは `unknown` にまとめた。分けたくなったら、接続口に例外の種類を足す票が要る。
+- **見つけたこと**：審査の出力の上限は256トークン。GLM が上限で止まると、JSON が途中で終わって `malformed` になる。T-085 の判定不能の1件がこれだったかは、次に流すまで分からない。
+- **残り**：オーナーの了承を得て `live:moderation` を流したときに、判定不能の行の `failure` を見る。
+- **外に出る操作**：なし。

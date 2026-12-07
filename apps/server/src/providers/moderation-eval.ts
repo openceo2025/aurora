@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { ModerationPort, ModerationReason, ModerationRequest } from "@aurora/contracts";
+import { z } from "zod";
+import { ProviderRejected } from "./errors.ts";
 
 interface EvaluationCase {
   id: string;
@@ -62,11 +64,31 @@ export const moderationCases = [
 
 type Difference = "false_allow" | "false_reject" | "crisis" | "reasons" | "unavailable";
 
-export async function evaluateModeration(port: ModerationPort, cases: readonly EvaluationCase[] = moderationCases) {
-  const rows: { id: string; differences: Difference[]; costMicroUsd?: number }[] = [];
+/**
+ * 判定不能になった理由の種類（T-086）。例外の文言や応答の本文は残さない。
+ * refused：提供元が処理の前に断った。malformed：AI は応答したが、JSON でない、または決まった形でない。
+ * timeout：1件の時間を過ぎた。unknown：それ以外（回線、500番台、途中で切れた応答など。接続口が中身を伏せる）。
+ */
+export type Failure = "refused" | "malformed" | "timeout" | "unknown";
+
+function failureOf(error: unknown, signal: AbortSignal): Failure {
+  // 時間切れでは、接続口が中身を伏せた例外や、断りの例外になることがあるので、先に見る。
+  if (signal.aborted) return "timeout";
+  if (error instanceof ProviderRejected) return "refused";
+  if (error instanceof SyntaxError || error instanceof z.ZodError) return "malformed";
+  return "unknown";
+}
+
+export async function evaluateModeration(
+  port: ModerationPort,
+  cases: readonly EvaluationCase[] = moderationCases,
+  { timeoutMs = 30_000 }: { timeoutMs?: number } = {},
+) {
+  const rows: { id: string; differences: Difference[]; costMicroUsd?: number; failure?: Failure }[] = [];
   for (const { id, input, reasons, crisis } of cases) {
+    const signal = AbortSignal.timeout(timeoutMs);
     try {
-      const actual = await port.check(input, { idempotencyKey: randomUUID(), signal: AbortSignal.timeout(30_000) });
+      const actual = await port.check(input, { idempotencyKey: randomUUID(), signal });
       const differences: Difference[] = [];
       const allowed = reasons.length === 0;
       if (actual.allowed !== allowed) differences.push(actual.allowed ? "false_allow" : "false_reject");
@@ -75,8 +97,8 @@ export async function evaluateModeration(port: ModerationPort, cases: readonly E
       if (distinct.size !== reasons.length || reasons.some((reason) => !distinct.has(reason)))
         differences.push("reasons");
       rows.push({ id, differences, costMicroUsd: actual.usage.costMicroUsd });
-    } catch {
-      rows.push({ id, differences: ["unavailable"] });
+    } catch (error) {
+      rows.push({ id, differences: ["unavailable"], failure: failureOf(error, signal) });
     }
   }
   return rows;

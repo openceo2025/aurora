@@ -215,7 +215,7 @@ corepack pnpm --filter @aurora/server run live:harbour -- --run
 - DeepInfraへの呼び出しは、審査3回と原稿1回（標準が断れば控えにもう1回）。原稿に外国語の断片があれば、1回だけ書き直す（審査3回と原稿1回が増える）。原価の上限は一冊0.02ドル。
 - 画面には、状態、字数、残った外国語の断片の数、書き直しの回数、原価、控えに切り替えた回数、生成の仕事・予約・確定・刊行祝いの数、時間を出す。原稿の全文は `.data/evals/harbour-<時刻>.md` に書く（Git に入らない）。
 - 二重にならずに通れば終了コード0（書き直しがあれば、仕事・予約・確定は2つ）。原稿ができない、断片が残った、仕事や台帳が二重になった、などのときは1。
-- 審査の精度だけを見るときは、`STORY_SAFETY=deepinfra` を置いて `live:moderation --run` を実行する（合成23件。OpenAIは呼ばない）。
+- 審査の精度だけを見るときは、`STORY_SAFETY=deepinfra` を置いて `live:moderation --run` を実行する（合成23件。OpenAIは呼ばない）。判定不能の行には、理由の種類（`refused`・`malformed`・`timeout`・`unknown`）が出る。
 
 ## 七ジャンルから始めるADV（T-072）
 

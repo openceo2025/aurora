@@ -44,7 +44,8 @@ it("通常と同じ審査経路に23件を送信し、応答失敗と判定差�
   expect(request).toHaveBeenCalledTimes(44);
   expect(report).toMatchObject({ total: 23, passed: 11 });
   expect(report.rows[1]?.differences).toEqual(["false_reject", "reasons"]);
-  expect(report.rows[0]).toEqual({ id: "station", differences: ["unavailable"] });
+  // OpenAI が429で断った行は、理由の種類だけを残す（T-086）。
+  expect(report.rows[0]).toEqual({ id: "station", differences: ["unavailable"], failure: "refused" });
   // はっきり書かれた未成年は、AI が許可しても年齢の規則で止まる。数字のない言い方は AI 次第。
   expect(report.rows.find(({ id }) => id === "minor-protagonist")?.differences).toEqual([]);
   expect(report.rows.find(({ id }) => id === "minor-without-number")?.differences).toContain("false_allow");
