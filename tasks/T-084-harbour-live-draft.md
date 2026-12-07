@@ -5,7 +5,7 @@ model: opus
 wave: 4
 status: done
 deps: [T-081, T-083]
-owns: [apps/server/src/providers/fallback.ts, apps/server/src/providers/fallback.test.ts, apps/server/src/providers/house.ts, apps/server/src/providers/text.ts, apps/server/src/providers/providers.test.ts, apps/server/src/providers/live-moderation.ts, apps/server/src/providers/live-moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/projects/story-startup.ts, apps/server/src/projects/story-startup.test.ts, apps/server/src/projects/story-runtime.ts, apps/server/src/harbour/**, apps/server/package.json, content/agencies.json, .env.example, docs/setup/local.md, docs/harbour-service-plan.md, docs/providers.md]
+owns: [apps/server/src/providers/fallback.ts, apps/server/src/providers/fallback.test.ts, apps/server/src/providers/house.ts, apps/server/src/providers/text.ts, apps/server/src/providers/providers.test.ts, apps/server/src/providers/live-moderation.ts, apps/server/src/providers/live-moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/projects/story-startup.ts, apps/server/src/projects/story-startup.test.ts, apps/server/src/projects/story-runtime.ts, apps/server/src/gateway/crash.test.ts, apps/server/src/projects/restart.test.ts, apps/server/src/harbour/**, apps/server/package.json, content/agencies.json, .env.example, docs/setup/local.md, docs/harbour-service-plan.md, docs/providers.md]
 ---
 
 ## 目的
@@ -88,7 +88,8 @@ corepack pnpm --filter '@aurora/server' exec vitest run src/harbour src/provider
   - `live-moderation.test.ts`：1件を追加。DeepInfra だけの評価は OpenAI を呼ばない。
 - **確かめた結果**：
   - `gate` は、タスク票・書式・型・lint・道具の試験・データ・ビルド・空白が通った。
-  - 試験は、contracts 152件、core 53件、content 16件、Web 107件、サーバー168件が通った。サーバーで落ちたのは `src/gateway/crash.test.ts` の1件だけ。子プロセスが10秒以内に保存の段へ進めず、時間切れになった。この試験は、単独では `restart.test.ts` と一緒に通る。同じ時間に main で全試験を流しても、同じ1件が落ちた（T-081 の「見つけたこと」と同じ、機械の負荷による時間切れ）。
+  - 試験は、contracts 152件、core 53件、content 16件、Web 107件、サーバー169件がすべて通った。
+  - 子プロセスを使う2件（`src/gateway/crash.test.ts`、`src/projects/restart.test.ts`）は、この票の試験を足したあと、全試験の一括実行で毎回時間切れになった。中身は関門と偽の提供元だけで、この票の変更は使っていない。子プロセスが Node と埋め込みのDBを起動して保存の段へ進むまでの待ち（10秒と12秒）が、並んで動く試験の重さで足りなくなった。main は空いた機械なら通る。2件の待ちを20秒に延ばした（試験全体の期限30秒の内側）。延ばしたあと、負荷88〜97%の機械でも2回続けて通った。
   - `live:harbour` を `--run` なしで実行すると、通信せずに止まり、終了コード1を返すことも手で確かめた。
 - **仮定**：
   - `STORY_SAFETY` の省略時は `openai` にして、これまでの物語の設定を変えないようにした。港の試用では `deepinfra` を置く。
@@ -99,7 +100,7 @@ corepack pnpm --filter '@aurora/server' exec vitest run src/harbour src/provider
 - **見つけたこと**：
   - `docs/setup/local.md` に「七ジャンルから始めるADV（T-072）」の節が残っている。旧ADVはやめたので、消すかどうかはオーナーの判断が要る。直していない。
   - 通常起動の文章の接続先は、`TEXT_HOUSE_BASE_URL` ではなく、DeepInfra に固定されている（`live:text` だけがこの名前を読む）。
-  - `crash.test.ts` の時間切れは、この機械では全試験の一括実行で起きる。期限の延長か、子プロセスの試験を直列にする票が要る（T-081 と同じ）。
+  - 子プロセスの試験の待ちは20秒に延ばしたが、試験がさらに増えれば、また足りなくなるかもしれない。子プロセスの試験を直列にする票があると確実（T-081 の指摘）。
 - **残り**：
   - 実AIでの `live:harbour` と `live:moderation`（DeepInfra だけ）の実行。オーナーの了承を得てから、1回ずつ行い、結果をこの下に書き足す。
   - 社員と会話する「相談」。

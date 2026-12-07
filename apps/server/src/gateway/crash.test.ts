@@ -26,7 +26,8 @@ it("提供元の結果を記録した後に子プロセスを強制終了し、�
     if ("error" in message) ready.reject(new Error(String(message.error)));
     if ("checkpoint" in message) ready.resolve();
   });
-  const timeout = setTimeout(() => ready.reject(new Error("停止の前に保存段階へ進めませんでした。")), 10_000);
+  // 子プロセスは Node と埋め込みのDBを起動してから進む。ほかの試験と並ぶと10秒を超えることがある（T-084）。
+  const timeout = setTimeout(() => ready.reject(new Error("停止の前に保存段階へ進めませんでした。")), 20_000);
   try {
     await Promise.race([
       ready.promise,

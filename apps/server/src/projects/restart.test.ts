@@ -16,7 +16,8 @@ it("絵の保存後に子プロセスが落ちても、作品と支払いが1つ
   });
   const exited = once(child, "exit");
   const saved = Promise.withResolvers<void>();
-  const timer = setTimeout(() => saved.reject(new Error("作品を保存するところまで届きませんでした。")), 12_000);
+  // 子プロセスは Node と埋め込みのDBを起動してから進む。ほかの試験と並ぶと12秒を超えることがある（T-084）。
+  const timer = setTimeout(() => saved.reject(new Error("作品を保存するところまで届きませんでした。")), 20_000);
   child.on("message", (message) => {
     if (message === "image-saved") saved.resolve();
     else if (message && typeof message === "object" && "error" in message)
