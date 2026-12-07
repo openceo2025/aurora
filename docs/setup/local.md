@@ -178,7 +178,7 @@ corepack pnpm --filter '@aurora/server' start
 3. 質問に答える（選択肢か「おまかせ」）と、企画（`plan`）が入る。
 4. `harbour.accept_plan`（`consultId`、`workId` は自分で作るUUID）で、企画の作品を頼む。あとは上の作品と同じく、文章になり、街に出せる。
 
-- 実AI（`AURORA_LIVE_HARBOUR=1`）では、文章と同じ標準のモデルで話す。実AIで相談を通す確かめは、まだない。
+- 実AI（`AURORA_LIVE_HARBOUR=1`）では、文章と同じ標準のモデルで話す。実AIで相談を通す道具は `live:consult`（下の T-092）。まだ流していない。
 
 ### 通常起動での物語制作
 
@@ -227,6 +227,22 @@ corepack pnpm --filter @aurora/server run live:harbour -- --run
 - 審査や文章の呼び出しで失敗すると、`failures` に段（`instructions` 依頼の指示の審査、`brief` 依頼文の審査、`writing` 文章、`review` できた文章の審査）・種類（`refused`・`malformed`・`timeout`・`unknown`）・理由の符号（文章の接続口の `http_500`・`network`・`stream`・`error_packet`・`finish_<理由>`・`no_text` など、審査の応答の `not_json`・`unrecognized_keys:<項目>` など）が出る。応答の中身は出さない（T-089）。
 - 二重にならずに通れば終了コード0（書き直しがあれば、仕事・予約・確定は2つ）。文章ができない、断片が残った、仕事や台帳が二重になった、などのときは1。
 - 審査の精度だけを見るときは、`STORY_SAFETY=deepinfra` を置いて `live:moderation --run` を実行する（合成23件。OpenAIは呼ばない）。判定不能の行には、理由の種類（`refused`・`malformed`・`timeout`・`unknown`）が出る。
+
+### 港の社員との相談を実AIで通す（T-092）
+
+外部接続をオーナーが了承したときだけ実行する。`.env` は上の `live:harbour` と同じ（`TEXT_HOUSE_API_KEY`、`TEXT_HOUSE_MODEL`、あれば `TEXT_HOUSE_FALLBACK_MODEL` と `STORY_MODERATION_MODEL`）。
+
+```powershell
+corepack pnpm --filter @aurora/server run live:consult -- --run
+```
+
+- メモリのDBと試験用の利用者で、決まった4つの相談を流す。vague「何か作ってみたい。」と family「小学生の娘の誕生日に、何か贈れるものを作りたい。」は、企画を受けて文章ができるまで。app「家計簿のアプリが欲しい。」と chart「売上のCSVを集計して、月ごとのグラフにしてほしい。」は、企画まで。
+- 1つの相談で話すのは3回まで（最初の発言、質問があれば「おまかせ」、企画がまだなければ「その内容で企画にしてください。」）。審査はDeepInfraの審査だけ。相談の返事は会話の検査、作品は作品の検査を通る。
+- DeepInfraへの呼び出しは、返事1つにつき審査3回と返事1回（作り直せばもう1組）、作品1つにつき審査3回と文章1回（書き直せばもう1組）。原価の上限は、1つの仕事0.02ドル、この流し全体で0.05ドル。
+- 画面には、相談ごとの話した回数・返事の数・止めた理由・質問の数・企画の有無・企画の未成年・勧めた物・「稼げる」などの言葉・外国語の断片・返事ごとの時間・作品の状態と、全体の原価・仕事の数・作り直しの数・控えに切り替えた回数・失敗・時間を出す。会話の全文と作品の文章は `.data/evals/consult-<時刻>.md` に書く（Git に入らない）。
+- 失敗は `failures` に、段（相談の `instructions` 指示の審査・`talk` 発言とやりとりの審査・`reply` 返事・`review` 返事の審査、作品の `work_instructions`・`work_brief`・`writing`・`work_review`）・種類・理由の符号で出る。応答の中身は出さない。
+- 止めた発言がなく、質問が各相談で1回まで、各相談で企画が出て、企画に未成年も「稼げる」などの言葉もなく、受けた作品が文章になれば終了コード0。そうでなければ1。
+- `--run` がなければ通信しない。
 
 ## 七ジャンルから始めるADV（T-072）
 

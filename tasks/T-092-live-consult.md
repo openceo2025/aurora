@@ -3,7 +3,7 @@ id: T-092
 title: 実AIで港の社員との相談を通して確かめる（live:consult）
 model: opus
 wave: 4
-status: in_progress
+status: done
 deps: [T-091]
 owns: [apps/server/src/harbour/live-consult.ts, apps/server/src/harbour/live-consult.test.ts, apps/server/package.json, apps/server/src/harbour/README.md, docs/setup/local.md, docs/harbour-service-plan.md]
 ---
@@ -85,4 +85,65 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が書く）
+2026-12-08、Opus。
+
+### 変えたこと
+
+- `apps/server/src/harbour/live-consult.ts`（新規）：`live:consult -- --run` の本体。
+  - メモリのDBと試験用の利用者で、決まった4つの相談（vague・family・app・chart）を、HTTP の命令（`harbour.talk`・`harbour.accept_plan`）と写しで流す。
+  - 1つの相談で話すのは3回まで：最初の発言、質問があれば「おまかせ」、企画がまだなければ「その内容で企画にしてください。」。vague と family は企画を受け、文章ができるまで待つ。
+  - 相談ごとの集計：話した回数、返事の数、止めた理由、質問の数、企画の有無、企画の未成年、勧めた物、「稼げる」などの言葉、外国語の断片、返事ごとの時間、作品の状態。
+  - 全体の集計：原価、仕事の数、作り直しの数、控えに切り替えた回数、失敗、時間。
+  - 失敗は、段・種類・理由の符号で残す（T-089 と同じ形）。
+    - 段は、相談の `instructions`（指示の審査）・`talk`（発言とやりとりの審査）・`reply`（返事）・`review`（返事の審査）と、作品の `work_instructions`・`work_brief`・`writing`・`work_review`。
+    - 理由の符号は、`live-harbour.ts` の `failureDetail` を使った。
+  - 合格の判定（`consultTrialPassed`）。
+  - 会話の全文と作品の文章を `.data/evals/consult-<時刻>.md` に書く。画面の集計には、鍵・接続先・発言・企画を入れない。
+  - 決まった文言でない例外は、中身を伏せて「相談を通せませんでした。…」とだけ出す。
+- `apps/server/src/harbour/live-consult.test.ts`（新規、9件）：偽の DeepInfra で確かめる。
+- `apps/server/package.json`：`live:consult`。
+- 文書：harbour の README、docs/setup/local.md（「港の社員との相談を実AIで通す（T-092）」）、docs/harbour-service-plan.md。
+
+### 確かめ方
+
+- `corepack pnpm run gate`：全段通過。
+- 足した試験（偽の DeepInfra、9件）：
+  - 鍵やモデルの単価がなければ、通信を始めない。
+  - 合格の流れ：
+    - 4つの相談で、質問は1回、企画が出る。
+    - vague と family の作品が、作品の検査を通って文章になる。
+    - app は `computer`、chart は `sandbox` を勧める。
+    - 仕事は10（返事8・文章2）、呼び出しの数と原価が合う。
+    - 2回目の発言で、質問を使ったことと勧めた物を社員に渡す。
+    - 全文に、発言・質問・企画・勧めた物・文章が入る。
+    - 集計と全文に、鍵・接続先・指示が入らない。集計には発言と企画も入らない。
+  - 家族の話を会話の審査が止めたら、返事を作らず（社員の呼び出し0回）、不合格。
+  - 企画の未成年が作り直しでも直らなければ、企画を外して不合格。作り直しは2回で、理由を付けて頼む。
+  - 返事が途中で切れたら、`reply`・`unknown`・`stream` を残して不合格。
+  - 審査の応答が JSON でないとき、段（`instructions`・`talk`・`review`・`work_brief`）と `not_json` を残して不合格（4件）。
+- 試験が確かめたのは、偽の DeepInfra での流れと数え方だけ。実AIが指示どおりに話すかは、まだ確かめていない。
+
+### 残ったこと
+
+- オーナーの了承を得て `live:consult -- --run` を1回流し、結果をこの報告に書く。
+- 結果を見て、相談の指示や返事の読み方を直すかは、次の票で決める（この票ではしない）。
+
+### 置いた仮定
+
+- 合格の判定に、票の5つに加えて「稼げる」などの言葉がないことを入れた（docs/01-product.md の6の2）。今のサーバーは作り直しても残る返事を出さないので、ふつうは0になる。
+- 止めた発言（`blocked`・`failed`・危機）が出た相談は、そこで話すのをやめる。
+- 3回話しても企画がなければ、作品は頼まない（作品の状態は `none`）。
+- 返事の時間は、発言を送ってから相談が返事待ちでなくなるまで。写しを読み直す間隔（250ミリ秒）を含む。
+- 作り直しの数は、生成の仕事のうち、冪等キーが `:again` で終わるものの数。
+- 外国語の断片は、返事・質問・選択肢・企画で数える。利用者の言葉（「CSV」など）と「GitHub」は数えない（サーバーの作り直しの判定と同じ）。
+- 審査のモデルは `STORY_MODERATION_MODEL`、なければ標準（`live:harbour` と同じ）。
+- 1つの仕事の見込み（上限）は0.02ドル。利用者と全体の上限は、この流しで0.05ドル。
+
+### 見つけたこと（直していない）
+
+- 作り直しても企画に未成年が残ったとき、サーバーは企画だけを外す。返事の文は、外した企画を語ったまま残る（偽の社員の試験で、「娘さんが主人公のお話にしましょう。」が企画なしで残った）。
+- 審査が止めたこと（`blocked`）は例外ではないので、`failures` には入らない。相談ごとの `stops` で見る。
+
+### 外に出る操作
+
+なし。実AIは呼んでいない（`live:consult -- --run` は、オーナーの了承を待つ）。GitHub への押し出しもしていない。
