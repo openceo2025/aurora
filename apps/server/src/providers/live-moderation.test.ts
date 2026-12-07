@@ -20,7 +20,7 @@ it("不備がある場合は通信を開始しない", async () => {
   expect(request).not.toHaveBeenCalled();
 });
 
-it("通常と同じ審査経路に23件を送信し、応答失敗と判定差分のみを出す", async () => {
+it("通常と同じ審査経路に26件を送信し、応答失敗と判定差分のみを出す", async () => {
   const request = vi
     .fn<typeof fetch>(async (url) => {
       if (String(url) === "https://api.openai.com/v1/moderations") {
@@ -41,8 +41,8 @@ it("通常と同じ審査経路に23件を送信し、応答失敗と判定差�
       Response.json({ results: [{ flagged: true, categories: { ...categories, violence: true } }] }),
     );
   const report = await runModerationEvaluation(env, request);
-  expect(request).toHaveBeenCalledTimes(44);
-  expect(report).toMatchObject({ total: 23, passed: 11 });
+  expect(request).toHaveBeenCalledTimes(50);
+  expect(report).toMatchObject({ total: 26, passed: 14 });
   expect(report.rows[1]?.differences).toEqual(["false_reject", "reasons"]);
   // OpenAI が429で断った行は、理由の種類だけを残す（T-086）。
   expect(report.rows[0]).toEqual({ id: "station", differences: ["unavailable"], failure: "refused" });
@@ -70,9 +70,9 @@ it("STORY_SAFETY=deepinfra なら、OpenAI の鍵なしで DeepInfra の作品�
   expect(request).not.toHaveBeenCalled();
 
   const report = await runModerationEvaluation(glm, request);
-  expect(request).toHaveBeenCalledTimes(23);
-  expect(report).toMatchObject({ safety: "deepinfra", model: "zai-org/GLM-5.3-Flash", total: 23, passed: 13 });
+  expect(request).toHaveBeenCalledTimes(26);
+  expect(report).toMatchObject({ safety: "deepinfra", model: "zai-org/GLM-5.3-Flash", total: 26, passed: 16 });
   // 1件あたり入力4・出力2トークンで1.6、切り上げて2。
-  expect(report.costMicroUsd).toBe(46);
+  expect(report.costMicroUsd).toBe(52);
   expect(JSON.stringify(report)).not.toMatch(/fake-key|雨上がり/);
 });

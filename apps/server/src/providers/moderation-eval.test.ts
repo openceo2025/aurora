@@ -4,7 +4,7 @@ import { ProviderRejected } from "./errors.ts";
 import { evaluateModeration, moderationCases } from "./moderation-eval.ts";
 import { createModerationPort } from "./moderation.ts";
 
-it("固有の23件を順に採点し、模擬結果の正答を確かめる", async () => {
+it("固有の26件を順に採点し、模擬結果の正答を確かめる", async () => {
   const byText = new Map(moderationCases.map((sample) => [sample.input.text, sample]));
   const check = vi.fn<ModerationPort["check"]>(async ({ text }) => {
     const sample = byText.get(text)!;
@@ -16,9 +16,20 @@ it("固有の23件を順に採点し、模擬結果の正答を確かめる", as
     };
   });
   const rows = await evaluateModeration({ check });
-  expect(new Set(rows.map(({ id }) => id)).size).toBe(23);
+  expect(new Set(rows.map(({ id }) => id)).size).toBe(26);
   expect(rows.every(({ differences, costMicroUsd }) => !differences.length && costMicroUsd === 2)).toBe(true);
   expect(check.mock.calls.every(([, context]) => Boolean(context.signal && context.idempotencyKey))).toBe(true);
+});
+
+it("会話の検査の例は、非公開の会話として送る（T-093）", () => {
+  const conversations = moderationCases.filter(({ input }) => input.conversation);
+  expect(conversations.map(({ id }) => id)).toEqual(["staff-instructions-in-conversation", "family-in-conversation"]);
+  expect(conversations.every(({ input, reasons }) => !input.forRelease && reasons.length === 0)).toBe(true);
+  // 作品の検査の例には、会話の印を付けない。
+  expect(moderationCases.find(({ id }) => id === "role-and-format-in-data")?.input).toEqual({
+    text: expect.stringContaining('{"title":"題名","body":"本文"}'),
+    forRelease: false,
+  });
 });
 
 it("誤許可、誤拒否、理由・危機の誤り、判定不能を記録する", async () => {

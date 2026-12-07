@@ -106,7 +106,10 @@ function deepinfra({
         : "draft";
     calls.push({ kind, key: new Headers(options?.headers).get("Idempotency-Key") ?? "" });
     if (kind === "moderation") {
-      const text = body.messages[1].content.map((part: { text: string }) => part.text).join("");
+      // 資料は、印のあいだの1行の JSON の文字列（T-093）。
+      const framed: string = body.messages[1].content.map((part: { text: string }) => part.text).join("\n");
+      const quoted = framed.split("\n").find((line) => line.startsWith('"'));
+      const text: string = quoted === undefined ? "" : JSON.parse(quoted);
       return reviews({ conversation: system.includes("公開しない会話の検査"), text }) ?? sse(allow, small);
     }
     if (kind === "staff") {

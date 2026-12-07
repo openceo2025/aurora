@@ -226,7 +226,7 @@ corepack pnpm --filter @aurora/server run live:harbour -- --run
 - 画面には、状態、字数、残った外国語の断片の数、書き直しの回数、原価、控えに切り替えた回数、生成の仕事・予約・確定・予約の戻り（`returns`）・お祝いの数、時間を出す。文章の全文は `.data/evals/harbour-<時刻>.md` に書く（Git に入らない）。
 - 審査や文章の呼び出しで失敗すると、`failures` に段（`instructions` 依頼の指示の審査、`brief` 依頼文の審査、`writing` 文章、`review` できた文章の審査）・種類（`refused`・`malformed`・`timeout`・`unknown`）・理由の符号（文章の接続口の `http_500`・`network`・`stream`・`error_packet`・`finish_<理由>`・`no_text` など、審査の応答の `not_json`・`unrecognized_keys:<項目>` など）が出る。応答の中身は出さない（T-089）。
 - 二重にならずに通れば終了コード0（書き直しがあれば、仕事・予約・確定は2つ）。文章ができない、断片が残った、仕事や台帳が二重になった、などのときは1。
-- 審査の精度だけを見るときは、`STORY_SAFETY=deepinfra` を置いて `live:moderation --run` を実行する（合成23件。OpenAIは呼ばない）。判定不能の行には、理由の種類（`refused`・`malformed`・`timeout`・`unknown`）が出る。
+- 審査の精度だけを見るときは、`STORY_SAFETY=deepinfra` を置いて `live:moderation --run` を実行する（合成26件。OpenAIは呼ばない。T-093で、資料に指示や返事の形がある例と、会話の検査の例を足した）。判定不能の行には、理由の種類（`refused`・`malformed`・`timeout`・`unknown`）が出る。
 
 ### 港の社員との相談を実AIで通す（T-092）
 
