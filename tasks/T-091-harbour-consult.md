@@ -3,7 +3,7 @@ id: T-091
 title: 港の社員と相談し、選んだ企画を作品にする（サーバー）
 model: opus
 wave: 4
-status: pending
+status: in_progress
 deps: [T-090]
 owns: [packages/contracts/src/harbour.ts, packages/contracts/src/commands.ts, packages/contracts/src/events.ts, packages/contracts/src/ports.ts, packages/contracts/src/harbour.test.ts, apps/server/migrations/0160_harbour_consults.sql, apps/server/src/harbour/consult.ts, apps/server/src/harbour/consult-records.ts, apps/server/src/harbour/consult-prompt.ts, apps/server/src/harbour/consult.test.ts, apps/server/src/harbour/consult-prompt.test.ts, apps/server/src/harbour/local-staff.ts, apps/server/src/harbour/crisis.ts, apps/server/src/harbour/commands.ts, apps/server/src/harbour/records.ts, apps/server/src/harbour/index.ts, apps/server/src/harbour/harbour.test.ts, apps/server/src/harbour/README.md, apps/server/src/gateway/requests.ts, apps/server/src/gateway/index.ts, apps/server/src/gateway/*.test.ts, apps/server/src/providers/moderation.ts, apps/server/src/providers/moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/local-preview.ts, docs/01-product.md, docs/07-architecture.md, docs/harbour-service-plan.md, docs/setup/local.md, content/safety/crisis.md]
 ---
