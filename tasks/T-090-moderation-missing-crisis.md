@@ -3,7 +3,7 @@ id: T-090
 title: 審査の許可の応答で crisis だけが抜けていたら、危機なしと読む
 model: opus
 wave: 4
-status: pending
+status: in_progress
 deps: [T-089]
 owns: [apps/server/src/providers/moderation.ts, apps/server/src/providers/moderation.test.ts, apps/server/src/harbour/live-harbour.test.ts, apps/server/src/providers/README.md]
 ---
