@@ -87,9 +87,9 @@
   flex-shrink: 1;
 }
 .ws-walker,
-.ws-seller,
+.ws-keeper,
 .ws-prop,
-.ws-shop-spot,
+.ws-gallery-spot,
 .ws-door {
   position: absolute;
   padding: 0;
@@ -99,12 +99,12 @@
   touch-action: manipulation;
 }
 .ws-walker,
-.ws-seller,
+.ws-keeper,
 .ws-prop {
   transform: translate(-50%, -100%);
 }
 .ws-walker,
-.ws-seller {
+.ws-keeper {
   aspect-ratio: 112/156;
   filter: drop-shadow(1px 2px 1px #62412966);
 }
@@ -148,7 +148,7 @@
   background: #50392259;
 }
 .ws-walker span,
-.ws-seller span {
+.ws-keeper span {
   position: absolute;
   top: -4px;
   right: -7px;
@@ -160,7 +160,7 @@
   font: bold 13px/1 sans-serif;
 }
 .ws-prop img,
-.ws-seller img {
+.ws-keeper img {
   display: block;
   width: 100%;
   height: 100%;
@@ -171,7 +171,7 @@
   filter: drop-shadow(1px 2px 1px #49351c70);
 }
 .ws-prop span,
-.ws-shop-spot span {
+.ws-gallery-spot span {
   padding: 2px 7px;
   border: 1px solid #d1b682;
   border-radius: 3px;
@@ -198,12 +198,12 @@
     opacity: 1;
   }
 }
-.ws-shop-spot {
+.ws-gallery-spot {
   z-index: 2;
   display: grid;
   place-items: center;
 }
-.ws-shop-spot span {
+.ws-gallery-spot span {
   display: flex;
   align-items: center;
   gap: 3px;
@@ -223,7 +223,7 @@
   border-radius: 50%;
 }
 @media (pointer: coarse) {
-  .ws-floor :is(.ws-walker, .ws-seller, .ws-door)::after {
+  .ws-floor :is(.ws-walker, .ws-keeper, .ws-door)::after {
     content: "";
     position: absolute;
     top: 50%;
@@ -237,7 +237,7 @@
   outline: 3px dashed #ffeda7;
   outline-offset: 1px;
 }
-.wm-game:has(.ws-dialog[open]) :is(.ws-seller, .ws-shop-spot, .ws-door) {
+.wm-game:has(.ws-dialog[open]) :is(.ws-keeper, .ws-gallery-spot, .ws-door) {
   visibility: hidden;
 }
 @media (max-width: 580px) {

@@ -3,9 +3,9 @@ id: T-087
 title: 港の街から「本・刊行・書房」を外し、作ったものをそのものの名前で呼ぶ
 model: opus
 wave: 4
-status: in_progress
+status: done
 deps: [T-086]
-owns: [apps/web/src/features/world/**, apps/web/src/stage/README.md, docs/01-product.md, docs/harbour-service-plan.md]
+owns: [apps/web/src/features/world/**, apps/web/src/stage/README.md, docs/01-product.md, docs/harbour-service-plan.md, README.md, docs/03-ceo.md, docs/04-town-and-market.md, docs/08-quality-bar.md, docs/09-plan.md, docs/setup/local.md]
 ---
 
 ## 目的
@@ -71,4 +71,39 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が書く）
+2026-12-08、Opus。
+
+### 変えたこと
+
+- 記録（`game.ts`）：作品は `kind`（いまは `text`、画面では「文章」）・題・本文・街に出したか（`released`）・メモ・前の版（`versions`）を持つ。形式・謎解きの答え・編集机の購入（`press`）をなくした。動きは `idea`（形式なし）・`edit`・`release`・`tool`（資料棚・望遠鏡）。街に出したお祝いは `release-<id>` の行で1作に1回、120コイン。
+- 読み替え：`townSchema` は `version: 2` と、`version: 1` を読み替える形の両方を受ける。刊行済み→街に出した、謎解きの答え→本文の末尾に「答え：…」（1600字に収める。前の版も同じ）、編集机は捨てる、台帳はそのまま。
+- 机は最初からある：部屋の机は購入なしで置かれ、文章の編集と街に出すことは最初からできる。机の名前は計画の表に合わせて「編集机」から「机」にした。
+- 言葉：灯台書房→灯台ギャラリー、書店員・律→ギャラリーの主・律、本棚→展示棚、刊行台→受付、刊行→街に出す、刊行祝い→街に出したお祝い、原稿→文章。社員の役割と最初の一言から製本・装丁・印刷・一冊を外した。空地・望遠鏡・資料棚の条件は「街に出した作品の数」で言う。資料棚がないと、街に出した作品は直せない（変えていない）。
+- 試しの部屋：`/lab/world?interior=gallery`（旧 `bookshop`）。
+- 使わなくなった絵札の見た目（`.wm-page-2`）を消した。
+- 試験：`game.test.ts` を書き直した（机なしで街に出す、お祝いは1回、空地・望遠鏡・資料棚、古い記録3件：刊行済み・謎解き・前の版・編集机あり／なし・1600字）。`words.test.ts` で、街の部品（試験以外の .ts/.tsx）に本の言葉が残っていないことを調べる。ブラウザ試験（`*.spec.ts`）を新しい動きと言葉に合わせた。
+- 文書：`docs/harbour-service-plan.md`（いま手元で試せること、次の票）、`apps/web/src/stage/README.md`。街を本の流れで説明していた `README.md`、`docs/03-ceo.md` の5、`docs/04-town-and-market.md` の1、`docs/08-quality-bar.md` の4、`docs/09-plan.md`、`docs/setup/local.md` の街の段落も合わせた（このため `owns` に足した）。
+
+### 確かめ方
+
+- `corepack pnpm run gate`：全段通過。
+- 港のブラウザ試験：`corepack pnpm --filter @aurora/web exec playwright test -c src/features/world/playwright.config.ts` を手元のChromeで実行し、PC幅・スマホ幅の30件すべて通過（外への通信は試験の中で止めている）。初回→企画→机で文章→街に出す→ギャラリーの展示棚→二社目→資料棚→再訪、二つのタブで同時に街に出してもお祝いは1回、古い形の街をファイル1へ移す流れを含む。
+- 実機のスマホでの感触は確かめていない。
+
+### 置いた仮定
+
+- 書房の新しい名前は「灯台ギャラリー」、律の肩書きは「ギャラリーの主」。
+- 絵は描き直していない。ギャラリーの内観は書房の絵（`bookshop.webp`、書棚が描かれている）、律の絵（`seller*.webp`）のまま。画像のファイル名も変えていない。中のidと部品名（`gallery`、`keeper`、`display`、`counter`）は変えた。
+- 謎解きの答えは捨てずに本文の末尾へ「答え：…」として残す。答え合わせの画面はなくした。
+- 編集机の購入（20コイン）はなくした。古い記録で払った20コインの行は台帳に残る（返金しない）。新しく始めた街は、最初の作品を街に出すと220コインになる（以前は200）。
+
+### 見つけたこと（直していない）
+
+- `docs/setup/sites.md` の試遊リンク（`?interior=bookshop`、店主・本棚・刊行台）は、公開済みの古いSitesの説明なので変えていない。Sitesの更新はオーナーの了承が要る。
+- サーバー側の文書（`docs/setup/local.md` のT-081・T-084の段、`docs/07-architecture.md` の `harbour_books`）はT-088で変える。
+- `docs/05-catalogue.md` の会場「書店」、`docs/characters/yoi.md` の「自分の本を一冊」は、旧い市場の仕様と人物の設定で、この票では触れていない。
+- 旧入口（`features/town`、`features/story`）と `content` の家具名は、票の「やらないこと」のとおり残っている。
+
+### 外に出る操作
+
+なし（外部AI・API、GitHub、Sites、本番のいずれも触れていない）。

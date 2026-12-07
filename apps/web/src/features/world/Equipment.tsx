@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import type { ReferenceSearchPort } from "@aurora/contracts";
-import { balance, issued, type Town } from "./game.ts";
+import { balance, releasedCount, type Town } from "./game.ts";
 export function Equipment({
   game,
   busy,
@@ -10,42 +10,33 @@ export function Equipment({
 }: {
   game: Town;
   busy: boolean;
-  buy: (id: "press" | "archive" | "telescope") => void;
-  use: (id: "press" | "archive" | "telescope") => void;
+  buy: (id: "archive" | "telescope") => void;
+  use: (id: "archive" | "telescope") => void;
 }) {
-  const printed = issued(game) > 0;
+  const released = releasedCount(game) > 0;
   const items = [
-    {
-      id: "press" as const,
-      art: "desk",
-      name: "編集机と椅子",
-      ability: "原稿を編集して書店に届ける",
-      ready: game.works.length > 0,
-      need: "最初の企画を残す",
-      cost: 20,
-    },
     {
       id: "telescope" as const,
       art: "scope",
       name: "望遠鏡",
       ability: "インターネットで公開記事を探して企画に使う",
-      ready: printed,
-      need: "一冊を刊行する",
+      ready: released,
+      need: "最初の作品を街に出す",
       cost: 30,
     },
     {
       id: "archive" as const,
       art: "shelf",
       name: "資料棚",
-      ability: "作品ごとの資料と旧稿を次の仕事に引き継ぐ",
-      ready: printed && game.companies.length >= 2,
-      need: "一冊を刊行して二社目を開く",
+      ability: "作品ごとの資料と前の版を、次の仕事に引き継ぐ",
+      ready: released && game.companies.length >= 2,
+      need: "作品を街に出して二社目を開く",
       cost: 40,
     },
   ];
   return (
     <div className="ws-equipment">
-      <p>設備は、この航海記録の制作室で共用します。</p>
+      <p>机は最初からあります。ほかの設備は、この航海記録の制作室で共用します。</p>
       {items.map((f) => (
         <section key={f.id}>
           <img src={"/world/interiors/" + f.art + ".webp"} alt="" />

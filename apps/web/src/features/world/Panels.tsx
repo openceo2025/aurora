@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { castIds, formats, tones, type Company, type Move, type Town, type Work } from "./game.ts";
+import { castIds, kindNames, tones, type Company, type Move, type Town, type Work } from "./game.ts";
 import { importPortrait } from "./portrait.ts";
 import { Glyph } from "./Glyph.tsx";
 export function Sheet({
@@ -74,8 +74,7 @@ export function Brief({
   work: (id: string) => void;
   seed: string;
 }) {
-  const [brief, setBrief] = useState(seed),
-    [format, setFormat] = useState<Work["format"]>("小冊子");
+  const [brief, setBrief] = useState(seed);
   const recent = game.works.filter((w) => w.company === company.id).at(-1);
   return (
     <div className="wm-content ws-brief">
@@ -85,7 +84,7 @@ export function Brief({
           const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
             n.toString(16).padStart(2, "0"),
           ).join("");
-          submit({ kind: "idea", id, company: company.id, brief, format }, () => work(id));
+          submit({ kind: "idea", id, company: company.id, brief }, () => work(id));
         }}
       >
         <label>
@@ -95,36 +94,18 @@ export function Brief({
             value={brief}
             onChange={(e) => setBrief(e.target.value)}
             maxLength={1600}
-            placeholder="たとえば、夜の港で見つけた手紙の話"
+            placeholder="たとえば、友だちの誕生日に送るメッセージ"
             required
           />
         </label>
-        <div className="wm-formrow">
-          <label>
-            仕立て方
-            <select
-              value={format}
-              onChange={(e) => {
-                const f = formats.find((v) => v === e.target.value);
-                if (f) setFormat(f);
-              }}
-            >
-              {formats.map((f) => (
-                <option key={f}>{f}</option>
-              ))}
-            </select>
-          </label>
-          <button className="wm-primary" disabled={!brief.trim()}>
-            企画を残す
-          </button>
-        </div>
+        <button className="wm-primary" disabled={!brief.trim()}>
+          企画を残す
+        </button>
       </form>
       <div className="wm-textlinks">
         <button
           onClick={() =>
-            setBrief(
-              recent ? "「" + recent.title + "」の続きを、違う視点から描く" : "灯台守が集めた、港に届く手紙の小冊子",
-            )
+            setBrief(recent ? "「" + recent.title + "」の続きを、違う視点から考える" : "港の朝市を紹介する、短い案内文")
           }
         >
           企画のたたき台をおまかせ
@@ -251,14 +232,11 @@ export function EditWork({
   tools: () => void;
 }) {
   const [title, setTitle] = useState(item.title),
-    [text, setText] = useState(item.body),
-    [answer, setAnswer] = useState(item.answer);
-  if (!game.press || (item.printed && !game.archive))
+    [text, setText] = useState(item.body);
+  if (item.released && !game.archive)
     return (
       <div className="wm-content">
-        <p>
-          「{item.title}」の{item.printed ? "改訂には継続案件の資料棚" : "編集には制作道具"}を使います。
-        </p>
+        <p>街に出した「{item.title}」を直すには、継続案件の資料棚を使います。前の版を残すためです。</p>
         <button className="wm-primary" onClick={tools}>
           道具の提案を見る
         </button>
@@ -269,7 +247,7 @@ export function EditWork({
       className="wm-form"
       onSubmit={(e) => {
         e.preventDefault();
-        submit({ kind: "edit", id: item.id, title, body: text, answer }, after);
+        submit({ kind: "edit", id: item.id, title, body: text }, after);
       }}
     >
       <p className="wm-pref">企画 {item.brief}</p>
@@ -278,7 +256,7 @@ export function EditWork({
         <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={42} required />
       </label>
       <label>
-        {item.format === "謎解き" ? "問題文" : item.format === "絵札" ? "絵札に刷る言葉" : "本文"}
+        本文
         <textarea
           className="wm-body-input"
           value={text}
@@ -287,18 +265,11 @@ export function EditWork({
           required
         />
       </label>
-      {item.format === "謎解き" && (
-        <label>
-          答え
-          <input value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={80} required />
-        </label>
-      )}
-      <button className="wm-primary">原稿を保存</button>
+      <button className="wm-primary">文章を保存</button>
     </form>
   );
 }
 export function Reader({
-  canPrint,
   item,
   company,
   edit,
@@ -308,41 +279,23 @@ export function Reader({
   item: Work;
   company: Company;
   edit: () => void;
-  canPrint: boolean;
   submit: Submit;
   after: () => void;
 }) {
-  const [guess, setGuess] = useState(""),
-    [feedback, setFeedback] = useState("");
   return (
     <div className="wm-content">
-      <div className={"wm-page wm-page-" + formats.indexOf(item.format)}>
+      <div className="wm-page">
         <small>
-          {item.format} ／ {company.name}
+          {kindNames[item.kind]} ／ {company.name}
         </small>
         <h3>{item.title}</h3>
         <p>{item.body}</p>
-        {item.format === "謎解き" && item.answer && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setFeedback(guess.trim() === item.answer.trim() ? "正解です。" : "もう一度考えてみましょう。");
-            }}
-          >
-            <label>
-              あなたの答え
-              <input value={guess} onChange={(e) => setGuess(e.target.value)} />
-            </label>
-            <button>答え合わせ</button>
-            <span role="status">{feedback}</span>
-          </form>
-        )}
       </div>
       <div className="wm-buttons">
-        <button onClick={edit}>編集机へ</button>
-        {!item.printed && canPrint && (
-          <button className="wm-primary" onClick={() => submit({ kind: "shelve", id: item.id }, after)}>
-            書店の棚に置く
+        <button onClick={edit}>直す</button>
+        {!item.released && (
+          <button className="wm-primary" onClick={() => submit({ kind: "release", id: item.id }, after)}>
+            街に出す
           </button>
         )}
       </div>

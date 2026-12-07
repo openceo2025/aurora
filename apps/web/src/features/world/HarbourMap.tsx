@@ -285,13 +285,13 @@ export function HarbourMap({ game, camera, onSite, onPerson, onLook, labels, ent
               ),
           )}
           {mark(
-            "bookshop",
-            spots.bookshop.x,
-            spots.bookshop.y,
-            spots.bookshop.width,
-            spots.bookshop.height,
-            "灯台書房",
-            "book",
+            "gallery",
+            spots.gallery.x,
+            spots.gallery.y,
+            spots.gallery.width,
+            spots.gallery.height,
+            "灯台ギャラリー",
+            "pin",
             true,
           )}
           {mark(
@@ -333,7 +333,7 @@ export function HarbourMap({ game, camera, onSite, onPerson, onLook, labels, ent
             const l = plots.find((p) => p.id === c.id);
             return person(l?.worker.x ?? 950, l?.worker.y ?? 580, c.id, c.face, c.agent);
           })}
-          {person(615, 600, "bookseller", "seller", "書店員・律")}
+          {person(615, 600, "keeper", "seller", "ギャラリーの主・律")}
           {(landscape.id === "restored" || landscape.id === "mending") &&
             [
               { x: 777, y: 627 },

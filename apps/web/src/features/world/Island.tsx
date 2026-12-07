@@ -314,7 +314,7 @@ function Prologue({
           />
           <section className="is-speech">
             <span className="is-speaker">
-              {partner ? "共同創業者候補" : "灯台書房の店主"} <b>{partner ? cast[partner].name : "律"}</b>
+              {partner ? "共同創業者候補" : "灯台ギャラリーの主"} <b>{partner ? cast[partner].name : "律"}</b>
               <small>AI</small>
             </span>
             {naming ? (
@@ -343,7 +343,7 @@ function Prologue({
               <>
                 <h1>{name}、ここが汐灯港じゃ。</h1>
                 <p>
-                  島は航路の端っこでな。若い者は仕事を探して、みんな海の向こうへ渡ってしもうた。この広場も、昔は本の市でにぎわったもんじゃよ。
+                  島は航路の端っこでな。若い者は仕事を探して、みんな海の向こうへ渡ってしもうた。この広場も、昔は市でにぎわったもんじゃよ。
                 </p>
                 <p>それでも、またここで仕事を始めたいという子がおる。会っていかんか。</p>
                 <button className="is-primary" disabled={busy} onClick={() => submit({ type: "listen" })}>

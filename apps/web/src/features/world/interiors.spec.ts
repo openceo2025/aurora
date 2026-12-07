@@ -10,7 +10,7 @@ async function onScreen(target: Locator) {
   ).toBe(true);
 }
 
-test("四社と書房を一画面で見渡し、床の設備・人・出口を直接押せる", async ({ page }, info) => {
+test("四社とギャラリーを一画面で見渡し、床の設備・人・出口を直接押せる", async ({ page }, info) => {
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const dialog = page.getByRole("dialog");
   const board = page.locator(".ws-floor");
@@ -29,7 +29,7 @@ test("四社と書房を一画面で見渡し、床の設備・人・出口を�
     for (const [object, heading] of [
       ["資料棚", "継続案件の資料棚"],
       ["望遠鏡", "窓辺の望遠鏡"],
-      ["編集机", "作品帳"],
+      ["机", "作品帳"],
     ]) {
       await button(object + "を使う").click();
       await expect(dialog).toHaveAccessibleName(heading!);
@@ -41,17 +41,17 @@ test("四社と書房を一画面で見渡し、床の設備・人・出口を�
     await button("入口から街へ出る").click();
     await expect(board).toHaveCount(0);
   }
-  await page.goto("/lab/world?interior=bookshop");
+  await page.goto("/lab/world?interior=gallery");
   await page.locator(".ws-floor-art").evaluate((img: HTMLImageElement) => img.decode());
-  await board.screenshot({ path: info.outputPath("bookshop-floor.png") });
-  await button("書店の本棚を開く").click();
-  await expect(dialog).toHaveAccessibleName("書店の本棚");
+  await board.screenshot({ path: info.outputPath("gallery-floor.png") });
+  await button("ギャラリーの展示棚を見る").click();
+  await expect(dialog).toHaveAccessibleName("ギャラリーの展示棚");
   await button("閉じる").click();
-  await button("書店の刊行台を使う").click();
-  await expect(dialog).toHaveAccessibleName("刊行台");
+  await button("ギャラリーの受付で作品を街に出す").click();
+  await expect(dialog).toHaveAccessibleName("ギャラリーの受付");
   await button("閉じる").click();
-  await button("書店員・律に話す").click();
-  await expect(dialog).toHaveAccessibleName("書店員・律");
+  await button("ギャラリーの主・律に話す").click();
+  await expect(dialog).toHaveAccessibleName("ギャラリーの主・律");
   await page.goto("/");
   await expect(button("はじめから")).toBeVisible();
   await expect(button("続きから")).toBeDisabled();

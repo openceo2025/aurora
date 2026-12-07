@@ -91,10 +91,9 @@ test("航海記録ごとに名前・相棒・会社を保存し、開業前で�
 
 test("旧版の作品・残高をファイル1へ移し、三社目で港と案内図の復興が揃う", async ({ page }, info) => {
   let old = newTown();
-  for (const id of ["灯台の本", "島の歌"]) {
-    old = applyMove(old, { kind: "idea", id, company: "studio", brief: id, format: "小冊子" });
-    if (!old.press) old = applyMove(old, { kind: "tool", id: "press" });
-    old = applyMove(old, { kind: "shelve", id });
+  for (const id of ["灯台の案内", "島の歌"]) {
+    old = applyMove(old, { kind: "idea", id, company: "studio", brief: id });
+    old = applyMove(old, { kind: "release", id });
   }
   old = applyMove(old, { kind: "build", id: "west", name: "西波社" });
   await page.goto("/terms");
@@ -125,7 +124,7 @@ test("旧版の作品・残高をファイル1へ移し、三社目で港と案�
   await expect(button(page, "コイン帳、残高 " + balance(old) + " コイン")).toBeVisible();
   await expect(page.locator(".wm-terrain")).toHaveAttribute("data-stage", "mending");
   await button(page, "作品帳").click();
-  await expect(page.getByRole("dialog")).toContainText("灯台の本");
+  await expect(page.getByRole("dialog")).toContainText("灯台の案内");
   await expect(page.getByRole("dialog")).toContainText("島の歌");
   await button(page, "閉じる").click();
   await button(page, "会社").click();

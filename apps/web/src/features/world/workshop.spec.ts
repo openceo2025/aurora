@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { applyMove, newTown } from "./game.ts";
 
-test("五人から相棒を選び、空の制作室で開業し、歩行と呼び名を変えられる", async ({ page }, info) => {
+test("五人から相棒を選び、机だけの制作室で開業し、歩行と呼び名を変えられる", async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   await page.goto("/");
@@ -18,7 +18,8 @@ test("五人から相棒を選び、空の制作室で開業し、歩行と呼�
   await button("二人で会社を設立").click();
   await expect(page.getByRole("dialog", { name: "開業の日" })).toContainText("社長、");
   await expect(page.locator(".ws-workshop")).toBeVisible();
-  await expect(page.locator(".ws-prop")).toHaveCount(0);
+  await expect(page.locator(".ws-prop")).toHaveCount(1);
+  await expect(page.locator('.ws-prop[data-fixture="desk"]')).toHaveCount(1);
   await page.reload();
   await button("続きから").click();
   await expect(page.getByRole("dialog", { name: "開業の日" })).toBeVisible();
@@ -49,14 +50,14 @@ test("五人から相棒を選び、空の制作室で開業し、歩行と呼�
   await expect(page.getByRole("dialog")).toContainText("空、");
   await button("閉じる").click();
   await button("設備").click();
-  await expect(page.getByRole("button", { name: /一冊を刊行する/ })).toBeDisabled();
+  await expect(page.getByRole("dialog")).toContainText("机は最初からあります");
+  await expect(page.getByRole("button", { name: /最初の作品を街に出す/ })).toBeDisabled();
 });
 test("机・棚・望遠鏡を室内で使い、見つけた公開資料を企画に渡す", async ({ page }, info) => {
   let town = newTown();
   for (const move of [
-    { kind: "idea", id: "a", company: "studio", brief: "島の灯", format: "小冊子" },
-    { kind: "tool", id: "press" },
-    { kind: "shelve", id: "a" },
+    { kind: "idea", id: "a", company: "studio", brief: "島の灯" },
+    { kind: "release", id: "a" },
     { kind: "build", id: "west", name: "西の制作室" },
     { kind: "tool", id: "archive" },
   ] as const)

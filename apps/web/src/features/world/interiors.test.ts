@@ -16,7 +16,7 @@ import {
 
 describe("港の俯瞰の部屋", () => {
   it("すべての建物に固有の床と、画面内の南の玄関がある", () => {
-    const ids = ["studio", ...plots.map((p) => p.id), "bookshop"];
+    const ids = ["studio", ...plots.map((p) => p.id), "gallery"];
     expect(Object.keys(interiors).sort()).toEqual(ids.sort());
     expect(new Set(ids.map((id) => interiorFor(id).image)).size).toBe(ids.length);
     for (const id of ids) {

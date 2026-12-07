@@ -7,7 +7,7 @@ async function begin(page: Page) {
   await page.getByRole("button", { name: "澪を相棒にする" }).click();
   await page.getByRole("button", { name: "二人で会社を設立" }).click();
 }
-test("港の初回から、社員設定・刊行・二社目・次回の仕事まで", async ({ page, context }, info) => {
+test("港の初回から、社員設定・街に出す・二社目・次回の仕事まで", async ({ page, context }, info) => {
   const failures: string[] = [];
   const external: string[] = [];
   page.on("pageerror", (e) => failures.push(e.message));
@@ -48,13 +48,16 @@ test("港の初回から、社員設定・刊行・二社目・次回の仕事�
   await expect(page.locator(".wm-room")).toHaveCount(0);
   await button("街案内").click();
   await dialog().getByRole("button", { name: "時計広場を見る" }).click();
-  await button("灯台書房").click();
-  await expect(page.locator(".ws-entering")).toHaveAccessibleName("灯台書房");
+  await button("灯台ギャラリー").click();
+  await expect(page.locator(".ws-entering")).toHaveAccessibleName("灯台ギャラリー");
   await expect(page.locator(".ws-entering")).toHaveCSS("border-top-style", "dashed");
-  await expect(page.getByRole("heading", { name: "灯台書房" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "灯台ギャラリー" })).toBeVisible();
   await page.locator(".ws-floor-art").evaluate((e: HTMLImageElement) => e.decode());
-  await page.screenshot({ path: info.outputPath("02-bookshop.png") });
-  await page.getByRole("navigation", { name: "室内の操作" }).getByRole("button", { name: "本棚", exact: true }).click();
+  await page.screenshot({ path: info.outputPath("02-gallery.png") });
+  await page
+    .getByRole("navigation", { name: "室内の操作" })
+    .getByRole("button", { name: "展示棚", exact: true })
+    .click();
   await expect(dialog()).toContainText("まだ作品がありません");
   await close();
   await button("街に戻る").click();
@@ -79,26 +82,22 @@ test("港の初回から、社員設定・刊行・二社目・次回の仕事�
   await expect(dialog().locator(".ws-standing")).toHaveAttribute("src", /^data:image\/webp/);
   await expect(dialog()).toContainText("この港で何を仕立てよう？");
   await button("企画を相談する").click();
-  await page.getByLabel("作りたいもの").fill("運河に届いた謎の手紙");
-  await page.getByLabel("仕立て方").selectOption("謎解き");
+  await page.getByLabel("作りたいもの").fill("運河の朝市を知らせる手紙");
   await button("企画を残す").click();
-  await expect(dialog()).toContainText("一冊に仕立てませんか");
-  await dialog()
-    .getByRole("button", { name: /制作道具をそろえる/ })
-    .click();
+  await expect(dialog()).toHaveAccessibleName("机で直す");
   await page.getByLabel("作品名").fill("運河の手紙");
-  await page.getByLabel("問題文").fill("港を守り夜に光るものは？");
-  await page.getByLabel("答え", { exact: true }).fill("灯台");
-  await button("原稿を保存").click();
-  await button("書店の棚に置く").click();
+  await page.getByLabel("本文").fill("朝市は灯台の下で、日の出から開きます。");
+  await button("文章を保存").click();
+  await expect(dialog()).toContainText("文章 ／ 汐風制作室");
+  await button("街に出す").click();
   await expect(page.locator(".wm-terrain")).toHaveAttribute("data-stage", "firstlight");
+  await expect(dialog()).toHaveAccessibleName("ギャラリーの展示棚");
   await expect(dialog()).toContainText("運河の手紙");
   await dialog()
     .getByRole("button", { name: /運河の手紙/ })
     .click();
-  await page.getByLabel("あなたの答え").fill("灯台");
-  await button("答え合わせ").click();
-  await expect(dialog()).toContainText("正解です");
+  await expect(dialog()).toContainText("日の出から開きます");
+  await expect(button("街に出す")).toHaveCount(0);
   await close();
   await button("会社").click();
   await dialog()
@@ -125,7 +124,7 @@ test("港の初回から、社員設定・刊行・二社目・次回の仕事�
   await page.reload();
   await button("続きから").click();
   await expect(button("青灯編集社")).toHaveCount(1);
-  await expect(page.getByRole("button", { name: "コイン帳、残高 40 コイン" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "コイン帳、残高 60 コイン" })).toHaveCount(1);
   await button("会社").click();
   await expect(dialog()).toContainText("青灯編集社");
   await expect(dialog()).toContainText("葵");
@@ -138,7 +137,7 @@ test("港の初回から、社員設定・刊行・二社目・次回の仕事�
   expect(external).toEqual([]);
 });
 
-test("二つのタブの同時刊行は一回だけ入り、空地の条件を守る", async ({ page, context }) => {
+test("二つのタブで同時に街に出しても一回だけ入り、空地の条件を守る", async ({ page, context }) => {
   const title = "岸壁のスケッチ";
   const second = await context.newPage();
   await page.goto("/home/office");
@@ -146,8 +145,7 @@ test("二つのタブの同時刊行は一回だけ入り、空地の条件を�
   await page.getByRole("button", { name: "企画を相談する" }).click();
   await page.getByLabel("作りたいもの").fill(title);
   await page.getByRole("button", { name: "企画を残す" }).click();
-  await page.getByRole("button", { name: /制作道具をそろえる/ }).click();
-  await page.getByRole("button", { name: "原稿を保存" }).click();
+  await page.getByRole("button", { name: "文章を保存" }).click();
   await second.goto("/lab/world");
   await second.getByRole("button", { name: "続きから" }).click();
   await second.getByRole("button", { name: "作品帳", exact: true }).click();
@@ -155,14 +153,14 @@ test("二つのタブの同時刊行は一回だけ入り、空地の条件を�
     .getByRole("dialog")
     .getByRole("button", { name: new RegExp(title) })
     .click();
-  // Keep both page views on the same unprinted revision until both click events are issued.
+  // Keep both page views on the same unreleased revision until both click events are issued.
   await Promise.all(
     [page, second].map((tab) =>
-      tab.getByRole("button", { name: "書店の棚に置く" }).evaluate((el: HTMLButtonElement) => el.click()),
+      tab.getByRole("button", { name: "街に出す", exact: true }).evaluate((el: HTMLButtonElement) => el.click()),
     ),
   );
   for (const tab of [page, second]) {
-    await expect(tab.getByRole("button", { name: "コイン帳、残高 200 コイン" })).toHaveCount(1);
+    await expect(tab.getByRole("button", { name: "コイン帳、残高 220 コイン" })).toHaveCount(1);
     await tab.getByRole("button", { name: "閉じる", exact: true }).click();
     await tab.getByRole("button", { name: "会社", exact: true }).click();
     await tab

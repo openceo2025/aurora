@@ -863,10 +863,6 @@
 .wm-content details p {
   white-space: pre-wrap;
 }
-.wm-page-2 {
-  background: linear-gradient(155deg, #e2d5a6, #e0ebd3 62%, #b7d6cd);
-  border-color: #789887;
-}
 .wm-model {
   background: #e3e5cc;
   border: 1px solid #b7b99b;

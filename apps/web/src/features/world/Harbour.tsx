@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { balance, issued, newTown, openingWords, plots, type Move, type Town, type Work } from "./game.ts";
+import {
+  balance,
+  kindNames,
+  newTown,
+  openingWords,
+  plots,
+  releasedCount,
+  type Move,
+  type Town,
+  type Work,
+} from "./game.ts";
 import { scenery, type Slot } from "./files.ts";
 import { HarbourMap, type Camera, type LocationId } from "./HarbourMap.tsx";
 import { Glyph } from "./Glyph.tsx";
@@ -16,8 +26,8 @@ import type { InteriorId } from "./interiors.ts";
 type Page =
   | "chart"
   | "companies"
-  | "shelf"
-  | "print"
+  | "display"
+  | "counter"
   | "journal"
   | "options"
   | "coins"
@@ -26,7 +36,7 @@ type Page =
   | "brief"
   | "equipment"
   | "scope"
-  | "seller"
+  | "keeper"
   | "custom"
   | "plot"
   | "tools"
@@ -42,7 +52,7 @@ const positions = [
   { label: "東波止場", x: 1204, y: 677 },
   { label: "帆船桟橋", x: 603, y: 874 },
 ];
-const shelfTitle = (page: Page) => (page === "print" ? "刊行台" : page === "journal" ? "作品帳" : "書店の本棚");
+const listTitle = (page: Page) => (page === "counter" ? "受付" : page === "journal" ? "作品帳" : "展示棚");
 export default function Harbour({
   start = "town",
   game,
@@ -83,8 +93,8 @@ export default function Harbour({
   const plot = plots.find((p) => p.id === plotId) ?? plots[0],
     item = game.works.find((w) => w.id === workId);
   const wallet = balance(game),
-    num = issued(game),
-    isBooks = room === "bookshop";
+    num = releasedCount(game),
+    inGallery = room === "gallery";
   const look = useCallback((x: number, y: number) => {
     const area =
       y > 733 ? "帆船桟橋" : x > 1020 ? (y < 418 ? "風見の丘" : "東波止場") : x < 467 ? "運河西通り" : "時計広場";
@@ -140,8 +150,8 @@ export default function Harbour({
       open(null);
       return;
     }
-    if (id === "bookshop") {
-      setRoom("bookshop");
+    if (id === "gallery") {
+      setRoom("gallery");
       open(null);
       return;
     }
@@ -158,7 +168,7 @@ export default function Harbour({
   }
   function tapSite(id: LocationId) {
     clearTimeout(doorway.current);
-    if (id !== "bookshop" && !game.companies.some((c) => c.id === id)) {
+    if (id !== "gallery" && !game.companies.some((c) => c.id === id)) {
       enter(id);
       return;
     }
@@ -169,8 +179,8 @@ export default function Harbour({
     commit({ kind: "greeted" }, () => open(next));
   }
   function agent(id: string) {
-    if (id === "bookseller") {
-      open("seller");
+    if (id === "keeper") {
+      open("keeper");
       return;
     }
     setCompany(id);
@@ -191,8 +201,8 @@ export default function Harbour({
   const titles: Record<Page, string> = {
     chart: "港の案内図",
     companies: "自分の会社",
-    shelf: "書店の本棚",
-    print: "刊行台",
+    display: "ギャラリーの展示棚",
+    counter: "ギャラリーの受付",
     journal: "作品帳",
     options: "街の設定",
     coins: "コイン帳",
@@ -201,12 +211,12 @@ export default function Harbour({
     brief: "企画の相談",
     equipment: "制作室の設備",
     scope: "窓辺の望遠鏡",
-    seller: "書店員・律",
+    keeper: "ギャラリーの主・律",
     custom: "社員の設定",
     plot: plot.name,
     tools: "次の仕事道具",
     reader: item?.title ?? "作品",
-    editor: "編集机",
+    editor: "机で直す",
     archive: "継続案件の資料棚",
     square: "時計広場",
     pier: "帆船桟橋",
@@ -220,13 +230,13 @@ export default function Harbour({
           .map((w) => (
             <button key={w.id} onClick={() => selectWork(w, target)}>
               <span className="wm-list-icon">
-                <Glyph name={w.printed ? "book" : "quill"} />
+                <Glyph name={w.released ? "pin" : "quill"} />
               </span>
               <span>
                 <b>{w.title}</b>
                 <small>
-                  {game.companies.find((c) => c.id === w.company)?.name} · {w.format} ·{" "}
-                  {w.printed ? "刊行済み" : "制作中"}
+                  {game.companies.find((c) => c.id === w.company)?.name} · {kindNames[w.kind]} ·{" "}
+                  {w.released ? "街に出した" : "制作中"}
                 </small>
               </span>
               <Glyph name="arrow" />
@@ -254,13 +264,13 @@ export default function Harbour({
         <Room
           company={roomCompany}
           game={game}
-          books={isBooks}
+          gallery={inGallery}
           paused={page !== null}
           equipment={() => open("equipment")}
           scope={() => open("scope")}
-          person={() => agent(isBooks ? "bookseller" : roomCompany.id)}
-          shelf={() => open(isBooks ? "shelf" : "archive")}
-          desk={() => open(isBooks ? "print" : "journal")}
+          person={() => agent(inGallery ? "keeper" : roomCompany.id)}
+          shelf={() => open(inGallery ? "display" : "archive")}
+          desk={() => open(inGallery ? "counter" : "journal")}
           back={() => setRoom(null)}
         />
       )}
@@ -335,7 +345,7 @@ export default function Harbour({
       {page && (
         <Sheet
           key={page}
-          scene={page === "agent" || page === "seller" || page === "welcome" || page === "tools"}
+          scene={page === "agent" || page === "keeper" || page === "welcome" || page === "tools"}
           wide={page === "chart"}
           title={titles[page]}
           onClose={back}
@@ -409,7 +419,7 @@ export default function Harbour({
               <button className="wm-primary" onClick={onTitle} disabled={busy}>
                 航海記録に戻る
               </button>
-              <p>このブラウザに会社・作品・コインを保存します。社員との相談と製本はこの端末で動きます。</p>
+              <p>このブラウザに会社・作品・コインを保存します。社員との相談と作品づくりはこの端末で動きます。</p>
               <div className="wm-textlinks">
                 <Link to="/account">アカウント</Link>
                 <Link to="/account/stories">オンラインの制作記録</Link>
@@ -527,7 +537,7 @@ export default function Harbour({
                 submit={commit}
                 work={(id) => {
                   pickWork(id);
-                  open(game.press ? "editor" : "tools");
+                  open("editor");
                 }}
               />
             </>
@@ -542,14 +552,13 @@ export default function Harbour({
                   open(null);
                   announce(
                     {
-                      press: "編集机と椅子を置きました。机で原稿を編集できます。",
                       archive: "資料棚を置きました。次の仕事に資料を引き継げます。",
                       telescope: "望遠鏡を置きました。公開記事を調べられます。",
                     }[id],
                   );
                 })
               }
-              use={(id) => open(id === "press" ? "journal" : id === "archive" ? "archive" : "scope")}
+              use={(id) => open(id === "archive" ? "archive" : "scope")}
             />
           )}
           {page === "scope" && game.telescope && (
@@ -561,36 +570,36 @@ export default function Harbour({
             />
           )}
           {page === "custom" && <Customize company={company} submit={commit} back={() => open("agent")} />}
-          {page === "seller" && (
+          {page === "keeper" && (
             <Dialogue
               name="律"
-              role="AI書店員"
+              role="AI住民"
               portrait="/world/seller-portrait.webp"
               line={
                 player +
                 "、" +
                 (num
-                  ? "また新しい一冊かの？ あの時の本も、今じゃうちの棚の顔じゃよ。"
-                  : "この棚の一段、おぬしのために空けてあるんじゃ。最初の一冊ができたら持っておいで。")
+                  ? "また新しい作品かの？ あの時のものも、今じゃうちの顔じゃよ。"
+                  : "この棚の一段、おぬしのために空けてあるんじゃ。最初の作品ができたら持っておいで。")
               }
             >
-              <button onClick={() => open("shelf")}>本棚をのぞく</button>
-              <button onClick={() => open("print")}>刊行台へ</button>
+              <button onClick={() => open("display")}>展示棚を見る</button>
+              <button onClick={() => open("counter")}>受付へ</button>
             </Dialogue>
           )}
-          {(page === "shelf" || page === "print" || page === "journal") && (
+          {(page === "display" || page === "counter" || page === "journal") && (
             <div className="wm-content">
               <p className="wm-pref">
-                {page === "print"
-                  ? "新作を棚に置くと、刊行祝いが120コイン届きます。"
+                {page === "counter"
+                  ? "作品を街に出すと、お祝いのコインが120届きます。"
                   : page === "journal"
                     ? "会社をまたいで、企画と作品を読み返せます。"
-                    : "この港で刊行した作品が並びます。"}
+                    : "この港で街に出した作品が並びます。"}
               </p>
               {list(
-                game.works.filter((w) => (page === "shelf" ? w.printed : page === "print" ? !w.printed : true)),
+                game.works.filter((w) => (page === "display" ? w.released : page === "counter" ? !w.released : true)),
                 "reader",
-                shelfTitle(page) + "にはまだ作品がありません。",
+                listTitle(page) + "にはまだ作品がありません。",
               )}
               <div className="wm-buttons">
                 <button onClick={() => agent(company.id)}>
@@ -605,17 +614,18 @@ export default function Harbour({
           )}
           {page === "reader" && item && (
             <Reader
-              canPrint={game.press}
               item={item}
               company={game.companies.find((c) => c.id === item.company) ?? company}
               edit={() => open("editor")}
               submit={commit}
               after={() => {
                 announce(
-                  num === 0 ? "最初の一冊が棚に並び、書房の前に本の台が出ました。" : "灯台書房の棚に作品が並びました。",
+                  num === 0
+                    ? "最初の作品を街に出しました。ギャラリーに灯りがともりました。"
+                    : "作品を街に出しました。ギャラリーの展示棚に並んでいます。",
                 );
-                setRoom("bookshop");
-                open("shelf");
+                setRoom("gallery");
+                open("display");
               }}
             />
           )}
@@ -647,13 +657,13 @@ export default function Harbour({
               </div>
               <p>ここに会社を設立すると、専属のAI社員と制作室が加わります。</p>
               <p className="wm-pref">
-                設立条件 書店に{plot.books}作を刊行（現在{num}作）
+                設立条件 作品を{plot.released}つ街に出す（いま{num}つ）
               </p>
               <label>
                 会社名
                 <input value={draftName} maxLength={42} onChange={(e) => namePlot(e.target.value)} required />
               </label>
-              <button className="wm-primary" disabled={num < plot.books || wallet < plot.cost || busy}>
+              <button className="wm-primary" disabled={num < plot.released || wallet < plot.cost || busy}>
                 設立する · {plot.cost}コイン
               </button>
             </form>
@@ -666,27 +676,12 @@ export default function Harbour({
               line={
                 player +
                 "、" +
-                (!game.press
-                  ? "企画を一冊に仕立てませんか？ 編集机と椅子があれば、ここで原稿を整えられます。"
-                  : !game.archive
-                    ? "前の仕事を継続案件にしましょう。資料棚があれば、作品のメモと旧稿をしまっておけます。"
-                    : "制作室で道具を使って、次の仕事を始めましょう。")
+                (!game.archive
+                  ? "前の仕事を継続案件にしましょう。資料棚があれば、作品のメモと前の版をしまっておけます。"
+                  : "制作室で道具を使って、次の仕事を始めましょう。")
               }
             >
-              {!game.press ? (
-                <button
-                  disabled={!game.works.length || wallet < 20 || busy}
-                  onClick={() =>
-                    commit({ kind: "tool", id: "press" }, () => {
-                      const w = item ?? game.works.filter((w) => w.company === company.id).at(-1);
-                      if (w) selectWork(w, "editor");
-                      else open("journal");
-                    })
-                  }
-                >
-                  制作道具をそろえる · 20コイン
-                </button>
-              ) : !game.archive ? (
+              {!game.archive ? (
                 <button
                   disabled={!num || game.companies.length < 2 || wallet < 40 || busy}
                   onClick={() => commit({ kind: "tool", id: "archive" }, () => open("archive"))}
@@ -705,7 +700,7 @@ export default function Harbour({
                 <Archive game={game} submit={commit} />
               ) : (
                 <>
-                  <p>会社が増えたら、前回の原稿と仕事の資料をまとめて引き継げます。</p>
+                  <p>会社が増えたら、前の仕事の作品と資料をまとめて引き継げます。</p>
                   <button className="wm-primary" onClick={() => open("tools")}>
                     社員の提案を見る
                   </button>
@@ -717,11 +712,11 @@ export default function Harbour({
             <div className="wm-content">
               <p>
                 {page === "square"
-                  ? "時計塔を囲む広場。西の灯台書房では、街で仕上げた作品を手に取れます。"
+                  ? "時計塔を囲む広場。西の灯台ギャラリーでは、街に出した作品を見られます。"
                   : "荷揚げ場から東へ向かうと、会社を建てられる波止場の空地があります。"}
               </p>
-              <button className="wm-primary" onClick={() => (page === "square" ? enter("bookshop") : jump(1204, 677))}>
-                {page === "square" ? "灯台書房に入る" : "波止場の空地を見る"}
+              <button className="wm-primary" onClick={() => (page === "square" ? enter("gallery") : jump(1204, 677))}>
+                {page === "square" ? "灯台ギャラリーに入る" : "波止場の空地を見る"}
               </button>
             </div>
           )}
@@ -774,10 +769,10 @@ function Archive({ game, submit }: { game: Town; submit: (move: Move, after?: ()
           </label>
           <button className="wm-primary">資料を保存</button>
           <span role="status">{message}</span>
-          {work.editions.map((v, i) => (
+          {work.versions.map((v, i) => (
             <details key={i}>
               <summary>
-                旧稿 {i + 1} · {v.title}
+                前の版 {i + 1} · {v.title}
               </summary>
               <p>{v.body}</p>
             </details>

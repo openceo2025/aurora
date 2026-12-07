@@ -9,9 +9,8 @@ function exampleTown(id: InteriorId) {
   if (id === "studio") return town;
   for (let n = 1; n <= 6; n++) {
     const work = "lab-" + n;
-    town = applyMove(town, { kind: "idea", id: work, company: "studio", brief: "浜辺の手帖 " + n, format: "小冊子" });
-    town = applyMove(town, { kind: "tool", id: "press" });
-    town = applyMove(town, { kind: "shelve", id: work });
+    town = applyMove(town, { kind: "idea", id: work, company: "studio", brief: "浜辺の手帖 " + n });
+    town = applyMove(town, { kind: "release", id: work });
   }
   for (const plot of plots) town = applyMove(town, { kind: "build", id: plot.id, name: plot.idea });
   town = applyMove(town, { kind: "tool", id: "archive" });

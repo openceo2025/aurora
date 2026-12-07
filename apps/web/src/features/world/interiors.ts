@@ -10,7 +10,8 @@ export type FloorPlan = {
   door: Cell;
   spawn: Cell;
   fixtures: Partial<Record<Fixture, Footprint>>;
-  shop?: { shelves: Footprint; counter: Footprint; seller: Cell };
+  /** ギャラリーの展示棚、受付、律の立つ場所。 */
+  gallery?: { shelves: Footprint; counter: Footprint; keeper: Cell };
 };
 
 const roomGrid: Cell = [12, 16];
@@ -26,7 +27,7 @@ export const interiors = {
   },
   west: {
     image: "/world/interiors/west.webp",
-    description: "運河に面した煉瓦のアーチ窓と寄木の編集室",
+    description: "運河に面した煉瓦のアーチ窓と寄木の仕事部屋",
     size: roomGrid,
     floor: [2, 5, 9, 8],
     door: [5.5, 14],
@@ -51,15 +52,15 @@ export const interiors = {
     spawn: [5, 9],
     fixtures: { desk: [8, 9, 2, 2], shelf: [2, 7, 2, 2], scope: [8, 5, 2, 2] },
   },
-  bookshop: {
+  gallery: {
     image: "/world/interiors/bookshop.webp",
-    description: "赤い絨毯の西に書棚、東に刊行台が並ぶ灯台書房",
+    description: "赤い絨毯の西に展示棚、東に受付がある灯台ギャラリー",
     size: roomGrid,
     floor: [2, 6, 8, 7],
     door: [5.5, 14],
     spawn: [6, 10],
     fixtures: {},
-    shop: { shelves: [1, 5, 2, 5], counter: [8, 5, 3, 3], seller: [9, 9] },
+    gallery: { shelves: [1, 5, 2, 5], counter: [8, 5, 3, 3], keeper: [9, 9] },
   },
 } satisfies Record<string, FloorPlan>;
 
@@ -74,7 +75,7 @@ export function interiorFor(id: string): FloorPlan {
 }
 
 export const fixtureArt: Record<Fixture, { name: string; image: string; height: number }> = {
-  desk: { name: "編集机", image: "/world/interiors/desk.webp", height: 2.65 },
+  desk: { name: "机", image: "/world/interiors/desk.webp", height: 2.65 },
   shelf: { name: "資料棚", image: "/world/interiors/shelf.webp", height: 2.75 },
   scope: { name: "望遠鏡", image: "/world/interiors/scope.webp", height: 2.55 },
 };

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { applyMove, cast, castIds, issued, newTown, townSchema, type Move, type Town } from "./game.ts";
+import { applyMove, cast, castIds, newTown, releasedCount, townSchema, type Move, type Town } from "./game.ts";
 
 export const slots = [1, 2, 3] as const;
 export type Slot = (typeof slots)[number];
@@ -42,10 +42,10 @@ export function scenery(town: Town) {
     return { id: "restored", label: "灯りの戻った港", map: "/world/harbour.webp", chart: "/world/chart.webp" };
   if (town.companies.length >= 2)
     return { id: "mending", label: "修繕の始まった港", map: "/world/mending.webp", chart: "/world/mending-chart.webp" };
-  if (issued(town) > 0)
+  if (releasedCount(town) > 0)
     return {
       id: "firstlight",
-      label: "書房に灯りがともる港",
+      label: "ギャラリーに灯りがともる港",
       map: "/world/firstlight.webp",
       chart: "/world/firstlight-chart.webp",
     };
