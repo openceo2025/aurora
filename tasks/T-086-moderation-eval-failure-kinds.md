@@ -3,7 +3,7 @@ id: T-086
 title: 審査の評価で、判定不能になった理由を残す
 model: opus
 wave: 4
-status: pending
+status: in_progress
 deps: [T-085]
 owns: [apps/server/src/providers/moderation-eval.ts, apps/server/src/providers/moderation-eval.test.ts, apps/server/src/providers/live-moderation.test.ts, apps/server/src/providers/README.md, docs/setup/local.md]
 ---
