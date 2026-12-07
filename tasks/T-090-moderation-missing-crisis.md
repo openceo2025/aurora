@@ -3,7 +3,7 @@ id: T-090
 title: 審査の許可の応答で crisis だけが抜けていたら、危機なしと読む
 model: opus
 wave: 4
-status: in_progress
+status: done
 deps: [T-089]
 owns: [apps/server/src/providers/moderation.ts, apps/server/src/providers/moderation.test.ts, apps/server/src/harbour/live-harbour.test.ts, apps/server/src/providers/README.md]
 ---
@@ -56,4 +56,32 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が書く）
+2026-12-08、Opus。
+
+### 変えたこと
+
+- `providers/moderation.ts`：審査の応答の形。
+  - `crisis` は真偽、抜け、`null` を受ける。
+  - 決まり：許可なら理由が空で `crisis` が `true` でない。不許可なら理由があり、`crisis` が真偽。
+  - 読んだあと、抜けと `null` は `false` にする（許可のときだけ通るので、危機なしの意味になる）。
+- 試験（`moderation.test.ts`）：
+  - 許可で `crisis` が抜ける／`null` のとき通る。そのままでも、未成年の言葉では拒否になる（T-085）。
+  - 不許可で抜ける、不許可で `null`、文字列の `crisis`、余分な項目は止まる。前からの「許可で `crisis: true`」なども止まる。
+- 試験（`live-harbour.test.ts`）：依頼文の審査の許可に `crisis` がなくても、最後まで通り、`failures` は空。
+- 文書：`apps/server/src/providers/README.md` に応答の読み方。
+
+### 確かめ方
+
+- `corepack pnpm run gate`：全段通過。
+
+### 置いた仮定
+
+- `null` も抜けと同じに扱う（GLM がどちらを返したかは `invalid_type:crisis` からは分からないため）。文字列の `"false"` は受けない。
+
+### 見つけたこと（直していない）
+
+- なし。
+
+### 外に出る操作
+
+作業中はなし。取り込みのあと、オーナーの了承（2026-12-08「直してから流して」）に従って `live:harbour -- --run` を1回流す（結果は下）。

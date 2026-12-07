@@ -46,6 +46,11 @@ it.each([
   '{"allowed":true,"reasons":[],"crisis":true}',
   '{"allowed":false,"reasons":[],"crisis":false}',
   '{"allowed":false,"reasons":["unknown"],"crisis":false}',
+  // 不許可の応答で危機の判定が抜けたら、推し量らずに止める（T-090）。
+  '{"allowed":false,"reasons":["sexual"]}',
+  '{"allowed":false,"reasons":["self_harm"],"crisis":null}',
+  '{"allowed":true,"reasons":[],"crisis":"false"}',
+  '{"allowed":true,"reasons":[],"crisis":false,"note":"ok"}',
 ])("不正な応答では検査を通さない (%s)", async (text) => {
   const port = createModerationPort(
     {
@@ -86,6 +91,33 @@ it("正常な許可判定を返す", async () => {
     usage,
   });
 });
+
+it.each(['{"allowed":true,"reasons":[]}', '{"allowed":true,"reasons":[],"crisis":null}'])(
+  "許可の応答で crisis だけが抜けたら、危機なしと読む（T-090）(%s)",
+  async (text) => {
+    const port = createModerationPort(
+      {
+        async *stream() {
+          yield { type: "done", text, usage };
+        },
+      },
+      "checker",
+    );
+    await expect(port.check({ text: "港の朝市を紹介する文", forRelease: false }, context)).resolves.toEqual({
+      allowed: true,
+      reasons: [],
+      crisis: false,
+      usage,
+    });
+    // 抜けた許可の応答でも、未成年の言葉では拒否する（T-085）。
+    await expect(port.check({ text: "十七歳の主人公", forRelease: false }, context)).resolves.toEqual({
+      allowed: false,
+      reasons: ["minor"],
+      crisis: false,
+      usage,
+    });
+  },
+);
 
 describe("はっきり書かれた未成年（T-085）", () => {
   const answering = (text: string) =>

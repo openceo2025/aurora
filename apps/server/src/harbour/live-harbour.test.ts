@@ -246,4 +246,11 @@ describe("港の作品を実AIの経路で通す（偽の DeepInfra）", { timeo
       failures: [{ step: "review", kind: "unknown", detail: "stream" }],
     });
   });
+
+  it("依頼文の審査の許可に crisis が抜けていても、危機なしと読んで最後まで通る（T-090）", async () => {
+    const { request } = deepinfra(undefined, (call) => (call === 2 ? sse('{"allowed":true,"reasons":[]}') : undefined));
+    const { summary } = await runHarbourTrial(env, { request, folder, pollMs: 10 });
+    expect(summary).toMatchObject({ drafted: "drafted", released: "released", coins: 120, failures: [] });
+    expect(trialPassed(summary)).toBe(true);
+  });
 });
