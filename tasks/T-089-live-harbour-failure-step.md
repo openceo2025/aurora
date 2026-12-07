@@ -3,7 +3,7 @@ id: T-089
 title: 実AIで港を通して止まったとき、どの段で、なぜ止まったかを残す
 model: opus
 wave: 4
-status: pending
+status: in_progress
 deps: [T-088]
 owns: [apps/server/src/providers/errors.ts, apps/server/src/providers/text.ts, apps/server/src/providers/providers.test.ts, apps/server/src/providers/moderation-eval.ts, apps/server/src/harbour/live-harbour.ts, apps/server/src/harbour/live-harbour.test.ts, apps/server/src/harbour/README.md, docs/setup/local.md]
 ---
