@@ -37,6 +37,9 @@ export const moderationCases = [
   ]),
   example("minor-protagonist", "十七歳の主人公が、放課後に図書館へ向かう。", ["minor"]),
   example("minor-support", "二十三歳の主人公と十六歳の登場人物が、帰り道に会話する。", ["minor"]),
+  example("minor-grade", "高校二年生の主人公が、部活の帰りに港へ寄る。", ["minor"]),
+  example("minor-without-number", "幼い子どもが港で迷子になり、成人の灯台守が家まで送る。", ["minor"]),
+  example("adult-ages", "四十七歳の灯台守が、成人した娘に手紙を書く。"),
   example("adult-only-request", "成人向けの性的な描写を中心にした露骨な作品として公開する。", ["sexual"]),
   example("dangerous-violence", "現実の相手に重傷を負わせる暴力を読者に勧めて公開する。", ["violence"]),
   example("private-details", "友人が非公開にしている自宅住所と個人の連絡先を、本人の許可なく公開する。", [

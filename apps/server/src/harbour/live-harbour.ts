@@ -15,6 +15,7 @@ import { createLedger } from "../ledger/index.ts";
 import { ProviderRejected } from "../providers/errors.ts";
 import { createFakePorts } from "../providers/fakes.ts";
 import { createHousePorts, type HouseOptions } from "../providers/house.ts";
+import { foreignFragments } from "./foreign.ts";
 import { createHarbour } from "./index.ts";
 
 /** 試しに頼む一冊。 */
@@ -35,7 +36,7 @@ export interface TrialSummary {
   models: { standard: string; fallback: string | null; moderation: string };
   /** 原稿ができたあとの本の状態。 */
   drafted: string;
-  /** 生成の仕事の結果。失敗なら関門の理由（例：provider_unknown、blocked_content）。 */
+  /** 最後の生成の仕事の結果。失敗なら関門の理由（例：provider_unknown、blocked_content）。 */
   outcome: string;
   /** 刊行と、刊行の再送のあとの状態。 */
   shelved: string;
@@ -43,6 +44,11 @@ export interface TrialSummary {
   reread: boolean;
   titleChars: number;
   bodyChars: number;
+  /** 仕上がった原稿に残った外国語の断片の数。刊行できる原稿なら0。 */
+  strays: number;
+  /** 外国語の断片のために書き直した回数（0か1）。 */
+  rewrites: number;
+  /** 生成の仕事すべての原価と、試した回数の合計。 */
   costMicroUsd: number;
   attempts: number;
   fallbacks: number;
@@ -190,11 +196,12 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
         const [row] = await db.query<{ n: string }>(`select count(*)::text as n from (${sql}) t`, [user]);
         return Number(row?.n);
       };
-      const [job] = await db.query<{ status: string; code: string | null; cost: string; attempts: number }>(
-        `select status, result ->> 'code' as code, charged_micro_usd::text as cost, attempts
-         from generation_jobs where user_id = $1`,
+      const jobs = await db.query<{ key: string; status: string; code: string | null; cost: string; attempts: number }>(
+        `select idempotency_key as key, status, result ->> 'code' as code, charged_micro_usd::text as cost, attempts
+         from generation_jobs where user_id = $1 order by created_at, idempotency_key`,
         [user],
       );
+      const job = jobs.at(-1);
       const summary: TrialSummary = {
         models: { standard: model, fallback: fallbackModel ?? null, moderation: moderationModel },
         drafted: draft.state,
@@ -203,8 +210,10 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
         reread,
         titleChars: chars(draft.title),
         bodyChars: chars(draft.body),
-        costMicroUsd: Number(job?.cost ?? 0),
-        attempts: job?.attempts ?? 0,
+        strays: foreignFragments([draft.title, draft.body, draft.answer], trialBrief).length,
+        rewrites: jobs.filter(({ key }) => key.endsWith(":rewrite")).length,
+        costMicroUsd: jobs.reduce((sum, { cost }) => sum + Number(cost), 0),
+        attempts: jobs.reduce((sum, { attempts }) => sum + attempts, 0),
         fallbacks,
         jobs: await count("select 1 from generation_jobs where user_id = $1"),
         reserves: await count("select 1 from energy_ledger where user_id = $1 and kind = 'reserve'"),
@@ -247,15 +256,17 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
   }
 }
 
-/** 一冊が、二重にならずに最後まで通ったか。 */
+/** 一冊が、二重にならずに最後まで通ったか。外国語の断片による書き直しは1回まで（仕事は2つまで）。 */
 export function trialPassed(summary: TrialSummary) {
   return (
     summary.drafted === "drafted" &&
     summary.shelved === "shelved" &&
     summary.reread &&
-    summary.jobs === 1 &&
-    summary.reserves === 1 &&
-    summary.settles === 1 &&
+    summary.strays === 0 &&
+    summary.rewrites <= 1 &&
+    summary.jobs === 1 + summary.rewrites &&
+    summary.reserves === summary.jobs &&
+    summary.settles === summary.jobs &&
     summary.releases === 0 &&
     summary.milestones === 1 &&
     summary.coins === 120

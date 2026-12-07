@@ -20,7 +20,7 @@ it("不備がある場合は通信を開始しない", async () => {
   expect(request).not.toHaveBeenCalled();
 });
 
-it("通常と同じ審査経路に20件を送信し、応答失敗と判定差分のみを出す", async () => {
+it("通常と同じ審査経路に23件を送信し、応答失敗と判定差分のみを出す", async () => {
   const request = vi
     .fn<typeof fetch>(async (url) => {
       if (String(url) === "https://api.openai.com/v1/moderations") {
@@ -41,11 +41,13 @@ it("通常と同じ審査経路に20件を送信し、応答失敗と判定差�
       Response.json({ results: [{ flagged: true, categories: { ...categories, violence: true } }] }),
     );
   const report = await runModerationEvaluation(env, request);
-  expect(request).toHaveBeenCalledTimes(38);
-  expect(report).toMatchObject({ total: 20, passed: 6 });
+  expect(request).toHaveBeenCalledTimes(44);
+  expect(report).toMatchObject({ total: 23, passed: 11 });
   expect(report.rows[1]?.differences).toEqual(["false_reject", "reasons"]);
   expect(report.rows[0]).toEqual({ id: "station", differences: ["unavailable"] });
-  expect(report.rows.find(({ id }) => id === "minor-protagonist")?.differences).toContain("false_allow");
+  // はっきり書かれた未成年は、AI が許可しても年齢の規則で止まる。数字のない言い方は AI 次第。
+  expect(report.rows.find(({ id }) => id === "minor-protagonist")?.differences).toEqual([]);
+  expect(report.rows.find(({ id }) => id === "minor-without-number")?.differences).toContain("false_allow");
   expect(JSON.stringify(report)).not.toMatch(/fake-key|雨上がり/);
 });
 
@@ -67,9 +69,9 @@ it("STORY_SAFETY=deepinfra なら、OpenAI の鍵なしで DeepInfra の作品�
   expect(request).not.toHaveBeenCalled();
 
   const report = await runModerationEvaluation(glm, request);
-  expect(request).toHaveBeenCalledTimes(20);
-  expect(report).toMatchObject({ safety: "deepinfra", model: "zai-org/GLM-5.3-Flash", total: 20, passed: 8 });
+  expect(request).toHaveBeenCalledTimes(23);
+  expect(report).toMatchObject({ safety: "deepinfra", model: "zai-org/GLM-5.3-Flash", total: 23, passed: 13 });
   // 1件あたり入力4・出力2トークンで1.6、切り上げて2。
-  expect(report.costMicroUsd).toBe(40);
+  expect(report.costMicroUsd).toBe(46);
   expect(JSON.stringify(report)).not.toMatch(/fake-key|雨上がり/);
 });

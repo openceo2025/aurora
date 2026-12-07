@@ -44,6 +44,7 @@ function deepinfra(drafts: (model: string, call: number) => Response | undefined
       return sse('{"allowed":true,"reasons":[],"crisis":false}', { prompt_tokens: 100, completion_tokens: 10 });
     }
     expect(body.max_tokens).toBe(3000);
+    expect(body.temperature).toBe(0.7);
     return drafts(body.model, calls.filter((call) => call.kind === "draft").length) ?? sse(JSON.stringify(story));
   });
   const draftCalls = () => calls.filter(({ kind }) => kind === "draft");
@@ -80,6 +81,8 @@ describe("港の一冊を実AIの経路で通す（偽の DeepInfra）", { timeo
       shelved: "shelved",
       reread: true,
       titleChars: 6,
+      strays: 0,
+      rewrites: 0,
       fallbacks: 0,
       jobs: 1,
       reserves: 1,
@@ -100,6 +103,46 @@ describe("港の一冊を実AIの経路で通す（偽の DeepInfra）", { timeo
     // 画面に出す集計には、鍵、接続先、本文を入れない。
     expect(JSON.stringify(summary)).not.toMatch(/fake-key|deepinfra\.com|嵐の夜/);
     expect(written).not.toMatch(/fake-key|deepinfra\.com/);
+  });
+
+  it("外国語の断片が混じった原稿は1回だけ書き直し、仕事・予約・確定は2つ、刊行祝いは1回", async () => {
+    const stray = { ...story, body: "嵐の夜、stampa灯台守は古い手紙を開いた。父亲の字だった。" };
+    const { request, draftCalls } = deepinfra((_model, call) => (call === 1 ? sse(JSON.stringify(stray)) : undefined));
+    const { summary, file } = await runHarbourTrial(env, { request, folder, pollMs: 10 });
+    expect(summary).toMatchObject({
+      drafted: "drafted",
+      shelved: "shelved",
+      strays: 0,
+      rewrites: 1,
+      jobs: 2,
+      reserves: 2,
+      settles: 2,
+      releases: 0,
+      milestones: 1,
+      coins: 120,
+    });
+    // 審査3回と原稿1回を、2つの仕事で合わせる。
+    expect(summary.costMicroUsd).toBe(710 * 2);
+    expect(trialPassed(summary)).toBe(true);
+    const [first, second] = draftCalls();
+    expect(first?.key).not.toBe(second?.key);
+    expect(await readFile(file, "utf8")).not.toContain("stampa");
+  });
+
+  it("書き直しにも断片が残れば、刊行せずに失敗として終える", async () => {
+    const stray = { ...story, body: "嵐の夜、stampa灯台守は古い手紙を開いた。" };
+    const { request, draftCalls } = deepinfra(() => sse(JSON.stringify(stray)));
+    const { summary } = await runHarbourTrial(env, { request, folder, pollMs: 10 });
+    expect(summary).toMatchObject({
+      drafted: "failed",
+      shelved: "failed",
+      rewrites: 1,
+      jobs: 2,
+      milestones: 0,
+      coins: 0,
+    });
+    expect(draftCalls()).toHaveLength(2);
+    expect(trialPassed(summary)).toBe(false);
   });
 
   it("標準が処理の前に断ったら、控えで書く（仕事は1つ、原価は控えの単価）", async () => {

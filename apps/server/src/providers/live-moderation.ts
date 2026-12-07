@@ -5,7 +5,7 @@ import { loadPrices, textPrice } from "./prices.ts";
 import { createCompatibleTextPort, deepInfraBaseUrl } from "./text.ts";
 
 /**
- * 合成20件で審査を評価する。STORY_SAFETY=deepinfra なら DeepInfra の作品審査だけ（OpenAI を呼ばない）。
+ * 合成の例（`moderation-eval.ts`）で審査を評価する。STORY_SAFETY=deepinfra なら DeepInfra の作品審査だけ（OpenAI を呼ばない）。
  * 省略時と openai は、OpenAI の一般審査を先に通す。審査のモデルは STORY_MODERATION_MODEL、なければ TEXT_HOUSE_MODEL。
  */
 export async function runModerationEvaluation(env: NodeJS.ProcessEnv, request?: typeof fetch) {

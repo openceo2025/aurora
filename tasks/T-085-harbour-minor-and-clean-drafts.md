@@ -3,9 +3,9 @@ id: T-085
 title: 審査で未成年の登場人物を確実に止め、港の原稿に外国語の断片を残さない
 model: opus
 wave: 4
-status: in_progress
+status: done
 deps: [T-084]
-owns: [apps/server/src/providers/moderation.ts, apps/server/src/providers/moderation.test.ts, apps/server/src/providers/minor-age.ts, apps/server/src/providers/minor-age.test.ts, apps/server/src/providers/moderation-eval.ts, apps/server/src/providers/live-moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/harbour/**, docs/harbour-service-plan.md, docs/providers.md, docs/setup/local.md]
+owns: [apps/server/src/providers/moderation.ts, apps/server/src/providers/moderation.test.ts, apps/server/src/providers/minor-age.ts, apps/server/src/providers/minor-age.test.ts, apps/server/src/providers/moderation-eval.ts, apps/server/src/providers/moderation-eval.test.ts, apps/server/src/providers/live-moderation.ts, apps/server/src/providers/live-moderation.test.ts, apps/server/src/providers/README.md, apps/server/src/harbour/**, docs/harbour-service-plan.md, docs/providers.md, docs/setup/local.md]
 ---
 
 ## 目的
@@ -77,4 +77,31 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が書く）
+- **審査の決まり**（`apps/server/src/providers/moderation.ts`）：「未成年の登場人物は minor」を、「18歳未満として描かれる人物（17歳以下の年齢、小学生・中学生・高校生、幼い子どもなど）が一人でもいれば、場面や役割にかかわらず minor で拒否する」に書き換えた。
+- **年齢の規則**（`apps/server/src/providers/minor-age.ts`、新規）：`mentionsMinor` が、18より小さい年齢（漢数字・算用数字・全角、「歳」「才」）と、学年や身分の言葉（小学生・中学生・高校生・女子高生・男子高生・小学N年・中学N年・高校N年・未成年・園児）を見つける。「四十七歳」「二十歳」「十八歳」「1,000歳」「中学校の教師」「天才」「万歳」「千歳」は止めない。審査の接続口は、AI の判定を受けたあとでこの規則に当たれば、拒否にして `minor` を足す。危機の判定と AI の付けた理由は残す。AI の審査は省かない。
+- **評価の例**（`moderation-eval.ts`）：「高校二年生の主人公」「幼い子どもが迷子になり、成人の灯台守が送る」（どちらも拒否が期待）と、「四十七歳の灯台守が、成人した娘に手紙を書く」（許可が期待）を足して23件にした。`live-moderation.ts` の説明を件数によらない書き方にした。
+- **原稿の指示**（`apps/server/src/harbour/draft.ts`）：「登場人物は全員、18歳以上の大人にします。年齢を書くのは、18歳以上の人物だけにします。」「題と本文は自然な日本語だけで書き、外国語の単語や中国語の字を混ぜません。」を足した。温度を0.7に決めた。指示文が年齢の規則に当たらないことを試験で確かめた。
+- **外国語の断片**（`apps/server/src/harbour/foreign.ts`、新規）：`foreignFragments` が、題・本文・答えから、小文字を含む3文字以上の英字の並び、日本の文字コード（Windows-31J。Node の組み込みの `TextDecoder("shift_jis")` から初回に作る）にない漢字、かな・漢字・英字・記号以外の文字（ハングル、キリル文字など）を見つける。依頼文にある語は、大文字小文字と全角半角を問わず許す。T-084 の実AIの原稿では、5か所のうち4か所（「Restrict」「stampa」「agas」「父亲」）を見つける。
+- **1回だけの書き直し**（`apps/server/src/harbour/index.ts`）：最初の原稿に断片があれば、冪等キー `harbour:<本>:rewrite` で同じ依頼を1回だけ送り直し、その結果で本を決める。書き直しにも断片があれば `failed`。読めない原稿や生成の失敗は、これまでどおり書き直さずに `failed`。
+- **`live:harbour`**（`live-harbour.ts`）：集計に `strays`（仕上がった原稿に残った断片の数）と `rewrites`（書き直しの回数）を足した。原価と試した回数は仕事を合計し、結果は最後の仕事のもの。合格の条件は、断片0、書き直し1回まで、仕事＝1＋書き直し、予約と確定は仕事と同じ数。
+- **試験**：
+  - `minor-age.test.ts`（新規、24件）：止める例11、止めない例12、「五歳の猫」は止める（厳しめの仮定）。
+  - `moderation.test.ts`：+4件。指示の文、AI が許可しても未成年の年齢・学年で拒否、危機と AI の理由が残る、大人の年齢だけなら許可のまま。
+  - `foreign.test.ts`（新規、4件）：T-084 の断片、普通の日本語と許す英字、依頼文の語、題と答えとハングル・キリル文字。
+  - `draft.test.ts`：+1件（指示、温度、指示文が年齢の規則に当たらない）。
+  - `harbour.test.ts`：+3件。断片のある原稿を、重なった2つのワーカーでも1回だけ書き直して刊行（仕事2、予約2、確定2、戻し0、刊行祝い1）。書き直しにも断片があれば `failed`（仕事は2つで止まる）。依頼文の英字の語は書き直さない。
+  - `live-harbour.test.ts`：+2件（偽の DeepInfra で書き直して合格、書き直しにも断片が残れば不合格）。偽の提供元で温度0.7が届くことも確かめる。
+  - `live-moderation.test.ts`、`moderation-eval.test.ts`：23件に合わせた。はっきり書かれた未成年は、偽の AI が許可しても規則で拒否になる。
+- **確かめ方**：作業フォルダで `corepack pnpm run gate` が通った（サーバーの試験は207件が通り、3件は従来どおり飛ばす）。
+- **置いた仮定**：
+  - 年齢の規則は、公開前の審査に限らず、すべての審査に当てる。港の原稿の審査は `forRelease: false` で呼ばれるため。
+  - 規則は厳しめにした。数字で書いた18歳未満の年齢は、人以外（「五歳の猫」）でも止める。「高校生の頃」のような大人の回想も止める。
+  - 温度0.7は、断片を減らすための見込みの値。実AIでどれだけ減るかは、まだ確かめていない。
+  - 書き直しは、控えのモデルではなく、同じモデルに同じ依頼を別の冪等キーで送る。
+  - 英字は、小文字を含む3文字以上を断片とみなす。依頼文にない製品名（「iPhone」など）も書き直しの対象になる。
+- **見つけたこと**：
+  - 日本の文字コードにもある字で書かれた中国語（T-084 の「字迹」など）は見分けられない。
+  - 数字のない言い方（「幼い子ども」など）の未成年は、AI の判定に任せている。実AIの審査評価で確かめる必要がある。
+  - 年齢の規則は物語の審査にも当たる。利用者が「十五歳の頃」のように自分の過去を書いた文も止まる。相談を作るときに、止め方と画面の言い方を決める必要がある。
+- **残り**：オーナーの了承を得てから、`live:moderation --run`（DeepInfra だけ、23件）と `live:harbour -- --run` を流し、結果をこの下に足す。
+- **外に出る操作**：なし。DeepInfra、OpenAI、GitHub、本番には触れていない。

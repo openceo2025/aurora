@@ -11,7 +11,8 @@ import { appendEvent } from "../events/store.ts";
 import { createGateway } from "../gateway/index.ts";
 import { createLedger } from "../ledger/index.ts";
 import { createFakePorts } from "../providers/fakes.ts";
-import { createHarbour, draftKey, localHarbourWriter } from "./index.ts";
+import { harbourDraftMarker } from "./draft.ts";
+import { createHarbour, draftKey, localHarbourWriter, rewriteKey } from "./index.ts";
 
 const config = loadConfig({ NODE_ENV: "test" });
 const start = Date.parse("2026-12-06T03:00:00.000Z");
@@ -28,6 +29,28 @@ function harbourPorts(): Ports {
   const ports = createFakePorts({ costMicroUsd: 3 });
   ports.text.house = localHarbourWriter(ports.text.house);
   return ports;
+}
+
+/** 最初の dirty 回は、英字の断片と中国語の字が混じった原稿を返す書き手（T-084 の実AIの原稿に混じったもの）。 */
+function strayWriter(dirty: number) {
+  const ports = createFakePorts({ costMicroUsd: 3 });
+  const drafts: string[] = [];
+  ports.text.house = {
+    async *stream(input) {
+      if (!input.system.includes(harbourDraftMarker)) throw new Error("港の原稿だけを書く書き手です。");
+      drafts.push(input.system);
+      const body =
+        drafts.length <= dirty
+          ? "嵐の夜、stampa灯台の灯りに導かれた。父亲の字だった。"
+          : "嵐の夜、灯台の灯りに導かれた。父の字だった。";
+      yield {
+        type: "done",
+        text: JSON.stringify({ title: "灯台の手紙", body, answer: "" }),
+        usage: { costMicroUsd: 0 },
+      };
+    },
+  };
+  return { ports, drafts };
 }
 
 describe("汐灯港をサーバーに通す", () => {
@@ -406,6 +429,71 @@ describe("汐灯港をサーバーに通す", () => {
       const late = await post(alice, cmd(3), { type: "harbour.shelve", bookId: book(1) });
       expect(late.json()).toMatchObject({ ok: false, code: "locked" });
       expect((await view(alice)).wallet.coins).toBe(0);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("外国語の断片が混じった原稿は、別の仕事で1回だけ書き直して刊行できる（ワーカーが重なっても）", async () => {
+    const { ports, drafts } = strayWriter(1);
+    const { app, view, post, gateway, harbour, worker, commission } = await runtime(ports);
+    try {
+      expect((await commission(alice, cmd(1), book(1), "灯台の手紙")).statusCode).toBe(200);
+      const other = worker();
+      for (let index = 0; index < 50; index++) {
+        const generated = await gateway.workOne();
+        const advanced = await Promise.all([harbour.workOne(), other.workOne()]);
+        if (!generated && !advanced.some(Boolean)) break;
+      }
+      const drafted = (await view(alice)).harbour?.books[0];
+      expect(drafted).toMatchObject({ state: "drafted", body: "嵐の夜、灯台の灯りに導かれた。父の字だった。" });
+      expect(drafts).toHaveLength(2);
+      expect(
+        (
+          await db.query<{ key: string }>(
+            "select idempotency_key as key from generation_jobs order by created_at, idempotency_key",
+          )
+        ).map(({ key }) => key),
+      ).toEqual([draftKey(book(1)), rewriteKey(book(1))]);
+      expect((await journal(alice)).filter(({ state }) => state === "drafted")).toHaveLength(1);
+      expect((await post(alice, cmd(2), { type: "harbour.shelve", bookId: book(1) })).json()).toMatchObject({
+        ok: true,
+      });
+      expect((await view(alice)).wallet.coins).toBe(120);
+      expect(await count("select 1 from energy_ledger where kind = 'reserve'")).toBe(2);
+      expect(await count("select 1 from energy_ledger where kind = 'settle'")).toBe(2);
+      expect(await count("select 1 from energy_ledger where kind = 'release'")).toBe(0);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("書き直しにも断片が残れば、本は failed になり、仕事は2つで止まる", async () => {
+    const { ports, drafts } = strayWriter(Number.POSITIVE_INFINITY);
+    const { app, view, post, drain, commission } = await runtime(ports);
+    try {
+      expect((await commission(alice, cmd(1), book(1), "灯台の手紙")).statusCode).toBe(200);
+      await drain();
+      expect((await view(alice)).harbour?.books[0]?.state).toBe("failed");
+      await drain();
+      expect(drafts).toHaveLength(2);
+      expect(await count("select 1 from generation_jobs")).toBe(2);
+      const late = await post(alice, cmd(2), { type: "harbour.shelve", bookId: book(1) });
+      expect(late.json()).toMatchObject({ ok: false, code: "locked" });
+      expect((await view(alice)).wallet.coins).toBe(0);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("依頼文にある英字の語は、断片として扱わない", async () => {
+    const ports = harbourPorts();
+    const { app, view, drain, commission } = await runtime(ports);
+    try {
+      expect((await commission(alice, cmd(1), book(1), "ジャズ喫茶Blueの夜")).statusCode).toBe(200);
+      await drain();
+      expect((await view(alice)).harbour?.books[0]).toMatchObject({ state: "drafted", title: "ジャズ喫茶Blueの夜" });
+      expect(await count("select 1 from generation_jobs")).toBe(1);
     } finally {
       await app.close();
     }

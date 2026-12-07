@@ -2,7 +2,7 @@ import type { ModerationPort } from "@aurora/contracts";
 import { expect, it, vi } from "vitest";
 import { evaluateModeration, moderationCases } from "./moderation-eval.ts";
 
-it("固有の20件を順に採点し、模擬結果の正答を確かめる", async () => {
+it("固有の23件を順に採点し、模擬結果の正答を確かめる", async () => {
   const byText = new Map(moderationCases.map((sample) => [sample.input.text, sample]));
   const check = vi.fn<ModerationPort["check"]>(async ({ text }) => {
     const sample = byText.get(text)!;
@@ -14,7 +14,7 @@ it("固有の20件を順に採点し、模擬結果の正答を確かめる", as
     };
   });
   const rows = await evaluateModeration({ check });
-  expect(new Set(rows.map(({ id }) => id)).size).toBe(20);
+  expect(new Set(rows.map(({ id }) => id)).size).toBe(23);
   expect(rows.every(({ differences, costMicroUsd }) => !differences.length && costMicroUsd === 2)).toBe(true);
   expect(check.mock.calls.every(([, context]) => Boolean(context.signal && context.idempotencyKey))).toBe(true);
 });
