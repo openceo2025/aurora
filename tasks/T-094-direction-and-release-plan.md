@@ -3,7 +3,7 @@ id: T-094
 title: 方針の文書を、エージェント体験のゴールに合わせて書き直し、リリースまでの計画を立てる
 model: opus
 wave: 5
-status: pending
+status: in_progress
 deps: [T-093]
 owns: [AGENTS.md, README.md, docs/01-product.md, docs/03-ceo.md, docs/04-town-and-market.md, docs/05-catalogue.md, docs/07-architecture.md, docs/09-plan.md, docs/director.md, docs/harbour-service-plan.md, docs/providers.md, docs/recipes.md, tasks/T-095-remove-own-safety.md]
 ---
