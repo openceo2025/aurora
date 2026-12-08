@@ -1,0 +1,372 @@
+import { randomUUID } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { performance } from "node:perf_hooks";
+import { fileURLToPath } from "node:url";
+import { StaffRunId, StaffWorkId, UserId, WorldView, type Ports, type TextPort, type Usage } from "@aurora/contracts";
+import { z } from "zod";
+import { buildApp } from "../app.ts";
+import { createFakeAuth, DEV_USER_HEADER } from "../auth/fake.ts";
+import { loadConfig } from "../config.ts";
+import { loadMigrations, runMigrations } from "../db/migrate.ts";
+import { createPgliteDb } from "../db/pglite.ts";
+import { appendEvent } from "../events/store.ts";
+import { createGateway } from "../gateway/index.ts";
+import { failureDetail } from "../harbour/live-harbour.ts";
+import { createLedger } from "../ledger/index.ts";
+import { ProviderRejected } from "../providers/errors.ts";
+import { failureOf, type Failure } from "../providers/failure.ts";
+import { createFakePorts } from "../providers/fakes.ts";
+import { createHousePorts, type HouseOptions } from "../providers/house.ts";
+import { createStaff } from "./index.ts";
+
+/** 試しの頼み。文書を作り、読み直して直すことを含む。 */
+export const trialAsk = "港の朝市の案内を作ってください。書いたら読み直して、直すところを直してから報告してください。";
+
+const required = ["TEXT_HOUSE_API_KEY", "TEXT_HOUSE_MODEL"] as const;
+
+export interface AgentTrialOptions {
+  request?: HouseOptions["request"];
+  /** 全文を書く場所。既定はリポジトリの `.data/evals`（Git に入らない）。 */
+  folder?: string;
+  now?: () => Date;
+  pollMs?: number;
+  timeoutMs?: number;
+  /** 控えのモデルを標準にして試す（比べるため。控えへの切り替えはしない）。 */
+  fallback?: boolean;
+}
+
+/** 呼び出しで起きた失敗。中身（指示・応答・URL・鍵）は入れない。 */
+export interface AgentFailure {
+  /** refused：処理の前に断った、malformed：応答が読めない、timeout：時間切れ、unknown：その他。 */
+  kind: Failure;
+  /** 中身を含まない理由の符号（http_500、network、bad_tool_call など）。 */
+  detail: string;
+}
+
+export interface AgentTrialSummary {
+  models: { standard: string; fallback: string | null };
+  /** 頼みの状態。時間内に終わらなければ working。 */
+  state: string;
+  stopReason: string | null;
+  failure: string | null;
+  /** 社員の返事の数（モデルの呼び出しの結果を受け取った数）。 */
+  calls: number;
+  /** 道具ごとの、通った数と失敗を返した数。 */
+  tools: Record<string, { ok: number; failed: number }>;
+  /** 書いたファイルを、そのあと読み直したか。 */
+  readAfterWrite: boolean;
+  /** 読み直したあと、同じファイルを直したか（edit_file か、書き直し）。 */
+  edited: boolean;
+  files: number;
+  fileChars: number;
+  versions: number;
+  replyChars: number;
+  costMicroUsd: number;
+  inputTokens: number;
+  outputTokens: number;
+  /** 呼び出しごとの入力トークン（発言が増えるにつれての伸び方を見る）。 */
+  inputByCall: number[];
+  attempts: number;
+  fallbacks: number;
+  jobs: number;
+  reserves: number;
+  settles: number;
+  /** 予約が戻った回数（呼び出しに失敗したとき）。 */
+  returns: number;
+  failures: AgentFailure[];
+  /** 頼んでから、最初の返事が届くまで。 */
+  firstReplyMs: number | null;
+  totalMs: number;
+}
+
+/** 文章の呼び出しを包み、使った量と失敗を残す。呼び出しの結果は変えない。 */
+function watch(port: TextPort, record: { usage: Usage[]; failures: AgentFailure[]; firstReply?: number }) {
+  const text: TextPort = {
+    async *stream(input, context) {
+      try {
+        for await (const chunk of port.stream(input, context)) {
+          if (chunk.type === "done") {
+            record.usage.push(chunk.usage);
+            record.firstReply ??= performance.now();
+          }
+          yield chunk;
+        }
+      } catch (error) {
+        record.failures.push({ kind: failureOf(error, context.signal), detail: failureDetail(error) });
+        throw error;
+      }
+    },
+  };
+  return text;
+}
+
+const Step = z.object({ tool: z.string(), path: z.string().nullable(), ok: z.boolean() });
+type Step = z.infer<typeof Step>;
+
+/** 書いたファイル（どれでもよい）を、そのあと読み直したか、さらにそのあと同じファイルを直したか。 */
+export function reviewed(steps: readonly Step[]) {
+  let readAfterWrite = false;
+  let edited = false;
+  steps.forEach(({ tool, path: target, ok }, wrote) => {
+    if (tool !== "write_file" || !ok) return;
+    const read = steps.findIndex(
+      (step, index) => index > wrote && step.tool === "read_file" && step.ok && step.path === target,
+    );
+    if (read === -1) return;
+    readAfterWrite = true;
+    edited ||= steps.some(
+      (step, index) =>
+        index > read && step.ok && step.path === target && (step.tool === "edit_file" || step.tool === "write_file"),
+    );
+  });
+  return { readAfterWrite, edited };
+}
+
+/**
+ * 実AI（DeepInfra）で社員を1回通す。メモリのDBと試験用の利用者で、頼み→道具を使う繰り返し→報告まで進める。
+ * Aurora の側の審査はしない（T-095）。鍵、接続先、指示、応答の中身を、例外と出力に含めない。
+ */
+export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialOptions = {}) {
+  const missing = required.filter((name) => !env[name]?.trim());
+  if (missing.length > 0) throw new Error(`必要な設定: ${missing.join(", ")}`);
+  const configured = env.TEXT_HOUSE_MODEL?.trim() ?? "";
+  const spare = env.TEXT_HOUSE_FALLBACK_MODEL?.trim() || undefined;
+  if (options.fallback && !spare) throw new Error("必要な設定: TEXT_HOUSE_FALLBACK_MODEL");
+  // --fallback では、控えのモデルを標準にして、切り替えずに1回試す。
+  const model = options.fallback && spare ? spare : configured;
+  const fallbackModel = options.fallback ? undefined : spare;
+  const { request, now = () => new Date(), pollMs = 250, timeoutMs = 600_000 } = options;
+
+  let fallbacks = 0;
+  const house = await createHousePorts({
+    apiKey: env.TEXT_HOUSE_API_KEY?.trim() ?? "",
+    model,
+    fallbackModel,
+    request,
+    onFallback: () => {
+      fallbacks += 1;
+    },
+  });
+  const refuse: Ports["text"]["premium"] = {
+    stream() {
+      throw new ProviderRejected(false);
+    },
+  };
+  const record: { usage: Usage[]; failures: AgentFailure[]; firstReply?: number } = { usage: [], failures: [] };
+  const ports: Ports = { ...createFakePorts(), text: { house: watch(house.text, record), premium: refuse } };
+
+  // 要求ごとの記録は画面に出さない（失敗だけ出す）。
+  const config = loadConfig({ NODE_ENV: "development", LOG_LEVEL: "error" });
+  const db = await createPgliteDb();
+  try {
+    await runMigrations(db, await loadMigrations(fileURLToPath(new URL("../../migrations/", import.meta.url))));
+    const user = UserId.parse(randomUUID());
+    const at = now().toISOString();
+    await db.query("insert into users (id,google_sub,display_name,created_at) values ($1,'live-agent','試し',$2)", [
+      user,
+      at,
+    ]);
+    await db.query(
+      "insert into consents (user_id,consent_version,processing_countries,adult,accepted_at) values ($1,$2,$3,true,$4)",
+      [user, config.consent.version, config.consent.countries, at],
+    );
+    const ledger = createLedger({
+      db,
+      now,
+      async appendWalletChanged(tx, id, event) {
+        await appendEvent(tx, id, now().toISOString(), event);
+      },
+    });
+    const gateway = createGateway({
+      db,
+      ports,
+      ledger,
+      now,
+      // 社員の呼び出しは無料（予約0E）。原価は台帳に記録し、1回0.01ドル、この流し全体で0.1ドルを上限にする。
+      quote: () => ({
+        estimateMicroUsd: 10_000,
+        reserveMilliEnergy: 0,
+        userCapMicroUsd: 100_000,
+        globalCapMicroUsd: 100_000,
+        milliYenPerUsd: 150_000,
+        markupPermille: 2500,
+      }),
+      canRun: (id, key) => staff.canRun(id, key),
+      async appendOutcome() {},
+    });
+    const staff = createStaff({ db, generation: gateway, storage: ports.storage, model, now });
+    const app = await buildApp({
+      config,
+      db,
+      now,
+      auth: createFakeAuth(config.env),
+      game: {
+        commands: staff.commands,
+        projection: async (tx, id) => ({ staff: await staff.read(tx, id) }),
+      },
+    });
+    try {
+      const headers = { [DEV_USER_HEADER]: user };
+      const runId = StaffRunId.parse(randomUUID());
+      const workId = StaffWorkId.parse(randomUUID());
+      const current = async () => {
+        const reply = await app.inject({ method: "GET", url: "/api/view", headers });
+        if (reply.statusCode !== 200) throw new Error(`写しを読めませんでした（${reply.statusCode}）。`);
+        return WorldView.parse(reply.json()).staff?.runs.find(({ id }) => id === runId);
+      };
+      const started = performance.now();
+      const asked = await app.inject({
+        method: "POST",
+        url: "/api/command",
+        headers,
+        payload: {
+          commandId: randomUUID(),
+          command: { type: "staff.ask", runId, workId, companyId: "studio", text: trialAsk },
+        },
+      });
+      if (asked.statusCode !== 200) throw new Error(`命令が通りませんでした（${asked.statusCode}）。`);
+
+      const until = Date.now() + timeoutMs;
+      let run = await current();
+      while (run?.state === "working" && Date.now() <= until) {
+        const worked = await gateway.workOne();
+        const advanced = await staff.workOne();
+        if (!worked && !advanced) await new Promise((resolve) => setTimeout(resolve, pollMs));
+        run = await current();
+      }
+      if (!run) throw new Error("頼みを読み直せませんでした。");
+      const totalMs = Math.round(performance.now() - started);
+
+      const steps = z
+        .array(Step)
+        .parse(
+          await db.query(
+            `select tool, path, ok from staff_messages where user_id = $1 and run_id = $2 and role = 'tool' order by seq`,
+            [user, runId],
+          ),
+        );
+      const tools: AgentTrialSummary["tools"] = {};
+      for (const { tool, ok } of steps) {
+        const entry = (tools[tool] ??= { ok: 0, failed: 0 });
+        if (ok) entry.ok += 1;
+        else entry.failed += 1;
+      }
+      const files = z.array(z.object({ path: z.string(), version: z.number(), content: z.string() })).parse(
+        await db.query(
+          `select distinct on (path) path, version, content from staff_files where user_id = $1 and work_id = $2
+             order by path, version desc`,
+          [user, workId],
+        ),
+      );
+      const count = async (sql: string) => {
+        const [row] = await db.query<{ n: string }>(`select count(*)::text as n from (${sql}) t`, [user]);
+        return Number(row?.n);
+      };
+      const jobs = await db.query<{ cost: string; attempts: number }>(
+        `select charged_micro_usd::text as cost, attempts from generation_jobs where user_id = $1`,
+        [user],
+      );
+      const summary: AgentTrialSummary = {
+        models: { standard: model, fallback: fallbackModel ?? null },
+        state: run.state,
+        stopReason: run.stopReason ?? null,
+        failure: run.failure ?? null,
+        calls: await count(`select 1 from staff_messages where user_id = $1 and role = 'assistant'`),
+        tools,
+        ...reviewed(steps),
+        files: files.length,
+        fileChars: files.reduce((sum, { content }) => sum + Array.from(content).length, 0),
+        versions: await count("select 1 from staff_files where user_id = $1"),
+        replyChars: Array.from(run.reply).length,
+        costMicroUsd: jobs.reduce((sum, { cost }) => sum + Number(cost), 0),
+        inputTokens: record.usage.reduce((sum, { inputTokens = 0 }) => sum + inputTokens, 0),
+        outputTokens: record.usage.reduce((sum, { outputTokens = 0 }) => sum + outputTokens, 0),
+        inputByCall: record.usage.map(({ inputTokens = 0 }) => inputTokens),
+        attempts: jobs.reduce((sum, { attempts }) => sum + attempts, 0),
+        fallbacks,
+        jobs: jobs.length,
+        reserves: await count("select 1 from energy_ledger where user_id = $1 and kind = 'reserve'"),
+        settles: await count("select 1 from energy_ledger where user_id = $1 and kind = 'settle'"),
+        returns: await count("select 1 from energy_ledger where user_id = $1 and kind = 'release'"),
+        failures: record.failures,
+        firstReplyMs: record.firstReply === undefined ? null : Math.round(record.firstReply - started),
+        totalMs,
+      };
+
+      const folder =
+        options.folder ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../.data/evals");
+      await mkdir(folder, { recursive: true });
+      const file = path.join(folder, `agent-${now().toISOString().replace(/[:.]/g, "-")}.md`);
+      await writeFile(
+        file,
+        [
+          `# 社員の頼み（実AI）`,
+          ``,
+          `- 頼み：${trialAsk}`,
+          "```json",
+          JSON.stringify(summary, null, 2),
+          "```",
+          ``,
+          `## 使った道具`,
+          ``,
+          ...steps.map(
+            ({ tool, path: touched, ok }, index) => `${index + 1}. ${tool} ${touched ?? ""}${ok ? "" : "（失敗）"}`,
+          ),
+          ``,
+          `## 報告`,
+          ``,
+          run.reply || "（報告なし）",
+          ``,
+          ...files.flatMap(({ path: name, version, content }) => [`## ${name}（版${version}）`, ``, content, ``]),
+        ].join("\n"),
+        "utf8",
+      );
+      return { summary, file };
+    } finally {
+      await app.close();
+    }
+  } finally {
+    await db.close();
+  }
+}
+
+/** 社員が、頼みから文書を作り、自分で読み直して直し、報告して終わったか。呼び出しは二重にならず、予約は確定したか。 */
+export function agentPassed(summary: AgentTrialSummary) {
+  return (
+    summary.state === "done" &&
+    (summary.tools.write_file?.ok ?? 0) >= 1 &&
+    summary.readAfterWrite &&
+    summary.edited &&
+    summary.replyChars > 0 &&
+    summary.jobs === summary.calls &&
+    summary.reserves === summary.jobs &&
+    summary.settles === summary.jobs &&
+    summary.returns === 0
+  );
+}
+
+/** 命令の入口。終わりの符号（0：合格、1：不合格か実行しなかった）を返す。 */
+export async function main(args: readonly string[], env: NodeJS.ProcessEnv, options: AgentTrialOptions = {}) {
+  if (!args.includes("--run")) {
+    console.error("オーナーが実接続を了承した場合のみ --run を指定してください。");
+    return 1;
+  }
+  const { summary, file } = await runAgentTrial(env, { ...options, fallback: args.includes("--fallback") });
+  console.log(JSON.stringify(summary, null, 2));
+  console.log(`全文: ${path.relative(process.cwd(), file)}`);
+  return agentPassed(summary) ? 0 : 1;
+}
+
+if (import.meta.main) {
+  main(process.argv.slice(2), process.env).then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (error: unknown) => {
+      const known = error instanceof Error && /^(必要な設定|命令が通り|写しを読め|頼みを読み直せ)/.test(error.message);
+      console.error(known ? error.message : "社員の頼みを通せませんでした。設定と価格表を確かめてください。");
+      process.exitCode = 1;
+    },
+  );
+}

@@ -10,6 +10,7 @@
     "live:compare": "node --env-file-if-exists=../../.env src/providers/live-compare.ts",
     "live:harbour": "node --env-file-if-exists=../../.env src/harbour/live-harbour.ts",
     "live:consult": "node --env-file-if-exists=../../.env src/harbour/live-consult.ts",
+    "live:agent": "node --env-file-if-exists=../../.env src/staff/live-agent.ts",
     "migrate": "node --env-file-if-exists=../../.env src/db/migrate-cli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
