@@ -6,6 +6,7 @@ import { appendEvent } from "../events/store.ts";
 import { createLedger } from "../ledger/index.ts";
 import { localHarbourStaff, localHarbourWriter } from "../harbour/index.ts";
 import { createFakePorts } from "../providers/fakes.ts";
+import { localStaffModel } from "../staff/index.ts";
 import { createDiskStorage } from "../providers/storage.ts";
 import { buildStoryRuntime } from "./story-runtime.ts";
 import { localAtelier } from "./local-atelier.ts";
@@ -38,7 +39,10 @@ export async function buildLocalStory(config: Config, db: Db, root: string) {
     });
   }
   const ports = createFakePorts({ delayMs: 250 });
-  ports.text.house = localHarbourStaff(localHarbourWriter(localAtelier(localMinigame(localQuiz(ports.text.house)))));
+  // 社員（T-096、T-098）は模擬の社員が答える。外部のAIは呼ばない。
+  ports.text.house = localStaffModel(
+    localHarbourStaff(localHarbourWriter(localAtelier(localMinigame(localQuiz(ports.text.house))))),
+  );
   ports.storage = createDiskStorage(join(root, "media"));
   const fake = createFakeAuth(config.env);
   return buildStoryRuntime({

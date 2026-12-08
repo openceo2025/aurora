@@ -37,6 +37,8 @@ export interface ProjectOptions {
   models: MediaModels;
   quote: GatewayOptions["quote"];
   isStopped?: GatewayOptions["isStopped"];
+  /** 作品と街の評のほかの仕事（社員の呼び出しなど。T-098）を、提供元に送る前に確かめる。 */
+  canRun?: GatewayOptions["canRun"];
   marketEvaluation?: boolean;
   publicWorkUrl?(work: WorkView): string | undefined;
   onRelease?(context: CommandContext, work: WorkView, recipe: Recipe): Promise<void>;
@@ -69,6 +71,7 @@ export function createProjects({
   models,
   quote,
   isStopped,
+  canRun: canRunOther,
   marketEvaluation = false,
   isFirstSession,
   onRelease,
@@ -97,7 +100,7 @@ export function createProjects({
         return Boolean(work);
       }
       const match = /^project:([0-9a-f-]{36}):/.exec(key);
-      if (!match) return true;
+      if (!match) return canRunOther ? canRunOther(userId, key) : true;
       const [project] = await db.query(
         "select id from projects where id = $1 and user_id = $2 and state in ('running','waiting_answer')",
         [match[1], userId],

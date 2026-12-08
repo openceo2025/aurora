@@ -9,10 +9,14 @@ import { harbourCommands } from "./commands.ts";
 import { consultCommands, createConsultWorker } from "./consult.ts";
 import { draftRequest, readDraft } from "./draft.ts";
 import { foreignFragments } from "./foreign.ts";
+import { recordCommands } from "./record-commands.ts";
+import { readRecord } from "./record.ts";
 import { readHarbour, workFor } from "./records.ts";
 
 export { localHarbourStaff } from "./local-staff.ts";
 export { localHarbourWriter } from "./local-writer.ts";
+export { companyPersona } from "./record.ts";
+export { registerHarbourPortraits } from "./portraits.ts";
 
 export interface HarbourOptions {
   db: Db;
@@ -108,8 +112,12 @@ export function createHarbour({ db, ledger, generation, storage, model, now = ()
   }
 
   return {
-    commands: { ...harbourCommands({ ledger }), ...consultCommands() },
-    read: (tx: Queryable, userId: UserId) => readHarbour(tx, userId),
+    commands: { ...harbourCommands({ ledger }), ...consultCommands(), ...recordCommands({ ledger }) },
+    /** 写しの harbour。航海記録（T-098）は、まだなければ null。 */
+    read: async (tx: Queryable, userId: UserId) => ({
+      ...(await readHarbour(tx, userId)),
+      record: await readRecord(tx, userId),
+    }),
     /** 文章を作っている作品か、社員の返事を待つ発言を1つ進める。進めたら true。 */
     async workOne(): Promise<boolean> {
       const rows = z.array(Drafting).parse(

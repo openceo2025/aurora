@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { Command } from "./commands.ts";
 import { Event } from "./events.ts";
+import {
+  HarbourFace,
+  HarbourView,
+  harbourCast,
+  harbourFurniture,
+  harbourPlots,
+  harbourReleaseCoins,
+  harbourWelcomeCoins,
+} from "./harbour.ts";
 import { WorldView } from "./world.ts";
 
 const workId = "00000000-0000-4000-8000-000000000081";
@@ -132,5 +141,114 @@ describe("汐灯港の出来事と写し", () => {
     expect(parse(withExchange({ suggest: "desk" }))).toBe(false);
     expect(parse(withExchange({ question: { text: "？", options: ["一つ"], recommended: "一つ" } }))).toBe(false);
     expect(parse(withExchange({ plan: { title: "港の動物たち", brief: "カモメと灯台守の短いお話" } }))).toBe(true);
+  });
+});
+
+describe("航海記録（T-098）", () => {
+  const command = (value: object) => Command.safeParse(value).success;
+  const studio = { id: "studio", name: "汐風制作室", agent: "澪", face: "mio", tone: "穏やか", preference: "" };
+  const harbourImport = {
+    player: "灯子",
+    phase: "harbour",
+    welcome: false,
+    companies: [studio],
+    furniture: ["telescope"],
+    coins: 220,
+    works: [
+      {
+        companyId: "studio",
+        title: "朝市の案内",
+        body: "朝市は土曜の朝6時から。",
+        notes: "",
+        released: true,
+        versions: [{ title: "朝市", body: "下書き" }],
+      },
+    ],
+  };
+  const record = {
+    player: "灯子",
+    phase: "harbour",
+    welcome: true,
+    source: "new",
+    companies: [{ ...studio, portrait: 2 }],
+    furniture: [],
+    released: 0,
+    updatedAt: "2026-12-09T01:00:00.000Z",
+  };
+
+  it("進みの命令は、決まった項目だけを受ける。名前は20字まで、改行と制御文字なし", () => {
+    expect(command({ type: "harbour.begin", player: "  灯子 " })).toBe(true);
+    expect(command({ type: "harbour.begin", player: "a".repeat(21) })).toBe(false);
+    expect(command({ type: "harbour.begin", player: "灯\n子" })).toBe(false);
+    expect(command({ type: "harbour.listen" })).toBe(true);
+    expect(command({ type: "harbour.listen", coins: 100 })).toBe(false);
+    expect(command({ type: "harbour.choose", partner: "kai" })).toBe(true);
+    expect(command({ type: "harbour.choose", partner: "ritsu-sensei" })).toBe(false);
+    expect(command({ type: "harbour.found", name: "汐風制作室" })).toBe(true);
+    expect(command({ type: "harbour.found", name: "" })).toBe(false);
+  });
+
+  it("会社・家具・社員の命令は、空地と家具の一覧と、字数の決まりを守る", () => {
+    expect(command({ type: "harbour.build", plot: "west", name: "西運河企画室" })).toBe(true);
+    expect(command({ type: "harbour.build", plot: "studio", name: "二つ目" })).toBe(false);
+    expect(command({ type: "harbour.place", item: "archive" })).toBe(true);
+    expect(command({ type: "harbour.place", item: "desk" })).toBe(false);
+    const customize = { type: "harbour.customize", companyId: "studio", agent: "澪", face: "mio", tone: "穏やか" };
+    expect(command({ ...customize, preference: "短く" })).toBe(true);
+    expect(command({ ...customize, preference: "", portrait: null })).toBe(true);
+    expect(command({ ...customize, preference: "", portrait: "data:image/webp;base64,AAAA" })).toBe(true);
+    expect(command({ ...customize, preference: "", portrait: "data:image/png;base64,AAAA" })).toBe(false);
+    expect(command({ ...customize, preference: "あ".repeat(181) })).toBe(false);
+    expect(command({ ...customize, tone: "元気", preference: "" })).toBe(false);
+  });
+
+  it("取り込みは、進みに合った中身だけを受ける", () => {
+    expect(command({ type: "harbour.import", record: harbourImport })).toBe(true);
+    const variant = (change: object) => command({ type: "harbour.import", record: { ...harbourImport, ...change } });
+    expect(variant({ companies: [] })).toBe(false);
+    expect(variant({ companies: [studio, studio] })).toBe(false);
+    expect(variant({ furniture: ["archive", "archive"] })).toBe(false);
+    expect(variant({ coins: -1 })).toBe(false);
+    expect(variant({ coins: 1.5 })).toBe(false);
+    expect(variant({ works: [{ ...harbourImport.works[0], companyId: "west" }] })).toBe(false);
+    expect(variant({ phase: "arrival", companies: [], furniture: [], coins: 0, works: [] })).toBe(true);
+    expect(variant({ phase: "arrival", companies: [], furniture: [], coins: 10, works: [] })).toBe(false);
+    expect(variant({ phase: "founding", companies: [], furniture: [], coins: 0, works: [] })).toBe(false);
+    expect(variant({ phase: "founding", partner: "nagi", companies: [], furniture: [], coins: 0, works: [] })).toBe(
+      true,
+    );
+  });
+
+  it("作品を街に出す命令と、記録と作品の出来事", () => {
+    expect(command({ type: "staff.release", workId })).toBe(true);
+    expect(command({ type: "staff.release", workId, coins: 120 })).toBe(false);
+    expect(Event.safeParse({ type: "harbour.record_changed", record }).success).toBe(true);
+    expect(Event.safeParse({ type: "harbour.record_changed", record: { ...record, phase: "legacy" } }).success).toBe(
+      false,
+    );
+    const staffWork = {
+      id: workId,
+      companyId: "studio",
+      title: "朝市の案内",
+      files: [],
+      releasedAt: "2026-12-09T01:00:00.000Z",
+      createdAt: "2026-12-09T00:00:00.000Z",
+      updatedAt: "2026-12-09T01:00:00.000Z",
+    };
+    expect(Event.safeParse({ type: "staff.work_changed", work: staffWork }).success).toBe(true);
+  });
+
+  it("写しの記録は、まだなければ null、つながない環境では省ける", () => {
+    const view = { works: [], consults: [] };
+    expect(HarbourView.parse({ ...view, record: null }).record).toBeNull();
+    expect(HarbourView.parse(view).record).toBeUndefined();
+    expect(HarbourView.parse({ ...view, record }).record?.companies[0]?.portrait).toBe(2);
+  });
+
+  it("決まりの数は、端末の港と同じ", () => {
+    expect(harbourPlots.west).toEqual({ cost: 120, released: 1, face: "ritsu" });
+    expect(harbourFurniture.archive).toMatchObject({ cost: 40, released: 1, companies: 2 });
+    expect(Object.keys(harbourCast).sort()).toEqual([...HarbourFace.options].sort());
+    expect([harbourWelcomeCoins, harbourReleaseCoins]).toEqual([100, 120]);
   });
 });

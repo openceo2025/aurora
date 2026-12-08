@@ -5,14 +5,16 @@ import { appendEvent } from "../events/store.ts";
 import type { createGateway } from "../gateway/index.ts";
 import { ToolTurn } from "../gateway/requests.ts";
 import { GenerationError, type Outcome } from "../jobs/types.ts";
-import { staffCommands } from "./commands.ts";
+import type { createLedger } from "../ledger/index.ts";
+import { staffCommands, type PersonaSource } from "./commands.ts";
 import { firstStaff, replyCharLimit, type StaffPersona } from "./persona.ts";
 import { messagesFor, readStaff, runFor, runViewFor, type MessageRow } from "./records.ts";
 import { cut, staffRequest } from "./request.ts";
 import { runTool, type ToolResult } from "./tools.ts";
 
 export { localStaffModel } from "./local-model.ts";
-export { firstStaff, staffInstructions, staffMarker, staffTools } from "./persona.ts";
+export { staffReleaseKey, type PersonaSource } from "./commands.ts";
+export { firstStaff, staffInstructions, staffMarker, staffTools, type StaffPersona } from "./persona.ts";
 
 /** 1回の頼みの上限（docs/07-architecture.md の8）。 */
 export interface StaffLimits {
@@ -45,7 +47,15 @@ export interface StaffOptions {
   storage: Pick<StoragePort, "get">;
   /** 社員が使うモデル。 */
   model: string;
+  /**
+   * 会社の社員の人格を読む（ログインした港では、航海記録の会社。T-098）。
+   * 省くと、最初の制作室（studio）だけに persona の社員がいる。
+   */
+  personas?: PersonaSource;
+  /** personas を省いたときの、最初の制作室の社員。T-098 より前の頼みにも使う。 */
   persona?: StaffPersona;
+  /** 作品を街に出す（staff.release）のお祝いを付ける台帳。省くと、街に出す命令を受け付けない。 */
+  ledger?: Pick<ReturnType<typeof createLedger>, "changeCoinsIn">;
   limits?: Partial<StaffLimits>;
   now?: () => Date;
 }
@@ -91,6 +101,8 @@ export function createStaff({
   storage,
   model,
   persona = firstStaff,
+  personas = async (_tx, _userId, companyId) => (companyId === "studio" ? persona : undefined),
+  ledger,
   limits: overrides,
   now = () => new Date(),
 }: StaffOptions) {
@@ -249,7 +261,8 @@ export function createStaff({
         return close(userId, runId, { state: "stopped", reason: "limit" });
       }
       try {
-        await generation.submit(userId, key, staffRequest(messages, persona, model));
+        // 人格は頼んだときのもの。同じ頼みからは同じ依頼を作るので、ワーカーが重なっても仕事は1つにまとまる。
+        await generation.submit(userId, key, staffRequest(messages, run.persona ?? persona, model));
       } catch (error) {
         if (!(error instanceof GenerationError)) throw error;
         return close(userId, runId, { state: "failed", failure: error.code });
@@ -264,7 +277,7 @@ export function createStaff({
   }
 
   return {
-    commands: staffCommands(),
+    commands: staffCommands({ personas, ledger }),
     read: (tx: Queryable, userId: UserId) => readStaff(tx, userId),
     /**
      * 生成の関門の canRun に渡す。止めた・終えた頼みの呼び出しは、提供元を呼ばずに stopped にする。

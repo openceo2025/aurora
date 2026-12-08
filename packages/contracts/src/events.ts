@@ -26,8 +26,8 @@ import {
   VenueId,
   WorkId,
 } from "./ids.ts";
-import { HarbourConsultView, HarbourWorkView } from "./harbour.ts";
-import { StaffFileView, StaffRunView } from "./staff.ts";
+import { HarbourConsultView, HarbourRecordView, HarbourWorkView } from "./harbour.ts";
+import { StaffFileView, StaffRunView, StaffWorkView } from "./staff.ts";
 import { ArtifactRef, Meter, QuestionView, Review, WorkView } from "./world.ts";
 
 const stepRef = { projectId: ProjectId, stepId: StepId, index: z.number().int().nonnegative().optional() };
@@ -113,12 +113,16 @@ export const Event = z.discriminatedUnion("type", [
   z.object({ type: z.literal("harbour.work_changed"), work: HarbourWorkView }),
   /** 社員との相談。返事まで済んだ発言と返事だけを運ぶ（T-091、T-095）。 */
   z.object({ type: z.literal("harbour.consult_changed"), consult: HarbourConsultView }),
+  /** 航海記録・会社・家具が変わった（T-098）。記録の写しをそのまま運ぶ。立ち絵は版だけ。 */
+  z.object({ type: z.literal("harbour.record_changed"), record: HarbourRecordView }),
 
   // ── 社員（AIエージェント。T-096） ──
   /** 頼みの状態と、使った道具の流れ。画面の動きは、これから作る。ファイルの中身は運ばない。 */
   z.object({ type: z.literal("staff.run_changed"), run: StaffRunView }),
   /** ファイルの新しい版（社員が書いた・直した）。 */
   z.object({ type: z.literal("staff.file_changed"), file: StaffFileView }),
+  /** 作品が変わった（街に出した。T-098）。ファイルは最新の版の一覧だけ。 */
+  z.object({ type: z.literal("staff.work_changed"), work: StaffWorkView }),
 
   // ── 残高と持ち物 ──
   z.object({

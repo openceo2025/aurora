@@ -1,15 +1,21 @@
 import type { ToolDefinition } from "@aurora/contracts";
+import { z } from "zod";
 
-/** 社員の人格。指示に入れる。 */
-export interface StaffPersona {
-  name: string;
-  company: string;
-  tone: string;
-}
+/** 社員の人格。指示に入れる。頼んだときに頼みの行へ写し、1回の頼みの間は変えない（T-098）。 */
+export const StaffPersona = z.object({
+  /** 社員の名前。 */
+  name: z.string().min(1).max(42),
+  /** 会社の名前。 */
+  company: z.string().min(1).max(42),
+  tone: z.string().min(1).max(20),
+  /** 利用者が社員と決めた、一緒に仕事をするときの約束。 */
+  preference: z.string().max(180).optional(),
+});
+export type StaffPersona = z.infer<typeof StaffPersona>;
 
 /**
- * 最初の会社（汐風制作室）の社員。画面の既定（apps/web/src/features/world/game.ts）と同じ。
- * 会社と社員は、まだ画面の端末の記録にある。サーバーへの移し替えは T-098。
+ * 最初の会社（汐風制作室）の社員。記録の仕組みをつながない環境（社員だけの試験、live:agent）と、
+ * T-098 より前の頼みで使う。ログインした港では、会社の社員（harbour_companies）から人格を作る。
  */
 export const firstStaff: StaffPersona = { name: "澪", company: "汐風制作室", tone: "穏やか" };
 
@@ -39,6 +45,7 @@ export function staffInstructions(persona: StaffPersona) {
     "終わったら、道具を呼ばずに、何をどのファイルに作ったかを、利用者に短く報告します（400字まで）。",
     "お金が稼げる、儲かるといった約束はしません。買い物を勧めません。",
     "利用者が別の言葉を求めない限り、日本語で書きます。",
+    ...(persona.preference?.trim() ? [`利用者と決めた、一緒に仕事をするときの約束：${persona.preference.trim()}`] : []),
   ].join("\n");
 }
 

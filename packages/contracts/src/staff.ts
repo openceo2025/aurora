@@ -77,6 +77,8 @@ export const StaffWorkView = z.object({
   /** 最初の頼みの1行目（40字まで）。 */
   title: z.string(),
   files: z.array(StaffFileView),
+  /** 街に出した時刻（T-098）。出していなければ入らない。 */
+  releasedAt: IsoTime.optional(),
   createdAt: IsoTime,
   updatedAt: IsoTime,
 });

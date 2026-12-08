@@ -9,7 +9,9 @@ import { cookieNames, digest, randomToken } from "../auth/cookies.ts";
 import { loadConfig } from "../config.ts";
 import { loadMigrations, runMigrations } from "../db/migrate.ts";
 import { createPgliteDb } from "../db/pglite.ts";
+import { staffMarker } from "../staff/index.ts";
 import { buildLocalMinigame } from "./local-minigame.ts";
+import { buildLocalStory } from "./local-preview.ts";
 import { loadStorySettings, prepareStoryRuntime } from "./story-startup.ts";
 
 const model = "deepseek-ai/DeepSeek-V4.1-Flash";
@@ -66,14 +68,19 @@ it("港を DeepInfra でつなぎ、標準が断ったら控えで文章を書�
   const root = await mkdtemp(join(tmpdir(), "aurora-story-harbour-"));
   const db = await createPgliteDb();
   let app: Awaited<ReturnType<Awaited<ReturnType<typeof prepareStoryRuntime>>>> | undefined;
-  const calls: { model: string; key: string; draft: boolean }[] = [];
+  const calls: { model: string; key: string; draft: boolean; system: string }[] = [];
   const request = vi.fn<typeof fetch>(async (url, options) => {
     expect(String(url)).toBe("https://api.deepinfra.com/v1/openai/chat/completions");
     const body = JSON.parse(String(options?.body));
-    const draft = body.messages[0].content.includes("汐灯港の文章の仕事");
-    calls.push({ model: body.model, key: new Headers(options?.headers).get("Idempotency-Key") ?? "", draft });
+    const system: string = body.messages[0].content;
+    const draft = system.includes("汐灯港の文章の仕事");
+    calls.push({ model: body.model, key: new Headers(options?.headers).get("Idempotency-Key") ?? "", draft, system });
     if (draft && body.model === glm) return new Response("busy", { status: 429 });
-    const text = draft ? JSON.stringify({ title: "灯台守の手紙", body: "嵐の夜、灯台守は古い手紙を開いた。" }) : "";
+    const text = draft
+      ? JSON.stringify({ title: "灯台守の手紙", body: "嵐の夜、灯台守は古い手紙を開いた。" })
+      : system.includes(staffMarker)
+        ? "朝市の案内の組み立てを考えました。"
+        : "";
     return new Response(
       "data: " +
         JSON.stringify({
@@ -139,6 +146,87 @@ it("港を DeepInfra でつなぎ、標準が断ったら控えで文章を書�
       [model, true],
     ]);
     expect(calls[1]?.key).toBe(`${calls[0]?.key}:fallback`);
+
+    // 航海記録と社員（T-098）。社員は、記録の会社の社員として DeepInfra で働く。
+    for (const step of [
+      { type: "harbour.begin", player: "汐見" },
+      { type: "harbour.listen" },
+      { type: "harbour.choose", partner: "kai" },
+      { type: "harbour.found", name: "汐風制作室" },
+    ]) {
+      expect(await command(step)).toMatchObject({ ok: true });
+    }
+    const runId = randomUUID();
+    expect(
+      await command({
+        type: "staff.ask",
+        runId,
+        workId: randomUUID(),
+        companyId: "studio",
+        text: "朝市の案内を作って",
+      }),
+    ).toMatchObject({ ok: true });
+    await vi.waitFor(async () => expect((await view()).staff?.runs[0]).toMatchObject({ id: runId, state: "done" }), {
+      timeout: 6000,
+    });
+    expect((await view()).harbour?.record).toMatchObject({ companies: [{ id: "studio", agent: "カイ" }] });
+    expect(
+      calls.slice(2).map(({ model, system }) => [model, system.includes("汐風制作室で働くAIの社員、カイです")]),
+    ).toEqual([[glm, true]]);
+    expect((await server.inject({ url: "/api/harbour/portraits/studio", headers })).statusCode).toBe(404);
+  } finally {
+    await app?.close();
+    await db.close();
+    await rm(root, { recursive: true });
+  }
+}, 20_000);
+
+it("ローカルの試用で、記録を始め、模擬の社員が作った作品を街に出してコインを受け取る（T-098）", async () => {
+  const root = await mkdtemp(join(tmpdir(), "aurora-local-harbour-"));
+  const db = await createPgliteDb();
+  const local = loadConfig({ NODE_ENV: "test" });
+  let app: Awaited<ReturnType<typeof buildLocalStory>> | undefined;
+  try {
+    await runMigrations(db, await loadMigrations(fileURLToPath(new URL("../../migrations/", import.meta.url))));
+    app = await buildLocalStory(local, db, root);
+    const server = app;
+    const headers = { origin: local.publicOrigin };
+    const command = async (command: object) =>
+      (
+        await server.inject({
+          method: "POST",
+          url: "/api/command",
+          headers,
+          payload: { commandId: randomUUID(), command },
+        })
+      ).json();
+    const view = async () => WorldView.parse((await server.inject({ url: "/api/view" })).json());
+    expect((await view()).harbour?.record).toBeNull();
+    for (const step of [
+      { type: "harbour.begin", player: "汐見" },
+      { type: "harbour.listen" },
+      { type: "harbour.choose", partner: "mio" },
+      { type: "harbour.found", name: "汐風制作室" },
+    ]) {
+      expect(await command(step)).toMatchObject({ ok: true });
+    }
+    const workId = randomUUID();
+    expect(
+      await command({
+        type: "staff.ask",
+        runId: randomUUID(),
+        workId,
+        companyId: "studio",
+        text: "朝市の案内を作って",
+      }),
+    ).toMatchObject({ ok: true });
+    // 外部のAIは呼ばない。模擬の社員が、書く→読み直す→直す→報告まで進める。
+    await vi.waitFor(async () => expect((await view()).staff?.runs[0]?.state).toBe("done"), { timeout: 10_000 });
+    expect((await view()).staff?.works[0]?.files.map(({ path }) => path)).toEqual(["朝市の案内を作って.md"]);
+    expect(await command({ type: "staff.release", workId })).toEqual({ ok: true, data: { workId, coins: 120 } });
+    const after = await view();
+    expect(after.wallet.coins).toBe(220);
+    expect(after.harbour?.record).toMatchObject({ phase: "harbour", released: 1 });
   } finally {
     await app?.close();
     await db.close();

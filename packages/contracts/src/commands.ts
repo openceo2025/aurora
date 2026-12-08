@@ -21,9 +21,19 @@ import {
   HarbourBrief,
   HarbourCompanyId,
   HarbourConsultId,
+  HarbourFace,
+  HarbourFurnitureId,
+  HarbourGreeting,
+  HarbourImport,
   HarbourKind,
+  HarbourName,
+  HarbourPlayer,
+  HarbourPlotId,
+  HarbourPortrait,
+  HarbourPreference,
   HarbourSay,
   HarbourTitle,
+  HarbourTone,
   HarbourTurnId,
   HarbourWorkId,
 } from "./harbour.ts";
@@ -109,6 +119,37 @@ export const Command = z.discriminatedUnion("type", [
   /** 社員の最後の企画で、作品を頼む。相談は閉じる。 */
   z.strictObject({ type: z.literal("harbour.accept_plan"), consultId: HarbourConsultId, workId: HarbourWorkId }),
 
+  // ── 航海記録（T-098） ──
+  // 進みは arrival → partners → founding → harbour。合わない命令は not_accepted。
+  /** 記録を始める。名前を決めて、島に着く。 */
+  z.strictObject({ type: z.literal("harbour.begin"), player: HarbourPlayer }),
+  /** 老店主の話を聞いて、相棒に会う。 */
+  z.strictObject({ type: z.literal("harbour.listen") }),
+  z.strictObject({ type: z.literal("harbour.choose"), partner: HarbourFace }),
+  z.strictObject({ type: z.literal("harbour.reconsider") }),
+  /** 最初の会社を開く。開業支度金はサーバーが台帳に付ける。 */
+  z.strictObject({ type: z.literal("harbour.found"), name: HarbourName }),
+  z.strictObject({ type: z.literal("harbour.rename"), player: HarbourPlayer }),
+  /** 歓迎のあいさつを見た。 */
+  z.strictObject({ type: z.literal("harbour.greeted") }),
+  /** 空地に会社を建てる。コインはサーバーが台帳から引く。 */
+  z.strictObject({ type: z.literal("harbour.build"), plot: HarbourPlotId, name: HarbourName }),
+  /** 家具を置く。 */
+  z.strictObject({ type: z.literal("harbour.place"), item: HarbourFurnitureId }),
+  /** 会社の社員を変える。立ち絵は、省けばそのまま、null なら外す。 */
+  z.strictObject({
+    type: z.literal("harbour.customize"),
+    companyId: HarbourCompanyId,
+    agent: HarbourName,
+    face: HarbourFace,
+    tone: HarbourTone,
+    preference: HarbourPreference,
+    greeting: HarbourGreeting.optional(),
+    portrait: HarbourPortrait.nullable().optional(),
+  }),
+  /** 記録がないときだけ、端末の記録を取り込む。 */
+  z.strictObject({ type: z.literal("harbour.import"), record: HarbourImport }),
+
   // ── 社員（AIエージェント。T-096） ──
   /** 社員に頼む。作品（作業場）がなければ作る。社員は道具を使って進め、最後に報告する。 */
   z.strictObject({
@@ -120,6 +161,8 @@ export const Command = z.discriminatedUnion("type", [
   }),
   /** 進めている頼みを止める。それまでのファイルは残る。 */
   z.strictObject({ type: z.literal("staff.stop"), runId: StaffRunId }),
+  /** 作品を街に出す。1作に1回、お祝いのコインはサーバーが台帳に付ける（T-098）。 */
+  z.strictObject({ type: z.literal("staff.release"), workId: StaffWorkId }),
 
   // ── 広げる（コイン） ──
   z.object({ type: z.literal("shop.buy_studio"), homeId: HomeId, studioId: StudioId }),

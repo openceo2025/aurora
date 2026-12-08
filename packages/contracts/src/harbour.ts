@@ -1,8 +1,7 @@
-// 汐灯港の作品。依頼（企画）から社員が文章を作り、利用者が直して街に出す。
+// 汐灯港。ログインした利用者の航海記録（名前と進み、会社と社員、家具。T-098）と、
+// 港の作品（依頼から社員が文章を作る。T-081、T-088）、社員との相談（T-091）。
 // 作ったものは、そのものの名前で呼ぶ（2026-12-07のオーナー決定。本に見立てない）。
-// サーバーにつながるのは、いまは最初の会社（汐風制作室）の依頼・文章・編集・街に出すこと（T-081、T-088）と、
-// 社員との相談（T-091）だけ。
-// 会社の設立、道具、資料棚、社員の設定、コインの取り込みは、まだ画面の端末の記録にある。
+// 港の画面で作りたいものを書くと、社員（staff.ts、T-096）に頼む。港の作品と相談は、新しい画面では使わない。
 import { z } from "zod";
 import { IsoTime } from "./common.ts";
 
@@ -133,9 +132,162 @@ export const HarbourConsultView = z.object({
 });
 export type HarbourConsultView = z.infer<typeof HarbourConsultView>;
 
+// ── 航海記録（T-098） ──
+// 利用者ごとに1つ。コインはサーバーの台帳（写しの wallet）。決まりの数は、端末の港（画面の game.ts）と同じものを使う。
+
+/** 相棒になれる5人。社員の顔でもある。 */
+export const HarbourFace = z.enum(["mio", "kai", "ritsu", "nagi", "ren"]);
+export type HarbourFace = z.infer<typeof HarbourFace>;
+
+export const HarbourTone = z.enum(["穏やか", "気さく", "端的"]);
+export type HarbourTone = z.infer<typeof HarbourTone>;
+
+export const harbourCast: Record<HarbourFace, { name: string; role: string; tone: HarbourTone }> = {
+  kai: { name: "カイ", role: "企画・文章", tone: "気さく" },
+  mio: { name: "澪", role: "企画・デザイン", tone: "穏やか" },
+  ritsu: { name: "航", role: "調べもの・編集", tone: "気さく" },
+  nagi: { name: "凪", role: "絵と彩色", tone: "端的" },
+  ren: { name: "蓮", role: "設計・制作", tone: "穏やか" },
+};
+
+/**
+ * 航海記録の進み。arrival：島に着いた。partners：相棒を選んでいる。founding：社名を決めている。harbour：会社を開いた。
+ */
+export const HarbourPhase = z.enum(["arrival", "partners", "founding", "harbour"]);
+export type HarbourPhase = z.infer<typeof HarbourPhase>;
+
+/** 会社を建てられる空地。 */
+export const HarbourPlotId = z.enum(["west", "quay", "hill"]);
+export type HarbourPlotId = z.infer<typeof HarbourPlotId>;
+
+/** 空地の値段（コイン）と、使えるようになる「街に出した作品」の数、最初の社員の顔。 */
+export const harbourPlots: Record<HarbourPlotId, { cost: number; released: number; face: HarbourFace }> = {
+  west: { cost: 120, released: 1, face: "ritsu" },
+  quay: { cost: 180, released: 2, face: "nagi" },
+  hill: { cost: 240, released: 3, face: "ren" },
+};
+
+/** 置いた家具。机は最初からあるので入れない。 */
+export const HarbourFurnitureId = z.enum(["archive", "telescope"]);
+export type HarbourFurnitureId = z.infer<typeof HarbourFurnitureId>;
+
+/** 家具の値段（コイン）と、置けるようになる「街に出した作品」と会社の数。 */
+export const harbourFurniture: Record<
+  HarbourFurnitureId,
+  { cost: number; released: number; companies: number; label: string }
+> = {
+  telescope: { cost: 30, released: 1, companies: 1, label: "調査用の望遠鏡" },
+  archive: { cost: 40, released: 1, companies: 2, label: "継続案件の資料棚" },
+};
+
+/** 開業支度金と、作品を街に出したお祝い（コイン）。 */
+export const harbourWelcomeCoins = 100;
+export const harbourReleaseCoins = 120;
+
+export const HarbourPlayer = z
+  .string()
+  .trim()
+  .min(1)
+  .max(20)
+  .regex(/^[^\p{C}\r\n]+$/u);
+/** 会社の名前と社員の名前。 */
+export const HarbourName = z.string().trim().min(1).max(42);
+export const HarbourPreference = z.string().trim().max(180);
+export const HarbourGreeting = z.string().trim().max(150);
+export const HarbourPortrait = z
+  .string()
+  .max(650_000)
+  .regex(/^data:image\/webp;base64,[a-zA-Z0-9+/=]+$/);
+
+export const HarbourCompanyView = z.object({
+  id: HarbourCompanyId,
+  name: z.string(),
+  /** 社員の名前。 */
+  agent: z.string(),
+  face: HarbourFace,
+  tone: HarbourTone,
+  /** 利用者が社員に伝えた、こだわり。 */
+  preference: z.string(),
+  greeting: z.string().optional(),
+  /** 立ち絵の版。なければ入らない。絵は GET /api/harbour/portraits/:company で読む。 */
+  portrait: z.number().int().positive().optional(),
+});
+export type HarbourCompanyView = z.infer<typeof HarbourCompanyView>;
+
+export const HarbourRecordView = z.object({
+  player: z.string(),
+  phase: HarbourPhase,
+  /** founding のときの相棒。 */
+  partner: HarbourFace.optional(),
+  /** 会社を開いた直後の、歓迎のあいさつを出すか。 */
+  welcome: z.boolean(),
+  /** new：サーバーで始めた。device：端末の記録を取り込んだ。 */
+  source: z.enum(["new", "device"]),
+  companies: z.array(HarbourCompanyView).max(4),
+  furniture: z.array(HarbourFurnitureId),
+  /** 街に出した作品の数。 */
+  released: z.number().int().nonnegative(),
+  updatedAt: IsoTime,
+});
+export type HarbourRecordView = z.infer<typeof HarbourRecordView>;
+
+/** 取り込む作品。社員の作品になり、本文は「本文.md」、資料は「メモ.md」になる。 */
+export const HarbourImportWork = z.object({
+  companyId: HarbourCompanyId,
+  title: HarbourTitle,
+  body: HarbourBody,
+  notes: z.string().trim().max(1600),
+  released: z.boolean(),
+  /** 前の版。古い順。 */
+  versions: z.array(z.object({ title: HarbourTitle, body: HarbourBody })).max(20),
+});
+export type HarbourImportWork = z.infer<typeof HarbourImportWork>;
+
+/** 端末の記録から取り込むもの。立ち絵は、取り込みのあとに harbour.customize で送る。 */
+export const HarbourImport = z
+  .object({
+    player: HarbourPlayer,
+    phase: HarbourPhase,
+    partner: HarbourFace.optional(),
+    welcome: z.boolean(),
+    companies: z
+      .array(
+        z.object({
+          id: HarbourCompanyId,
+          name: HarbourName,
+          agent: HarbourName,
+          face: HarbourFace,
+          tone: HarbourTone,
+          preference: HarbourPreference,
+          greeting: HarbourGreeting.optional(),
+        }),
+      )
+      .max(4),
+    furniture: z.array(HarbourFurnitureId).max(2),
+    /** 端末の記録の残高。 */
+    coins: z.number().int().min(0).max(1_000_000),
+    works: z.array(HarbourImportWork).max(100),
+  })
+  .superRefine((record, context) => {
+    const issue = (message: string) => context.addIssue({ code: "custom", message });
+    const companies = record.companies.map(({ id }) => id);
+    if (new Set(companies).size !== companies.length) issue("会社が重なっています。");
+    if (new Set(record.furniture).size !== record.furniture.length) issue("家具が重なっています。");
+    if (record.phase === "founding" && !record.partner) issue("相棒がありません。");
+    if (record.phase === "harbour") {
+      if (!companies.includes("studio")) issue("最初の会社がありません。");
+      if (record.works.some(({ companyId }) => !companies.includes(companyId))) issue("作品の会社がありません。");
+    } else if (companies.length || record.furniture.length || record.works.length || record.coins) {
+      issue("会社を開く前の記録に、会社・家具・作品・コインは入りません。");
+    }
+  });
+export type HarbourImport = z.infer<typeof HarbourImport>;
+
 /** 本人の作品と相談だけ。どちらも新しい順。 */
 export const HarbourView = z.object({
   works: z.array(HarbourWorkView).max(50),
   consults: z.array(HarbourConsultView).max(20),
+  /** 航海記録（T-098）。記録の仕組みをつないだ環境でだけ入る。まだなければ null。 */
+  record: HarbourRecordView.nullable().optional(),
 });
 export type HarbourView = z.infer<typeof HarbourView>;

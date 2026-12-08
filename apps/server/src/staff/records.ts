@@ -15,11 +15,13 @@ import {
 import { z } from "zod";
 import type { Queryable } from "../db/types.ts";
 import { ToolCall } from "../gateway/requests.ts";
+import { StaffPersona } from "./persona.ts";
 
 const iso = (column: string) => `to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
 
 const runColumns = `id, work_id as "workId", company_id as "companyId", state, ask, reply,
-  stop_reason as "stopReason", failure, ${iso("started_at")} as "startedAt", ${iso("updated_at")} as "updatedAt"`;
+  stop_reason as "stopReason", failure, persona, ${iso("started_at")} as "startedAt",
+  ${iso("updated_at")} as "updatedAt"`;
 
 /** 頼みの行。 */
 export const RunRow = z.object({
@@ -31,6 +33,8 @@ export const RunRow = z.object({
   reply: z.string(),
   stopReason: StaffStopReason.nullable(),
   failure: z.string().nullable(),
+  /** 頼んだときの社員の人格。T-098 より前の頼みは null。 */
+  persona: StaffPersona.nullable(),
   startedAt: IsoTime,
   updatedAt: IsoTime,
 });
@@ -140,12 +144,26 @@ const WorkRow = z.object({
   id: StaffWorkId,
   companyId: HarbourCompanyId,
   title: z.string(),
+  releasedAt: IsoTime.nullable(),
   createdAt: IsoTime,
   updatedAt: IsoTime,
 });
 
-const workColumns = `id, company_id as "companyId", title, ${iso("created_at")} as "createdAt",
-  ${iso("updated_at")} as "updatedAt"`;
+const workColumns = `id, company_id as "companyId", title, ${iso("released_at")} as "releasedAt",
+  ${iso("created_at")} as "createdAt", ${iso("updated_at")} as "updatedAt"`;
+
+/** 作品の写し（ファイルは最新の版の一覧だけ）。 */
+export function workView(work: z.infer<typeof WorkRow>, files: readonly StaffFileView[]) {
+  const { releasedAt, ...rest } = work;
+  return StaffWorkView.parse({ ...rest, ...(releasedAt ? { releasedAt } : {}), files });
+}
+
+/** 作品の写しを1つ読む。出来事に入れる。 */
+export async function workViewFor(tx: Queryable, userId: UserId, id: StaffWorkId) {
+  const work = await workFor(tx, userId, id);
+  if (!work) throw new Error("作品を読み直せませんでした。");
+  return workView(work, await latestFiles(tx, userId, [id]));
+}
 
 /** 本人の作品を1つ読む。lock で行を押さえる。 */
 export async function workFor(tx: Queryable, userId: UserId, id: StaffWorkId, lock = false) {
@@ -202,7 +220,10 @@ export async function readStaff(tx: Queryable, userId: UserId): Promise<StaffVie
     );
   return StaffView.parse({
     works: works.map((work) =>
-      StaffWorkView.parse({ ...work, files: files.filter(({ workId }) => workId === work.id) }),
+      workView(
+        work,
+        files.filter(({ workId }) => workId === work.id),
+      ),
     ),
     runs: runs.map((run) =>
       runView(

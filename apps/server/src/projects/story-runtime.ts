@@ -17,7 +17,8 @@ import { loadProjectRecipes } from "./recipe-data.ts";
 import { registerArcade } from "./arcade.ts";
 import { registerTown } from "./town.ts";
 import { registerHomeScenes } from "./home-scenes.ts";
-import { createHarbour } from "../harbour/index.ts";
+import { companyPersona, createHarbour, registerHarbourPortraits } from "../harbour/index.ts";
+import { createStaff } from "../staff/index.ts";
 
 type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
   Pick<ProjectOptions, "ports" | "models" | "prices" | "quote"> & {
@@ -27,7 +28,8 @@ type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
     officeProduction?: boolean;
     reviewMode?: ReviewMode;
     /**
-     * 汐灯港の作品（依頼・文章・街に出す）と、社員との相談（T-091）をつなぐ。
+     * 汐灯港をつなぐ。航海記録（名前と進み、会社と社員、家具。T-098）、社員（AIエージェント。T-096）、
+     * 港の作品（依頼・文章・街に出す）と相談（T-091）。
      * ローカルの試用（T-081）と、AURORA_LIVE_HARBOUR=1 の実AI（T-084）。
      */
     harbour?: boolean;
@@ -83,11 +85,14 @@ export async function buildStoryRuntime({
       if (!(error instanceof LedgerError && error.code === "gift_already_granted")) throw error;
     }
   }
+  // 社員は生成の関門を使い、関門は社員の止めた頼みの呼び出しを送らない（canRun）。作るのは関門のあと。
+  let staff: ReturnType<typeof createStaff> | undefined;
   const projects = createProjects({
     db,
     ledger,
     ports,
     recipes,
+    canRun: async (userId, key) => (staff ? staff.canRun(userId, key) : true),
     onRelease: (...args) => reviews.publish(...args),
     marketEvaluation: reviewMode === "model",
     publicWorkUrl: (work) =>
@@ -117,10 +122,22 @@ export async function buildStoryRuntime({
         model: models.text,
       })
     : undefined;
+  if (harbourEnabled) {
+    staff = createStaff({
+      db,
+      generation: projects.generation,
+      storage: ports.storage,
+      model: models.text,
+      // 社員の人格は、航海記録の会社の社員から作る。会社がなければ頼めない。
+      personas: companyPersona,
+      ledger,
+    });
+  }
   const commands = {
     ...projects.commands,
     ...(hiring && { "shop.hire": hireStaff(hiring, ledger) }),
     ...harbour?.commands,
+    ...staff?.commands,
   };
   const app = await buildApp({
     config,
@@ -154,12 +171,14 @@ export async function buildStoryRuntime({
             ...(home.front === "oshi" && worksOrigin ? { canPublishExternal: true } : {}),
           })),
           ...(harbour && { harbour: await harbour.read(tx, id) }),
+          ...(staff && { staff: await staff.read(tx, id) }),
         };
       },
     },
   });
   registerMarketHistory(app);
   registerStoryShelf(app);
+  if (harbour) registerHarbourPortraits(app, db);
   if (worksOrigin) registerPublicStory(app, worksOrigin, ports.storage);
   registerArcade(app, db, ports.storage, config.consent);
   await registerTown(app, ports.storage, config, hiring);
@@ -202,6 +221,7 @@ export async function buildStoryRuntime({
       .workOne()
       .then(async () => {
         await harbour?.workOne();
+        await staff?.workOne();
         await reviews.workOne();
         await market.workOne();
       })
