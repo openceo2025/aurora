@@ -3,7 +3,7 @@ id: T-097
 title: 実AIで社員を通す道具（live:agent）
 model: opus
 wave: 6
-status: pending
+status: in_progress
 deps: [T-096]
 owns: [apps/server/src/staff/live-agent.ts, apps/server/src/staff/live-agent.test.ts, apps/server/src/staff/README.md, apps/server/package.json, docs/setup/local.md]
 ---
