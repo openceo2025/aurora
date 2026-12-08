@@ -177,6 +177,15 @@ describe("航海記録をサーバーに置く（T-098）", () => {
     );
     return rows.map(({ type }) => type);
   }
+  /** 街に出したことを知らせた出来事の数（頼んだときの作品の知らせは数えない）。 */
+  async function releaseEvents(user: UserId) {
+    const [row] = await db.query<{ n: number }>(
+      `select count(*)::int as n from events where user_id = $1
+       and envelope #>> '{event,type}' = 'staff.work_changed' and envelope #>> '{event,work,releasedAt}' is not null`,
+      [user],
+    );
+    return row?.n;
+  }
   async function coinLedger(user: UserId) {
     const rows = await db.query<{ kind: string; coins: string; key: string }>(
       `select kind, coins::text as coins, idempotency_key as key from coin_ledger where user_id = $1 order by position`,
@@ -395,6 +404,8 @@ describe("航海記録をサーバーに置く（T-098）", () => {
     try {
       await open(alice);
       expect(await ask(alice, 1, "朝市の案内を作って")).toMatchObject({ ok: true });
+      // 頼むと、画面が出来事だけで追えるよう、作品を先に知らせてから頼みを知らせる。
+      expect((await eventTypes(alice)).slice(-2)).toEqual(["staff.work_changed", "staff.run_changed"]);
       expect(await post(alice, { type: "staff.release", workId: work(1) })).toMatchObject({ ok: false, code: "busy" });
       expect(await post(alice, { type: "staff.stop", runId: run(1) })).toMatchObject({ ok: true });
       await drain();
@@ -416,7 +427,7 @@ describe("航海記録をサーバーに置く（T-098）", () => {
       expect(await coins(alice)).toBe(220);
       expect((await view(alice)).staff?.works[0]).toMatchObject({ id: work(1), releasedAt: now().toISOString() });
       expect((await view(alice)).harbour?.record).toMatchObject({ released: 1 });
-      expect((await eventTypes(alice)).filter((type) => type === "staff.work_changed")).toHaveLength(1);
+      expect(await releaseEvents(alice)).toBe(1);
 
       // ほかの利用者の作品と、ない作品は出せない。
       expect(await post(bob, { type: "staff.release", workId: work(1) })).toMatchObject({

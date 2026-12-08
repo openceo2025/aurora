@@ -2,6 +2,7 @@ import { AgentId, EventEnvelope, LineId, WorldView, type CommandEnvelope } from 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { prepareCommand } from "./commands.ts";
 import { createFakeStream } from "./fake.ts";
+import { applyEvent, needsSnapshot } from "./reduce.ts";
 import { createWorldStore } from "./store.ts";
 import type { GameTransport, StreamCallbacks } from "./transport.ts";
 
@@ -141,4 +142,69 @@ it("命令の自動再送と手動再送に同じ冪等キーを使う", async (
   expect(command).toHaveBeenCalledTimes(3);
   const first: CommandEnvelope | undefined = command.mock.calls[0]?.[0];
   expect(command.mock.calls.every(([request]) => request === first && request.commandId === id(9))).toBe(true);
+});
+
+describe("航海記録と社員の出来事（T-098）", () => {
+  const harbourView = WorldView.parse({
+    ...snapshot,
+    harbour: { works: [], consults: [], record: null },
+    staff: { works: [], runs: [] },
+  });
+  const workId = "22222222-0000-4000-8000-000000000001";
+  const runId = "33333333-0000-4000-8000-000000000001";
+  const envelope = (seq: number, body: object) => EventEnvelope.parse({ id: id(seq), seq, at, v: 1, event: body });
+  const record = {
+    player: "汐見",
+    phase: "harbour",
+    welcome: true,
+    source: "new",
+    companies: [{ id: "studio", name: "汐風制作室", agent: "澪", face: "mio", tone: "穏やか", preference: "" }],
+    furniture: [],
+    released: 0,
+    updatedAt: at,
+  };
+  const work = { id: workId, companyId: "studio", title: "朝市の案内", files: [], createdAt: at, updatedAt: at };
+  const run = {
+    id: runId,
+    companyId: "studio",
+    workId,
+    state: "working",
+    ask: "朝市の案内",
+    reply: "",
+    steps: [],
+    startedAt: at,
+    updatedAt: at,
+  };
+  const file = { workId, path: "朝市の案内.md", version: 1, chars: 12, updatedAt: at };
+
+  it("記録・作品・頼み・ファイルの出来事を、写しを取り直さずに当てる", () => {
+    let view = applyEvent(harbourView, envelope(1, { type: "harbour.record_changed", record }));
+    expect(view.harbour?.record).toEqual(record);
+    view = applyEvent(view, envelope(2, { type: "staff.work_changed", work }));
+    view = applyEvent(view, envelope(3, { type: "staff.run_changed", run }));
+    view = applyEvent(view, envelope(4, { type: "staff.file_changed", file }));
+    view = applyEvent(view, envelope(5, { type: "staff.file_changed", file: { ...file, version: 2, chars: 20 } }));
+    view = applyEvent(
+      view,
+      envelope(6, { type: "staff.run_changed", run: { ...run, state: "done", reply: "書きました。" } }),
+    );
+    expect(view.staff?.works).toEqual([{ ...work, files: [{ ...file, version: 2, chars: 20 }] }]);
+    expect(view.staff?.runs).toEqual([{ ...run, state: "done", reply: "書きました。" }]);
+    // 街に出した作品は、新しい作品として先頭に来る。
+    const other = { ...work, id: "22222222-0000-4000-8000-000000000002", title: "運河の地図" };
+    view = applyEvent(view, envelope(7, { type: "staff.work_changed", work: other }));
+    view = applyEvent(view, envelope(8, { type: "staff.work_changed", work: { ...work, releasedAt: at } }));
+    expect(view.staff?.works.map(({ title, releasedAt }) => [title, releasedAt])).toEqual([
+      ["朝市の案内", at],
+      ["運河の地図", undefined],
+    ]);
+    expect(view.lastSeq).toBe(8);
+    expect(needsSnapshot(envelope(9, { type: "harbour.record_changed", record }))).toBe(false);
+  });
+
+  it("港をつないでいない写しは、記録と社員の出来事で形を変えない", () => {
+    const view = applyEvent(snapshot, envelope(1, { type: "harbour.record_changed", record }));
+    expect(view).toEqual({ ...snapshot, lastSeq: 1 });
+    expect(applyEvent(snapshot, envelope(2, { type: "staff.work_changed", work }))).not.toHaveProperty("staff");
+  });
 });

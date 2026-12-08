@@ -90,7 +90,7 @@ export default function Harbour({
     lock = useRef(false);
   const company = game.companies.find((c) => c.id === companyId) ?? game.companies[0] ?? newTown().companies[0]!;
   const roomCompany = game.companies.find((c) => c.id === room) ?? company;
-  const plot = plots.find((p) => p.id === plotId) ?? plots[0],
+  const plot = plots.find((p) => p.id === plotId) ?? plots[0]!,
     item = game.works.find((w) => w.id === workId);
   const wallet = balance(game),
     num = releasedCount(game),

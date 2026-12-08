@@ -83,6 +83,8 @@ export function staffCommands({
          values ($1, $2, 1, 'user', $3, $4)`,
         [userId, command.runId, openingMessage(command.text, title, past), at],
       );
+      // 画面は出来事だけで追えるよう、作品（新しい作品か、続きを頼んだ作品）を先に知らせる（T-098）。
+      await context.emit({ type: "staff.work_changed", work: await workViewFor(tx, userId, command.workId) });
       await runChanged(context, command.runId);
       return done;
     }),

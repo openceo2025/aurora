@@ -1,9 +1,71 @@
-import type { AgentView, EventEnvelope, HomeView, ProjectView, StepView, WorldView } from "@aurora/contracts";
+import type {
+  AgentView,
+  EventEnvelope,
+  HomeView,
+  ProjectView,
+  StaffView,
+  StepView,
+  WorldView,
+} from "@aurora/contracts";
+
+type StaffEvent = Extract<
+  EventEnvelope["event"],
+  { type: "staff.work_changed" | "staff.run_changed" | "staff.file_changed" }
+>;
+
+/** 写しの staff と同じく、作品と頼みはどちらも新しい順に20まで。 */
+const staffLimit = 20;
+
+/** 社員の作品・頼み・ファイルの出来事（T-096、T-098）。 */
+function applyStaff(view: StaffView, event: StaffEvent): StaffView {
+  switch (event.type) {
+    case "staff.work_changed":
+      // 頼んだ・街に出した作品は、いちばん新しい作品になる。
+      return {
+        ...view,
+        works: [event.work, ...view.works.filter(({ id }) => id !== event.work.id)].slice(0, staffLimit),
+      };
+    case "staff.run_changed":
+      return {
+        ...view,
+        runs: view.runs.some(({ id }) => id === event.run.id)
+          ? view.runs.map((run) => (run.id === event.run.id ? event.run : run))
+          : [event.run, ...view.runs].slice(0, staffLimit),
+      };
+    case "staff.file_changed": {
+      const { file } = event;
+      return {
+        ...view,
+        works: view.works.map((work) =>
+          work.id !== file.workId
+            ? work
+            : {
+                ...work,
+                files: work.files.some(({ path }) => path === file.path)
+                  ? work.files.map((known) => (known.path === file.path ? file : known))
+                  : [...work.files, file],
+              },
+        ),
+      };
+    }
+  }
+}
 
 export function applyEvent(view: WorldView, { event, seq, at, homeId }: EventEnvelope): WorldView {
   const next = { ...view, lastSeq: seq, serverTime: at };
   if (event.type === "wallet.changed") {
     return { ...next, wallet: { ...view.wallet, coins: event.coins, milliEnergy: event.milliEnergy } };
+  }
+  // 航海記録と社員は、写しにあるとき（サーバーの港をつないだとき）だけ変える。
+  if (event.type === "harbour.record_changed") {
+    return view.harbour ? { ...next, harbour: { ...view.harbour, record: event.record } } : next;
+  }
+  if (
+    event.type === "staff.work_changed" ||
+    event.type === "staff.run_changed" ||
+    event.type === "staff.file_changed"
+  ) {
+    return view.staff ? { ...next, staff: applyStaff(view.staff, event) } : next;
   }
 
   const agent = (value: AgentView): AgentView => {

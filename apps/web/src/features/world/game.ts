@@ -1,14 +1,21 @@
+import {
+  harbourCast,
+  harbourFurniture,
+  harbourPlots,
+  harbourReleaseCoins,
+  harbourWelcomeCoins,
+  type HarbourFace,
+  type HarbourTone,
+} from "@aurora/contracts";
 import { z } from "zod";
 
-export const castIds = ["mio", "kai", "ritsu", "nagi", "ren"] as const;
+// 決まりの数（空地・家具の値段と条件、お祝い、支度金）と5人の相棒は、サーバーの港と同じもの
+// （packages/contracts の harbour.ts）を使う。地図の位置と言葉は、画面のもの。
+
+export const castIds = ["mio", "kai", "ritsu", "nagi", "ren"] as const satisfies readonly HarbourFace[];
 export type CastId = (typeof castIds)[number];
-export const cast = {
-  kai: { name: "カイ", role: "企画・文章", tone: "気さく" },
-  mio: { name: "澪", role: "企画・デザイン", tone: "穏やか" },
-  ritsu: { name: "航", role: "調べもの・編集", tone: "気さく" },
-  nagi: { name: "凪", role: "絵と彩色", tone: "端的" },
-  ren: { name: "蓮", role: "設計・制作", tone: "穏やか" },
-} as const;
+/** 相棒になれる5人（名前・役・口調）。 */
+export const cast = harbourCast;
 export const openingWords: Record<CastId, string> = {
   mio: "見てください。窓からの光で、色がよく分かります。ここで最初の仕事を考えませんか。",
   kai: "床がきしむな。いい音だ。今は何もないけど、いつかこの部屋から街じゅうに届くものを作ろう。",
@@ -16,7 +23,7 @@ export const openingWords: Record<CastId, string> = {
   nagi: "壁も床も、まだまっさら。窓から見える海の青、忘れないうちに描きたい。最初は何を作る？",
   ren: "この窓、港をひと目で見渡せますね。机を置く場所はあとで測るとして、まず二人の最初の仕事を決めましょう。",
 };
-export const plots = [
+const plotLayout = [
   {
     id: "west",
     name: "運河西の空地",
@@ -25,9 +32,6 @@ export const plots = [
     y: 474,
     width: 170,
     worker: { x: 402, y: 533 },
-    cost: 120,
-    released: 1,
-    face: "ritsu",
     idea: "西運河企画室",
   },
   {
@@ -38,9 +42,6 @@ export const plots = [
     y: 677,
     width: 182,
     worker: { x: 1342, y: 720 },
-    cost: 180,
-    released: 2,
-    face: "nagi",
     idea: "波止場図案社",
   },
   {
@@ -51,12 +52,11 @@ export const plots = [
     y: 343,
     width: 172,
     worker: { x: 1422, y: 398 },
-    cost: 240,
-    released: 3,
-    face: "ren",
     idea: "風見工房",
   },
 ] as const;
+/** 空地。値段（cost）、使えるようになる街に出した作品の数（released）、最初の社員の顔（face）はサーバーと同じ。 */
+export const plots = plotLayout.map((plot) => ({ ...plot, ...harbourPlots[plot.id] }));
 export const spots = {
   studio: { x: 961, y: 528, width: 240, height: 210, label: "汐風制作室" },
   gallery: { x: 573, y: 556, width: 236, height: 225, label: "灯台ギャラリー" },
@@ -66,7 +66,7 @@ export const spots = {
 /** 作品の種類。いまは文章だけ。絵描き台やパソコンを置くと増える（docs/harbour-service-plan.md）。 */
 export const workKinds = ["text"] as const;
 export const kindNames: Record<(typeof workKinds)[number], string> = { text: "文章" };
-export const tones = ["穏やか", "気さく", "端的"] as const;
+export const tones = ["穏やか", "気さく", "端的"] as const satisfies readonly HarbourTone[];
 const short = z.string().trim().min(1).max(42);
 const body = z.string().trim().min(1).max(1600);
 const portraitSchema = z
@@ -159,7 +159,7 @@ export const newTown = (): Town => ({
   version: 2,
   companies: [{ id: "studio", name: "汐風制作室", agent: "澪", face: "mio", tone: "穏やか", preference: "" }],
   works: [],
-  ledger: [{ id: "welcome", label: "開業支度金", amount: 100 }],
+  ledger: [{ id: "welcome", label: "開業支度金", amount: harbourWelcomeCoins }],
   archive: false,
   telescope: false,
 });
@@ -222,12 +222,12 @@ export function applyMove(previous: Town, action: Move): Town {
     }
     case "tool": {
       if (next[action.id]) return previous;
-      if (action.id === "archive" && (!releasedCount(next) || next.companies.length < 2))
-        fail("街に出した作品と二社目が必要です。");
-      if (action.id === "telescope" && !releasedCount(next)) fail("最初の作品を街に出すと望遠鏡を置けます。");
-      const cost = { archive: 40, telescope: 30 };
-      const label = { archive: "継続案件の資料棚", telescope: "調査用の望遠鏡" };
-      pay(action.id, label[action.id], -cost[action.id]);
+      const rule = harbourFurniture[action.id];
+      if (releasedCount(next) < rule.released || next.companies.length < rule.companies)
+        fail(
+          action.id === "archive" ? "街に出した作品と二社目が必要です。" : "最初の作品を街に出すと望遠鏡を置けます。",
+        );
+      pay(action.id, rule.label, -rule.cost);
       next[action.id] = true;
       break;
     }
@@ -245,7 +245,7 @@ export function applyMove(previous: Town, action: Move): Town {
       const item = work(action.id);
       if (item.released) return previous;
       item.released = true;
-      pay("release-" + item.id, "「" + item.title + "」を街に出したお祝い", 120);
+      pay("release-" + item.id, "「" + item.title + "」を街に出したお祝い", harbourReleaseCoins);
       break;
     }
     case "build": {
