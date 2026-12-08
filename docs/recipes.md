@@ -1,5 +1,7 @@
 # 品目を足す
 
+> 2026-12-08の方針（[01](01-product.md)の0）で、品目の段取りはやめた。社員（AIエージェント）が自分で道具を選んで作る（[07](07-architecture.md)の8）。この文書は旧入口の記録。新しく品目を足さない。
+
 見本は [診断](../content/recipes/quiz.json) と [イラスト](../content/recipes/illust.json)。
 新しい品目は `content/recipes/<id>.json` と `content/recipes/prompts/<id>/` の指示文で作る。ファイル名と `id` を同じ英小文字の名前にする。データの下書きは `_drafts` に置く。下書きのディレクトリは実行時には読まない。
 

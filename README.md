@@ -1,6 +1,6 @@
 # Aurora（仮称）
 
-自分の制作会社でAI社員と企画を練り、作ったものを街に出し、港の空地に会社を増やすWebサービスを開発しています。
+AIエージェントを体験するWebサービスを開発しています。港町の会社で、人格のある社員（AIエージェント）に話して任せると、社員が自分で考えて動き、本物ができて返ってきます。家具（本物の機能）・会社・社員を一歩ずつ増やし、複数の仕事を同時に進めます。方針は [docs/01-product.md](docs/01-product.md) の0、リリースまでの順番は [docs/09-plan.md](docs/09-plan.md)。
 
 - `aurora` はフォルダ名だけの仮称です。公開する名前とドメインはオーナーが決めます。
 - 操作はローカルのOpenCEOを参照し、公開版の会員・案件・実行環境はAurora側で運営します。
@@ -13,24 +13,24 @@
 
 俯瞰の部屋をすぐ試すには、開発サーバーの `/lab/world?interior=studio` を開きます。末尾を `west`（運河西）、`quay`（波止場）、`hill`（丘）、`gallery`（灯台ギャラリー）にすると、その建物に直接入れます。この試遊用の記録は画面を閉じると消えます。
 
-契約後の実装は[Webサービス計画](docs/harbour-service-plan.md)にまとめています。
+サーバーには、文章を実AIで書く道と社員との相談がありますが、港の画面とはまだつながっていません。リリースまでの順番は [docs/09-plan.md](docs/09-plan.md)、部屋の物と商品の段は [Webサービス計画](docs/harbour-service-plan.md) にまとめています。
 
 ## 読む順番
 
 | 文書 | 内容 |
 |---|---|
-| [docs/01-product.md](docs/01-product.md) | 目的、相手、港町、中心の輪、守る決まり |
+| [docs/01-product.md](docs/01-product.md) | **方針（0）**、目的、相手、港町、中心の輪、守る決まり |
 | [docs/02-oshi.md](docs/02-oshi.md) | 以前の「支える」入口の記録 |
 | [docs/03-ceo.md](docs/03-ceo.md) | 港の会社と社員 |
 | [docs/04-town-and-market.md](docs/04-town-and-market.md) | 外の世界、AIの街の売れ行き、利用者どうしの広場 |
-| [docs/05-catalogue.md](docs/05-catalogue.md) | 作れるものの品ぞろえ |
+| [docs/05-catalogue.md](docs/05-catalogue.md) | 旧入口の品ぞろえの記録（品目はやめた） |
 | [docs/06-economy.md](docs/06-economy.md) | エネルギーとコイン、料金、上限 |
-| [docs/07-architecture.md](docs/07-architecture.md) | 構成、データ、生成の関門、安全、配置 |
+| [docs/07-architecture.md](docs/07-architecture.md) | 構成、データ、生成の関門、社員（AIエージェント）の実行、守り、配置 |
 | [docs/08-quality-bar.md](docs/08-quality-bar.md) | 「100点」の中身 |
-| [docs/09-plan.md](docs/09-plan.md) | 日程、モデルごとの担当、オーナーがやること |
+| [docs/09-plan.md](docs/09-plan.md) | リリースまでの段と票、モデルごとの担当、オーナーがやること |
 | [docs/10-art-brief.md](docs/10-art-brief.md) | 立ち絵の量産（モデル、手順、枚数、検査） |
 | [docs/11-engagement.md](docs/11-engagement.md) | 心理設計（続けたくなる流れと、払いたくなる場面） |
-| [docs/director.md](docs/director.md) | ふるまいの仕様（場面、指示文、絆、親密の表情、絵の選び方） |
+| [docs/director.md](docs/director.md) | 旧入口のふるまいの仕様（場面、指示文、絆、親密の表情、絵の選び方） |
 | [docs/providers.md](docs/providers.md) | 外部サービスについて確認した事実と確認日 |
 | [AGENTS.md](AGENTS.md) | 人と開発エージェントの作業ルール |
 | [tasks/README.md](tasks/README.md) | タスク票の書き方と一覧 |

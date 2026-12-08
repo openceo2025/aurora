@@ -3,9 +3,9 @@ id: T-094
 title: 方針の文書を、エージェント体験のゴールに合わせて書き直し、リリースまでの計画を立てる
 model: opus
 wave: 5
-status: in_progress
+status: done
 deps: [T-093]
-owns: [AGENTS.md, README.md, docs/01-product.md, docs/03-ceo.md, docs/04-town-and-market.md, docs/05-catalogue.md, docs/07-architecture.md, docs/09-plan.md, docs/director.md, docs/harbour-service-plan.md, docs/providers.md, docs/recipes.md, tasks/T-095-remove-own-safety.md]
+owns: [AGENTS.md, README.md, docs/01-product.md, docs/03-ceo.md, docs/04-town-and-market.md, docs/05-catalogue.md, docs/07-architecture.md, docs/09-plan.md, docs/10-art-brief.md, docs/11-engagement.md, docs/director.md, docs/harbour-service-plan.md, docs/providers.md, docs/recipes.md, tasks/README.md, tasks/T-095-remove-own-safety.md]
 ---
 
 ## 目的
@@ -54,4 +54,63 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が書く）
+2026-12-08、Opus。
+
+### 変えたこと
+
+- `docs/01-product.md`：
+  - 頭に「0. 方針」を置いた。ほかの文書・票・コードと食い違ったら、ここが正。中身は、AIエージェントの体験、Aurora が持つもの、作るもの、AIに詳しくなること、安全の層を作らないこと、守るのはトークンを使わない土台だけ、ゴールは商用リリース。
+  - 1：知人10人の試用を、リリースの前の関門にした。当初の日程は延期で、日付はオーナーが決める。3つの数字は変えていない。
+  - 3の約束の1、4の机、5の中心の輪を、社員（AIエージェント）に話して任せる形にした。
+  - 6の決まり5・7・8を方針に合わせた。内容の線引きと危機の応対はモデルに任せ、公開したものは通報で取り下げる。8の「成人向けの内容」を言い直した。
+- `AGENTS.md`：
+  - 1に、方針の場所。
+  - 3に、「安全の層を足さない」「利用者に見えることを先に進める」。
+  - 4の決まり5を直し、8（作るものは自由、そのものの名前で呼ぶ）を足した。
+- `docs/09-plan.md`：リリースまでの計画に書き直した。
+  - 進め方の決まり。
+  - 第5波〜第13波の段と票（T-094〜T-117）と、各段の終わりの姿。
+  - リリースで出す家具の案。
+  - 事業の目標（数字は変えていない）、担当、オーナーがやること、費用、崩れやすいところ。
+- `tasks/T-095-remove-own-safety.md`：最初の実装の票（自前の安全の層を外す）。
+- 食い違う文書：
+  - `docs/07-architecture.md`：図と生成の関門から検査を外した（外す作業は T-095）。8を社員（AIエージェント）の実行に、9を「守り」にした。
+  - `docs/04-town-and-market.md`：4の表と6を、公開前の検査なし・通報と取り下げにした。
+  - `docs/harbour-service-plan.md`：方針の一文を足した。部屋の物の表で、机にメモと予定を足し、絵描き台とポータルから審査を外した。「契約後の着手順と出荷判定」は「ここまでの記録」に縮め、順番は09に移した。
+  - 位置づけの一文を足した：`docs/05-catalogue.md`、`docs/recipes.md`、`docs/director.md`、`docs/03-ceo.md`、`docs/providers.md`（1の表のあとと7）、`docs/10-art-brief.md`（7）。`docs/11-engagement.md` は9の危機の行を直した。
+  - `README.md` と `tasks/README.md`（波の表は記録で、計画は09）。
+- この票の `owns` に、`docs/10-art-brief.md`、`docs/11-engagement.md`、`tasks/README.md` を足した。再精査で、方針と食い違う行が見つかったため。
+
+### 確かめ方
+
+- `corepack pnpm run gate`：全段通過。
+- `node tools/tasks.mjs --check`：不備なし（T-095 を含む）。
+- 文書の中の「検査・審査・未成年・危機・STORY_SAFETY・moderation」を探した。残りは、次のどれかだけだった。
+  - 調査の記録と旧入口の記録。どれも位置づけの一文つき。
+  - T-095 で直す、いまの実装の説明（docs/setup、07のデータの表）。
+  - 作業の検査（gate、zod）。
+- 確かめたのは文書の中身だけ。コードは変えていない。
+
+### 置いた仮定
+
+- 01の0は、オーナーの言葉の要点をそのまま方針にした。足したのは、家具を12-07の決定（部屋の物は本物の機能）につないだところだけ。
+- 危機をうかがわせる言葉への応対は、モデルに任せた。社員の指示に一文を足すことも、安全の層に数えて入れていない。要るならオーナーが決める。
+- 知人10人の試用は、関門の数字を変えず、リリースの前（第12波）に置いた。日付はオーナーが決める。
+- 事業の目標の表（2027-01末の100人、2027-03末の公開ほか）は、オーナー承認済みとしてそのまま残した。第13波の2つの票（100人、公開）につないだ。
+- 段の順番は、利用者に見えるものを早く出すように決めた。
+  - 社員の芯（第6波）のすぐあとに、スマホで社員と働く画面（第7波）を置いた。
+  - メモと予定・パソコン・同時に進めることは、そのあと（第8波）にした。
+- リリースで出す家具は、案を置いた（机、パソコン、ポータル、絵描き台、資料棚）。歌・動画・作業用サーバー・GitHub・外のアカウントは、リリースのあと。オーナーが決める。
+- 第6波の票（T-096）からは、着手の直前に1枚ずつ書く。番号と中身は予定。
+- 旧入口（director）の `banned.json` の作り直しと、`userAct` の危機の定型文は、使っていないので T-095 では触らない（T-095 の票に書いた）。
+
+### 見つけたこと（直していない）
+
+- `docs/07-architecture.md` のデータの表に、いまの実装の説明が残る。相談の「止めた発言」「危機の回数」と、`moderation` の表。T-095 で実装と一緒に直す（T-095 の票に書いた）。
+- `docs/providers/values.md` に、検査の行（`moderation-primary` ほか）が残る。値の調査の記録なので、残した。
+- `docs/06-economy.md` の「18歳以上だけ。年齢の申告と、支払い手段で確かめる」は、利用者の年齢の確認で、方針の土台（01の0の6）と合う。そのままにした。
+- T-093 の実AIの相談の全文（`.data/evals/`）は読んでいない。相談の形は社員の芯（T-096）で変わるので、読まないままにする。
+
+### 外に出る操作
+
+なし。GitHub への押し出しもしない。
