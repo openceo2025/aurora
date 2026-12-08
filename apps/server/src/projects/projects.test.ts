@@ -1,4 +1,3 @@
-import { createModerationPort } from "../providers/moderation.ts";
 import { fileURLToPath } from "node:url";
 import { Recipe, WorldView } from "@aurora/contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -126,43 +125,6 @@ describe("作品づくり", () => {
     }
   });
 
-  it("公開審査で拒否された本文は拠点に残り、発表できない", async () => {
-    const ports = recipePorts();
-    ports.moderation = createModerationPort(
-      {
-        async *stream({ system }) {
-          const text = system.includes("公開前の検査")
-            ? '{"allowed":false,"reasons":["existing_character"],"crisis":false}'
-            : '{"allowed":true,"reasons":[],"crisis":false}';
-          yield { type: "done", text, usage: { costMicroUsd: 0 } };
-        },
-      },
-      "checker",
-    );
-    const { startRecipe, drain, snapshot, post, app, ledger } = await run({ firstSession: true, ports });
-    try {
-      expect((await startRecipe("story")).statusCode).toBe(200);
-      await drain();
-      const question = (await snapshot())?.questions[0];
-      expect(
-        (await post(id(2), { type: "question.answer", questionId: question?.id, optionId: "warm" })).statusCode,
-      ).toBe(200);
-      await drain();
-      const work = (await snapshot())?.works[0];
-      expect(work).toMatchObject({ state: "blocked", parts: [expect.objectContaining({ kind: "text" })] });
-      expect(work?.venue).toBeUndefined();
-      expect(work?.publicUrl).toBeUndefined();
-      const part = work?.parts[0];
-      if (!part) throw new Error("本文がありません。");
-      expect(Buffer.from((await ports.storage.get(part.id)) ?? []).toString("utf8")).toContain("光");
-      expect((await post(id(3), { type: "work.release", workId: work?.id })).statusCode).toBeGreaterThanOrEqual(400);
-      expect((await events()).some(({ type }) => type === "work.released")).toBe(false);
-      expect(await ledger.getBalance(author)).toEqual({ coins: 0, milliEnergy: 8000 });
-    } finally {
-      await app.close();
-    }
-  });
-
   it("イラストを完成させ、本人だけが1回発表できる", async () => {
     const { startRecipe, drain, snapshot, post, app } = await run();
     try {
@@ -280,6 +242,7 @@ describe("作品づくり", () => {
       fronts: ["ceo"],
       steps: [
         { id: "write", kind: "write", label: "お話を書く" },
+        // 古い品目の検査の段は、生成を呼ばずに手元で通す（T-095）。
         { id: "check", kind: "moderate", label: "お話を確かめる" },
       ],
     });

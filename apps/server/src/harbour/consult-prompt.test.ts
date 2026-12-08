@@ -3,11 +3,10 @@ import {
   briefFromPlan,
   consultRequest,
   consultSystem,
-  fixFor,
+  foreignFix,
   harbourConsultMarker,
-  needsFix,
+  hasForeignFragments,
   readReply,
-  replyProblems,
   type ConsultMaterial,
 } from "./consult-prompt.ts";
 
@@ -22,12 +21,12 @@ const fresh = { questionUsed: false, suggested: [] };
 const json = (value: object) => JSON.stringify(value);
 
 describe("社員への依頼（T-091）", () => {
-  it("会話の検査を頼み、指示と材料を分けて、JSONで返事を求める", () => {
+  it("指示と材料を分けて、JSONで返事を求める。審査の印は付けない（T-095）", () => {
     const input = consultRequest(material, "glm");
+    expect(input).not.toHaveProperty("conversation");
     expect(input).toMatchObject({
       kind: "text",
       route: "house",
-      conversation: true,
       request: { model: "glm", system: consultSystem, json: true, temperature: 0.7, maxOutputTokens: 1500 },
     });
     if (input.kind !== "text") throw new Error("文章の依頼ではありません。");
@@ -35,12 +34,11 @@ describe("社員への依頼（T-091）", () => {
     expect(consultSystem).toContain(harbourConsultMarker);
   });
 
-  it("指示に、家族の話は受け、作品には18歳未満を登場させず、物はまだ港にないと書く", () => {
-    expect(consultSystem).toContain("利用者が子どもや家族の話をするのはかまいません");
-    expect(consultSystem).toContain("作品には、18歳未満の人物を登場させません");
+  it("指示に、物はまだ港にないこと、稼げると言わないこと、AIであることを書く。内容の制限は書かない（T-095）", () => {
     expect(consultSystem).toContain("部屋の物は、机のほかはまだ港にありません");
     expect(consultSystem).toContain("お金が稼げる、儲かるといった約束はしません");
     expect(consultSystem).toContain("AIであることを隠しません");
+    expect(consultSystem).not.toMatch(/18歳|未成年|子ども|成人向け|実在の人物|既存の作品/);
   });
 
   it("材料が長すぎるときは、古いやりとりから外す", () => {
@@ -137,32 +135,18 @@ describe("社員の返事を読む", () => {
 describe("作り直しが要る返事", () => {
   const plain = { reply: "港の動物たちのお話はどうでしょう。" };
 
-  it("企画の題か依頼文に、はっきり書かれた未成年があれば作り直す。返事で家族の話にふれるのはかまわない", () => {
-    const family = { reply: "小学生の娘さんの誕生日、すてきですね。" };
-    expect(replyProblems(family, "")).toEqual({ minor: false, banned: false, foreign: false });
-    const withChild = { ...plain, plan: { title: "八歳の誕生日に", brief: "娘が主人公の話" } };
-    expect(replyProblems(withChild, "").minor).toBe(true);
-    const grade = { ...plain, plan: { title: "誕生日の朝", brief: "小学生の女の子が港を歩く" } };
-    expect(replyProblems(grade, "").minor).toBe(true);
-    const adults = { ...plain, plan: { title: "灯台のカモメ", brief: "二十歳の灯台守とカモメの短いお話" } };
-    expect(needsFix(replyProblems(adults, ""))).toBe(false);
-  });
-
-  it("「稼げる」などの言葉や、外国語の断片があれば作り直す。利用者が使った言葉と GitHub は許す", () => {
-    expect(replyProblems({ reply: "この企画なら稼げます。" }, "").banned).toBe(true);
-    expect(replyProblems({ reply: "嵐の夜、stampa灯台が光った。" }, "").foreign).toBe(true);
-    expect(replyProblems({ reply: "Excelの表は、作業用サーバーで扱えます。" }, "Excelの表をまとめたい").foreign).toBe(
+  it("外国語の断片があるときだけ作り直す。利用者が使った言葉と GitHub は許す", () => {
+    expect(hasForeignFragments({ reply: "嵐の夜、stampa灯台が光った。" }, "")).toBe(true);
+    expect(hasForeignFragments({ reply: "Excelの表は、作業用サーバーで扱えます。" }, "Excelの表をまとめたい")).toBe(
       false,
     );
-    expect(replyProblems({ reply: "GitHubに置くのは、まだ先です。" }, "").foreign).toBe(false);
+    expect(hasForeignFragments({ reply: "GitHubに置くのは、まだ先です。" }, "")).toBe(false);
+    expect(foreignFix).toBe("前の返事に外国語の単語や中国語の字が混じっていました。自然な日本語だけで書いてください。");
   });
 
-  it("作り直しの理由を、問題ごとに書く", () => {
-    expect(fixFor({ minor: true, banned: false, foreign: true })).toBe(
-      [
-        "前の企画の題か依頼文に、18歳未満の人物（年齢や学年）が入っていました。子どもを登場させない企画に直してください。",
-        "前の返事に外国語の単語や中国語の字が混じっていました。自然な日本語だけで書いてください。",
-      ].join("\n"),
-    );
+  it("子どもが出る企画や、お金の言葉は作り直さない。内容の線引きはモデルに任せる（T-095）", () => {
+    const child = { ...plain, plan: { title: "八歳の誕生日に", brief: "小学生の娘が主人公の話" } };
+    expect(hasForeignFragments(child, "")).toBe(false);
+    expect(hasForeignFragments({ reply: "この企画なら稼げます。" }, "")).toBe(false);
   });
 });

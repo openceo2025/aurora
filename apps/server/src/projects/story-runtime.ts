@@ -17,7 +17,7 @@ import { loadProjectRecipes } from "./recipe-data.ts";
 import { registerArcade } from "./arcade.ts";
 import { registerTown } from "./town.ts";
 import { registerHomeScenes } from "./home-scenes.ts";
-import { createHarbour, loadCrisisText } from "../harbour/index.ts";
+import { createHarbour } from "../harbour/index.ts";
 
 type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
   Pick<ProjectOptions, "ports" | "models" | "prices" | "quote"> & {
@@ -115,7 +115,6 @@ export async function buildStoryRuntime({
         generation: projects.generation,
         storage: ports.storage,
         model: models.text,
-        crisisText: await loadCrisisText(),
       })
     : undefined;
   const commands = {

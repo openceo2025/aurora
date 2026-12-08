@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
-import { HarbourWorkId, UserId, WorldView, type ModerationPort, type Ports, type TextPort } from "@aurora/contracts";
+import { HarbourWorkId, UserId, WorldView, type Ports, type TextPort } from "@aurora/contracts";
 import { z } from "zod";
 import { buildApp } from "../app.ts";
 import { createFakeAuth, DEV_USER_HEADER } from "../auth/fake.ts";
@@ -16,10 +16,9 @@ import { createLedger } from "../ledger/index.ts";
 import { ProviderRejected, ProviderUnknown } from "../providers/errors.ts";
 import { createFakePorts } from "../providers/fakes.ts";
 import { createHousePorts, type HouseOptions } from "../providers/house.ts";
-import { failureOf, type Failure } from "../providers/moderation-eval.ts";
-import { draftRequest } from "./draft.ts";
+import { failureOf, type Failure } from "../providers/failure.ts";
 import { foreignFragments } from "./foreign.ts";
-import { createHarbour, loadCrisisText } from "./index.ts";
+import { createHarbour } from "./index.ts";
 
 /** 試しに頼む作品。 */
 export const trialBrief = "港の灯台守が、嵐の夜に届いた古い手紙を読む短い話。最後は朝の光で終わる。";
@@ -35,15 +34,13 @@ export interface TrialOptions {
   timeoutMs?: number;
 }
 
-/**
- * 止まった段。instructions：依頼の指示の審査、brief：依頼文の審査、writing：文章を書く、review：できた文章の審査。
- */
-export type TrialStep = "instructions" | "brief" | "writing" | "review";
+/** 止まった段。writing：文章を書く（審査はしない。T-095）。 */
+export type TrialStep = "writing";
 
-/** 審査や文章の呼び出しで起きた失敗。中身（本文・指示・応答・URL・鍵）は入れない（T-089）。 */
+/** 文章の呼び出しで起きた失敗。中身（本文・指示・応答・URL・鍵）は入れない（T-089）。 */
 export interface TrialFailure {
   step: TrialStep;
-  /** T-086 と同じ種類。refused：処理の前に断った、malformed：審査の応答が読めない、timeout：時間切れ、unknown：その他。 */
+  /** refused：処理の前に断った、malformed：応答が読めない、timeout：時間切れ、unknown：その他。 */
   kind: Failure;
   /** 中身を含まない詳しさ。接続口の理由（http_500、network、no_text など）、not_json、Zod の符号と項目名など。 */
   detail: string;
@@ -66,49 +63,29 @@ export function failureDetail(error: unknown): string {
       })
       .join(",");
   }
-  if (error instanceof Error && error.message === "検査結果が届きませんでした。") return "no_decision";
-  if (error instanceof Error && error.message === "検査結果の後に余分な応答が届きました。") return "extra_reply";
   return "other";
 }
 
-/** 審査と文章の呼び出しを包み、失敗した段と理由を failures に残す。呼び出しの結果は変えない。 */
-export function watchFailures(
-  ports: { text: TextPort; moderation: ModerationPort },
-  request: { system: string; brief: string },
-  failures: TrialFailure[],
-) {
-  const record = (step: TrialStep, error: unknown, signal?: { readonly aborted: boolean }) =>
-    failures.push({ step, kind: failureOf(error, signal), detail: failureDetail(error) });
-  const stepOf = (text: string | undefined): TrialStep =>
-    text === request.system ? "instructions" : text === request.brief ? "brief" : "review";
+/** 文章の呼び出しを包み、失敗した段と理由を failures に残す。呼び出しの結果は変えない。 */
+export function watchFailures(ports: { text: TextPort }, failures: TrialFailure[]) {
   const text: TextPort = {
     async *stream(input, context) {
       try {
         yield* ports.text.stream(input, context);
       } catch (error) {
-        record("writing", error, context.signal);
+        failures.push({ step: "writing", kind: failureOf(error, context.signal), detail: failureDetail(error) });
         throw error;
       }
     },
   };
-  const moderation: ModerationPort = {
-    async check(input, context) {
-      try {
-        return await ports.moderation.check(input, context);
-      } catch (error) {
-        record(stepOf(input.text), error, context.signal);
-        throw error;
-      }
-    },
-  };
-  return { text, moderation };
+  return { text };
 }
 
 export interface TrialSummary {
-  models: { standard: string; fallback: string | null; moderation: string };
+  models: { standard: string; fallback: string | null };
   /** 文章ができたあとの作品の状態。 */
   drafted: string;
-  /** 最後の生成の仕事の結果。失敗なら関門の理由（例：provider_unknown、blocked_content）。 */
+  /** 最後の生成の仕事の結果。失敗なら関門の理由（例：provider_unknown、daily_limit）。 */
   outcome: string;
   /** 街に出したあとと、その再送のあとの状態。 */
   released: string;
@@ -130,7 +107,7 @@ export interface TrialSummary {
   /** 予約が戻った回数（生成に失敗したとき）。 */
   returns: number;
   milestones: number;
-  /** 審査と文章の呼び出しで起きた失敗（起きた順）。通ったときも、控えに回った断りなどが入ることがある。 */
+  /** 文章の呼び出しで起きた失敗（起きた順）。通ったときも、控えに回った断りなどが入ることがある。 */
   failures: TrialFailure[];
   coins: number;
   draftMs: number;
@@ -141,14 +118,13 @@ const chars = (text: string) => Array.from(text).length;
 
 /**
  * 実AI（DeepInfra）で港の作品を一つ通す。メモリのDBと試験用の利用者で、依頼→文章→街に出す→読み直し→街に出す再送を行う。
- * 審査は DeepInfra の作品審査だけ（OpenAI を呼ばない）。鍵、接続先、指示を、例外と出力に含めない。
+ * Aurora の側の審査はしない（T-095）。鍵、接続先、指示を、例外と出力に含めない。
  */
 export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOptions = {}) {
   const missing = required.filter((name) => !env[name]?.trim());
   if (missing.length > 0) throw new Error(`必要な設定: ${missing.join(", ")}`);
   const model = env.TEXT_HOUSE_MODEL?.trim() ?? "";
   const fallbackModel = env.TEXT_HOUSE_FALLBACK_MODEL?.trim() || undefined;
-  const moderationModel = env.STORY_MODERATION_MODEL?.trim() || model;
   const { request, now = () => new Date(), pollMs = 250, timeoutMs = 180_000 } = options;
 
   let fallbacks = 0;
@@ -156,8 +132,6 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
     apiKey: env.TEXT_HOUSE_API_KEY?.trim() ?? "",
     model,
     fallbackModel,
-    moderationModel,
-    safety: { mode: "deepinfra" },
     request,
     onFallback: () => {
       fallbacks += 1;
@@ -169,20 +143,8 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
     },
   };
   const failures: TrialFailure[] = [];
-  const planned = draftRequest({ kind: "text", brief: trialBrief }, model).request;
-  const watched = watchFailures(
-    house,
-    {
-      system: planned && "system" in planned ? planned.system : "",
-      brief: String(planned && "messages" in planned ? (planned.messages[0]?.content ?? "") : ""),
-    },
-    failures,
-  );
-  const ports: Ports = {
-    ...createFakePorts(),
-    text: { house: watched.text, premium: refuse },
-    moderation: watched.moderation,
-  };
+  const watched = watchFailures(house, failures);
+  const ports: Ports = { ...createFakePorts(), text: { house: watched.text, premium: refuse } };
 
   // 要求ごとの記録は画面に出さない（失敗だけ出す）。
   const config = loadConfig({ NODE_ENV: "development", LOG_LEVEL: "error" });
@@ -228,7 +190,6 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
       generation: gateway,
       storage: ports.storage,
       model,
-      crisisText: await loadCrisisText(),
       now,
     });
     const app = await buildApp({
@@ -296,7 +257,7 @@ export async function runHarbourTrial(env: NodeJS.ProcessEnv, options: TrialOpti
       );
       const job = jobs.at(-1);
       const summary: TrialSummary = {
-        models: { standard: model, fallback: fallbackModel ?? null, moderation: moderationModel },
+        models: { standard: model, fallback: fallbackModel ?? null },
         drafted: draft.state,
         outcome: job?.code ?? (job?.status === "done" ? "ok" : (job?.status ?? "none")),
         released,

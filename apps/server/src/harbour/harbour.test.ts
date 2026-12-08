@@ -119,7 +119,6 @@ describe("汐灯港をサーバーに通す", () => {
         generation: gateway,
         storage: ports.storage,
         model: "fake",
-        crisisText: "（危機の定型文）",
         now,
       });
     const harbour = worker();
@@ -221,7 +220,8 @@ describe("汐灯港をサーバーに通す", () => {
         ["reserve", 0],
         ["settle", 0],
       ]);
-      expect(energy[1]?.cost).toBeGreaterThan(0);
+      // 手元の書き手は原価0。検査の呼び出しはない（T-095）。
+      expect(energy[1]?.cost).not.toBeNull();
     } finally {
       await app.close();
     }

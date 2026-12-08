@@ -92,7 +92,7 @@ export type HarbourQuestion = z.infer<typeof HarbourQuestion>;
 export const HarbourPlan = z.object({ title: z.string(), brief: z.string() });
 export type HarbourPlan = z.infer<typeof HarbourPlan>;
 
-/** 利用者の発言と、社員の返事。審査を通ったものだけ。 */
+/** 利用者の発言と、社員の返事。返事まで済んだものだけ。 */
 export const HarbourExchange = z.object({
   id: HarbourTurnId,
   say: z.string(),
@@ -110,7 +110,7 @@ export type HarbourExchange = z.infer<typeof HarbourExchange>;
  * - open：話せる。
  * - waiting：社員が返事を考えている。
  * - commissioned：企画を受けて、作品を頼んだ。
- * - crisis：危機の定型文を出して、この相談を止めた。
+ * - crisis：T-095 より前に、危機の判定で止めた相談。古い記録を読むためだけに残す。新しくは作らない。
  */
 export const HarbourConsultState = z.enum(["open", "waiting", "commissioned", "crisis"]);
 export type HarbourConsultState = z.infer<typeof HarbourConsultState>;
@@ -121,10 +121,11 @@ export const HarbourConsultView = z.object({
   state: HarbourConsultState,
   /** 返事まで済んだやりとり。古い順。返事を待つ発言と、止めた発言は入れない。 */
   exchanges: z.array(HarbourExchange).max(10),
-  /** 直前の発言に返事ができなかった理由。blocked は審査で止めた、failed は返事を作れなかった。 */
+  /**
+   * 直前の発言に返事ができなかった理由。failed は返事を作れなかった。
+   * blocked は T-095 より前に審査で止めた（古い記録だけ。新しくは付けない）。
+   */
   notice: z.enum(["blocked", "failed"]).optional(),
-  /** 危機の定型文（content/safety/crisis.md）。state が crisis のときだけ。 */
-  crisisText: z.string().optional(),
   /** 企画で頼んだ作品。 */
   workId: HarbourWorkId.optional(),
   startedAt: IsoTime,

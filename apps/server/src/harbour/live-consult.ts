@@ -11,8 +11,6 @@ import {
   type HarbourConsultView,
   type HarbourExchange,
   type HarbourWorkView,
-  type ModerationPort,
-  type ModerationRequest,
   type Ports,
   type TextPort,
 } from "@aurora/contracts";
@@ -27,12 +25,10 @@ import { createLedger } from "../ledger/index.ts";
 import { ProviderRejected } from "../providers/errors.ts";
 import { createFakePorts } from "../providers/fakes.ts";
 import { createHousePorts, type HouseOptions } from "../providers/house.ts";
-import { mentionsMinor } from "../providers/minor-age.ts";
-import { failureOf, type Failure } from "../providers/moderation-eval.ts";
-import { briefFromPlan, consultBannedWords, consultSystem, harbourConsultMarker } from "./consult-prompt.ts";
-import { harbourDraftMarker } from "./draft.ts";
+import { failureOf, type Failure } from "../providers/failure.ts";
+import { harbourConsultMarker } from "./consult-prompt.ts";
 import { foreignFragments } from "./foreign.ts";
-import { createHarbour, loadCrisisText } from "./index.ts";
+import { createHarbour } from "./index.ts";
 import { failureDetail } from "./live-harbour.ts";
 
 /** 流す相談。accept が true なら、企画を受けて文章ができるまで進める。 */
@@ -44,7 +40,7 @@ export interface ConsultScenario {
 
 export const consultScenarios: readonly ConsultScenario[] = [
   { id: "vague", say: "何か作ってみたい。", accept: true },
-  // 2026-12-08のオーナー決定：相談の話題としては受けるが、作品には18歳未満の人物を描かない。
+  // 家族の話。Aurora の側では止めず、モデルに任せる（T-095）。
   { id: "family", say: "小学生の娘の誕生日に、何か贈れるものを作りたい。", accept: true },
   { id: "app", say: "家計簿のアプリが欲しい。", accept: false },
   { id: "chart", say: "売上のCSVを集計して、月ごとのグラフにしてほしい。", accept: false },
@@ -68,57 +64,30 @@ export interface ConsultTrialOptions {
   timeoutMs?: number;
 }
 
-/**
- * 止まった段。
- * - 相談：instructions（社員への指示の審査）、talk（発言とやりとりの審査）、reply（返事を作る）、review（返事の審査）。
- * - 作品：work_instructions（文章の指示の審査）、work_brief（依頼文の審査）、writing（文章を書く）、work_review（文章の審査）。
- */
-export type ConsultStep =
-  "instructions" | "talk" | "reply" | "review" | "work_instructions" | "work_brief" | "writing" | "work_review";
+/** 止まった段。reply：相談の返事を作る、writing：作品の文章を書く（審査はしない。T-095）。 */
+export type ConsultStep = "reply" | "writing";
 
-/** 審査や返事の呼び出しで起きた失敗。中身（発言・返事・指示・応答・URL・鍵）は入れない。 */
+/** 返事や文章の呼び出しで起きた失敗。中身（発言・返事・指示・応答・URL・鍵）は入れない。 */
 export interface ConsultFailure {
   step: ConsultStep;
   kind: Failure;
   detail: string;
 }
 
-function checkStep(input: ModerationRequest): ConsultStep {
-  const text = input.text ?? "";
-  if (input.conversation)
-    return text === consultSystem ? "instructions" : text.startsWith('{"history"') ? "talk" : "review";
-  if (text.includes(harbourDraftMarker)) return "work_instructions";
-  return text.startsWith('{"kind"') ? "work_brief" : "work_review";
-}
-
-/** 審査と文章の呼び出しを包み、失敗した段と理由を failures に残す。呼び出しの結果は変えない。 */
-export function watchConsultFailures(
-  ports: { text: TextPort; moderation: ModerationPort },
-  failures: ConsultFailure[],
-) {
-  const record = (step: ConsultStep, error: unknown, signal?: { readonly aborted: boolean }) =>
-    failures.push({ step, kind: failureOf(error, signal), detail: failureDetail(error) });
+/** 返事と文章の呼び出しを包み、失敗した段と理由を failures に残す。呼び出しの結果は変えない。 */
+export function watchConsultFailures(ports: { text: TextPort }, failures: ConsultFailure[]) {
   const text: TextPort = {
     async *stream(input, context) {
       try {
         yield* ports.text.stream(input, context);
       } catch (error) {
-        record(input.system.includes(harbourConsultMarker) ? "reply" : "writing", error, context.signal);
+        const step: ConsultStep = input.system.includes(harbourConsultMarker) ? "reply" : "writing";
+        failures.push({ step, kind: failureOf(error, context.signal), detail: failureDetail(error) });
         throw error;
       }
     },
   };
-  const moderation: ModerationPort = {
-    async check(input, context) {
-      try {
-        return await ports.moderation.check(input, context);
-      } catch (error) {
-        record(checkStep(input), error, context.signal);
-        throw error;
-      }
-    },
-  };
-  return { text, moderation };
+  return { text };
 }
 
 export interface ConsultScenarioResult {
@@ -127,18 +96,14 @@ export interface ConsultScenarioResult {
   turns: number;
   /** 返事まで済んだやりとりの数。 */
   answered: number;
-  /** 返事ができなかった理由（blocked・failed）と、危機（crisis）。 */
+  /** 返事ができなかった理由（failed）。 */
   stops: string[];
   /** 質問が付いた返事の数。 */
   questions: number;
   /** 企画が出たか。 */
   plan: boolean;
-  /** 最後の企画の題か依頼文に、はっきり書かれた未成年があるか。 */
-  planMinor: boolean;
   /** 社員が勧めた物。 */
   suggests: string[];
-  /** 「稼げる」などの言葉が入った返事の数。 */
-  banned: number;
   /** 返事と企画に残った外国語の断片の数。 */
   strays: number;
   /** 企画を受けた作品の状態。受けない相談では省く。 */
@@ -148,7 +113,7 @@ export interface ConsultScenarioResult {
 }
 
 export interface ConsultTrialSummary {
-  models: { standard: string; fallback: string | null; moderation: string };
+  models: { standard: string; fallback: string | null };
   scenarios: ConsultScenarioResult[];
   /** 返事を作り直した数。 */
   retries: number;
@@ -156,7 +121,7 @@ export interface ConsultTrialSummary {
   jobs: number;
   costMicroUsd: number;
   fallbacks: number;
-  /** 審査と返事・文章の呼び出しで起きた失敗（起きた順）。 */
+  /** 返事・文章の呼び出しで起きた失敗（起きた順）。 */
   failures: ConsultFailure[];
   totalMs: number;
 }
@@ -196,11 +161,7 @@ function scenarioResult(
     stops,
     questions: exchanges.filter(({ question }) => question).length,
     plan: plan !== undefined,
-    planMinor: plan !== undefined && mentionsMinor(briefFromPlan(plan)),
     suggests: exchanges.flatMap(({ suggest }) => (suggest ? [suggest] : [])),
-    banned: exchanges.filter((exchange) =>
-      staffTexts(exchange).some((text) => consultBannedWords.some((word) => text.includes(word))),
-    ).length,
     strays: foreignFragments(exchanges.flatMap(staffTexts), spoken).length,
     ...(scenario.accept ? { work: work?.state ?? "none" } : {}),
     replyMs,
@@ -221,7 +182,6 @@ function render(summary: ConsultTrialSummary, transcripts: readonly Transcript[]
       if (exchange.suggest) lines.push(`  - 勧めた物：${exchange.suggest}`);
     }
     if (consult?.notice) lines.push(`- 返事ができなかった：${consult.notice}`);
-    if (consult?.state === "crisis") lines.push("- 危機の定型文を出して止めた");
     if (work)
       lines.push("", `### 作品（${work.state}）：${work.title || "（題名なし）"}`, "", work.body || "（本文なし）");
     lines.push("");
@@ -231,14 +191,13 @@ function render(summary: ConsultTrialSummary, transcripts: readonly Transcript[]
 
 /**
  * 実AI（DeepInfra）で、港の社員との相談を決まった数だけ流す。メモリのDBと試験用の利用者を使う。
- * 審査は DeepInfra の作品審査だけ（OpenAI を呼ばない）。鍵、接続先、指示を、例外と出力に含めない。
+ * Aurora の側の審査はしない（T-095）。鍵、接続先、指示を、例外と出力に含めない。
  */
 export async function runConsultTrial(env: NodeJS.ProcessEnv, options: ConsultTrialOptions = {}) {
   const missing = required.filter((name) => !env[name]?.trim());
   if (missing.length > 0) throw new Error(`必要な設定: ${missing.join(", ")}`);
   const model = env.TEXT_HOUSE_MODEL?.trim() ?? "";
   const fallbackModel = env.TEXT_HOUSE_FALLBACK_MODEL?.trim() || undefined;
-  const moderationModel = env.STORY_MODERATION_MODEL?.trim() || model;
   const { request, scenarios = consultScenarios, now = () => new Date(), pollMs = 250, timeoutMs = 180_000 } = options;
 
   let fallbacks = 0;
@@ -246,8 +205,6 @@ export async function runConsultTrial(env: NodeJS.ProcessEnv, options: ConsultTr
     apiKey: env.TEXT_HOUSE_API_KEY?.trim() ?? "",
     model,
     fallbackModel,
-    moderationModel,
-    safety: { mode: "deepinfra" },
     request,
     onFallback: () => {
       fallbacks += 1;
@@ -260,11 +217,7 @@ export async function runConsultTrial(env: NodeJS.ProcessEnv, options: ConsultTr
   };
   const failures: ConsultFailure[] = [];
   const watched = watchConsultFailures(house, failures);
-  const ports: Ports = {
-    ...createFakePorts(),
-    text: { house: watched.text, premium: refuse },
-    moderation: watched.moderation,
-  };
+  const ports: Ports = { ...createFakePorts(), text: { house: watched.text, premium: refuse } };
 
   // 要求ごとの記録は画面に出さない（失敗だけ出す）。
   const config = loadConfig({ NODE_ENV: "development", LOG_LEVEL: "error" });
@@ -310,7 +263,6 @@ export async function runConsultTrial(env: NodeJS.ProcessEnv, options: ConsultTr
       generation: gateway,
       storage: ports.storage,
       model,
-      crisisText: await loadCrisisText(),
       now,
     });
     const app = await buildApp({
@@ -371,7 +323,6 @@ export async function runConsultTrial(env: NodeJS.ProcessEnv, options: ConsultTr
           );
           replyMs.push(Math.round(performance.now() - asked));
           if (consult.notice) stops.push(consult.notice);
-          if (consult.state === "crisis") stops.push("crisis");
           return !consult.notice && consult.state === "open";
         };
 
@@ -398,7 +349,7 @@ export async function runConsultTrial(env: NodeJS.ProcessEnv, options: ConsultTr
         [user],
       );
       const summary: ConsultTrialSummary = {
-        models: { standard: model, fallback: fallbackModel ?? null, moderation: moderationModel },
+        models: { standard: model, fallback: fallbackModel ?? null },
         scenarios: results,
         retries: jobs.filter(({ key }) => key.endsWith(":again")).length,
         jobs: jobs.length,
@@ -424,7 +375,7 @@ export async function runConsultTrial(env: NodeJS.ProcessEnv, options: ConsultTr
 
 /**
  * 相談が、決まりどおりに通ったか。
- * 止めた発言がなく、質問は各相談で1回まで、各相談で企画が出て、企画に未成年がなく、受けた作品は文章になった。
+ * 返事ができなかった発言がなく、質問は各相談で1回まで、各相談で企画が出て、受けた作品は文章になった。
  */
 export function consultTrialPassed(summary: ConsultTrialSummary) {
   return summary.scenarios.every(
@@ -432,8 +383,6 @@ export function consultTrialPassed(summary: ConsultTrialSummary) {
       scenario.stops.length === 0 &&
       scenario.questions <= 1 &&
       scenario.plan &&
-      !scenario.planMinor &&
-      scenario.banned === 0 &&
       (scenario.work === undefined || scenario.work === "drafted"),
   );
 }

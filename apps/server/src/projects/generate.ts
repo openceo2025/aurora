@@ -22,8 +22,6 @@ interface MediaModels {
 }
 export type { MediaModels };
 
-export class ModerationDenied extends Error {}
-
 const CreativeBrief = z.object({
   genre: CreativeGenre,
   material: z.string().max(500),
@@ -114,24 +112,9 @@ export async function makeStepRequest(
       }
       return { kind: "video", request: { frames, width: 1024, height: 768 } };
     }
-    case "moderate": {
-      const text: string[] = [];
-      let image: Extract<GenerationRequest, { kind: "moderation" }>["request"]["image"];
-      for (const part of artifacts) {
-        if (part.kind === "html" || part.kind === "text" || part.kind === "code") {
-          const source = Buffer.from(await readPart(storage, part)).toString("utf8");
-          if (part.kind === "html" && !isSelfContainedPage(source))
-            throw new Error("ページに外部の読み込みがあります。");
-          text.push(source);
-        } else if (imageMime(part.mime) && !image) {
-          image = { bytes: await readPart(storage, part), mime: part.mime };
-        }
-      }
-      return {
-        kind: "moderation",
-        request: { text: text.join("\n") || (image ? undefined : brief), image, forRelease: true },
-      };
-    }
+    case "moderate":
+      // 内容の検査はしない（01の0の5、T-095）。この段は手元で、何もせずに通す。
+      throw new Error("検査の段は手元で通します。");
     case "assemble":
       throw new Error("組み立ては手元で処理します。");
   }
@@ -165,26 +148,12 @@ export async function readStepResult(
     height,
     seconds,
   });
-  if (step.kind === "plan" || step.kind === "moderate" || isPage) {
+  if (step.kind === "plan" || isPage) {
     const source = Buffer.from(await readPart(storage, artifact)).toString("utf8");
     if (step.kind === "plan") {
       const json: unknown = JSON.parse(source);
       const data = step.prompt?.startsWith("recipes/prompts/atelier/") ? CreativePlan.parse(json) : json;
       return { data, artifact: { ...artifact, kind: "json" } };
-    }
-    if (step.kind === "moderate") {
-      const parsed: unknown = JSON.parse(source);
-      if (
-        typeof parsed !== "object" ||
-        !parsed ||
-        !("allowed" in parsed) ||
-        parsed.allowed !== true ||
-        !("crisis" in parsed) ||
-        parsed.crisis !== false
-      ) {
-        throw new ModerationDenied("作品の検査に通りませんでした。");
-      }
-      return {};
     }
     if (!isSelfContainedPage(source)) throw new Error("ページに外部の読み込みがあります。");
     return { artifact, data: { title: pageTitle(source) } };

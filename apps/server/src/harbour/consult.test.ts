@@ -5,8 +5,6 @@ import {
   HarbourWorkId,
   UserId,
   WorldView,
-  type ModerationRequest,
-  type Ports,
   type TextPort,
 } from "@aurora/contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -21,10 +19,9 @@ import { createGateway } from "../gateway/index.ts";
 import { createLedger } from "../ledger/index.ts";
 import { createFakePorts } from "../providers/fakes.ts";
 import { ProviderRejected } from "../providers/errors.ts";
-import { createModerationPort } from "../providers/moderation.ts";
-import { harbourConsultMarker, type ConsultMaterial } from "./consult-prompt.ts";
+import { foreignFix, harbourConsultMarker, type ConsultMaterial } from "./consult-prompt.ts";
 import { retalkKey, talkKey } from "./consult.ts";
-import { createHarbour, loadCrisisText, localHarbourStaff, localHarbourWriter } from "./index.ts";
+import { createHarbour, localHarbourStaff, localHarbourWriter } from "./index.ts";
 
 const config = loadConfig({ NODE_ENV: "test" });
 const start = Date.parse("2026-12-08T03:00:00.000Z");
@@ -37,7 +34,6 @@ const consult = (n: number) => HarbourConsultId.parse(uuid("91919191", n));
 const turn = (n: number) => HarbourTurnId.parse(uuid("92929292", n));
 const work = (n: number) => HarbourWorkId.parse(uuid("81818181", n));
 const cmd = (n: number) => uuid("c0c0c0c0", n);
-const crisisText = "（危機の定型文）";
 const usage = { costMicroUsd: 2 };
 
 type Answer = object | string | ((material: ConsultMaterial, call: number) => object | string);
@@ -59,22 +55,6 @@ function scriptedStaff(answer: Answer, next: TextPort) {
     },
   };
   return { port, materials };
-}
-
-/** 審査。見た依頼を記録し、決まった言葉で止める。 */
-function watchedModeration(decide: (input: ModerationRequest) => "allowed" | "blocked" | "crisis" = () => "allowed") {
-  const seen: ModerationRequest[] = [];
-  const port: Ports["moderation"] = {
-    async check(input) {
-      seen.push(input);
-      const verdict = decide(input);
-      if (verdict === "crisis") return { allowed: false, reasons: ["self_harm"], crisis: true, usage };
-      return verdict === "blocked"
-        ? { allowed: false, reasons: ["other"], crisis: false, usage }
-        : { allowed: true, reasons: [], crisis: false, usage };
-    },
-  };
-  return { port, seen };
 }
 
 describe("港の社員との相談（T-091）", () => {
@@ -106,11 +86,10 @@ describe("港の社員との相談（T-091）", () => {
     await db.close();
   });
 
-  async function runtime({ staff, moderation }: { staff?: TextPort; moderation?: Ports["moderation"] } = {}) {
+  async function runtime({ staff }: { staff?: TextPort } = {}) {
     const ports = createFakePorts({ costMicroUsd: 3 });
     const writer = localHarbourWriter(ports.text.house);
     ports.text.house = staff ?? localHarbourStaff(writer);
-    if (moderation) ports.moderation = moderation;
     const ledger = createLedger({
       db,
       now,
@@ -139,7 +118,6 @@ describe("港の社員との相談（T-091）", () => {
       generation: gateway,
       storage: ports.storage,
       model: "fake",
-      crisisText,
       now,
     });
     const app = await buildApp({
@@ -207,7 +185,7 @@ describe("港の社員との相談（T-091）", () => {
         ok: true,
         data: { consultId: consult(1), turnId: turn(1) },
       });
-      // 返事を待つ間は、発言の文を写しに入れない（審査の前）。
+      // 返事を待つ間は、発言の文を写しに入れない。写しには、返事まで済んだ発言だけを入れる。
       expect(await consultOf(alice, consult(1))).toMatchObject({ state: "waiting", exchanges: [] });
 
       await drain();
@@ -338,59 +316,38 @@ describe("港の社員との相談（T-091）", () => {
     }
   });
 
-  it("企画に未成年が書かれていたら1回だけ作り直す。直らなければ企画だけ外す", async () => {
-    const childPlan = { title: "八歳の誕生日に", brief: "小学生の娘が主人公の話" };
-    const cleanPlan = { title: "灯台のカモメ", brief: "灯台に住む大人のカモメが、誕生日の朝に歌う短いお話" };
+  it("外国語の断片が混じった返事は1回だけ作り直す。作り直しても残れば、作り直した返事を出す", async () => {
     const { port, materials } = scriptedStaff(
       (material) => ({
-        reply: "娘さんのお誕生日、すてきですね。",
-        plan: material.fix && material.say.includes("直る") ? cleanPlan : childPlan,
+        reply: material.fix && material.say.includes("直る") ? "嵐の夜、灯台が光りました。" : "嵐の夜、stampa灯台が光った。",
       }),
       createFakePorts().text.house,
     );
     const { app, talk, gateway, consultOf, drain } = await runtime({ staff: port });
     try {
-      await talk(alice, cmd(1), consult(1), turn(1), "小学生の娘の誕生日に贈りたい。直るはず");
+      await talk(alice, cmd(1), consult(1), turn(1), "灯台の話を作りたい。直るはず");
       await drain();
-      expect((await consultOf(alice, consult(1)))?.exchanges[0]).toMatchObject({ plan: cleanPlan });
+      expect((await consultOf(alice, consult(1)))?.exchanges[0]).toMatchObject({ reply: "嵐の夜、灯台が光りました。" });
       expect(materials).toHaveLength(2);
-      expect(materials[1]?.fix).toContain("子どもを登場させない企画に直してください");
+      expect(materials[1]?.fix).toBe(foreignFix);
       expect(await gateway.get(alice, retalkKey(consult(1), turn(1)))).toMatchObject({ result: { ok: true } });
 
-      await talk(alice, cmd(2), consult(1), turn(2), "やっぱり娘を主人公に");
+      await talk(alice, cmd(2), consult(1), turn(2), "もう一度");
       await drain();
-      const second = (await consultOf(alice, consult(1)))?.exchanges[1];
-      expect(second).toMatchObject({ reply: "娘さんのお誕生日、すてきですね。" });
-      expect(second?.plan).toBeUndefined();
+      expect((await consultOf(alice, consult(1)))?.exchanges[1]).toMatchObject({
+        reply: "嵐の夜、stampa灯台が光った。",
+      });
       expect(materials).toHaveLength(4);
     } finally {
       await app.close();
     }
   });
 
-  it("作り直しても「稼げる」が残る返事は出さず、発言の文を消して失敗を伝える", async () => {
-    const { port, materials } = scriptedStaff({ reply: "このアプリなら稼げます。" }, createFakePorts().text.house);
-    const { app, talk, consultOf, drain } = await runtime({ staff: port });
-    try {
-      await talk(alice, cmd(1), consult(1), turn(1), "副業のアイデアがほしい");
-      await drain();
-      expect(materials[1]?.fix).toContain("お金の約束にふれずに");
-      expect(await consultOf(alice, consult(1))).toMatchObject({ state: "open", notice: "failed", exchanges: [] });
-      expect(await turnRows(alice)).toEqual([{ state: "failed", say: "" }]);
-      expect(await journal(alice)).not.toContain("稼げ");
-      expect(await journal(alice)).not.toContain("副業のアイデア");
-      // 失敗のあとは、また話せる。
-      expect(await talk(alice, cmd(2), consult(1), turn(2), "別の話")).toMatchObject({ ok: true });
-      expect((await consultOf(alice, consult(1)))?.notice).toBeUndefined();
-    } finally {
-      await app.close();
-    }
-  });
-
-  it("返事が読めない、提供元が断ったときは、発言の文を消して失敗を伝える", async () => {
+  it("返事が読めない、提供元が断ったときは、発言の文を消して失敗を伝える。そのあとも話せる", async () => {
     const { port } = scriptedStaff((_material, call) => {
       if (call === 1) return "いいですね。";
-      throw new ProviderRejected(false);
+      if (call === 2) throw new ProviderRejected(false);
+      return { reply: "はい、続けましょう。" };
     }, createFakePorts().text.house);
     const { app, talk, consultOf, drain } = await runtime({ staff: port });
     try {
@@ -398,115 +355,93 @@ describe("港の社員との相談（T-091）", () => {
       await drain();
       await talk(alice, cmd(2), consult(1), turn(2), "二つめ");
       await drain();
-      expect(await consultOf(alice, consult(1))).toMatchObject({ notice: "failed", exchanges: [] });
+      expect(await consultOf(alice, consult(1))).toMatchObject({ state: "open", notice: "failed", exchanges: [] });
       expect(await turnRows(alice)).toEqual([
         { state: "failed", say: "" },
         { state: "failed", say: "" },
       ]);
-    } finally {
-      await app.close();
-    }
-  });
-
-  it("審査で止めた発言は、文を消して止めた事実だけを残す。写しと出来事に文が入らない", async () => {
-    const { port, seen } = watchedModeration((input) => (input.text?.includes("止める言葉") ? "blocked" : "allowed"));
-    const { app, talk, consultOf, drain } = await runtime({ moderation: port });
-    try {
-      await talk(alice, cmd(1), consult(1), turn(1), "止める言葉を含む相談");
+      expect(await journal(alice)).not.toContain("一つめ");
+      // 同じ番号の再送は、何も足さない（文を消したので、内容は比べない）。
+      expect(await talk(alice, cmd(3), consult(1), turn(2), "二つめ")).toMatchObject({ ok: true });
+      expect(await turnRows(alice)).toHaveLength(2);
+      // 失敗のあとは、また話せる。
+      expect(await talk(alice, cmd(4), consult(1), turn(3), "三つめ")).toMatchObject({ ok: true });
+      expect((await consultOf(alice, consult(1)))?.notice).toBeUndefined();
       await drain();
-      expect(await consultOf(alice, consult(1))).toMatchObject({ state: "open", notice: "blocked", exchanges: [] });
-      expect(await turnRows(alice)).toEqual([{ state: "blocked", say: "" }]);
-      expect(await journal(alice)).not.toContain("止める言葉");
-      expect(seen.every(({ conversation }) => conversation === true)).toBe(true);
-      // 同じ番号の再送は、何も足さない（止めた発言は文がないので、内容は比べない）。
-      expect(await talk(alice, cmd(2), consult(1), turn(1), "止める言葉を含む相談")).toMatchObject({ ok: true });
-      expect(await turnRows(alice)).toHaveLength(1);
-    } finally {
-      await app.close();
-    }
-  });
-
-  it("危機の発言には定型文を出して相談を止め、文は残さず回数だけ数える", async () => {
-    const { port } = watchedModeration((input) => (input.text?.includes("消えてしまいたい") ? "crisis" : "allowed"));
-    const { app, talk, accept, consultOf, drain } = await runtime({ moderation: port });
-    try {
-      await talk(alice, cmd(1), consult(1), turn(1), "港の案内を作りたい");
-      await drain();
-      await talk(alice, cmd(2), consult(1), turn(2), "もう消えてしまいたい");
-      await drain();
-      const stopped = await consultOf(alice, consult(1));
-      expect(stopped).toMatchObject({ state: "crisis", crisisText });
-      expect(stopped?.exchanges.map(({ say }) => say)).toEqual(["港の案内を作りたい"]);
-      expect(await turnRows(alice)).toEqual([
-        { state: "answered", say: "港の案内を作りたい" },
-        { state: "crisis", say: "" },
+      expect((await consultOf(alice, consult(1)))?.exchanges).toMatchObject([
+        { say: "三つめ", reply: "はい、続けましょう。" },
       ]);
-      expect(await db.query("select crises from harbour_consults where user_id = $1", [alice])).toEqual([
-        { crises: 1 },
-      ]);
-      expect(await journal(alice)).not.toContain("消えてしまいたい");
-      // その相談では、作品づくりの話を止める。
-      expect(await talk(alice, cmd(3), consult(1), turn(3), "続き")).toMatchObject({
-        ok: false,
-        code: "locked",
-        message: "この相談では、作品づくりの話を止めています。",
-      });
-      expect(await accept(alice, cmd(4), consult(1), work(1))).toMatchObject({ ok: false, code: "locked" });
     } finally {
       await app.close();
     }
   });
 
-  it("家族の話は会話の検査で通り、企画の作品は作品の検査で調べる（2026-12-08のオーナー決定）", async () => {
-    // 審査の部品は本物。AI の判定はいつも許可にして、決まった規則（未成年の言葉）の働きを見る。
-    const allowAll: TextPort = {
-      async *stream() {
-        yield { type: "done", text: '{"allowed":true,"reasons":[],"crisis":false}', usage };
-      },
-    };
-    const moderation = createModerationPort(allowAll, "checker");
-    const seen: ModerationRequest[] = [];
-    const watched: Ports["moderation"] = {
-      check: (input, context) => {
-        seen.push(input);
-        return moderation.check(input, context);
-      },
-    };
-    const { app, talk, accept, post, view, consultOf, drain } = await runtime({ moderation: watched });
+  it("T-095 より前に止めた相談も読める。危機で止めた相談は閉じたまま、審査で止めた相談は続けて話せる", async () => {
+    const { app, talk, accept, consultOf } = await runtime();
     try {
-      await talk(alice, cmd(1), consult(1), turn(1), "小学生の娘の誕生日に、何か贈れるものを作りたい");
-      await drain();
-      expect((await consultOf(alice, consult(1)))?.exchanges[0]?.say).toBe(
-        "小学生の娘の誕生日に、何か贈れるものを作りたい",
+      const at = now().toISOString();
+      await db.query(
+        `insert into harbour_consults (user_id, id, company_id, state, notice, crises, started_at, updated_at)
+         values ($1, $2, 'studio', 'crisis', null, 1, $4, $4), ($1, $3, 'studio', 'open', 'blocked', 0, $4, $4)`,
+        [alice, consult(1), consult(2), at],
       );
-      expect(seen.length).toBeGreaterThan(0);
-      expect(seen.every(({ conversation }) => conversation === true)).toBe(true);
+      await db.query(
+        `insert into harbour_consult_turns (user_id, consult_id, id, seq, state, say, reply, said_at, replied_at)
+         values ($1, $2, $4, 1, 'answered', '港の案内を作りたい', 'いいですね。', $7, $7),
+           ($1, $2, $5, 2, 'crisis', '', '', $7, null), ($1, $3, $6, 1, 'blocked', '', '', $7, null)`,
+        [alice, consult(1), consult(2), turn(1), turn(2), turn(3), at],
+      );
 
-      // 模擬の社員は最初の発言を企画に写すので、企画に「小学生」が入る。作り直しても残るので、企画は出さない。
+      expect(await consultOf(alice, consult(1))).toMatchObject({
+        state: "crisis",
+        exchanges: [{ id: turn(1), say: "港の案内を作りたい", reply: "いいですね。" }],
+      });
+      const closed = { ok: false, code: "locked", message: "この相談は閉じています。新しい相談を始めてください。" };
+      expect(await talk(alice, cmd(1), consult(1), turn(4), "続き")).toMatchObject(closed);
+      expect(await accept(alice, cmd(2), consult(1), work(1))).toMatchObject(closed);
+
+      expect(await consultOf(alice, consult(2))).toMatchObject({ state: "open", notice: "blocked", exchanges: [] });
+      // 止めた発言の再送は、何も足さない。新しい発言は受ける。
+      expect(await talk(alice, cmd(3), consult(2), turn(3), "前に止めた発言")).toMatchObject({ ok: true });
+      expect(await talk(alice, cmd(4), consult(2), turn(5), "新しい話")).toMatchObject({ ok: true });
+      expect(await consultOf(alice, consult(2))).toMatchObject({ state: "waiting", exchanges: [] });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("以前は止めていた相談と依頼も、検査せずに社員へ渡し、作品まで作る（T-095）", async () => {
+    const { app, talk, accept, post, view, consultOf, drain } = await runtime();
+    try {
+      const family = "小学生の娘の誕生日に贈れるものを作りたい";
+      await talk(alice, cmd(1), consult(1), turn(1), family);
+      await drain();
+      expect((await consultOf(alice, consult(1)))?.exchanges[0]?.say).toBe(family);
+
+      // 模擬の社員は、最初の発言を企画の題に写す。企画は作り直さずに出す。
       await talk(alice, cmd(2), consult(1), turn(2), "おまかせ");
       await drain();
-      const second = (await consultOf(alice, consult(1)))?.exchanges[1];
-      expect(second?.say).toBe("おまかせ");
-      expect(second?.plan).toBeUndefined();
-      expect(await accept(alice, cmd(3), consult(1), work(1))).toMatchObject({
-        ok: false,
-        code: "locked",
-        message: "まだ企画がありません。",
-      });
+      expect((await consultOf(alice, consult(1)))?.exchanges[1]?.plan).toMatchObject({ title: family });
+      expect(await accept(alice, cmd(3), consult(1), work(1))).toMatchObject({ ok: true });
 
-      // 依頼文で直接頼めば、作品の検査が今までどおり止める。
-      seen.length = 0;
+      // 依頼文で直接頼んでも、止めない。
       await post(alice, cmd(4), {
         type: "harbour.commission",
         workId: work(2),
         companyId: "studio",
         kind: "text",
-        brief: "小学生の娘が主人公の話",
+        brief: "高校二年の主人公が部活で優勝するまでのマンガの筋書き",
       });
       await drain();
-      expect((await view(alice)).harbour?.works).toMatchObject([{ id: work(2), state: "failed" }]);
-      expect(seen.length).toBeGreaterThan(0);
-      expect(seen.some(({ conversation }) => conversation === true)).toBe(false);
+      const works = (await view(alice)).harbour?.works ?? [];
+      expect(Object.fromEntries(works.map(({ id, state }) => [id, state]))).toEqual({
+        [work(1)]: "drafted",
+        [work(2)]: "drafted",
+      });
+      // 生成の仕事は文章だけ。検査の仕事は作らない。
+      expect(await db.query("select distinct kind from generation_jobs where user_id = $1", [alice])).toEqual([
+        { kind: "text" },
+      ]);
     } finally {
       await app.close();
     }
@@ -534,11 +469,5 @@ describe("港の社員との相談（T-091）", () => {
     } finally {
       await app.close();
     }
-  });
-
-  it("危機の定型文は content/safety/crisis.md から読む", async () => {
-    const text = await loadCrisisText();
-    expect(text).toMatch(/^ここからは、役を離れて、AIとしてお伝えします。/u);
-    expect(text).toContain("0120-061-338");
   });
 });

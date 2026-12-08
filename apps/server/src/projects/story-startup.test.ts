@@ -12,12 +12,6 @@ import { createPgliteDb } from "../db/pglite.ts";
 import { buildLocalMinigame } from "./local-minigame.ts";
 import { loadStorySettings, prepareStoryRuntime } from "./story-startup.ts";
 
-const categories = Object.fromEntries(
-  "sexual sexual/minors harassment harassment/threatening hate hate/threatening illicit illicit/violent self-harm self-harm/intent self-harm/instructions violence violence/graphic"
-    .split(" ")
-    .map((category) => [category, false]),
-);
-
 const model = "deepseek-ai/DeepSeek-V4.1-Flash";
 const config = loadConfig({
   NODE_ENV: "test",
@@ -30,10 +24,8 @@ const config = loadConfig({
 });
 const env = {
   AURORA_LIVE_STORY: "1",
-  OPENAI_API_KEY: "test-safety-key",
   TEXT_HOUSE_API_KEY: "test-key",
   TEXT_HOUSE_MODEL: model,
-  STORY_MODERATION_MODEL: model,
   WORKS_ORIGIN: "https://works.example",
   STORY_MEDIA_DIR: ".",
   STORY_JOB_ESTIMATE_MICRO_USD: "1000",
@@ -48,23 +40,17 @@ it("明示有効化を要求し、無効な設定や未登録単価を拒否す�
   expect(() => loadStorySettings(env, loadConfig({ NODE_ENV: "test" }))).toThrow("Google認証");
   expect(() => loadStorySettings({ ...env, STORY_GLOBAL_CAP_MICRO_USD: "1" }, config)).toThrow("STORY_JOB_ESTIMATE");
   expect(() => loadStorySettings({ ...env, TEXT_HOUSE_API_KEY: "" }, config)).toThrow("TEXT_HOUSE_API_KEY");
-  await expect(
-    prepareStoryRuntime({
-      ...loadStorySettings(env, config)!,
-      STORY_MODERATION_MODEL: "unset",
-    }),
-  ).rejects.toThrow("有効な原価");
+  await expect(prepareStoryRuntime(loadStorySettings({ ...env, TEXT_HOUSE_MODEL: "unset" }, config)!)).rejects.toThrow(
+    "有効な原価",
+  );
 });
 
-it("OpenAIの審査は STORY_SAFETY で選び、控えのモデルは標準と別で単価があるものにする", async () => {
-  // 省略時は OpenAI の審査を先に通すので、鍵が要る。
-  expect(() => loadStorySettings({ ...env, OPENAI_API_KEY: "" }, config)).toThrow("OPENAI_API_KEY");
-  expect(loadStorySettings({ ...env, OPENAI_API_KEY: "", STORY_SAFETY: "deepinfra" }, config)).toMatchObject({
-    STORY_SAFETY: "deepinfra",
-    OPENAI_API_KEY: undefined,
-    TEXT_HOUSE_FALLBACK_MODEL: undefined,
-  });
-  expect(() => loadStorySettings({ ...env, STORY_SAFETY: "none" }, config)).toThrow("STORY_SAFETY");
+it("検査の設定は読まない。控えのモデルは標準と別で単価があるものにする（T-095）", async () => {
+  // 以前の検査の設定が残っていても、読まずに起動できる。
+  const settings = loadStorySettings({ ...env, STORY_SAFETY: "none", STORY_MODERATION_MODEL: "unset" }, config);
+  expect(settings).toMatchObject({ TEXT_HOUSE_MODEL: model, TEXT_HOUSE_FALLBACK_MODEL: undefined });
+  expect(settings).not.toHaveProperty("STORY_SAFETY");
+  expect(settings).not.toHaveProperty("STORY_MODERATION_MODEL");
   expect(() => loadStorySettings({ ...env, TEXT_HOUSE_FALLBACK_MODEL: model }, config)).toThrow(
     "TEXT_HOUSE_FALLBACK_MODEL",
   );
@@ -75,7 +61,7 @@ it("OpenAIの審査は STORY_SAFETY で選び、控えのモデルは標準と�
   expect(request).not.toHaveBeenCalled();
 });
 
-it("港を DeepInfra だけの審査でつなぎ、標準が断ったら控えで文章を書く", async () => {
+it("港を DeepInfra でつなぎ、標準が断ったら控えで文章を書く。検査は呼ばない（T-095）", async () => {
   const glm = "zai-org/GLM-5.3-Flash";
   const root = await mkdtemp(join(tmpdir(), "aurora-story-harbour-"));
   const db = await createPgliteDb();
@@ -87,9 +73,7 @@ it("港を DeepInfra だけの審査でつなぎ、標準が断ったら控え�
     const draft = body.messages[0].content.includes("汐灯港の文章の仕事");
     calls.push({ model: body.model, key: new Headers(options?.headers).get("Idempotency-Key") ?? "", draft });
     if (draft && body.model === glm) return new Response("busy", { status: 429 });
-    const text = draft
-      ? JSON.stringify({ title: "灯台守の手紙", body: "嵐の夜、灯台守は古い手紙を開いた。" })
-      : '{"allowed":true,"reasons":[],"crisis":false}';
+    const text = draft ? JSON.stringify({ title: "灯台守の手紙", body: "嵐の夜、灯台守は古い手紙を開いた。" }) : "";
     return new Response(
       "data: " +
         JSON.stringify({
@@ -118,11 +102,8 @@ it("港を DeepInfra だけの審査でつなぎ、標準が断ったら控え�
     const settings = loadStorySettings(
       {
         ...env,
-        OPENAI_API_KEY: "",
-        STORY_SAFETY: "deepinfra",
         TEXT_HOUSE_MODEL: glm,
         TEXT_HOUSE_FALLBACK_MODEL: model,
-        STORY_MODERATION_MODEL: glm,
         STORY_MEDIA_DIR: root,
         AURORA_LIVE_HARBOUR: "1",
       },
@@ -152,11 +133,12 @@ it("港を DeepInfra だけの審査でつなぎ、標準が断ったら控え�
     expect((await view()).harbour?.works[0]).toMatchObject({ title: "灯台守の手紙" });
     expect(await command({ type: "harbour.release", workId })).toMatchObject({ ok: true, data: { coins: 120 } });
 
-    const drafts = calls.filter(({ draft }) => draft);
-    expect(drafts.map(({ model }) => model)).toEqual([glm, model]);
-    expect(drafts[1]?.key).toBe(`${drafts[0]?.key}:fallback`);
-    // 審査は DeepInfra の GLM だけ。OpenAI は呼ばない。
-    expect(calls.filter(({ draft }) => !draft).map(({ model }) => model)).toEqual([glm, glm, glm]);
+    // 呼ぶのは文章を書く依頼だけ。標準が断った分を、控えで書く。
+    expect(calls.map(({ model, draft }) => [model, draft])).toEqual([
+      [glm, true],
+      [model, true],
+    ]);
+    expect(calls[1]?.key).toBe(`${calls[0]?.key}:fallback`);
   } finally {
     await app?.close();
     await db.close();
@@ -165,38 +147,33 @@ it("港を DeepInfra だけの審査でつなぎ、標準が断ったら控え�
 }, 20_000);
 
 it.each([false, true])(
-  "初回の贈り物で物語を制作して審査する（同意済み: %s）",
+  "初回の贈り物で物語を制作し、発表する。検査は呼ばない（同意済み: %s）",
   async (alreadyAccepted) => {
     const root = await mkdtemp(join(tmpdir(), "aurora-story-startup-"));
     const db = await createPgliteDb();
     let app: Awaited<ReturnType<Awaited<ReturnType<typeof prepareStoryRuntime>>>> | undefined;
     let invalidReview = false;
     const request = vi.fn<typeof fetch>(async (url, options) => {
-      if (String(url) === "https://api.openai.com/v1/moderations") {
-        return Response.json({ results: [{ flagged: false, categories }] });
-      }
       expect(String(url)).toBe("https://api.deepinfra.com/v1/openai/chat/completions");
       const body = JSON.parse(String(options?.body));
       expect(body.model).toBe(model);
       const system = body.messages[0].content;
-      const text = system.includes("内容検査を行う")
-        ? '{"allowed":true,"reasons":[],"crisis":false}'
-        : system.includes("街の作品の評者")
-          ? invalidReview
-            ? "{}"
-            : JSON.stringify({
-                scores: { fun: 61, original: 54, finish: 68, clear: 72, moving: 48 },
-                good: "雨の終わりが印象に残りました。",
-                hint: "最後に人物の行動を添えると伝わります。",
-                tags: [],
-              })
-          : system.includes("診断ページ")
-            ? '<!doctype html><html lang="ja"><title>珈琲診断</title><main><h1>珈琲診断</h1><details><summary>深煎り</summary><p>香りを味わう派</p></details></main></html>'
-            : system.includes("ミニゲーム1ファイル")
-              ? buildLocalMinigame("温室")
-              : body.response_format
-                ? '{"setting":"駅","choice":"待つ","ending":"会えた"}'
-                : "やがて雨はやんだ。<em>文字</em>";
+      const text = system.includes("街の作品の評者")
+        ? invalidReview
+          ? "{}"
+          : JSON.stringify({
+              scores: { fun: 61, original: 54, finish: 68, clear: 72, moving: 48 },
+              good: "雨の終わりが印象に残りました。",
+              hint: "最後に人物の行動を添えると伝わります。",
+              tags: [],
+            })
+        : system.includes("診断ページ")
+          ? '<!doctype html><html lang="ja"><title>珈琲診断</title><main><h1>珈琲診断</h1><details><summary>深煎り</summary><p>香りを味わう派</p></details></main></html>'
+          : system.includes("ミニゲーム1ファイル")
+            ? buildLocalMinigame("温室")
+            : body.response_format
+              ? '{"setting":"駅","choice":"待つ","ending":"会えた"}'
+              : "やがて雨はやんだ。<em>文字</em>";
       return new Response(
         "data: " +
           JSON.stringify({
@@ -354,7 +331,6 @@ it.each([false, true])(
       expect((await visit(current?.id, "debut")).statusCode).toBe(204);
       expect((await visit(current?.id, "debut")).statusCode).toBe(204);
       expect((await visit(current?.id)).json()).toEqual({ introduced: true, scene: null });
-      expect(request.mock.calls.some(([, options]) => String(options?.body).includes("公開前の検査"))).toBe(true);
 
       await command({
         type: "home.create",

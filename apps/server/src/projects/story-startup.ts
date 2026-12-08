@@ -20,13 +20,9 @@ const Settings = z.object({
   AURORA_LIVE_REVIEW: z.enum(["0", "1"]).optional(),
   AURORA_LIVE_HARBOUR: z.enum(["0", "1"]).optional(),
   WORKS_ORIGIN: z.url().optional(),
-  /** deepinfra は DeepInfra の作品審査だけ。openai は OpenAI の一般審査を先に通す（鍵が要る）。 */
-  STORY_SAFETY: z.enum(["deepinfra", "openai"]).default("openai"),
-  OPENAI_API_KEY: z.string().trim().min(1).optional(),
   TEXT_HOUSE_API_KEY: z.string().trim().min(1),
   TEXT_HOUSE_MODEL: model,
   TEXT_HOUSE_FALLBACK_MODEL: model.optional(),
-  STORY_MODERATION_MODEL: model,
   STORY_MEDIA_DIR: z.string().trim().min(1),
   STORY_JOB_ESTIMATE_MICRO_USD: positive,
   STORY_USER_CAP_MICRO_USD: positive,
@@ -47,8 +43,6 @@ export function loadStorySettings(env: NodeJS.ProcessEnv, config: Config) {
   const parsed = Settings.safeParse({
     ...env,
     WORKS_ORIGIN: optional("WORKS_ORIGIN"),
-    STORY_SAFETY: optional("STORY_SAFETY"),
-    OPENAI_API_KEY: optional("OPENAI_API_KEY"),
     TEXT_HOUSE_FALLBACK_MODEL: optional("TEXT_HOUSE_FALLBACK_MODEL"),
   });
   if (!parsed.success) {
@@ -60,14 +54,6 @@ export function loadStorySettings(env: NodeJS.ProcessEnv, config: Config) {
     );
   }
   const settings = parsed.data;
-  if (settings.STORY_SAFETY === "openai" && !settings.OPENAI_API_KEY) {
-    throw new ConfigError([
-      {
-        name: "OPENAI_API_KEY",
-        reason: "OpenAIの審査を使うときは設定してください（使わないときは STORY_SAFETY=deepinfra）",
-      },
-    ]);
-  }
   if (settings.TEXT_HOUSE_FALLBACK_MODEL === settings.TEXT_HOUSE_MODEL) {
     throw new ConfigError([{ name: "TEXT_HOUSE_FALLBACK_MODEL", reason: "標準と別のモデルを指定してください" }]);
   }
@@ -111,11 +97,6 @@ export async function prepareStoryRuntime(
     apiKey: settings.TEXT_HOUSE_API_KEY,
     model: generationModel,
     fallbackModel: settings.TEXT_HOUSE_FALLBACK_MODEL,
-    moderationModel: settings.STORY_MODERATION_MODEL,
-    safety:
-      settings.STORY_SAFETY === "openai" && settings.OPENAI_API_KEY
-        ? { mode: "openai", apiKey: settings.OPENAI_API_KEY }
-        : { mode: "deepinfra" },
     request,
   });
   const ports: Ports = {
@@ -127,7 +108,6 @@ export async function prepareStoryRuntime(
         },
       },
     },
-    moderation: house.moderation,
     image: { generate: unsupported },
     music: { generate: unsupported },
     speech: { speak: unsupported },

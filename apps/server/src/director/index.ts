@@ -390,20 +390,8 @@ export function createDirector({
       }
     }
 
-    if (!crisis && cue.talk) {
-      try {
-        const verdict = await ai.inspect(
-          subject.userId,
-          `director:${actor.id}:${cue.id}:inspect`,
-          textInput.parse(cue.talk),
-        );
-        if (verdict === "crisis") enterCrisis();
-        acceptedTalk = verdict === "allowed";
-      } catch (error) {
-        if (error instanceof GenerationError && error.code === "crisis") enterCrisis();
-        else report?.("generation_unavailable");
-      }
-    }
+    // 相手の発言は検査しない（01の0の5、T-095）。長さの決まりに合えば受け付ける。
+    if (!crisis && cue.talk) acceptedTalk = textInput.safeParse(cue.talk).success;
 
     if (!crisis && (!cue.talk || acceptedTalk)) {
       if (cue.firstSession && actor.personality) {

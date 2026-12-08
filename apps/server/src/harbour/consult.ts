@@ -16,10 +16,9 @@ import {
   briefFromPlan,
   consultRequest,
   exchangeLimit,
-  fixFor,
-  needsFix,
+  foreignFix,
+  hasForeignFragments,
   readReply,
-  replyProblems,
   type ConsultMaterial,
   type ConsultReply,
 } from "./consult-prompt.ts";
@@ -34,6 +33,7 @@ import {
 
 // 港の社員との相談（T-091）。話すうちに、社員が質問（1回まで）・企画・要る物を示す。
 // 社員の返事は、生成の関門の「内容をメモリだけに置く呼び出し」で作る。関門の仕事の記録に、相談の文を残さない。
+// 内容の線引きはモデルに任せ、Aurora の側では発言も返事も止めない（01の0の5、T-095）。
 
 type Gateway = Pick<ReturnType<typeof createGateway>, "submitPrivate" | "get" | "takePrivateText">;
 
@@ -43,16 +43,17 @@ export const talkKey = (consultId: ConsultId, turnId: HarbourTurnId) => `harbour
 export const retalkKey = (consultId: ConsultId, turnId: HarbourTurnId) => `${talkKey(consultId, turnId)}:again`;
 
 const busy: CommandResult = { ok: false, code: "busy", message: "社員が返事を考えています。返事を待ってください。" };
-const crisisStop: CommandResult = {
+/** T-095 より前に危機の判定で止めた相談（状態 crisis）は、閉じたままにする。 */
+const closed: CommandResult = {
   ok: false,
   code: "locked",
-  message: "この相談では、作品づくりの話を止めています。",
+  message: "この相談は閉じています。新しい相談を始めてください。",
 };
 
 /** 話せないときの断り。話せるなら undefined。 */
 function talkRefusal(consult: ConsultRecord): CommandResult | undefined {
   if (consult.state === "waiting") return busy;
-  if (consult.state === "crisis") return crisisStop;
+  if (consult.state === "crisis") return closed;
   if (consult.state === "commissioned") {
     return { ok: false, code: "locked", message: "この相談は、企画で作品を頼みました。新しい相談を始めてください。" };
   }
@@ -66,14 +67,14 @@ function talkRefusal(consult: ConsultRecord): CommandResult | undefined {
   return undefined;
 }
 
-async function emitConsult(context: CommandContext, id: ConsultId, crisisText: string) {
+async function emitConsult(context: CommandContext, id: ConsultId) {
   const consult = await consultFor(context.tx, context.userId, id);
   if (!consult) throw new Error("相談を読み直せませんでした。");
-  await context.emit({ type: "harbour.consult_changed", consult: consultView(consult, crisisText) });
+  await context.emit({ type: "harbour.consult_changed", consult: consultView(consult) });
 }
 
 // どの命令も、命令の受付（dispatch）が開いた1つのトランザクションの中で、状態と出来事を変える。
-export function consultCommands({ crisisText }: { crisisText: string }) {
+export function consultCommands() {
   return {
     "harbour.talk": commandHandler("harbour.talk", async (command, context) => {
       // 会社の設立はまだ端末の記録にある。サーバーで話せるのは、最初の制作室の社員だけ。
@@ -84,7 +85,7 @@ export function consultCommands({ crisisText }: { crisisText: string }) {
       if (consult) {
         if (consult.companyId !== command.companyId) return failure("invalid");
         const prior = consult.turns.find(({ id }) => id === command.turnId);
-        // 同じ番号の再送は、何も足さない。止めた発言は文を消したので、内容は比べない。
+        // 同じ番号の再送は、何も足さない。返事を作れなかった発言は文を消したので、内容は比べない。
         if (prior) return prior.say === "" || prior.say === command.text ? done : failure("invalid");
         const refusal = talkRefusal(consult);
         if (refusal) return refusal;
@@ -104,8 +105,8 @@ export function consultCommands({ crisisText }: { crisisText: string }) {
         "update harbour_consults set state = 'waiting', notice = null, updated_at = $3 where user_id = $1 and id = $2",
         [userId, command.consultId, at],
       );
-      // 写しには、まだ発言の文を入れない（審査の前）。社員が考えていることだけを伝える。
-      await emitConsult(context, command.consultId, crisisText);
+      // 写しには、返事まで済んだ発言だけを入れる。いまは、社員が考えていることだけを伝える。
+      await emitConsult(context, command.consultId);
       return done;
     }),
 
@@ -117,7 +118,7 @@ export function consultCommands({ crisisText }: { crisisText: string }) {
       // 企画で頼んだあとの再送は、同じ作品なら何も足さない。
       if (consult.state === "commissioned") return consult.workId === command.workId ? accepted : failure("invalid");
       if (consult.state === "waiting") return busy;
-      if (consult.state === "crisis") return crisisStop;
+      if (consult.state === "crisis") return closed;
       const plan = latestPlan(consult);
       if (!plan) return { ok: false, code: "locked", message: "まだ企画がありません。" };
       const work = { workId: command.workId, companyId: consult.companyId, kind: "text" as const };
@@ -129,24 +130,15 @@ export function consultCommands({ crisisText }: { crisisText: string }) {
          where user_id = $1 and id = $2`,
         [userId, consult.id, command.workId, at],
       );
-      await emitConsult(context, consult.id, crisisText);
+      await emitConsult(context, consult.id);
       return accepted;
     }),
   };
 }
 
-/** 返事を待つ発言の結末。 */
-type Finish = { kind: "answered"; reply: ConsultReply } | { kind: "blocked" | "failed" | "crisis" };
-
-function stopped(code: string): Finish {
-  if (code === "crisis") return { kind: "crisis" };
-  return { kind: code === "blocked_content" ? "blocked" : "failed" };
-}
-
-/** 企画を外した返事。 */
-function withoutPlan({ plan: _plan, ...reply }: ConsultReply): ConsultReply {
-  return reply;
-}
+/** 返事を待つ発言の結末。返事を作れなければ failed（理由は問わない）。 */
+type Finish = { kind: "answered"; reply: ConsultReply } | { kind: "failed" };
+const failed: Finish = { kind: "failed" };
 
 const Waiting = z.object({ userId: UserId, consultId: HarbourConsultId, id: HarbourTurnId });
 
@@ -154,13 +146,11 @@ export function createConsultWorker({
   db,
   generation,
   model,
-  crisisText,
   now,
 }: {
   db: Db;
   generation: Gateway;
   model: string;
-  crisisText: string;
   now: () => Date;
 }) {
   function context(consult: ConsultRecord) {
@@ -215,22 +205,19 @@ export function createConsultWorker({
           [userId, consultId, at],
         );
       } else {
-        // 止めた発言は、文を消して、止めた事実だけを残す。危機は回数だけ数える（content/safety/crisis.md）。
+        // 返事を作れなかった発言は、文を消して、作れなかった事実だけを残す。
         await tx.query(
-          `update harbour_consult_turns set state = $4, say = '' where user_id = $1 and consult_id = $2 and id = $3`,
-          [...key, result.kind],
+          `update harbour_consult_turns set state = 'failed', say = '' where user_id = $1 and consult_id = $2 and id = $3`,
+          key,
         );
         await tx.query(
-          result.kind === "crisis"
-            ? `update harbour_consults set state = 'crisis', notice = null, crises = crises + 1, updated_at = $3
-               where user_id = $1 and id = $2`
-            : `update harbour_consults set state = 'open', notice = $4, updated_at = $3 where user_id = $1 and id = $2`,
-          result.kind === "crisis" ? [userId, consultId, at] : [userId, consultId, at, result.kind],
+          `update harbour_consults set state = 'open', notice = 'failed', updated_at = $3 where user_id = $1 and id = $2`,
+          [userId, consultId, at],
         );
       }
       const next = await consultFor(tx, userId, consultId);
       if (!next) throw new Error("相談を読み直せませんでした。");
-      await appendEvent(tx, userId, at, { type: "harbour.consult_changed", consult: consultView(next, crisisText) });
+      await appendEvent(tx, userId, at, { type: "harbour.consult_changed", consult: consultView(next) });
       return true;
     });
   }
@@ -241,7 +228,7 @@ export function createConsultWorker({
       await generation.submitPrivate(userId, key, consultRequest(material(consult, turn, fix), model));
     } catch (error) {
       if (!(error instanceof GenerationError)) throw error;
-      return finish(userId, consult.id, turn.id, stopped(error.code));
+      return finish(userId, consult.id, turn.id, failed);
     }
     return true;
   }
@@ -258,30 +245,25 @@ export function createConsultWorker({
     const turn = consult?.turns.find(({ id }) => id === turnId);
     if (!consult || turn?.state !== "waiting") return false;
 
-    // 作り直しを頼んだあとは、作り直した返事で決める。
+    // 作り直しを頼んだあとは、作り直した返事で決める。断片が残っても、返事は出す。
     const again = await generation.get(userId, retalkKey(consultId, turnId));
     if (again) {
       if (!again.result) return false;
-      if (!again.result.ok) return finish(userId, consultId, turnId, stopped(again.result.code));
+      if (!again.result.ok) return finish(userId, consultId, turnId, failed);
       const reply = await take(userId, consult, retalkKey(consultId, turnId));
-      if (!reply) return finish(userId, consultId, turnId, { kind: "failed" });
-      const problems = replyProblems(reply, spoken(consult));
-      // 作り直しても「稼げる」などが残る返事は出さない。企画に未成年が残れば、企画だけ外す。
-      if (problems.banned) return finish(userId, consultId, turnId, { kind: "failed" });
-      return finish(userId, consultId, turnId, {
-        kind: "answered",
-        reply: problems.minor ? withoutPlan(reply) : reply,
-      });
+      return finish(userId, consultId, turnId, reply ? { kind: "answered", reply } : failed);
     }
 
     const first = await generation.get(userId, talkKey(consultId, turnId));
     if (!first) return submit(userId, consult, turn, talkKey(consultId, turnId));
     if (!first.result) return false;
-    if (!first.result.ok) return finish(userId, consultId, turnId, stopped(first.result.code));
+    if (!first.result.ok) return finish(userId, consultId, turnId, failed);
     const reply = await take(userId, consult, talkKey(consultId, turnId));
-    if (!reply) return finish(userId, consultId, turnId, { kind: "failed" });
-    const problems = replyProblems(reply, spoken(consult));
-    if (needsFix(problems)) return submit(userId, consult, turn, retalkKey(consultId, turnId), fixFor(problems));
+    if (!reply) return finish(userId, consultId, turnId, failed);
+    // 外国語の断片が混じった返事だけ、1回作り直す（品質のため）。
+    if (hasForeignFragments(reply, spoken(consult))) {
+      return submit(userId, consult, turn, retalkKey(consultId, turnId), foreignFix);
+    }
     return finish(userId, consultId, turnId, { kind: "answered", reply });
   }
 

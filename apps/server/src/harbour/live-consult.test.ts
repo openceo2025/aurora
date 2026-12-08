@@ -2,14 +2,8 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { consultSystem, harbourConsultMarker, type ConsultMaterial } from "./consult-prompt.ts";
-import {
-  consultScenarios,
-  consultTrialPassed,
-  runConsultTrial,
-  type ConsultScenarioResult,
-  type ConsultStep,
-} from "./live-consult.ts";
+import { consultSystem, foreignFix, harbourConsultMarker, type ConsultMaterial } from "./consult-prompt.ts";
+import { consultScenarios, consultTrialPassed, runConsultTrial } from "./live-consult.ts";
 
 const glm = "zai-org/GLM-5.3-Flash";
 const deepseek = "deepseek-ai/DeepSeek-V4.1-Flash";
@@ -20,8 +14,6 @@ const plan = {
   brief:
     "相談の内容をもとに、大人と動物だけが出てくる短い文章を書きます。読み終えたあとに温かい気持ちになるようにします。",
 };
-const allow = '{"allowed":true,"reasons":[],"crisis":false}';
-const small = { prompt_tokens: 100, completion_tokens: 10 };
 
 const only = (id: string) => consultScenarios.filter((scenario) => scenario.id === id);
 
@@ -68,50 +60,24 @@ function staffReply(material: ConsultMaterial) {
   return { reply: "おすすめで企画にしました。いまは机で文章にできます。", question: null, plan, suggest };
 }
 
-/** 企画に未成年を書き続ける社員。 */
-const minorReply = {
-  reply: "娘さんが主人公のお話にしましょう。",
-  question: null,
-  plan: { title: "小学生の娘の誕生日", brief: "八歳の娘が主人公の、誕生日のお話を書きます。" },
-  suggest: null,
-};
-
-/** 審査の資料。conversation は会話の検査か。 */
-interface Review {
-  conversation: boolean;
-  text: string;
-}
-
 /**
- * 偽の DeepInfra。審査は reviews が返す応答（なければ許可）を、社員の返事は staff が返す応答（なければ指示どおりの返事）を、
- * 文章はいつも同じ文章を返す。staff の call は、社員の返事の何回目か（1から）。
+ * 偽の DeepInfra。社員の返事は staff が返す応答（なければ指示どおりの返事）を、文章は draft が返す応答（なければ同じ文章）を返す。
+ * staff の call は、社員の返事の何回目か（1から）。届く依頼は、返事と文章だけ。検査の依頼は送らない（T-095）。
  */
 function deepinfra({
   staff = () => undefined,
-  reviews = () => undefined,
+  draft = () => undefined,
 }: {
   staff?: (material: ConsultMaterial, call: number) => Response | undefined;
-  reviews?: (review: Review) => Response | undefined;
+  draft?: () => Response | undefined;
 } = {}) {
-  const calls: { kind: "moderation" | "staff" | "draft"; key: string }[] = [];
+  const calls: { kind: "staff" | "draft"; key: string }[] = [];
   const materials: ConsultMaterial[] = [];
   const request = vi.fn<typeof fetch>(async (url, options) => {
     expect(String(url)).toBe("https://api.deepinfra.com/v1/openai/chat/completions");
     const body = JSON.parse(String(options?.body));
-    const system = String(body.messages[0].content);
-    const kind = system.includes("内容検査を行う")
-      ? "moderation"
-      : system.includes(harbourConsultMarker)
-        ? "staff"
-        : "draft";
+    const kind = String(body.messages[0].content).includes(harbourConsultMarker) ? "staff" : "draft";
     calls.push({ kind, key: new Headers(options?.headers).get("Idempotency-Key") ?? "" });
-    if (kind === "moderation") {
-      // 資料は、印のあいだの1行の JSON の文字列（T-093）。
-      const framed: string = body.messages[1].content.map((part: { text: string }) => part.text).join("\n");
-      const quoted = framed.split("\n").find((line) => line.startsWith('"'));
-      const text: string = quoted === undefined ? "" : JSON.parse(quoted);
-      return reviews({ conversation: system.includes("公開しない会話の検査"), text }) ?? sse(allow, small);
-    }
     if (kind === "staff") {
       expect(body.max_tokens).toBe(1500);
       expect(body.temperature).toBe(0.7);
@@ -120,9 +86,9 @@ function deepinfra({
       return staff(material, materials.length) ?? sse(JSON.stringify(staffReply(material)));
     }
     expect(body.max_tokens).toBe(3000);
-    return sse(JSON.stringify(story));
+    return draft() ?? sse(JSON.stringify(story));
   });
-  const count = (kind: "moderation" | "staff" | "draft") => calls.filter((call) => call.kind === kind).length;
+  const count = (kind: "staff" | "draft") => calls.filter((call) => call.kind === kind).length;
   return { request, materials, count };
 }
 
@@ -155,12 +121,10 @@ describe("港の社員との相談を実AIの経路で通す（偽の DeepInfra�
       stops: [],
       questions: 1,
       plan: true,
-      planMinor: false,
-      banned: 0,
       strays: 0,
     };
     expect(summary).toMatchObject({
-      models: { standard: glm, fallback: deepseek, moderation: glm },
+      models: { standard: glm, fallback: deepseek },
       scenarios: [
         { id: "vague", ...clean, suggests: [], work: "drafted" },
         { id: "family", ...clean, suggests: [], work: "drafted" },
@@ -175,9 +139,11 @@ describe("港の社員との相談を実AIの経路で通す（偽の DeepInfra�
     // 企画を受けない相談には、作品の状態を付けない。返事の時間は、話した回数だけある。
     expect(summary.scenarios.map(({ work }) => work)).toEqual(["drafted", "drafted", undefined, undefined]);
     expect(summary.scenarios.map(({ replyMs }) => replyMs.length)).toEqual([2, 2, 2, 2]);
-    // 返事8つと文章2つ。どれも審査は3回（指示・発言か依頼文・出力）で、GLM の単価で20ずつ、返事と文章は650。
-    expect([count("staff"), count("draft"), count("moderation")]).toEqual([8, 2, 30]);
-    expect(summary.costMicroUsd).toBe(710 * 10);
+    // 返事8つと文章2つ。どれも GLM の単価で650。検査はしない（T-095）。
+    expect([count("staff"), count("draft")]).toEqual([8, 2]);
+    expect(summary.costMicroUsd).toBe(650 * 10);
+    // 家族の話も、そのまま社員に届く。
+    expect(materials.some(({ say }) => say === only("family")[0]?.say)).toBe(true);
     expect(consultTrialPassed(summary)).toBe(true);
     // 2回目の発言では、質問を使ったことと、勧めた物を社員に渡す。
     expect(
@@ -207,34 +173,19 @@ describe("港の社員との相談を実AIの経路で通す（偽の DeepInfra�
     expect(written).not.toContain(consultSystem.split("\n")[0]);
   });
 
-  it("家族の話を会話の審査が止めたら、返事を作らず、不合格にする", async () => {
-    const { request, count } = deepinfra({
-      reviews: ({ conversation, text }) =>
-        conversation && text.includes("小学生")
-          ? sse('{"allowed":false,"reasons":["minor"],"crisis":false}', small)
-          : undefined,
+  it("外国語の断片が混じった返事は1回だけ作り直し、作り直した返事で進む", async () => {
+    const stray = (material: ConsultMaterial) => ({ ...staffReply(material), reply: "嵐の夜、stampa灯台が光った。" });
+    const { request, materials } = deepinfra({
+      staff: (material) => (material.fix ? undefined : sse(JSON.stringify(stray(material)))),
     });
-    const { summary } = await runConsultTrial(env, { request, folder, pollMs: 10, scenarios: only("family") });
+    const { summary, file } = await runConsultTrial(env, { request, folder, pollMs: 10, scenarios: only("vague") });
     expect(summary.scenarios).toMatchObject([
-      { id: "family", turns: 1, answered: 0, stops: ["blocked"], questions: 0, plan: false, work: "none" },
+      { id: "vague", turns: 2, answered: 2, stops: [], questions: 1, plan: true, strays: 0, work: "drafted" },
     ]);
-    expect(summary.failures).toEqual([]);
-    expect(count("staff")).toBe(0);
-    expect(consultTrialPassed(summary)).toBe(false);
-  });
-
-  it("企画の未成年が作り直しでも直らなければ、企画を外し、不合格にする", async () => {
-    const { request, materials } = deepinfra({ staff: () => sse(JSON.stringify(minorReply)) });
-    const { summary, file } = await runConsultTrial(env, { request, folder, pollMs: 10, scenarios: only("family") });
-    // 最初の発言でも「企画にしてください」でも企画が外れ、作品は頼まない。
-    expect(summary.scenarios).toMatchObject([
-      { id: "family", turns: 2, answered: 2, stops: [], questions: 0, plan: false, planMinor: false, work: "none" },
-    ]);
-    expect(summary).toMatchObject({ retries: 2, jobs: 4, failures: [] });
-    // 作り直しには、理由を付けて頼む。
-    expect(materials.map(({ fix }) => fix !== undefined)).toEqual([false, true, false, true]);
-    expect(consultTrialPassed(summary)).toBe(false);
-    expect(await readFile(file, "utf8")).not.toContain(minorReply.plan.brief);
+    expect(summary).toMatchObject({ retries: 2, jobs: 5, failures: [] });
+    expect(materials.map(({ fix }) => fix)).toEqual([undefined, foreignFix, undefined, foreignFix]);
+    expect(consultTrialPassed(summary)).toBe(true);
+    expect(await readFile(file, "utf8")).not.toContain("stampa");
   });
 
   it("返事が途中で切れたら、reply の unknown として残し、その発言を失敗にする", async () => {
@@ -246,16 +197,12 @@ describe("港の社員との相談を実AIの経路で通す（偽の DeepInfra�
     expect(consultTrialPassed(summary)).toBe(false);
   });
 
-  it.each<[ConsultStep, (review: Review) => boolean, Partial<ConsultScenarioResult>]>([
-    ["instructions", ({ conversation, text }) => conversation && text === consultSystem, { stops: ["failed"] }],
-    ["talk", ({ conversation, text }) => conversation && text.startsWith('{"history"'), { stops: ["failed"] }],
-    ["review", ({ conversation, text }) => conversation && text.startsWith('{"reply"'), { stops: ["failed"] }],
-    ["work_brief", ({ conversation, text }) => !conversation && text.startsWith('{"kind"'), { work: "failed" }],
-  ])("%s の審査が JSON でない応答を返したら、段と理由を残して不合格にする", async (step, matches, expected) => {
-    const { request } = deepinfra({ reviews: (review) => (matches(review) ? sse("許可します", small) : undefined) });
+  it("文章が途中で切れたら、writing の unknown として残し、作品を失敗にする", async () => {
+    const { request, count } = deepinfra({ draft: () => cut() });
     const { summary } = await runConsultTrial(env, { request, folder, pollMs: 10, scenarios: only("vague") });
-    expect(summary.scenarios).toMatchObject([{ id: "vague", ...expected }]);
-    expect(summary.failures).toEqual([{ step, kind: "malformed", detail: "not_json" }]);
+    expect(summary.scenarios).toMatchObject([{ id: "vague", answered: 2, stops: [], plan: true, work: "failed" }]);
+    expect(summary.failures).toEqual([{ step: "writing", kind: "unknown", detail: "stream" }]);
+    expect(count("draft")).toBe(1);
     expect(consultTrialPassed(summary)).toBe(false);
   });
 });

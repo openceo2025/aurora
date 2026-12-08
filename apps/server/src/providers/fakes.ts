@@ -1,4 +1,4 @@
-import type { CallContext, MediaResult, ModerationRequest, Ports } from "@aurora/contracts";
+import type { CallContext, MediaResult, Ports } from "@aurora/contracts";
 import { ProviderRejected } from "./errors.ts";
 import { digest } from "./storage.ts";
 import type { JobKind } from "../jobs/types.ts";
@@ -7,7 +7,6 @@ export interface FakeOptions {
   delayMs?: number;
   costMicroUsd?: number;
   fail?: (kind: JobKind, key: string) => "retry" | "reject" | "unknown" | undefined;
-  block?: (input: ModerationRequest) => boolean;
   onCall?: (kind: JobKind, key: string) => void;
 }
 
@@ -71,13 +70,6 @@ export function createFakePorts(options: FakeOptions = {}): Ports {
     },
     speech: { speak: (_input, ctx) => media("speech", ctx, "audio/wav") },
     video: { compose: (_input, ctx) => media("video", ctx, "video/mp4") },
-    moderation: {
-      async check(input, ctx) {
-        await wait("moderation", ctx);
-        const blocked = options.block?.(input) ?? false;
-        return { allowed: !blocked, crisis: false, reasons: blocked ? ["other"] : [], usage };
-      },
-    },
     storage: {
       async put(key, bytes) {
         const previous = files.get(key);

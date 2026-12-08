@@ -1,7 +1,7 @@
 import type { CallContext, Ports } from "@aurora/contracts";
 import { MicroUsd } from "@aurora/contracts";
 import { GenerationError } from "../jobs/types.ts";
-import { ModerationResult, Output, type GenerationRequest } from "./requests.ts";
+import { Output, type GenerationRequest } from "./requests.ts";
 
 function textOutput(text: string, cost: number, mime: string): Output {
   return Output.parse({ text, cost, content: { bytes: Buffer.from(text, "utf8"), mime } });
@@ -23,10 +23,6 @@ export async function executeProvider(ports: Ports, input: GenerationRequest, co
       }
       if (!result) throw new Error("文章の応答に完了の印がありません。");
       return result;
-    }
-    case "moderation": {
-      const { usage, ...result } = ModerationResult.parse(await ports.moderation.check(input.request, context));
-      return textOutput(JSON.stringify(result), usage.costMicroUsd, "application/json");
     }
     default: {
       const media =

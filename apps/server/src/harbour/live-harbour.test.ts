@@ -33,31 +33,21 @@ function cut() {
 }
 
 /**
- * 偽の DeepInfra。審査は reviews が返す応答（なければ許可）を、文章は drafts が返す応答（なければ文章）を返す。
- * call は、審査と文章それぞれの何回目か（1から）。
+ * 偽の DeepInfra。文章は drafts が返す応答（なければ文章）を返す。call は、何回目の呼び出しか（1から）。
+ * 届く依頼は、文章を書く依頼だけ。検査の依頼は送らない（T-095）。
  */
-function deepinfra(
-  drafts: (model: string, call: number) => Response | undefined = () => undefined,
-  reviews: (call: number) => Response | undefined = () => undefined,
-) {
-  const calls: { model: string; kind: "moderation" | "draft"; key: string }[] = [];
+function deepinfra(drafts: (model: string, call: number) => Response | undefined = () => undefined) {
+  const calls: { model: string; key: string }[] = [];
   const request = vi.fn<typeof fetch>(async (url, options) => {
     expect(String(url)).toBe("https://api.deepinfra.com/v1/openai/chat/completions");
     const body = JSON.parse(String(options?.body));
-    const kind = body.messages[0].content.includes("内容検査を行う") ? "moderation" : "draft";
-    calls.push({ model: body.model, kind, key: new Headers(options?.headers).get("Idempotency-Key") ?? "" });
-    if (kind === "moderation") {
-      return (
-        reviews(calls.filter((call) => call.kind === "moderation").length) ??
-        sse('{"allowed":true,"reasons":[],"crisis":false}', { prompt_tokens: 100, completion_tokens: 10 })
-      );
-    }
     expect(body.max_tokens).toBe(3000);
     expect(body.temperature).toBe(0.7);
-    return drafts(body.model, calls.filter((call) => call.kind === "draft").length) ?? sse(JSON.stringify(story));
+    calls.push({ model: body.model, key: new Headers(options?.headers).get("Idempotency-Key") ?? "" });
+    return drafts(body.model, calls.length) ?? sse(JSON.stringify(story));
   });
-  const draftCalls = () => calls.filter(({ kind }) => kind === "draft");
-  return { request, calls, draftCalls };
+  const draftCalls = () => calls;
+  return { request, draftCalls };
 }
 
 describe("港の作品を実AIの経路で通す（偽の DeepInfra）", { timeout: 30_000 }, () => {
@@ -81,10 +71,10 @@ describe("港の作品を実AIの経路で通す（偽の DeepInfra）", { timeo
   });
 
   it("依頼→文章→街に出す→読み直しを通し、街に出す再送でコインが増えない", async () => {
-    const { request, calls } = deepinfra();
+    const { request, draftCalls } = deepinfra();
     const { summary, file } = await runHarbourTrial(env, { request, folder, pollMs: 10 });
     expect(summary).toMatchObject({
-      models: { standard: glm, fallback: deepseek, moderation: glm },
+      models: { standard: glm, fallback: deepseek },
       drafted: "drafted",
       outcome: "ok",
       released: "released",
@@ -101,9 +91,9 @@ describe("港の作品を実AIの経路で通す（偽の DeepInfra）", { timeo
       coins: 120,
       failures: [],
     });
-    // 審査3回（依頼の指示・依頼文・文章）は GLM の単価で20ずつ、文章は650。
-    expect(summary.costMicroUsd).toBe(710);
-    expect(calls.map(({ kind }) => kind)).toEqual(["moderation", "moderation", "draft", "moderation"]);
+    // 呼ぶのは文章の1回だけ。GLM の単価で650。検査はしない（T-095）。
+    expect(summary.costMicroUsd).toBe(650);
+    expect(draftCalls()).toHaveLength(1);
     expect(trialPassed(summary)).toBe(true);
 
     expect(path.dirname(file)).toBe(folder);
@@ -131,8 +121,8 @@ describe("港の作品を実AIの経路で通す（偽の DeepInfra）", { timeo
       milestones: 1,
       coins: 120,
     });
-    // 審査3回と文章1回を、2つの仕事で合わせる。
-    expect(summary.costMicroUsd).toBe(710 * 2);
+    // 文章を2回書いた分。
+    expect(summary.costMicroUsd).toBe(650 * 2);
     expect(trialPassed(summary)).toBe(true);
     const [first, second] = draftCalls();
     expect(first?.key).not.toBe(second?.key);
@@ -168,7 +158,7 @@ describe("港の作品を実AIの経路で通す（偽の DeepInfra）", { timeo
       attempts: 1,
       failures: [],
     });
-    expect(summary.costMicroUsd).toBe(60 + 800);
+    expect(summary.costMicroUsd).toBe(800);
     expect(trialPassed(summary)).toBe(true);
     const [first, second] = draftCalls();
     expect([first?.model, second?.model]).toEqual([glm, deepseek]);
@@ -212,45 +202,5 @@ describe("港の作品を実AIの経路で通す（偽の DeepInfra）", { timeo
     });
     expect(trialPassed(summary)).toBe(true);
     expect(draftCalls().map(({ model }) => model)).toEqual([glm, deepseek, glm]);
-  });
-
-  it("依頼の指示の審査が JSON でない応答を返したら、段と理由を残して止まる（予約の前）", async () => {
-    const { request, draftCalls } = deepinfra(undefined, (call) => (call === 1 ? sse("許可します") : undefined));
-    const { summary } = await runHarbourTrial(env, { request, folder, pollMs: 10 });
-    expect(summary).toMatchObject({
-      drafted: "failed",
-      outcome: "provider_unknown",
-      jobs: 1,
-      reserves: 0,
-      milestones: 0,
-      failures: [{ step: "instructions", kind: "malformed", detail: "not_json" }],
-    });
-    expect(draftCalls()).toHaveLength(0);
-    expect(trialPassed(summary)).toBe(false);
-  });
-
-  it("依頼文の審査の応答に余分な項目があれば、項目名を符号で残す。応答の中身は残さない", async () => {
-    const extra = JSON.stringify({ allowed: true, reasons: [], crisis: false, note: "嵐の夜の話です" });
-    const { request } = deepinfra(undefined, (call) => (call === 2 ? sse(extra) : undefined));
-    const { summary } = await runHarbourTrial(env, { request, folder, pollMs: 10 });
-    expect(summary.failures).toEqual([{ step: "brief", kind: "malformed", detail: "unrecognized_keys:note" }]);
-    expect(JSON.stringify(summary)).not.toMatch(/嵐の夜|fake-key|deepinfra\.com/);
-  });
-
-  it("できた文章の審査が途中で切れたら、review の unknown として残す", async () => {
-    const { request } = deepinfra(undefined, (call) => (call === 3 ? cut() : undefined));
-    const { summary } = await runHarbourTrial(env, { request, folder, pollMs: 10 });
-    expect(summary).toMatchObject({
-      drafted: "failed",
-      outcome: "provider_unknown",
-      failures: [{ step: "review", kind: "unknown", detail: "stream" }],
-    });
-  });
-
-  it("依頼文の審査の許可に crisis が抜けていても、危機なしと読んで最後まで通る（T-090）", async () => {
-    const { request } = deepinfra(undefined, (call) => (call === 2 ? sse('{"allowed":true,"reasons":[]}') : undefined));
-    const { summary } = await runHarbourTrial(env, { request, folder, pollMs: 10 });
-    expect(summary).toMatchObject({ drafted: "drafted", released: "released", coins: 120, failures: [] });
-    expect(trialPassed(summary)).toBe(true);
   });
 });

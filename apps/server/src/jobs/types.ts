@@ -1,8 +1,10 @@
 import { IsoTime, MicroUsd, MilliEnergy, UserId } from "@aurora/contracts";
 import { z } from "zod";
 
+/** moderation は、T-095 より前の記録を読むためだけに残す。新しくは作らない。 */
 export const JobKind = z.enum(["text", "image", "music", "speech", "video", "moderation"]);
 export type JobKind = z.infer<typeof JobKind>;
+/** blocked_content と crisis は、T-095 より前の記録を読むためだけに残す。新しくは作らない。 */
 export const ErrorCode = z.enum([
   "stopped",
   "daily_limit",
@@ -54,6 +56,7 @@ export const Outcome = z.discriminatedUnion("ok", [
 ]);
 export type Outcome = z.infer<typeof Outcome>;
 
+// checked と approved は、T-095 より前の検査の進み。古い記録を読むためだけに残す。
 const Progress = z.object({
   checked: z.number().int().nonnegative().default(0),
   pending: z.boolean().default(false),

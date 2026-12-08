@@ -1,6 +1,5 @@
-import { ArtifactRef, RecipeStep } from "@aurora/contracts";
+import { RecipeStep } from "@aurora/contracts";
 import { expect, it } from "vitest";
-import { GenerationRequest } from "../gateway/requests.ts";
 import { createFakePorts } from "../providers/fakes.ts";
 import { makeStepRequest } from "./generate.ts";
 import type { StepRecord } from "./records.ts";
@@ -31,26 +30,10 @@ it("長い構想があっても有効なJSONで利用者の言葉と選択を渡
   });
 });
 
-it("長い作品は全文を検査に渡し、上限超過を境界で拒む", async () => {
+it("検査の段からは、生成の依頼を作らない。手元で通す（T-095）", async () => {
   const step = RecipeStep.parse({ id: "check", kind: "moderate", label: "検査する" });
-  const body = "あ".repeat(20_000) + "終";
-  const artifact = ArtifactRef.parse({
-    id: "11111111-0000-4000-8000-000000000001",
-    kind: "text",
-    mime: "text/plain",
-    url: "/media/11111111-0000-4000-8000-000000000001",
-  });
   const { storage } = createFakePorts();
-  await storage.put(artifact.id, Buffer.from(body), artifact.mime);
-  const write: StepRecord = {
-    stepId: step.id,
-    index: 0,
-    attempt: 1,
-    state: "done",
-    input: null,
-    result: { artifact },
-  };
-  const result = await makeStepRequest(project, step, [write], null, null, models, storage);
-  expect(result).toMatchObject({ kind: "moderation", request: { text: body, forRelease: true } });
-  expect(GenerationRequest.safeParse(result).success).toBe(false);
+  await expect(makeStepRequest(project, step, [], null, null, models, storage)).rejects.toThrow(
+    "検査の段は手元で通します。",
+  );
 });

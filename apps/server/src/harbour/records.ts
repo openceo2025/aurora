@@ -23,10 +23,10 @@ export async function workFor(tx: Queryable, userId: UserId, id: HarbourWorkId, 
 }
 
 /** 写しに入れる、本人の作品（新しい順に50まで）と相談（新しい順に20まで）。 */
-export async function readHarbour(tx: Queryable, userId: UserId, crisisText: string): Promise<HarbourView> {
+export async function readHarbour(tx: Queryable, userId: UserId): Promise<HarbourView> {
   const rows = await tx.query(
     `select ${columns} from harbour_works where user_id = $1 order by requested_at desc, id desc limit 50`,
     [userId],
   );
-  return HarbourView.parse({ works: rows.map(toView), consults: await readConsults(tx, userId, crisisText) });
+  return HarbourView.parse({ works: rows.map(toView), consults: await readConsults(tx, userId) });
 }

@@ -20,7 +20,8 @@ const missing = <T extends z.ZodType>(schema: T) => schema.nullable().transform(
 /**
  * - waiting：社員の返事を待つ。
  * - answered：返事まで済んだ。
- * - blocked・failed・crisis：止めた発言。文は消してある。
+ * - failed：返事を作れなかった発言。文は消してある。
+ * - blocked・crisis：T-095 より前に、審査や危機の判定で止めた発言（文は消してある）。新しくは作らない。
  */
 export const TurnState = z.enum(["waiting", "answered", "blocked", "failed", "crisis"]);
 export type TurnState = z.infer<typeof TurnState>;
@@ -93,11 +94,8 @@ export function latestPlan(consult: ConsultRecord) {
   return answeredTurns(consult).findLast((turn) => turn.plan !== undefined)?.plan;
 }
 
-/**
- * 写しの形にする。返事まで済んだ発言だけを入れる（返事を待つ発言は、まだ審査を通っていない）。
- * 危機の定型文は、危機で止めた相談にだけ付ける。
- */
-export function consultView(consult: ConsultRecord, crisisText: string): HarbourConsultView {
+/** 写しの形にする。返事まで済んだ発言だけを入れる。 */
+export function consultView(consult: ConsultRecord): HarbourConsultView {
   return HarbourConsultView.parse({
     id: consult.id,
     companyId: consult.companyId,
@@ -113,7 +111,6 @@ export function consultView(consult: ConsultRecord, crisisText: string): Harbour
       repliedAt,
     })),
     notice: consult.notice,
-    crisisText: consult.state === "crisis" ? crisisText : undefined,
     workId: consult.workId,
     startedAt: consult.startedAt,
     updatedAt: consult.updatedAt,
@@ -121,7 +118,7 @@ export function consultView(consult: ConsultRecord, crisisText: string): Harbour
 }
 
 /** 写しに入れる、本人の相談。新しい順に20まで。 */
-export async function readConsults(tx: Queryable, userId: UserId, crisisText: string) {
+export async function readConsults(tx: Queryable, userId: UserId) {
   const rows = z
     .array(ConsultRow)
     .parse(
@@ -136,6 +133,6 @@ export async function readConsults(tx: Queryable, userId: UserId, crisisText: st
     rows.map(({ id }) => id),
   );
   return rows.map((consult) =>
-    consultView({ ...consult, turns: turns.filter((turn) => turn.consultId === consult.id) }, crisisText),
+    consultView({ ...consult, turns: turns.filter((turn) => turn.consultId === consult.id) }),
   );
 }

@@ -124,9 +124,10 @@ describe("つくり手のふるまい", () => {
     const delta = createDeltaHub();
     const collected: string[] = [];
     delta.subscribe(userId, ({ text }) => collected.push(text));
-    const generate = vi.fn(async () => reply("画面には出ません。"));
-    const inspect = vi.fn(async () => "crisis" as const);
-    const director = createDirector({ db, content, delta, ai: { generate, inspect } });
+    // 危機は、返事の userAct で知る（検査の接続口による判定は T-095 でやめた）。最初の返事だけ危機にする。
+    let calls = 0;
+    const generate = vi.fn(async () => reply("画面には出ません。", calls++ === 0 ? { userAct: "crisis" } : {}));
+    const director = createDirector({ db, content, delta, ai: { generate } });
     const result = await director.respond(cue(1, { talk: "試験の危機入力", trigger: "idle_talk" }));
     expect(result).toMatchObject({
       crisis: true,
@@ -136,13 +137,12 @@ describe("つくり手のふるまい", () => {
     expect(result.crisisText).toBe(content.crisis);
     expect(collected.join("")).toBe(content.crisis);
     await director.respond(cue(2, { trigger: "work_completed", peak: true }));
-    expect(generate).not.toHaveBeenCalled();
-    expect(inspect).toHaveBeenCalledTimes(1);
+    expect(generate).toHaveBeenCalledTimes(1);
     expect(await db.query("select seq from events")).toEqual([]);
     expect(await db.query("select state -> 'crises' as count from director_states")).toEqual([{ count: 1 }]);
     const next = await director.respond(cue(3, { visitId: "new", trigger: "visit" }));
     expect(next.crisis).toBe(false);
-    expect(generate).toHaveBeenCalledTimes(1);
+    expect(generate).toHaveBeenCalledTimes(2);
   });
 
   it("32–33 一人称を見た目で選び、呼び方とつくり手の最新の名前を埋める", async () => {
@@ -152,9 +152,6 @@ describe("つくり手のふるまい", () => {
       db,
       content: data,
       ai: {
-        async inspect() {
-          return "allowed";
-        },
         generate,
       },
     });
@@ -183,9 +180,6 @@ describe("つくり手のふるまい", () => {
       content: data,
       report,
       ai: {
-        async inspect() {
-          return "allowed";
-        },
         async generate() {
           return "";
         },
@@ -209,9 +203,6 @@ describe("つくり手のふるまい", () => {
       content: data,
       voice,
       ai: {
-        async inspect() {
-          return "allowed";
-        },
         async generate() {
           return "";
         },
@@ -237,7 +228,7 @@ describe("つくり手のふるまい", () => {
     expect(voice).toHaveBeenCalledTimes(1);
   });
 
-  it("危機の判定と生成の原文を、実際の関門を通してもDB・保管先・出来事に残さない", async () => {
+  it("生成の原文と危機の返事を、実際の関門を通してもDB・保管先・出来事に残さない", async () => {
     const ports = createFakePorts();
     const providerText = vi.fn(async () => reply("試験用生成原文", { userAct: "crisis" }));
     ports.text.house = {
@@ -270,13 +261,11 @@ describe("つくり手のふるまい", () => {
     expect(put).not.toHaveBeenCalled();
     expect(appendOutcome).not.toHaveBeenCalled();
     expect(await db.query("select seq from events")).toEqual([]);
+    // 相手の発言は検査しないので、仕事は返事の1つだけ（T-095）。
     const jobs = await db.query("select request, progress, result from generation_jobs");
-    expect(jobs).toHaveLength(2);
+    expect(jobs).toHaveLength(1);
     expect(JSON.stringify(jobs)).not.toMatch(/試験用[会生]/);
-    expect(jobs).toMatchObject([
-      { request: "", progress: {} },
-      { request: "", progress: {} },
-    ]);
+    expect(jobs).toMatchObject([{ request: "", progress: {} }]);
   });
 
   it("実データの言葉の検査と作り直しを通して、承認済みの文字だけを配信する", async () => {
@@ -290,9 +279,6 @@ describe("つくり手のふるまい", () => {
       content,
       delta,
       ai: {
-        async inspect() {
-          return "allowed";
-        },
         generate,
       },
     });
@@ -333,9 +319,6 @@ describe("つくり手のふるまい", () => {
       delta,
       picture,
       ai: {
-        async inspect() {
-          return "allowed";
-        },
         async generate() {
           return reply("できました。");
         },

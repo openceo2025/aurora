@@ -85,7 +85,7 @@ describe("生成の関門", () => {
       expect(Buffer.from(data ?? []).toString("utf8")).toBe("試験用の文章です。");
       expect(result.result.artifact.key).not.toBe(one.id);
     }
-    expect(call.mock.calls.map(([kind]) => kind)).toEqual(["moderation", "text", "moderation"]);
+    expect(call.mock.calls.map(([kind]) => kind)).toEqual(["text"]);
     expect(await gateway.submit(alice, "create", text)).toEqual(result);
     expect(await ledger.getBalance(alice)).toEqual({ coins: 0, milliEnergy: 9000 });
     expect(
@@ -95,45 +95,34 @@ describe("生成の関門", () => {
     expect(await db.query("select request, progress from generation_jobs")).toEqual([{ request: "", progress: {} }]);
   });
 
-  it("入力が否認されたら予約せず、出力が否認されたら保存せず予約を戻す", async () => {
-    const ports = createFakePorts({
-      block: (input) => Boolean(input.text?.includes("禁止") || input.text?.includes("試験用")),
-    });
+  it("内容を検査せず、以前は止めていた依頼もそのまま提供元に渡して確定する（T-095）", async () => {
+    const call = vi.fn();
+    const sent: string[] = [];
+    const ports = createFakePorts({ onCall: call, costMicroUsd: 10 });
+    const fake = ports.text.house;
+    ports.text.house = {
+      async *stream(input, context) {
+        sent.push(input.system, ...input.messages.map(({ content }) => String(content)));
+        yield* fake.stream(input, context);
+      },
+    };
     const put = vi.spyOn(ports.storage, "put");
     const { gateway, ledger } = await setup(ports);
-    await gateway.submit(alice, "input", { ...text, request: { ...text.request, system: "禁止" } });
+    const manga = "高校二年の主人公が部活で優勝するまでのマンガの筋書き";
+    await gateway.submit(alice, "work", { ...text, request: { ...text.request, messages: [{ role: "user", content: manga }] } });
     await gateway.workOne();
-    expect(await db.query("select id from energy_ledger where kind = 'reserve'")).toEqual([]);
-    expect((await gateway.get(alice, "input"))?.result).toEqual({ ok: false, code: "blocked_content" });
-    await gateway.submit(alice, "output", text);
-    await gateway.workOne();
-    expect((await gateway.get(alice, "output"))?.result).toEqual({ ok: false, code: "blocked_content" });
-    expect(put).not.toHaveBeenCalled();
-    expect(await ledger.getBalance(alice)).toEqual({ coins: 0, milliEnergy: 10_000 });
-  });
-
-  it("会話と名乗った文章の依頼だけ、入力と出力の審査を会話の検査にする（T-091）", async () => {
-    const checks: { text?: string; conversation?: boolean }[] = [];
-    const ports = createFakePorts({
-      block: ({ text: checked, conversation }) => {
-        checks.push({ text: checked, ...(conversation === undefined ? {} : { conversation }) });
-        return false;
-      },
+    expect((await gateway.get(alice, "work"))?.result).toMatchObject({ ok: true });
+    const family = "小学生の娘の誕生日に、何か贈れるものを作りたい。";
+    await gateway.submitPrivate(alice, "talk", {
+      ...text,
+      request: { ...text.request, system: "相談の指示", messages: [{ role: "user", content: family }] },
     });
-    const { gateway } = await setup(ports);
-    const talk = { ...text, request: { ...text.request, system: "相談の指示" }, conversation: true };
-    await gateway.submitPrivate(alice, "talk", talk);
     await gateway.workOne();
     expect(await gateway.takePrivateText(alice, "talk")).toBe("試験用の文章です。");
-    expect(checks).toEqual([
-      { text: "相談の指示", conversation: true },
-      { text: "短い文章", conversation: true },
-      { text: "試験用の文章です。", conversation: true },
-    ]);
-    checks.length = 0;
-    await gateway.submit(alice, "work", { ...text, conversation: false });
-    await gateway.workOne();
-    expect(checks).toEqual([{ text: "短い文章" }, { text: "試験用の文章です。" }]);
+    expect(sent).toEqual(["", manga, "相談の指示", family]);
+    expect(call.mock.calls.map(([kind]) => kind)).toEqual(["text", "text"]);
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(await ledger.getBalance(alice)).toEqual({ coins: 0, milliEnergy: 8000 });
   });
 
   it("提供元の失敗で全額戻し、結果不明なら再送せず、原文をエラー欄に残さない", async () => {
@@ -160,7 +149,7 @@ describe("生成の関門", () => {
     ]);
   });
 
-  it("処理前の一時拒否だけ間隔を空けて再試行し、判定済みの入力を繰り返さない", async () => {
+  it("処理前の一時拒否だけ間隔を空けて再試行し、同じ冪等キーで送り直す", async () => {
     let rejected = 0;
     const call = vi.fn();
     const ports = createFakePorts({
@@ -175,7 +164,7 @@ describe("生成の関門", () => {
     time += 1000;
     await gateway.workOne();
     expect((await gateway.get(alice, "retry"))?.status).toBe("done");
-    expect(call.mock.calls.map(([kind]) => kind)).toEqual(["moderation", "text", "text", "moderation"]);
+    expect(call.mock.calls.map(([kind]) => kind)).toEqual(["text", "text"]);
     const textAttempts = call.mock.calls.filter(([kind]) => kind === "text");
     expect(textAttempts[0]?.[1]).toBe(textAttempts[1]?.[1]);
   });
@@ -196,7 +185,7 @@ describe("生成の関門", () => {
     time += 1000;
     await gateway.workOne();
     expect((await gateway.get(alice, "failure"))?.status).toBe("done");
-    expect(calls.mock.calls.map(([kind]) => kind)).toEqual(["moderation", "text", "moderation"]);
+    expect(calls.mock.calls.map(([kind]) => kind)).toEqual(["text"]);
     expect(await db.query("select kind from energy_ledger where kind = 'settle'")).toEqual([{ kind: "settle" }]);
     expect(await ledger.getBalance(alice)).toEqual({ coins: 0, milliEnergy: 9000 });
     expect(await db.query("select job_id from test_outcomes")).toHaveLength(1);
@@ -238,11 +227,13 @@ describe("生成の関門", () => {
       time += 1;
       await gateway.workOne();
       expect((await gateway.get(bob, "two"))?.result).toEqual({ ok: false, code: "daily_limit" });
-      expect(calls).toHaveBeenCalledTimes(1);
+      // Alice の呼び出しは提供元の手前で待っている。Bob は提供元を呼ばずに止まる。
+      expect(calls).not.toHaveBeenCalled();
     } finally {
       finish.resolve();
       await first;
     }
+    expect(calls).toHaveBeenCalledTimes(1);
     expect((await gateway.get(alice, "one"))?.status).toBe("done");
   });
 
@@ -282,41 +273,38 @@ describe("生成の関門", () => {
     expect(calls).not.toHaveBeenCalled();
   });
 
-  it("別種類の仕事が同じ検査口で競合しても、検査の同時上限を守る", async () => {
+  it("同じ種類の仕事は、同時上限を超えて提供元を呼ばない", async () => {
     const entered = Promise.withResolvers<void>();
     const finish = Promise.withResolvers<void>();
     const ports = createFakePorts();
-    const fake = ports.moderation.check;
-    const check = vi.fn(fake);
-    ports.moderation.check = async (input, context) => {
-      if (check.mock.calls.length === 0) {
-        const pending = check(input, context);
-        entered.resolve();
-        await finish.promise;
-        return pending;
-      }
-      return check(input, context);
+    const fake = ports.text.house;
+    let calls = 0;
+    ports.text.house = {
+      async *stream(input, context) {
+        calls++;
+        if (calls === 1) {
+          entered.resolve();
+          await finish.promise;
+        }
+        yield* fake.stream(input, context);
+      },
     };
     const { gateway } = await setup(ports, {
       concurrency: { text: 1, image: 1, music: 1, speech: 1, video: 1, moderation: 1 },
     });
     await gateway.submit(alice, "first", text);
     time += 1;
-    await gateway.submit(bob, "second", {
-      kind: "image",
-      request: { model: "fake", prompt: "絵", width: 64, height: 64 },
-    });
+    await gateway.submit(bob, "second", text);
     const first = gateway.workOne();
     try {
       await Promise.race([entered.promise, first]);
-      await gateway.workOne();
+      expect(await gateway.workOne()).toBe(false);
       expect((await gateway.get(bob, "second"))?.status).toBe("queued");
-      expect(check).toHaveBeenCalledTimes(1);
+      expect(calls).toBe(1);
     } finally {
       finish.resolve();
       await first;
     }
-    time += 250;
     await gateway.workOne();
     expect((await gateway.get(bob, "second"))?.status).toBe("done");
     expect(await db.query("select attempts from generation_jobs where user_id = $1", [bob])).toEqual([{ attempts: 1 }]);
@@ -342,7 +330,7 @@ describe("生成の関門", () => {
     expect(await db.query("select kind from energy_ledger where kind = 'release'")).toHaveLength(1);
   });
 
-  it("偽の接続口6種（文・絵・音・声・映像・検査）で保存まで進む", async () => {
+  it("偽の接続口5種（文・絵・音・声・映像）で保存まで進む", async () => {
     const video = { bytes: Buffer.from("89504e470d0a1a0a", "hex"), mime: "image/png", seconds: 1 } as const;
     const inputs: GenerationRequest[] = [
       text,
@@ -350,7 +338,6 @@ describe("生成の関門", () => {
       { kind: "music", request: { model: "fake", prompt: "音", seconds: 2 } },
       { kind: "speech", request: { model: "fake", text: "声", voice: "a" } },
       { kind: "video", request: { frames: [video], width: 64, height: 64 } },
-      { kind: "moderation", request: { text: "検査", forRelease: true } },
     ];
     const { gateway } = await setup();
     for (const input of inputs) {

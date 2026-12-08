@@ -1,7 +1,6 @@
 import { HarbourObject, type HarbourPlan, type HarbourQuestion } from "@aurora/contracts";
 import { z } from "zod";
 import type { GenerationRequest } from "../gateway/requests.ts";
-import { mentionsMinor } from "../providers/minor-age.ts";
 import { foreignFragments } from "./foreign.ts";
 
 /** 相談の指示に必ず入る言葉。ローカルの模擬の社員は、これで相談を見分ける。 */
@@ -36,8 +35,6 @@ export const consultSystem = [
     HarbourObject.options.map((id) => `${id}＝${objectNames[id]}`).join("、") +
     "。",
   "利用者が求めたものに物が要るときだけ、その物を1つ勧めます（suggest に名前を入れます）。返事では日本語の名前で呼び、まだ港にないことを正直に伝え、いま机でできる文章の形も示します。suggested にある物は、もう勧めません。",
-  "作品には、18歳未満の人物を登場させません。利用者が子どもや家族の話をするのはかまいません。話としては受け止め、企画には子どもを登場させない形（大人や動物が出てくる話、場所や季節の文章など）を示します。企画の題と依頼文に、子どもの年齢や学年を書きません。",
-  "成人向けの内容、実在の人物の再現、既存の作品の登場人物は、作品にしません。",
   "お金が稼げる、儲かるといった約束はしません。買い物を勧めません。",
   "last が true なら、これが最後の返事です。質問はせず、企画を出します。",
   "fix があれば、前の返事をその理由で作り直します。",
@@ -75,8 +72,6 @@ export function consultRequest(material: ConsultMaterial, model: string): Genera
   return {
     kind: "text",
     route: "house",
-    // 入力と出力の審査を、会話の検査にする。家族の話（「小学生の娘」など）を受ける（2026-12-08のオーナー決定）。
-    conversation: true,
     request: {
       model,
       system: consultSystem,
@@ -166,23 +161,14 @@ export function readReply(
   return { reply, ...(question && { question }), ...(plan && { plan }), ...(suggest && { suggest }) };
 }
 
-/** 「稼げる」と言わない（docs/01-product.md の6の2）。 */
-export const consultBannedWords = ["稼げ", "儲か", "必ず売れ"] as const;
-
 /** 外国語の断片として数えない語。物の名前に使う。 */
 const knownWords = "GitHub";
 
-export interface ReplyProblems {
-  /** 企画の題か依頼文に、はっきり書かれた未成年がある。 */
-  minor: boolean;
-  /** 「稼げる」などの言葉がある。 */
-  banned: boolean;
-  /** 外国語の断片がある。 */
-  foreign: boolean;
-}
-
-/** 作り直しが要る問題。allowed は、外国語の断片として数えない語の元（利用者の言葉）。 */
-export function replyProblems(reply: ConsultReply, allowed: string): ReplyProblems {
+/**
+ * 返事に外国語の断片が混じっているか。allowed は、断片として数えない語の元（利用者の言葉）。
+ * 作り直すのは、この品質の問題だけ。内容の線引きはモデルに任せる（01の0の5、T-095）。
+ */
+export function hasForeignFragments(reply: ConsultReply, allowed: string) {
   const texts = [
     reply.reply,
     reply.question?.text ?? "",
@@ -190,28 +176,8 @@ export function replyProblems(reply: ConsultReply, allowed: string): ReplyProble
     reply.plan?.title ?? "",
     reply.plan?.brief ?? "",
   ];
-  return {
-    minor: reply.plan !== undefined && mentionsMinor(briefFromPlan(reply.plan)),
-    banned: texts.some((text) => consultBannedWords.some((word) => text.includes(word))),
-    foreign: foreignFragments(texts, `${allowed}\n${knownWords}`).length > 0,
-  };
-}
-
-export function needsFix({ minor, banned, foreign }: ReplyProblems) {
-  return minor || banned || foreign;
+  return foreignFragments(texts, `${allowed}\n${knownWords}`).length > 0;
 }
 
 /** 作り直しを頼む理由。 */
-export function fixFor({ minor, banned, foreign }: ReplyProblems) {
-  return [
-    minor
-      ? "前の企画の題か依頼文に、18歳未満の人物（年齢や学年）が入っていました。子どもを登場させない企画に直してください。"
-      : "",
-    banned
-      ? "前の返事に「稼げる」「儲かる」のような言葉が入っていました。お金の約束にふれずに返事をしてください。"
-      : "",
-    foreign ? "前の返事に外国語の単語や中国語の字が混じっていました。自然な日本語だけで書いてください。" : "",
-  ]
-    .filter(Boolean)
-    .join("\n");
-}
+export const foreignFix = "前の返事に外国語の単語や中国語の字が混じっていました。自然な日本語だけで書いてください。";

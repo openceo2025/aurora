@@ -22,7 +22,7 @@ import { GenerationError, Outcome } from "../jobs/types.ts";
 import type { createLedger } from "../ledger/index.ts";
 import { lockWallet } from "../ledger/records.ts";
 import { projectCommands, resolveQuestion, type ProjectPrices } from "./commands.ts";
-import { ModerationDenied, makeStepRequest, readStepResult, type MediaModels } from "./generate.ts";
+import { makeStepRequest, readStepResult, type MediaModels } from "./generate.ts";
 import { projectById, questionFor, stageKey, stages, type ProjectRecord, type StepRecord } from "./records.ts";
 
 type Ledger = Pick<ReturnType<typeof createLedger>, "changeEnergyIn" | "changeEnergy">;
@@ -119,14 +119,7 @@ export function createProjects({
       await emit({ type: "agent.activity", agentId, activity: "troubled", note: "作品を完成できませんでした。" });
   }
 
-  async function complete(
-    tx: Queryable,
-    project: ProjectRecord,
-    rows: StepRecord[],
-    at: string,
-    emit: Emit,
-    state: "private" | "blocked" = "private",
-  ) {
+  async function complete(tx: Queryable, project: ProjectRecord, rows: StepRecord[], at: string, emit: Emit) {
     const parts = project.recipe.steps
       .filter(({ kind }) => kind !== "plan" && kind !== "moderate")
       .flatMap((step) =>
@@ -153,25 +146,18 @@ export function createProjects({
       cover: parts.find((part) => part.kind === "image"),
       parts,
       agentIds: project.agents,
-      state,
+      state: "private",
       completedAt: at,
       residents: { views: 0, likes: 0, buys: 0 },
       humans: { views: 0, likes: 0, buys: 0 },
       coins: 0,
     });
-    if (state === "blocked") {
-      await ledger.changeEnergyIn(tx, project.userId, at, `project:${project.id}:release`, {
-        kind: "release",
-        reservationId: project.reservedId,
-      });
-    } else {
-      await ledger.changeEnergyIn(tx, project.userId, at, `project:${project.id}:settle`, {
-        kind: "settle",
-        reservationId: project.reservedId,
-        actualMilliEnergy: project.price,
-        costMicroUsd: 0,
-      });
-    }
+    await ledger.changeEnergyIn(tx, project.userId, at, `project:${project.id}:settle`, {
+      kind: "settle",
+      reservationId: project.reservedId,
+      actualMilliEnergy: project.price,
+      costMicroUsd: 0,
+    });
     await tx.query("insert into works (project_id,id,user_id,home_id,view) values ($1,$2,$3,$4,$5)", [
       project.id,
       work.id,
@@ -186,8 +172,8 @@ export function createProjects({
       await emit({
         type: "agent.activity",
         agentId,
-        activity: state === "blocked" ? "troubled" : "celebrating",
-        note: state === "blocked" ? "公開の検査に通らなかったため、拠点に残しました。" : "作品ができました。",
+        activity: "celebrating",
+        note: "作品ができました。",
       });
   }
 
@@ -202,12 +188,8 @@ export function createProjects({
   ) {
     const index = step.fanOut ? row.index : undefined;
     const ref = { projectId: project.id, stepId: row.stepId, index };
-    let denied = false;
     const result = outcome.ok
-      ? await readStepResult(project, step, outcome, ports.storage).catch((error: unknown) => {
-          denied = error instanceof ModerationDenied;
-          return undefined;
-        })
+      ? await readStepResult(project, step, outcome, ports.storage).catch(() => undefined)
       : undefined;
     if (result) {
       await tx.query(
@@ -218,7 +200,7 @@ export function createProjects({
       await emit({ type: "step.completed", ...ref, preview: result.artifact });
       return;
     }
-    const willRetry = !denied && row.attempt < 3 && (outcome.ok || outcome.code === "provider_failed");
+    const willRetry = row.attempt < 3 && (outcome.ok || outcome.code === "provider_failed");
     await emit({ type: "step.failed", ...ref, willRetry });
     if (willRetry) {
       await tx.query(
@@ -232,11 +214,7 @@ export function createProjects({
         "update project_steps set state = 'failed', input = null where project_id = $1 and step_id = $2 and item_index = $3",
         [project.id, row.stepId, row.index],
       );
-      if (denied && step.kind === "moderate") {
-        await complete(tx, project, await stages(tx, project.id), at, emit, "blocked");
-      } else {
-        await failProject(tx, project, at, emit);
-      }
+      await failProject(tx, project, at, emit);
     }
   }
 
@@ -325,7 +303,8 @@ export function createProjects({
         const agentId = project.agents[index % project.agents.length];
         const ref = { projectId: id, stepId: step.id, index: step.fanOut ? index : undefined };
         let input: string | null = null;
-        if (step.kind !== "assemble") {
+        // 組み立てと検査の段は、生成を呼ばずに手元で通す（検査はしない。T-095）。
+        if (step.kind !== "assemble" && step.kind !== "moderate") {
           try {
             const request = GenerationRequest.parse(
               await makeStepRequest(

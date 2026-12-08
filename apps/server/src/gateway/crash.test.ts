@@ -35,7 +35,7 @@ it("提供元の結果を記録した後に子プロセスを強制終了し、�
         throw new Error("保存段階より先に試験のプロセスが終了しました。");
       }),
     ]);
-    expect(calls).toEqual(["moderation", "text", "moderation"]);
+    expect(calls).toEqual(["text"]);
     expect(child.kill("SIGKILL")).toBe(true);
     await exited;
     const db = await createPgliteDb({ dataDir });

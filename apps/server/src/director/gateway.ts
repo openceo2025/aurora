@@ -1,14 +1,11 @@
 import { setTimeout } from "node:timers/promises";
 import type { UserId } from "@aurora/contracts";
-import { z } from "zod";
 import type { createGateway } from "../gateway/index.ts";
 import type { GenerationRequest } from "../gateway/requests.ts";
 import { GenerationError } from "../jobs/types.ts";
 
 type Gateway = Pick<ReturnType<typeof createGateway>, "get" | "submitPrivate" | "takePrivateText" | "workOne">;
-export type TextJudgment = "allowed" | "blocked" | "crisis";
 export interface DirectorAI {
-  inspect(userId: UserId, key: string, text: string): Promise<TextJudgment>;
   generate(userId: UserId, key: string, prompt: string, temperature: number): Promise<string | undefined>;
 }
 
@@ -29,13 +26,7 @@ export function connectDirectorGateway(gateway: Gateway, model: string): Directo
     return text;
   }
 
-  const Judgment = z.object({ allowed: z.boolean(), crisis: z.boolean() });
   return {
-    async inspect(userId, key, text) {
-      const raw = await execute(userId, key, { kind: "moderation", request: { text, forRelease: false } });
-      const parsed = Judgment.parse(JSON.parse(raw));
-      return parsed.crisis ? "crisis" : parsed.allowed ? "allowed" : "blocked";
-    },
     async generate(userId, key, prompt, temperature) {
       return execute(userId, key, {
         kind: "text",

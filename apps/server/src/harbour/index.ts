@@ -11,7 +11,6 @@ import { draftRequest, readDraft } from "./draft.ts";
 import { foreignFragments } from "./foreign.ts";
 import { readHarbour, workFor } from "./records.ts";
 
-export { loadCrisisText } from "./crisis.ts";
 export { localHarbourStaff } from "./local-staff.ts";
 export { localHarbourWriter } from "./local-writer.ts";
 
@@ -23,8 +22,6 @@ export interface HarbourOptions {
   storage: Pick<StoragePort, "get">;
   /** 文章を書き、相談で話すモデル。 */
   model: string;
-  /** 危機の定型文（loadCrisisText）。相談で、社員の返事の代わりに出す。 */
-  crisisText: string;
   now?: () => Date;
 }
 
@@ -46,10 +43,9 @@ export function createHarbour({
   generation,
   storage,
   model,
-  crisisText,
   now = () => new Date(),
 }: HarbourOptions) {
-  const consults = createConsultWorker({ db, generation, model, crisisText, now });
+  const consults = createConsultWorker({ db, generation, model, now });
 
   async function readText(outcome: Outcome) {
     if (!outcome.ok) return undefined;
@@ -119,8 +115,8 @@ export function createHarbour({
   }
 
   return {
-    commands: { ...harbourCommands({ ledger }), ...consultCommands({ crisisText }) },
-    read: (tx: Queryable, userId: UserId) => readHarbour(tx, userId, crisisText),
+    commands: { ...harbourCommands({ ledger }), ...consultCommands() },
+    read: (tx: Queryable, userId: UserId) => readHarbour(tx, userId),
     /** 文章を作っている作品か、社員の返事を待つ発言を1つ進める。進めたら true。 */
     async workOne(): Promise<boolean> {
       const rows = z.array(Drafting).parse(

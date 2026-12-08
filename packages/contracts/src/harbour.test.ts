@@ -125,7 +125,7 @@ describe("汐灯港の出来事と写し", () => {
     const [exchange] = consult.exchanges;
     const withExchange = (change: object) => ({ ...consult, exchanges: [{ ...exchange, ...change }] });
     const parse = (value: object) => Event.safeParse({ type: "harbour.consult_changed", consult: value }).success;
-    expect(parse({ ...consult, state: "crisis", crisisText: "ここからは、役を離れて" })).toBe(true);
+    expect(parse({ ...consult, state: "crisis" })).toBe(true);
     expect(parse({ ...consult, state: "commissioned", workId })).toBe(true);
     expect(parse({ ...consult, state: "closed" })).toBe(false);
     expect(parse({ ...consult, notice: "crisis" })).toBe(false);

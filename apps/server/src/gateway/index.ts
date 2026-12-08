@@ -18,13 +18,15 @@ import type { createLedger } from "../ledger/index.ts";
 import { ProviderRejected } from "../providers/errors.ts";
 import { createPrivateCalls, privatePrefix } from "./private.ts";
 import { executeProvider, validateTextOutput } from "./provider-call.ts";
-import { GenerationRequest, ModerationResult, Output, conversationCheck, inputChecks, validMedia } from "./requests.ts";
+import { GenerationRequest, Output, validMedia } from "./requests.ts";
 
 const maxAttempts = 4;
 const encode = (value: unknown) => serialize(value).toString("base64");
 const decode = (value: string): unknown => deserialize(Buffer.from(value, "base64"));
 const requestKey = z.string().min(1).max(200);
 const retryMs = (attempts: number) => Math.min(30_000, 1000 * 2 ** (attempts - 1));
+/** 種類ごとの同時実行の上限。moderation は、T-095 より前の記録の仕事のためだけに残す（新しくは作らない）。 */
+const defaultConcurrency: Record<JobKind, number> = { text: 4, image: 2, music: 1, speech: 4, video: 1, moderation: 1 };
 type Ledger = Pick<ReturnType<typeof createLedger>, "changeEnergy">;
 
 export interface GatewayOptions {
@@ -34,7 +36,6 @@ export interface GatewayOptions {
   quote(userId: UserId, input: GenerationRequest): Promise<Quote> | Quote;
   isStopped?(kind: JobKind | "all"): boolean;
   canRun?(userId: UserId, idempotencyKey: string): Promise<boolean>;
-  inspectMedia?(kind: JobKind, output: Output["content"]): Promise<boolean> | boolean;
   appendOutcome(tx: Queryable, job: { id: string; userId: UserId; kind: JobKind }, outcome: Outcome): Promise<void>;
   now?: () => Date;
   concurrency?: Record<JobKind, number>;
@@ -72,9 +73,8 @@ export function createGateway({
   appendOutcome,
   isStopped,
   canRun,
-  inspectMedia,
   now = () => new Date(),
-  concurrency = { text: 4, image: 2, music: 1, speech: 4, video: 1, moderation: 4 },
+  concurrency = defaultConcurrency,
   leaseMs = 120_000,
   deadlineMs = 900_000,
 }: GatewayOptions) {
@@ -82,7 +82,7 @@ export function createGateway({
   const privateCalls = createPrivateCalls(now, deadlineMs);
 
   function checkStopped(kind: JobKind) {
-    if (isStopped?.("all") || isStopped?.(kind) || (kind !== "moderation" && isStopped?.("moderation"))) {
+    if (isStopped?.("all") || isStopped?.(kind)) {
       throw new GenerationError("stopped");
     }
   }
@@ -150,27 +150,8 @@ export function createGateway({
       if (canRun && !(await canRun(job.userId, job.idempotencyKey))) throw new GenerationError("stopped");
       await queue.holdBudget(job);
       if (isPrivate && !privateCall) throw new GenerationError("provider_unknown");
+      // 内容の線引きは、モデル自身の安全の仕組みに任せる。関門は入力も出力も検査しない（01の0の5、T-095）。
       const input = privateCall?.request ?? GenerationRequest.parse(decode(job.request));
-      const checks = inputChecks(input);
-      for (let index = progress.checked; index < checks.length; index++) {
-        const check = checks[index];
-        if (!check) break;
-        const decision = await metered(
-          `input-${index}`,
-          "moderation",
-          async (ctx) => ModerationResult.parse(await ports.moderation.check(check, ctx)),
-          (reply) => ({
-            cost: reply.usage.costMicroUsd,
-            change:
-              reply.allowed && !reply.crisis
-                ? { checked: index + 1 }
-                : {
-                    outcome: { ok: false, code: reply.crisis && isPrivate ? "crisis" : "blocked_content" },
-                  },
-          }),
-        );
-        if (!decision.allowed || decision.crisis) throw new GenerationError("blocked_content");
-      }
       if (!progress.reservationId) {
         const reservation = await ledger.changeEnergy(
           job.userId,
@@ -200,34 +181,6 @@ export function createGateway({
       if (!output) throw new GenerationError("provider_unknown");
       if (!validMedia(input.kind, output)) throw new GenerationError("provider_failed");
       validateTextOutput(input, output);
-      if (!progress.approved) {
-        if (input.kind === "text" || input.kind === "image") {
-          const request =
-            input.kind === "text"
-              ? { text: output.text, forRelease: false, ...conversationCheck(input) }
-              : { image: { bytes: output.content.bytes, mime: output.content.mime }, forRelease: false };
-          const decision = await metered(
-            "output",
-            "moderation",
-            async (ctx) => ModerationResult.parse(await ports.moderation.check(request, ctx)),
-            (reply) => ({
-              cost: reply.usage.costMicroUsd,
-              change:
-                reply.allowed && !reply.crisis
-                  ? { approved: true }
-                  : {
-                      outcome: { ok: false, code: reply.crisis && isPrivate ? "crisis" : "blocked_content" },
-                    },
-            }),
-          );
-          if (!decision.allowed || decision.crisis) throw new GenerationError("blocked_content");
-        } else {
-          if (input.kind !== "moderation" && inspectMedia && !(await inspectMedia(input.kind, output.content))) {
-            throw new GenerationError("blocked_content");
-          }
-          await checkpoint({ approved: true });
-        }
-      }
 
       const { mime, bytes, width, height, seconds } = output.content;
       const billed = job.quote.reserveMilliEnergy === 0 ? 0 : priceFromCost(cost, job.quote);
@@ -247,9 +200,7 @@ export function createGateway({
           await queue.retry(job, 250, false);
           return;
         }
-        if (progress.outcome) {
-          // 検査の否認は、判定と使用量を一緒に記録した時点で確定している。
-        } else if (
+        if (
           !progress.pending &&
           job.attempts < maxAttempts &&
           Date.parse(job.deadline) > now().getTime() &&
@@ -312,7 +263,7 @@ export function createGateway({
     const input = parsed.data;
     const packed = encode(input);
     if (packed.length > 12 * 1024 * 1024) throw new GenerationError("invalid");
-    if (privateInput && input.kind !== "text" && input.kind !== "moderation") throw new GenerationError("invalid");
+    if (privateInput && input.kind !== "text") throw new GenerationError("invalid");
     const requestHash = privateInput ? privateCalls.hash(packed) : createHash("sha256").update(packed).digest("hex");
     if (privateInput) privateCalls.clean();
 
