@@ -3,7 +3,7 @@ id: T-096
 title: 社員の芯（モデルが道具を選び、サーバーが確かめて実行する繰り返し）
 model: opus
 wave: 6
-status: pending
+status: in_progress
 deps: [T-095]
 owns: [packages/contracts/src/ports.ts, packages/contracts/src/staff.ts, packages/contracts/src/staff.test.ts, packages/contracts/src/commands.ts, packages/contracts/src/events.ts, packages/contracts/src/world.ts, packages/contracts/src/index.ts, packages/contracts/src/protocol.test.ts, apps/server/src/staff/**, apps/server/migrations/0170_staff.sql, apps/server/src/gateway/requests.ts, apps/server/src/gateway/provider-call.ts, apps/server/src/gateway/gateway.test.ts, apps/server/src/gateway/README.md, apps/server/src/providers/text.ts, apps/server/src/providers/fakes.ts, apps/server/src/providers/fallback.ts, apps/server/src/providers/providers.test.ts, apps/server/src/providers/fallback.test.ts, apps/server/src/providers/README.md, docs/07-architecture.md]
 ---
