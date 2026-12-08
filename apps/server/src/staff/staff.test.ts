@@ -429,6 +429,38 @@ describe("社員（AIエージェント）をサーバーに通す", () => {
     }
   });
 
+  it("1回の返事で呼び出しの番号が重なっても、番号を付け直して、どの呼び出しにも返事を返す", async () => {
+    const model: TextPort = {
+      async *stream(input) {
+        if (input.messages.some(({ role }) => role === "assistant")) {
+          yield { type: "done", text: "2つ作りました。", usage: { costMicroUsd: 1 } };
+          return;
+        }
+        const write = (path: string) => ({
+          id: "call_0",
+          name: "write_file",
+          arguments: JSON.stringify({ path, content: path }),
+        });
+        yield { type: "done", text: "", usage: { costMicroUsd: 1 }, toolCalls: [write("一.md"), write("二.md")] };
+      },
+    };
+    const { app, view, ask, drain, requests } = await runtime({ model });
+    try {
+      await ask(alice, cmd(1), run(1), work(1), "2つ作って");
+      await drain();
+      expect(requests).toHaveLength(2);
+      const sent = requests[1]?.messages ?? [];
+      const ids = sent
+        .flatMap((message) => (message.role === "assistant" ? (message.toolCalls ?? []) : []))
+        .map(({ id }) => id);
+      expect(new Set(ids).size).toBe(2);
+      expect(sent.flatMap((message) => (message.role === "tool" ? [message.toolCallId] : []))).toEqual(ids);
+      expect((await view(alice))?.works[0]?.files.map(({ path }) => path)).toEqual(["一.md", "二.md"]);
+    } finally {
+      await app.close();
+    }
+  });
+
   it("1回の返事の道具は8つまで実行し、手数の上限で止める", async () => {
     const nine: [string, object][] = Array.from({ length: 9 }, (_, index) => [
       "write_file",

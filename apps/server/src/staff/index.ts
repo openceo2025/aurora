@@ -1,4 +1,4 @@
-import { StaffRunId, UserId, type StaffStopReason, type StoragePort } from "@aurora/contracts";
+import { StaffRunId, UserId, type StaffStopReason, type StoragePort, type ToolCall } from "@aurora/contracts";
 import { z } from "zod";
 import type { Db, Queryable } from "../db/types.ts";
 import { appendEvent } from "../events/store.ts";
@@ -71,6 +71,19 @@ function nextCall(messages: readonly MessageRow[]) {
 }
 
 const calls = (messages: readonly MessageRow[]) => messages.filter(({ role }) => role === "assistant").length;
+
+/**
+ * 記録する呼び出し。1回の返事の中で呼び出しの番号が重なったら、あとのものに番号を付け直す
+ * （道具の返事を番号で結ぶので、重なったままだと提供元が断る）。
+ */
+function uniqueCalls(turn: ToolTurn, seq: number): ToolCall[] {
+  const seen = new Set<string>();
+  return turn.toolCalls.slice(0, recordedCallLimit).map((call, index) => {
+    const id = seen.has(call.id) ? `call_${seq}_${index}` : call.id;
+    seen.add(id);
+    return id === call.id ? call : { ...call, id };
+  });
+}
 
 export function createStaff({
   db,
@@ -169,14 +182,15 @@ export function createStaff({
       const messages = await messagesFor(tx, userId, runId);
       if (calls(messages) !== n - 1) return false;
       const at = now().toISOString();
-      const toolCalls = turn.toolCalls.slice(0, recordedCallLimit);
+      const seq = (messages.at(-1)?.seq ?? 0) + 1;
+      const toolCalls = uniqueCalls(turn, seq);
       await tx.query(
         `insert into staff_messages (user_id, run_id, seq, role, content, tool_calls, created_at)
          values ($1, $2, $3, 'assistant', $4, $5, $6)`,
         [
           userId,
           runId,
-          (messages.at(-1)?.seq ?? 0) + 1,
+          seq,
           cut(turn.text, noteCharLimit),
           toolCalls.length > 0 ? JSON.stringify(toolCalls) : null,
           at,

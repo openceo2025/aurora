@@ -3,7 +3,7 @@ id: T-096
 title: 社員の芯（モデルが道具を選び、サーバーが確かめて実行する繰り返し）
 model: opus
 wave: 6
-status: in_progress
+status: done
 deps: [T-095]
 owns: [packages/contracts/src/ports.ts, packages/contracts/src/staff.ts, packages/contracts/src/staff.test.ts, packages/contracts/src/commands.ts, packages/contracts/src/events.ts, packages/contracts/src/world.ts, packages/contracts/src/index.ts, packages/contracts/src/protocol.test.ts, apps/server/src/staff/**, apps/server/migrations/0170_staff.sql, apps/server/src/gateway/requests.ts, apps/server/src/gateway/provider-call.ts, apps/server/src/gateway/gateway.test.ts, apps/server/src/gateway/README.md, apps/server/src/providers/text.ts, apps/server/src/providers/fakes.ts, apps/server/src/providers/fallback.ts, apps/server/src/providers/providers.test.ts, apps/server/src/providers/fallback.test.ts, apps/server/src/providers/README.md, apps/server/src/api/view.ts, docs/07-architecture.md]
 ---
@@ -112,4 +112,81 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が埋める：変えたファイル、確かめた結果、置いた仮定、見つけたこと、型の変更願い、外に出る操作の有無）
+2026-12-09、Opus。
+
+### 変えたこと
+
+- 型（`packages/contracts`。票で許された範囲）：
+  - `ports.ts`：道具の定義（`ToolDefinition`）、道具の呼び出し（`ToolCall`）、文章の依頼の `tools`、返事の終わりの `toolCalls`、発言の「道具を呼んだ返事」（`assistant` の `toolCalls`）と「道具の返事」（`role: "tool"`）。今までの使い方は変えていない。
+  - `staff.ts`（新規）：`StaffWorkId`・`StaffRunId`、頼み（`StaffAsk`、1〜2000字）、机の道具の名前、頼みの状態と止めた理由、使った道具の流れ（`StaffStep`）、頼み・ファイル・作品の写し、`StaffView`。
+  - `commands.ts`：`staff.ask`・`staff.stop`。`events.ts`：`staff.run_changed`・`staff.file_changed`。`harbour.consult_changed` の注記を T-095 に合わせた。`world.ts`：写しの `staff`。`index.ts`：書き出し。
+- 提供元の部品（`providers/text.ts`）：
+  - 道具を渡すと、`tools`（`type: function`）と `tool_choice: auto` を送る。指示は最初の利用者の発言の頭に置く（DeepInfra の案内、T-083）。道具がなければ、送る中身は今までと同じ。
+  - 道具を呼んだ返事と道具の返事を、OpenAI 互換の形で送る。流れてくる `tool_calls` を番号ごとにつなぎ、終わりに返す。終わりの理由 `tool_calls` は、道具を渡したときだけ受け付ける。
+  - `fallback.ts` は変えていない（依頼を `...input` で控えに渡すので、道具もそのまま渡る）。試験で確かめた。`fakes.ts` も変えていない。
+- 関門（`gateway/`）：
+  - `requests.ts`：文章の依頼の形に、道具（16まで）と道具の発言を足した。発言の上限は200（下の「置いた仮定」）。道具を呼んだ結果の形 `ToolTurn`。
+  - `provider-call.ts`：道具を渡した依頼の結果は、本文と呼んだ道具を1つの JSON（`application/json`）にして保存する。
+- 社員（`apps/server/src/staff/`、新規）：
+  - 表 `0170_staff.sql`：`staff_works`・`staff_runs`・`staff_messages`・`staff_files`。利用者ごとに分け、同じ会社で進める頼みは1つ（部分一意の索引）、道具の返事は呼び出しごとに1つ（一意の索引）。
+  - `commands.ts`：`staff.ask`（作品を作るか続きにする、頼みと最初の発言、出来事。再送は1回として扱う。`busy`、会社は `studio` だけ）と `staff.stop`。
+  - `index.ts`：`createStaff`（`commands`・`read`・`canRun`・`workOne`）。ワーカーは1手ずつ進める（呼び出しを出す、返事を記録する、道具を1つ実行する、終える）。上限（`staffLimits`）、原価の数え方、止める、続きから。
+  - `tools.ts`：パスの決まりと、机の道具4つの実行。失敗は返事としてモデルに返す。
+  - `persona.ts`：人格（澪、汐風制作室、穏やか）と指示、道具の定義。`request.ts`：最初の発言と依頼の組み立て。`records.ts`：記録の読み書きと写し。
+  - `local-model.ts`：外部のAIを呼ばない模擬の社員 `localStaffModel`（一覧→書く→読む→直す→報告）。
+- 持ち場に足したもの：`apps/server/src/api/view.ts`（写しに `staff` を通す2行）。票の「試験は `buildApp` に命令と写しを渡して HTTP で通す」に要るので、`owns` に足した。
+- 文書：`docs/07-architecture.md`（5の表、8の「いまの形（T-096）」）、`apps/server/src/staff/README.md`（新規）、`apps/server/src/gateway/README.md`、`apps/server/src/providers/README.md`。
+
+### 試験
+
+- `staff/staff.test.ts`（偽の提供元、PGlite、`buildApp` に HTTP で通す）：
+  - 頼みから、一覧→書く→読み直す→直す→報告まで進む。ファイルの版（1と2）が残る。出来事（頼みの変化、ファイルの版）が出て、ファイルの中身は出来事に入らない。呼び出しは関門を通り、予約0Eで、原価（各7）が台帳に確定する。
+  - 止めると、次の呼び出しをしない。出したばかりの呼び出しは、関門の `canRun` で提供元を呼ばずに `stopped` になる。ファイルは残る。再送は何も変えず、他人の頼みは止められない（404）。
+  - 新しい実体（再起動）で続けても、ワーカーを2つ重ねても、提供元の呼び出しは5回、仕事5つ、確定5つ、ファイルの版2つ。
+  - 道具の失敗（ないファイル、`..`、先頭の `/`、5段、読めない引数、ない道具、2か所ある文、見つからない文、20,001字）は、返事としてモデルに届き、頼みは続いて報告で終わる。
+  - 1回の返事で呼び出しの番号が重なっても、番号を付け直し、どの呼び出しにも返事を返す。
+  - 1回の返事の道具は8つまで実行し、9つ目は実行せずに失敗の返事を返す。手数の上限（試験では3回）で `stopped`（`limit`）。
+  - 原価の上限：見込みを足して超える4回目は呼ばずに止める。
+  - 呼び出しが失敗すると、頼みは `failed`（`provider_failed`）。ファイルは残り、同じ作品に新しい頼みを出せる。
+  - 2つのアカウントで、作品・ファイル・頼み・出来事が交差しない。同じ社員への2つ目の頼みは `busy`。ほかの会社は404、同意していない利用者は403。再送は1回として扱い、中身が違えば400。続きの頼みには、前の頼みと報告が最初の発言に入る。
+  - パスの決まり（使える名前、使えない名前）。
+- `providers/providers.test.ts`：道具を渡すと `tools`・`tool_choice` を送り、指示を最初の発言に置き、道具の発言を送り、流れてくる `tool_calls` をつなぐ（番号のない断片、あとの断片で繰り返される名前も）。名前のない呼び出しは `bad_tool_call`。道具を渡さない依頼は、指示をシステムの発言で送り、`tools` を送らない。道具を渡していない依頼への道具の呼び出し（`unexpected_tool_call`）と、終わりの理由 `tool_calls`（`finish_tool_calls`）は、結果が分からない失敗。
+- `providers/fallback.test.ts`：道具を渡した依頼は、道具ごと控えに送り、呼んだ道具をそのまま返す。
+- `gateway/gateway.test.ts`：道具を渡した依頼は、道具の発言ごと提供元に渡し、本文と呼んだ道具を JSON で保存する。形の違う発言・道具は、提供元に渡さずに断る。
+- `packages/contracts/src/staff.test.ts`：命令2つ、写し、出来事、写しの `staff`。
+- 道具なしの文章の依頼は、今までの関門・港・旧入口の試験が、内容を変えずに通った。
+
+### 確かめ方
+
+- `corepack pnpm run gate`：全段通過（タスク票、書式、型、lint、道具の試験、試験、データ、ビルド、空白）。試験は contracts 161・core 53・content 16・web 126・server 231 件が通った。server の3件は、本物の PostgreSQL を使う試験で、接続先がないので省略された（もとからの扱い）。
+- 試験は、偽の提供元で確かめた。実AIは呼んでいない。DeepInfra が道具の呼び出しを流しながら返す形は、T-083 では流さない形で確かめただけなので、実際の形は T-097（`live:agent`）で確かめる。
+
+### 置いた仮定
+
+- 関門の発言の上限は、票の100ではなく200にした。OpenAI 互換の約束で、どの呼び出しにも道具の返事を返すため。1回の返事の呼び出しは16まで記録するので、12回目の依頼は最大で 1＋11＋11×16＝188 の発言になる。
+- 1回の返事の呼び出しは16まで記録する。17個目からは記録せず、モデルにも返さない（関門の形に収めるため）。9〜16個目は実行せず、「8つまで」の失敗の返事を返す。
+- 同じ道具の呼び出しの見分けは、票の「呼び出しの番号」を、返事の中の順番（返事の番号、何番目か）と読んだ。モデルが `call_0` などを使い回すことがあるため。1回の返事の中で番号が重なったら、あとのものに `call_<返事>_<順番>` を付け直す。
+- 流れてくる呼び出しの番号と名前は、最初の断片で受け取る（OpenAI の流し方）。あとの断片で同じ名前を送り直す提供元で、名前が二重にならないため。
+- 関門の道具の引数は100,000字、道具の返事は50,000字まで。2万字のファイルの中身が、絵文字（1字が2つに数えられる）でも収まるように。字数の決まりは、コードポイントで数える（データベースの `char_length` と同じ）。
+- 原価の上限の判定は、関門の仕事の記録（この頼みの冪等キーの `charged_micro_usd` の合計）に、次の呼び出しの見込み（一律5,000マイクロドル）を足して比べる。
+- 手数の上限は「次の呼び出しを出す前」に判定する。12回目の返事で呼ばれた道具は実行してから止める。
+- 続きの頼みに渡す前の頼みは600字、報告は1,200字で切る（関門の発言の上限に収めるため）。
+- 作品の題は、最初の頼みの1行目（40字まで）。続きの頼みでは変えない。
+- `write_file` は、中身が同じでも新しい版にする（票の「新しい版になる」のとおり）。
+- 指示の温度は0.4、出力は6,000トークンまで。指示に「手数には上限がある」と書いた（回数は書かない）。
+- 止めた頼みの、関門に出したまま送っていない呼び出しを止めるのは、社員の `canRun` を関門に渡したとき。試験では渡した。通常起動で渡すのは T-098。
+- 費用の予約0Eは、関門の見積もり（呼び出し側）で決まる。試験の見積もりは予約0。
+
+### 見つけたこと（直していない）
+
+- 社員の呼び出しは、毎回それまでの発言をすべて送るので、手が進むほど入力が長くなる（ファイルを読んだ結果は最大2万字）。通常起動の見積もり（`estimateMicroUsd`）が一律だと、長い頼みで関門の `cost_exceeded` に当たりうる。T-097 で実際のトークン数と原価を測り、T-098 で社員の呼び出しの見積もりを依頼の長さに合わせるとよい。古い道具の返事を短くする工夫も、そのとき考えられる。
+- 社員の人格（澪、汐風制作室）は、画面の既定（`apps/web/src/features/world/game.ts`）とサーバー（`staff/persona.ts`）の2か所にある。T-098 でサーバーに移すときに1つにできる。
+- 港の相談（`harbour/`）の「社員」と、この票の社員が並んでいる。どちらを残すかは、票のとおり第7波で決める。
+
+### 型の変更願い
+
+なし。型の変更は、票で許された範囲（`ports.ts`、`staff.ts`、`commands.ts`、`events.ts`、`world.ts`、`index.ts`）だけ。
+
+### 外に出る操作
+
+なし。実AIは呼んでいない。GitHub への押し出しもしない。

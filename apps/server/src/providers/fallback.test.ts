@@ -103,4 +103,33 @@ describe("控えへの切り替え", () => {
   it("標準と同じ控えは作れない", () => {
     expect(() => withFallback(scripted({}).port, { primary: "glm", fallback: "glm" })).toThrow("別のモデル");
   });
+
+  it("道具を渡した依頼は、道具ごと控えに送り、呼んだ道具をそのまま返す（T-096）", async () => {
+    const seen: TextRequest[] = [];
+    const called = [{ id: "call_0", name: "list_files", arguments: "{}" }];
+    const port: TextPort = {
+      async *stream(input) {
+        seen.push(input);
+        if (input.model === "glm") throw new ProviderRejected(true);
+        yield { type: "done", text: "", usage: { costMicroUsd: 1 }, toolCalls: called };
+      },
+    };
+    const tools = [{ name: "list_files", description: "一覧を返します。", parameters: { type: "object" } }];
+    const request: TextRequest = {
+      model: "glm",
+      system: "s",
+      messages: [{ role: "user", content: "頼み" }],
+      maxOutputTokens: 8,
+      tools,
+    };
+    const chunks: TextChunk[] = [];
+    for await (const chunk of withFallback(port, models).stream(request, { idempotencyKey: "job:provider" })) {
+      chunks.push(chunk);
+    }
+    expect(chunks).toEqual([{ type: "done", text: "", usage: { costMicroUsd: 1 }, toolCalls: called }]);
+    expect(seen.map(({ model, tools: given }) => [model, given])).toEqual([
+      ["glm", tools],
+      ["deepseek", tools],
+    ]);
+  });
 });
