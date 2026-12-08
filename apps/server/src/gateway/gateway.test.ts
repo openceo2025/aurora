@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { UserId } from "@aurora/contracts";
+import { UserId, type TextRequest } from "@aurora/contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadMigrations, runMigrations, type Migration } from "../db/migrate.ts";
 import { createPgliteDb } from "../db/pglite.ts";
@@ -93,6 +93,55 @@ describe("生成の関門", () => {
     ).toEqual([{ kind: "reserve" }, { kind: "settle" }]);
     expect(await db.query("select job_id from test_outcomes")).toEqual([{ job_id: one.id }]);
     expect(await db.query("select request, progress from generation_jobs")).toEqual([{ request: "", progress: {} }]);
+  });
+
+  it("道具を渡した依頼は、道具の発言ごと提供元に渡し、本文と呼んだ道具を JSON で保存する（T-096）", async () => {
+    const seen: TextRequest[] = [];
+    const ports = createFakePorts({ costMicroUsd: 10 });
+    const called = [{ id: "call_2", name: "read_file", arguments: '{"path":"案内.md"}' }];
+    ports.text.house = {
+      async *stream(input) {
+        seen.push(input);
+        yield { type: "done", text: "", usage: { costMicroUsd: 10 }, toolCalls: called };
+      },
+    };
+    const { gateway } = await setup(ports);
+    const tools = [{ name: "read_file", description: "ファイルを読みます。", parameters: { type: "object" } }];
+    const staff = {
+      kind: "text",
+      route: "house",
+      request: {
+        model: "house",
+        system: "社員の指示",
+        maxOutputTokens: 40,
+        tools,
+        messages: [
+          { role: "user", content: "案内を作って" },
+          { role: "assistant", content: "", toolCalls: [{ id: "call_1", name: "list_files", arguments: "{}" }] },
+          { role: "tool", toolCallId: "call_1", content: "まだファイルはありません。" },
+        ],
+      },
+    } satisfies GenerationRequest;
+    await gateway.submit(alice, "staff", staff);
+    expect(await gateway.workOne()).toBe(true);
+    const job = await gateway.get(alice, "staff");
+    expect(job?.result).toMatchObject({ ok: true, artifact: { mime: "application/json" } });
+    if (!job?.result?.ok) throw new Error("道具を呼んだ結果がありません。");
+    const saved = Buffer.from((await ports.storage.get(job.result.artifact.key)) ?? []).toString("utf8");
+    expect(JSON.parse(saved)).toEqual({ text: "", toolCalls: called });
+    expect(seen).toEqual([staff.request]);
+
+    // 形の違う発言・道具は、提供元に渡さずに断る。
+    const broken: unknown[] = [
+      { ...staff.request, messages: [{ role: "assistant", content: "" }] },
+      { ...staff.request, messages: [{ role: "tool", toolCallId: "", content: "結果" }] },
+      { ...staff.request, tools: [{ ...tools[0], name: "Read File" }] },
+    ];
+    for (const [index, request] of broken.entries()) {
+      const input = { ...staff, request } as GenerationRequest;
+      await expect(gateway.submit(alice, `broken-${index}`, input)).rejects.toMatchObject({ code: "invalid" });
+    }
+    expect(seen).toHaveLength(1);
   });
 
   it("内容を検査せず、以前は止めていた依頼もそのまま提供元に渡して確定する（T-095）", async () => {

@@ -122,6 +122,20 @@ describe("文章の接続口", () => {
       "no_text",
       () => new Response(packet({ choices: [{ delta: { content: "" } }] }) + packet(usage) + "data: [DONE]\n\n"),
     ],
+    // 道具を渡していない依頼に、道具の呼び出しが返ってきた（T-096）。
+    [
+      "unexpected_tool_call",
+      () =>
+        new Response(
+          packet({ choices: [{ delta: { tool_calls: [{ index: 0, id: "x", function: { name: "secret" } }] } }] }) +
+            packet(usage) +
+            "data: [DONE]\n\n",
+        ),
+    ],
+    [
+      "finish_tool_calls",
+      () => new Response(packet({ choices: [{ delta: { content: "secret" }, finish_reason: "tool_calls" }] })),
+    ],
   ])("結果が分からない失敗に、中身を含まない理由（%s）を付ける", async (reason, reply) => {
     const request = vi.fn<typeof fetch>().mockImplementation(async () => reply());
     const port = createCompatibleTextPort({
@@ -136,6 +150,141 @@ describe("文章の接続口", () => {
     expect(JSON.stringify({ reason: (error as ProviderUnknown).reason, message: String(error) })).not.toMatch(
       /secret|example\.test/,
     );
+  });
+
+  const tools = [
+    {
+      name: "read_file",
+      description: "ファイルを読みます。",
+      parameters: { type: "object", properties: { path: { type: "string" } }, required: ["path"] },
+    },
+  ];
+  const conversation = {
+    model: input.model,
+    system: "社員の指示",
+    maxOutputTokens: 100,
+    tools,
+    messages: [
+      { role: "user" as const, content: "案内を作って" },
+      {
+        role: "assistant" as const,
+        content: "",
+        toolCalls: [{ id: "call_0", name: "list_files", arguments: "{}" }],
+      },
+      { role: "tool" as const, toolCallId: "call_0", content: "まだファイルはありません。" },
+    ],
+  };
+  const sent = (request: ReturnType<typeof vi.fn<typeof fetch>>) =>
+    JSON.parse(String(request.mock.calls[0]?.[1]?.body)) as Record<string, unknown>;
+
+  it("道具を渡すと tools と tool_choice を送り、指示を最初の発言の頭に置き、道具の発言を送る（T-096）", async () => {
+    const request = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(
+        packet({ choices: [{ delta: { content: "見てみます。" } }] }) +
+          packet({
+            choices: [
+              { delta: { tool_calls: [{ index: 0, id: "call_a", function: { name: "read_file", arguments: "" } }] } },
+            ],
+          }) +
+          packet({
+            choices: [{ delta: { tool_calls: [{ index: 1, function: { name: "list_files", arguments: "{}" } }] } }],
+          }) +
+          packet({ choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: '{"path":' } }] } }] }) +
+          // 同じ名前を、あとの断片でもう一度送る提供元がある。名前はつながない。
+          packet({
+            choices: [
+              {
+                delta: { tool_calls: [{ index: 0, function: { name: "read_file", arguments: '"案内.md"}' } }] },
+                finish_reason: "tool_calls",
+              },
+            ],
+          }) +
+          packet(usage) +
+          "data: [DONE]\n\n",
+      ),
+    );
+    const port = createCompatibleTextPort({
+      baseUrl: "https://api.example.test/v1/openai",
+      apiKey: "secret-api-key",
+      request,
+      routes: [{ model: input.model, price }],
+    });
+    const chunks = await collectChunks(port.stream(conversation, { idempotencyKey: "one" }));
+    // 呼び出しの番号がない断片には、index から番号を付ける。
+    expect(chunks.at(-1)).toEqual({
+      type: "done",
+      text: "見てみます。",
+      usage: expect.objectContaining({ inputTokens: 1, outputTokens: 1 }),
+      toolCalls: [
+        { id: "call_a", name: "read_file", arguments: '{"path":"案内.md"}' },
+        { id: "call_1", name: "list_files", arguments: "{}" },
+      ],
+    });
+    const body = sent(request);
+    expect(body.tools).toEqual([{ type: "function", function: tools[0] }]);
+    expect(body.tool_choice).toBe("auto");
+    expect(body.messages).toEqual([
+      { role: "user", content: "社員の指示\n\n案内を作って" },
+      {
+        role: "assistant",
+        content: null,
+        tool_calls: [{ id: "call_0", type: "function", function: { name: "list_files", arguments: "{}" } }],
+      },
+      { role: "tool", tool_call_id: "call_0", content: "まだファイルはありません。" },
+    ]);
+  });
+
+  it("道具を呼んだ返事に名前がなければ、結果が分からない失敗にする", async () => {
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        new Response(
+          packet({ choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: "{}" } }] } }] }) +
+            packet(usage) +
+            "data: [DONE]\n\n",
+        ),
+      );
+    const port = createCompatibleTextPort({
+      baseUrl: "https://api.example.test/v1",
+      apiKey: "secret-api-key",
+      request,
+      routes: [{ model: input.model, price }],
+    });
+    const error = await collectChunks(port.stream(conversation, { idempotencyKey: "one" })).catch((e: unknown) => e);
+    expect(error).toMatchObject({ reason: "bad_tool_call" });
+  });
+
+  it("道具を渡さない依頼は、今までどおり指示をシステムの発言で送り、tools を送らない", async () => {
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        new Response(
+          packet({ choices: [{ delta: { content: "はい" }, finish_reason: "stop" }] }) +
+            packet(usage) +
+            "data: [DONE]\n\n",
+        ),
+      );
+    const port = createCompatibleTextPort({
+      baseUrl: "https://api.example.test/v1",
+      apiKey: "secret-api-key",
+      request,
+      routes: [{ model: input.model, price }],
+    });
+    const plain = {
+      model: input.model,
+      system: "指示",
+      maxOutputTokens: 10,
+      messages: [{ role: "user" as const, content: "頼み" }],
+    };
+    const chunks = await collectChunks(port.stream(plain, { idempotencyKey: "one" }));
+    expect(chunks.at(-1)).toEqual({ type: "done", text: "はい", usage: expect.any(Object) });
+    const body = sent(request);
+    expect(body.messages).toEqual([
+      { role: "system", content: "指示" },
+      { role: "user", content: "頼み" },
+    ]);
+    expect(body).not.toHaveProperty("tools");
+    expect(body).not.toHaveProperty("tool_choice");
   });
 
   it("接続できない失敗は network、時間切れや中止は aborted", async () => {

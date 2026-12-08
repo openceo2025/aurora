@@ -14,21 +14,40 @@ const part = z.discriminatedUnion("type", [
   z.object({ type: z.literal("text"), text: script }),
   picture.extend({ type: z.literal("image") }),
 ]);
+const content = z.union([script, z.array(part).min(1).max(8)]);
+/** モデルが呼んだ道具（T-096）。引数は、モデルが書いた JSON の文字列のまま（2万字のファイルを書く引数が入る）。 */
+export const ToolCall = z.object({
+  id: z.string().min(1).max(200),
+  name: z.string().min(1).max(64),
+  arguments: z.string().max(100_000),
+});
+const message = z.discriminatedUnion("role", [
+  z.object({ role: z.literal("user"), content }),
+  z
+    .object({
+      role: z.literal("assistant"),
+      // 道具だけを呼んだ返事は、本文が空。
+      content: z.union([z.string().max(20_000), z.array(part).min(1).max(8)]),
+      toolCalls: z.array(ToolCall).min(1).max(16).optional(),
+    })
+    .refine(({ content: text, toolCalls }) => text !== "" || (toolCalls?.length ?? 0) > 0),
+  // 道具の返事。ファイルを読んだ結果（2万字まで。絵文字は1字が2つに数えられる）と、その見出しが入る。
+  z.object({ role: z.literal("tool"), toolCallId: z.string().min(1).max(200), content: z.string().max(50_000) }),
+]);
+const tool = z.object({
+  name: z.string().regex(/^[a-z][a-z_]{0,63}$/),
+  description: z.string().min(1).max(2000),
+  parameters: z.record(z.string(), z.unknown()),
+});
 const textRequest = z.object({
   model: name,
   system: z.string().max(20_000),
-  messages: z
-    .array(
-      z.object({
-        role: z.enum(["user", "assistant"]),
-        content: z.union([script, z.array(part).min(1).max(8)]),
-      }),
-    )
-    .min(1)
-    .max(30),
+  // 社員の頼みは、手数12回と、1回の返事の道具8つ分の発言を持つ（T-096）。
+  messages: z.array(message).min(1).max(200),
   maxOutputTokens: z.number().int().min(1).max(8000),
   temperature: z.number().min(0).max(2).optional(),
   json: z.boolean().optional(),
+  tools: z.array(tool).min(1).max(16).optional(),
 });
 
 export const GenerationRequest = z.discriminatedUnion("kind", [
@@ -83,6 +102,10 @@ export const Output = z.object({
   text: z.string().optional(),
 });
 export type Output = z.infer<typeof Output>;
+
+/** 道具を渡した文章の依頼の結果。置き場には、この JSON を保存する（T-096）。 */
+export const ToolTurn = z.object({ text: z.string(), toolCalls: z.array(ToolCall) });
+export type ToolTurn = z.infer<typeof ToolTurn>;
 
 export function validMedia(kind: GenerationRequest["kind"], output: Output): boolean {
   const { mime, bytes } = output.content;

@@ -32,10 +32,28 @@ export interface CallContext {
 
 export type TextPart = { type: "text"; text: string } | { type: "image"; bytes: Uint8Array; mime: string };
 
-export interface TextMessage {
-  role: "user" | "assistant";
-  content: string | TextPart[];
+/** モデルに渡す道具（T-096）。parameters は JSON Schema の object。 */
+export interface ToolDefinition {
+  name: string;
+  description: string;
+  parameters: Record<string, unknown>;
 }
+
+/** モデルが呼んだ道具。arguments はモデルが書いた JSON の文字列のまま（読めるかは、道具を実行する側が確かめる）。 */
+export interface ToolCall {
+  id: string;
+  name: string;
+  arguments: string;
+}
+
+/**
+ * 発言。道具を使うときは、モデルの返事に呼んだ道具（toolCalls）が付き、
+ * その結果を道具の返事（role: "tool"）として、呼び出しの番号と一緒に返す。
+ */
+export type TextMessage =
+  | { role: "user"; content: string | TextPart[] }
+  | { role: "assistant"; content: string | TextPart[]; toolCalls?: ToolCall[] }
+  | { role: "tool"; toolCallId: string; content: string };
 
 export interface TextRequest {
   model: string;
@@ -45,9 +63,13 @@ export interface TextRequest {
   /** JSON だけを返させる。 */
   json?: boolean;
   temperature?: number;
+  /** 渡す道具。あれば、モデルは道具を呼べる（tool_choice は auto）。 */
+  tools?: ToolDefinition[];
 }
 
-export type TextChunk = { type: "delta"; text: string } | { type: "done"; text: string; usage: Usage };
+/** done の toolCalls は、モデルが道具を呼んだときだけ付く。そのとき text は空でもよい。 */
+export type TextChunk =
+  { type: "delta"; text: string } | { type: "done"; text: string; usage: Usage; toolCalls?: ToolCall[] };
 
 export interface TextPort {
   /** 流しながら返す。最後に必ず done が1回来る。 */

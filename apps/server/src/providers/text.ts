@@ -1,4 +1,4 @@
-import type { AbortSignalLike, TextMessage, TextPort } from "@aurora/contracts";
+import type { AbortSignalLike, TextMessage, TextPort, TextRequest, ToolCall } from "@aurora/contracts";
 import { z } from "zod";
 import { ProviderRejected, ProviderUnknown } from "./errors.ts";
 import { TokenPrice, priceTokenUsage } from "./prices.ts";
@@ -11,7 +11,21 @@ const Chunk = z.object({
   choices: z
     .array(
       z.object({
-        delta: z.object({ content: z.string().nullish() }).optional(),
+        delta: z
+          .object({
+            content: z.string().nullish(),
+            /** 道具の呼び出しの差分。同じ index の断片を順につなぐ（T-096）。 */
+            tool_calls: z
+              .array(
+                z.object({
+                  index: count,
+                  id: z.string().nullish(),
+                  function: z.object({ name: z.string().nullish(), arguments: z.string().nullish() }).nullish(),
+                }),
+              )
+              .nullish(),
+          })
+          .optional(),
         finish_reason: z.string().nullish(),
       }),
     )
@@ -40,21 +54,60 @@ interface TextOptions {
   request?: typeof fetch;
 }
 
+function protocolContent(content: Exclude<TextMessage, { role: "tool" }>["content"]) {
+  return typeof content === "string"
+    ? content
+    : content.map((part) =>
+        part.type === "text"
+          ? part
+          : {
+              type: "image_url",
+              image_url: { url: `data:${part.mime};base64,${Buffer.from(part.bytes).toString("base64")}` },
+            },
+      );
+}
+
 function protocolMessage(message: TextMessage) {
-  return {
-    role: message.role,
-    content:
-      typeof message.content === "string"
-        ? message.content
-        : message.content.map((part) =>
-            part.type === "text"
-              ? part
-              : {
-                  type: "image_url",
-                  image_url: { url: `data:${part.mime};base64,${Buffer.from(part.bytes).toString("base64")}` },
-                },
-          ),
-  };
+  if (message.role === "tool") return { role: "tool", tool_call_id: message.toolCallId, content: message.content };
+  if (message.role === "assistant" && message.toolCalls?.length) {
+    return {
+      role: "assistant",
+      // 道具だけを呼んだ返事は、本文を null で送る（OpenAI 互換の形）。
+      content: message.content === "" ? null : protocolContent(message.content),
+      tool_calls: message.toolCalls.map(({ id, name, arguments: args }) => ({
+        id,
+        type: "function",
+        function: { name, arguments: args },
+      })),
+    };
+  }
+  return { role: message.role, content: protocolContent(message.content) };
+}
+
+/**
+ * 送る発言。道具を渡すときは、DeepInfra の案内（T-083）に合わせて、指示をシステムの指示にせず、
+ * 最初の利用者の発言の頭に置く。道具がなければ、今までどおりシステムの指示で送る。
+ */
+function protocolMessages(input: TextRequest) {
+  const messages = input.messages.map(protocolMessage);
+  if (!input.tools?.length) return [{ role: "system", content: input.system }, ...messages];
+  if (!input.system) return messages;
+  const [first, ...rest] = input.messages;
+  if (first?.role !== "user") return [{ role: "user", content: input.system }, ...messages];
+  const content: TextMessage["content"] =
+    typeof first.content === "string"
+      ? `${input.system}
+
+${first.content}`
+      : [{ type: "text", text: input.system }, ...first.content];
+  return [protocolMessage({ role: "user", content }), ...rest.map(protocolMessage)];
+}
+
+/** 流れてくる道具の呼び出しの断片を、index ごとにつなぐ。 */
+interface ToolCallDraft {
+  id: string;
+  name: string;
+  arguments: string;
 }
 
 /** 文章の接続口の中だけで使う、理由の符号つきの例外。外へは ProviderUnknown にして渡す。 */
@@ -152,10 +205,19 @@ export function createCompatibleTextPort({
           },
           body: JSON.stringify({
             model: route.model,
-            messages: [{ role: "system", content: input.system }, ...input.messages.map(protocolMessage)],
+            messages: protocolMessages(input),
             max_tokens: input.maxOutputTokens,
             temperature: input.temperature,
             response_format: input.json ? { type: "json_object" } : undefined,
+            ...(input.tools?.length
+              ? {
+                  tools: input.tools.map(({ name, description, parameters }) => ({
+                    type: "function",
+                    function: { name, description, parameters },
+                  })),
+                  tool_choice: "auto",
+                }
+              : {}),
             stream: true,
             stream_options: { include_usage: true },
             ...(openRouter
@@ -177,6 +239,7 @@ export function createCompatibleTextPort({
         let text = "";
         let usage;
         let finished = false;
+        const drafts = new Map<number, ToolCallDraft>();
         for await (const data of chunks(response.body)) {
           if (data === "[DONE]") {
             finished = true;
@@ -193,13 +256,23 @@ export function createCompatibleTextPort({
           if (packet.data.error !== undefined) throw new Unclear("error_packet");
           const reply = packet.data;
           for (const choice of reply.choices ?? []) {
-            if (choice.finish_reason && !["stop", "length"].includes(choice.finish_reason)) {
+            const allowed = input.tools?.length ? ["stop", "length", "tool_calls"] : ["stop", "length"];
+            if (choice.finish_reason && !allowed.includes(choice.finish_reason)) {
               throw new Unclear(finishReason(choice.finish_reason));
             }
             const delta = choice.delta?.content;
             if (delta) {
               text += delta;
               yield { type: "delta", text: delta };
+            }
+            for (const part of choice.delta?.tool_calls ?? []) {
+              if (!input.tools?.length) throw new Unclear("unexpected_tool_call");
+              const draft = drafts.get(part.index) ?? { id: "", name: "", arguments: "" };
+              // 番号と名前は、最初の断片で来る（OpenAI の流し方）。あとの断片で同じものが来ても、つながない。
+              if (part.id && !draft.id) draft.id = part.id;
+              if (part.function?.name && !draft.name) draft.name = part.function.name;
+              if (part.function?.arguments) draft.arguments += part.function.arguments;
+              drafts.set(part.index, draft);
             }
           }
           if (reply.usage) {
@@ -213,8 +286,13 @@ export function createCompatibleTextPort({
         }
         if (!finished) throw new Unclear("no_done");
         if (!usage) throw new Unclear("no_usage");
-        if (!text) throw new Unclear("no_text");
-        yield { type: "done", text, usage };
+        // 呼び出しの番号を付けないモデルもあるので、そのときは index から作る。名前のない呼び出しは読めない。
+        const toolCalls: ToolCall[] = [...drafts.entries()]
+          .sort(([a], [b]) => a - b)
+          .map(([index, draft]) => ({ ...draft, id: draft.id || `call_${index}` }));
+        if (toolCalls.some(({ name }) => !name)) throw new Unclear("bad_tool_call");
+        if (!text && toolCalls.length === 0) throw new Unclear("no_text");
+        yield toolCalls.length > 0 ? { type: "done", text, usage, toolCalls } : { type: "done", text, usage };
       } catch (error) {
         if (error instanceof ProviderRejected) throw error;
         // 時間切れや中止では、どこで止まっても aborted とする。それ以外は理由の符号だけを渡す。

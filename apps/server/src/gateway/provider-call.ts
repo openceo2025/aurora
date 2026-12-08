@@ -1,10 +1,15 @@
 import type { CallContext, Ports } from "@aurora/contracts";
 import { MicroUsd } from "@aurora/contracts";
 import { GenerationError } from "../jobs/types.ts";
-import { Output, type GenerationRequest } from "./requests.ts";
+import { Output, ToolTurn, type GenerationRequest } from "./requests.ts";
 
 function textOutput(text: string, cost: number, mime: string): Output {
   return Output.parse({ text, cost, content: { bytes: Buffer.from(text, "utf8"), mime } });
+}
+
+/** 道具を渡した依頼の結果は、本文と呼んだ道具を1つの JSON にして保存する（T-096）。 */
+function toolOutput(turn: ToolTurn, cost: number): Output {
+  return textOutput(JSON.stringify(ToolTurn.parse(turn)), cost, "application/json");
 }
 
 export async function executeProvider(ports: Ports, input: GenerationRequest, context: CallContext): Promise<Output> {
@@ -14,11 +19,10 @@ export async function executeProvider(ports: Ports, input: GenerationRequest, co
       for await (const chunk of ports.text[input.route].stream(input.request, context)) {
         if (result) throw new Error("文章の応答が完了後も続きました。");
         if (chunk.type === "done") {
-          result = textOutput(
-            chunk.text,
-            MicroUsd.parse(chunk.usage.costMicroUsd),
-            input.request.json ? "application/json" : "text/plain",
-          );
+          const cost = MicroUsd.parse(chunk.usage.costMicroUsd);
+          result = input.request.tools?.length
+            ? toolOutput({ text: chunk.text, toolCalls: chunk.toolCalls ?? [] }, cost)
+            : textOutput(chunk.text, cost, input.request.json ? "application/json" : "text/plain");
         }
       }
       if (!result) throw new Error("文章の応答に完了の印がありません。");

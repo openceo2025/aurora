@@ -27,6 +27,7 @@ import {
   WorkId,
 } from "./ids.ts";
 import { HarbourConsultView, HarbourWorkView } from "./harbour.ts";
+import { StaffFileView, StaffRunView } from "./staff.ts";
 import { ArtifactRef, Meter, QuestionView, Review, WorkView } from "./world.ts";
 
 const stepRef = { projectId: ProjectId, stepId: StepId, index: z.number().int().nonnegative().optional() };
@@ -110,8 +111,14 @@ export const Event = z.discriminatedUnion("type", [
   // ── 汐灯港 ──
   /** 作品の依頼・文章・編集・街に出すこと。作品の写しをそのまま運ぶ。 */
   z.object({ type: z.literal("harbour.work_changed"), work: HarbourWorkView }),
-  /** 社員との相談。審査を通った発言と返事だけを運ぶ（T-091）。 */
+  /** 社員との相談。返事まで済んだ発言と返事だけを運ぶ（T-091、T-095）。 */
   z.object({ type: z.literal("harbour.consult_changed"), consult: HarbourConsultView }),
+
+  // ── 社員（AIエージェント。T-096） ──
+  /** 頼みの状態と、使った道具の流れ。画面の動きは、これから作る。ファイルの中身は運ばない。 */
+  z.object({ type: z.literal("staff.run_changed"), run: StaffRunView }),
+  /** ファイルの新しい版（社員が書いた・直した）。 */
+  z.object({ type: z.literal("staff.file_changed"), file: StaffFileView }),
 
   // ── 残高と持ち物 ──
   z.object({

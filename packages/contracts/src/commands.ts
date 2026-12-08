@@ -28,6 +28,7 @@ import {
   HarbourWorkId,
 } from "./harbour.ts";
 import { AgentBuild, LaunchLookId } from "./parts.ts";
+import { StaffAsk, StaffRunId, StaffWorkId } from "./staff.ts";
 
 const omakase = z.literal("omakase");
 
@@ -107,6 +108,18 @@ export const Command = z.discriminatedUnion("type", [
   }),
   /** 社員の最後の企画で、作品を頼む。相談は閉じる。 */
   z.strictObject({ type: z.literal("harbour.accept_plan"), consultId: HarbourConsultId, workId: HarbourWorkId }),
+
+  // ── 社員（AIエージェント。T-096） ──
+  /** 社員に頼む。作品（作業場）がなければ作る。社員は道具を使って進め、最後に報告する。 */
+  z.strictObject({
+    type: z.literal("staff.ask"),
+    runId: StaffRunId,
+    workId: StaffWorkId,
+    companyId: HarbourCompanyId,
+    text: StaffAsk,
+  }),
+  /** 進めている頼みを止める。それまでのファイルは残る。 */
+  z.strictObject({ type: z.literal("staff.stop"), runId: StaffRunId }),
 
   // ── 広げる（コイン） ──
   z.object({ type: z.literal("shop.buy_studio"), homeId: HomeId, studioId: StudioId }),

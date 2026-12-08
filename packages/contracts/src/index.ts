@@ -9,6 +9,7 @@ export * from "./sprites.ts";
 export * from "./parts.ts";
 export * from "./behaviour.ts";
 export * from "./harbour.ts";
+export * from "./staff.ts";
 export * from "./world.ts";
 export * from "./events.ts";
 export * from "./commands.ts";

@@ -40,6 +40,7 @@ import {
 } from "./ids.ts";
 import { HarbourView } from "./harbour.ts";
 import { LookRef, PersonalityChoice } from "./parts.ts";
+import { StaffView } from "./staff.ts";
 
 export const ArtifactRef = z.object({
   id: ArtifactId,
@@ -230,6 +231,8 @@ export const WorldView = z.object({
   activeHomeId: HomeId.optional(),
   /** 汐灯港の本。港をサーバーにつないだ環境でだけ入る。 */
   harbour: HarbourView.optional(),
+  /** 社員（AIエージェント）の作品と頼み。社員をサーバーにつないだ環境でだけ入る（T-096）。 */
+  staff: StaffView.optional(),
   /** ここまでの出来事は、この写しに入っている。続きは /api/stream?after= で受け取る。 */
   lastSeq: z.number().int().nonnegative(),
   serverTime: IsoTime,
