@@ -3,7 +3,7 @@ id: T-095
 title: 自前の安全の層を外し、内容の線引きをモデルに任せる
 model: opus
 wave: 5
-status: pending
+status: in_progress
 deps: [T-094]
 owns: [apps/server/src/gateway/**, apps/server/src/providers/**, apps/server/src/harbour/**, apps/server/src/projects/**, apps/server/src/director/**, apps/server/src/jobs/**, apps/server/package.json, packages/contracts/src/ports.ts, packages/contracts/src/harbour.ts, packages/contracts/src/harbour.test.ts, .env.example, docs/setup/local.md, docs/07-architecture.md, docs/providers.md, docs/director.md, docs/harbour-service-plan.md]
 ---
