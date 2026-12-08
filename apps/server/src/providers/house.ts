@@ -29,5 +29,7 @@ export async function createHousePorts({
   const models = [...new Set([model, ...(fallbackModel ? [fallbackModel] : [])])];
   const routes = models.map((name) => ({ model: name, price: textPrice(book, "deepinfra", name) }));
   const direct = createCompatibleTextPort({ baseUrl: deepInfraBaseUrl, apiKey, routes, request });
-  return { text: fallbackModel ? withFallback(direct, { primary: model, fallback: fallbackModel, onFallback }) : direct };
+  return {
+    text: fallbackModel ? withFallback(direct, { primary: model, fallback: fallbackModel, onFallback }) : direct,
+  };
 }

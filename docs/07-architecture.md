@@ -75,7 +75,7 @@ apps/server（Node 1プロセス）───── PostgreSQL
 | memories | 出来事の記録（追記）と、要約、利用者について覚えた事実 |
 | projects, project_steps | 進行中の仕事と段 |
 | harbour_works | 汐灯港の作品（依頼・文章・街に出す）。種類（いまは文章）で持つ。利用者ごとに分ける（T-081、T-088で本から作品へ） |
-| harbour_consults, harbour_consult_turns | 汐灯港の社員との相談と、発言・返事。止めた発言は文を消し、危機は回数だけ数える。利用者ごとに分ける（T-091） |
+| harbour_consults, harbour_consult_turns | 汐灯港の社員との相談と、発言・返事。返事を作れなかった発言は文を消す。T-095 より前に止めた発言と危機の回数は、記録として読むだけ。利用者ごとに分ける（T-091） |
 | works, artifacts | 作品と、その部品（ファイルの場所、内容の指紋） |
 | questions | 分かれ道の質問と答え |
 | releases, market_events | 発表と、予定された反応 |
@@ -84,7 +84,7 @@ apps/server（Node 1プロセス）───── PostgreSQL
 | events | 利用者ごとの出来事の流れ（通し番号つき） |
 | jobs | 待ち行列 |
 | purchases, stripe_events | 購入と、決済からの通知 |
-| reports, moderation | 通報と検査の結果 |
+| reports | 通報（公開したものを取り下げるため） |
 
 - 状態の更新と出来事の追加は、同じトランザクションで行う。
 
@@ -96,7 +96,7 @@ apps/server（Node 1プロセス）───── PostgreSQL
 要求 → 上限の確認 → エネルギーの予約 → 外部サービス → 保存 → 実費で確定（失敗なら取消） → 出来事を出す
 ```
 
-接続口（[ports.ts](../packages/contracts/src/ports.ts)）は、文章、絵、音、声、映像。提供元ごとの部品を差し替える。入力と出力の検査と、検査の接続口は、2026-12-08の方針（[01](01-product.md)の0の5）でやめる（外す作業は T-095）。
+接続口（[ports.ts](../packages/contracts/src/ports.ts)）は、文章、絵、音、声、映像。提供元ごとの部品を差し替える。入力と出力の検査と、検査の接続口は持たない。内容の線引きはモデルに任せる（[01](01-product.md)の0の5。T-095 で外した）。
 
 | 接続口 | 最初に使うもの | 補足 |
 |---|---|---|

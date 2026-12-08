@@ -109,7 +109,10 @@ describe("生成の関門", () => {
     const put = vi.spyOn(ports.storage, "put");
     const { gateway, ledger } = await setup(ports);
     const manga = "高校二年の主人公が部活で優勝するまでのマンガの筋書き";
-    await gateway.submit(alice, "work", { ...text, request: { ...text.request, messages: [{ role: "user", content: manga }] } });
+    await gateway.submit(alice, "work", {
+      ...text,
+      request: { ...text.request, messages: [{ role: "user", content: manga }] },
+    });
     await gateway.workOne();
     expect((await gateway.get(alice, "work"))?.result).toMatchObject({ ok: true });
     const family = "小学生の娘の誕生日に、何か贈れるものを作りたい。";

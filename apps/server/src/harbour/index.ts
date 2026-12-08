@@ -37,14 +37,7 @@ function strays(work: Pick<HarbourWorkView, "brief">, draft: { title: string; bo
 
 const Drafting = z.object({ userId: UserId, id: HarbourWorkId });
 
-export function createHarbour({
-  db,
-  ledger,
-  generation,
-  storage,
-  model,
-  now = () => new Date(),
-}: HarbourOptions) {
+export function createHarbour({ db, ledger, generation, storage, model, now = () => new Date() }: HarbourOptions) {
   const consults = createConsultWorker({ db, generation, model, now });
 
   async function readText(outcome: Outcome) {

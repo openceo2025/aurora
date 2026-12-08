@@ -1,12 +1,5 @@
 import { fileURLToPath } from "node:url";
-import {
-  HarbourConsultId,
-  HarbourTurnId,
-  HarbourWorkId,
-  UserId,
-  WorldView,
-  type TextPort,
-} from "@aurora/contracts";
+import { HarbourConsultId, HarbourTurnId, HarbourWorkId, UserId, WorldView, type TextPort } from "@aurora/contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { buildApp } from "../app.ts";
 import { createFakeAuth, DEV_USER_HEADER } from "../auth/fake.ts";
@@ -319,7 +312,8 @@ describe("港の社員との相談（T-091）", () => {
   it("外国語の断片が混じった返事は1回だけ作り直す。作り直しても残れば、作り直した返事を出す", async () => {
     const { port, materials } = scriptedStaff(
       (material) => ({
-        reply: material.fix && material.say.includes("直る") ? "嵐の夜、灯台が光りました。" : "嵐の夜、stampa灯台が光った。",
+        reply:
+          material.fix && material.say.includes("直る") ? "嵐の夜、灯台が光りました。" : "嵐の夜、stampa灯台が光った。",
       }),
       createFakePorts().text.house,
     );

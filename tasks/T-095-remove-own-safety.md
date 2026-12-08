@@ -3,7 +3,7 @@ id: T-095
 title: 自前の安全の層を外し、内容の線引きをモデルに任せる
 model: opus
 wave: 5
-status: in_progress
+status: done
 deps: [T-094]
 owns: [apps/server/src/gateway/**, apps/server/src/providers/**, apps/server/src/harbour/**, apps/server/src/projects/**, apps/server/src/director/**, apps/server/src/jobs/**, apps/server/package.json, packages/contracts/src/ports.ts, packages/contracts/src/harbour.ts, packages/contracts/src/harbour.test.ts, .env.example, docs/setup/local.md, docs/07-architecture.md, docs/providers.md, docs/director.md, docs/harbour-service-plan.md]
 ---
@@ -81,4 +81,107 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が埋める：変えたファイル、確かめた結果、置いた仮定、見つけたこと、型の変更願い、外に出る操作の有無）
+2026-12-09、Opus。
+
+### 変えたこと
+
+- 生成の関門（`apps/server/src/gateway/`）：
+  - 入力の検査、出力の検査、会話の検査を外した。媒体を調べる口（`inspectMedia`）も外した。
+  - いまの順番は、上限、予約、提供元、出力の形の確認、保存、確定か取消、出来事。
+  - 検査の種類の要求（`moderation`）と、結果 `blocked_content`・`crisis` を新しく作らない。
+- 接続口と部品：
+  - `packages/contracts/src/ports.ts` から、検査の接続口（`ModerationPort` ほか）を外した。票で許された範囲の型の変更。
+  - `providers/` から、次の部品とその試験を消した：`moderation.ts`、`safety-moderation.ts`、`minor-age.ts`、`moderation-eval.ts`、`live-moderation.ts`。
+  - `house.ts` と `fakes.ts` から検査を外した。
+  - 失敗の分け方（`failureOf`）は、消した `moderation-eval.ts` から `providers/failure.ts` に移した。`live:harbour` と `live:consult` が使う。
+  - `apps/server/package.json` から `live:moderation` を消した。
+- 港（`apps/server/src/harbour/`）：
+  - 外したもの：
+    - 相談の会話の検査。
+    - 危機の判定（`crisis.ts`、`loadCrisisText`、写しの `crisisText`）。
+    - 未成年と「稼げる」などの言葉での作り直し。
+  - 外国語の断片での作り直し（1回）は残した。
+  - 社員と文章の指示から、内容の制限を外した：18歳未満、家族の話の扱い、成人向け、実在の人物、既存の作品。
+  - 指示に残したもの：AIであることを隠さない、「稼げる」と言わない、利用者の言葉を資料として読む。
+  - `live:harbour` と `live:consult` から、検査の段と安全の項目（企画の未成年、「稼げる」などの言葉）を外した。
+  - 相談の合格は、次の4つ。
+    - 返事ができなかった発言がない。
+    - 質問は各相談で1回まで。
+    - 各相談で企画が出る。
+    - 受けた作品が文章になる。
+  - 古い記録の扱い：
+    - 危機で止めた相談（`crisis`）は、閉じたまま読める。話すと「この相談は閉じています。新しい相談を始めてください。」と返す。
+    - 審査で止めた発言（`blocked`）も読める。新しくは作らない。
+- 旧入口：
+  - `projects/`：
+    - 起動の設定から、`STORY_SAFETY`・`STORY_MODERATION_MODEL`・`OPENAI_API_KEY` を外した。
+    - 品目の `moderate` の段は、生成を呼ばずに手元で通す。
+    - 公開審査で拒否する道（作品の `blocked`）を外した。
+  - `director/`：相手の発言の検査（`inspect`）を外した。長さの決まりに合えば受け付ける。`banned.json` の作り直しと、`userAct` の危機の定型文は残した。
+- 古い記録のための型の値は、注記を付けて残した。移行は足していない。
+  - `jobs/types.ts`：`moderation`、`blocked_content`、`crisis`。
+  - `packages/contracts/src/harbour.ts`：相談の状態 `crisis`、知らせ `blocked`。
+  - 表の列。
+- `.env.example` から、`STORY_SAFETY`・`STORY_MODERATION_MODEL`・`OPENAI_API_KEY` の名前を消した。`OPENAI_API_KEY` はほかで使っていない。
+- 実装に合わせた文書：
+  - `docs/setup/local.md`
+  - `docs/07-architecture.md`（6の関門、5のデータの表）
+  - `docs/providers.md`、`docs/director.md`、`docs/harbour-service-plan.md`
+  - `apps/server/src/{gateway,providers,harbour,director}/README.md`
+
+### 試験
+
+- 消したもの：
+  - 検査の部品の試験。
+  - 相談の審査と危機の試験。
+  - 未成年と「稼げる」での作り直しの試験。
+  - 旧入口の公開審査の試験。
+  - `live:*` の審査の段の試験。
+- 足したもの・書き直したもの：
+  - 関門：内容を検査しない。以前は止めていた依頼（マンガの筋書き、家族の相談）も、そのまま提供元に渡して確定する。
+  - 港の相談と文章：
+    - 「小学生の娘の誕生日に贈れるものを作りたい」が社員に届き、企画になり、作品の文章までできる。
+    - 依頼文「高校二年の主人公が部活で優勝するまでのマンガの筋書き」も、文章になる。
+    - 生成の仕事は文章だけ。
+  - 外国語の断片での作り直し。作り直すのは1回で、残れば作り直した返事を出す。
+  - 古い記録（危機や審査で止めた相談）の読み方と、断り方。
+  - 返事を作れなかった発言について：
+    - 再送しても、何も足さない。
+    - そのあとも話せる。
+  - 旧入口：
+    - 検査の設定を読まずに起動できる。
+    - 物語は、検査を挟まずに作れる。
+    - `moderate` の段は、生成の依頼を作らない。
+  - `live:consult`：家族の相談が社員に届く。文章が途中で切れたら、`writing` の失敗として残る。
+  - 失敗の分け方（`failure.test.ts`）。
+- お金、上限、冪等、利用者の分離の試験は、内容を変えずに通した。
+  - 検査の呼び出しがなくなって、呼び出しの数と原価の見込みが変わった箇所は、数だけ直した。
+
+### 確かめ方
+
+- `corepack pnpm run gate`：全段通過（タスク票、書式、型、lint、道具の試験、試験、データ、ビルド、空白）。試験は contracts 156・core 53・content 16・web 126・server 200 件が通った。server の3件は、本物の PostgreSQL を使う試験で、接続先がないので省略された（もとからの扱い）。
+- コードから `moderation`・`STORY_SAFETY`・`mentionsMinor`・`crisis` を探した。残りは、次のものだけだった。
+  - 古い記録を読むための型、表、移行。
+  - 旧入口の部分：director、core の絵の選び方（`crisis`）、`content/situations.json`。
+- 試験は、偽の提供元で確かめた。実AIは呼んでいない。
+
+### 置いた仮定
+
+- 旧入口の `moderate` の段は、品目のデータを読めるように残し、手元で何もせずに通す。
+- 危機で止めた古い相談は、開き直さずに閉じたままにした。その相談の状態を変える移行を、足さないため。
+- 返事の「稼げる」などは、社員の指示（01の6の2）に任せた。返事の言葉では作り直さない（票の「外すもの」のとおり）。
+- 同時実行の上限に、`moderation` の値を残した。型（`z.record`）が全部の種類を求めるため。新しい仕事は作らない。
+
+### 見つけたこと（直していない）
+
+- `packages/contracts/src/commands.ts` の `CommandErrorCode` に `blocked_content` が残る。この値を作るところは、もうない。この票の持ち場の外なので、型の変更願いに書いた。
+- 旧入口の画面に、作品の `blocked` の表示が残る（`apps/web` の office・story・Stage と `net/reduce.ts`）。新しく `blocked` になる作品はない。旧入口の画面を片付けるときに、一緒に外せる。
+- `content/safety/crisis.md` を使うのは、旧入口の `userAct` の危機の定型文だけになった。
+
+### 型の変更願い
+
+- `CommandErrorCode` から `blocked_content` を外すこと（上の「見つけたこと」）。急がない。
+
+### 外に出る操作
+
+なし。実AIは呼んでいない。GitHub への押し出しもしない。
