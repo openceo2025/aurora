@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { castIds, kindNames, tones, type Company, type Move, type Town, type Work } from "./game.ts";
+import { castIds, kindNames, newWorkId, tones, type Company, type Move, type Town, type Work } from "./game.ts";
 import { importPortrait } from "./portrait.ts";
+import type { OnlineWork } from "./server.ts";
 import { Glyph } from "./Glyph.tsx";
 export function Sheet({
   title,
@@ -67,12 +68,15 @@ export function Brief({
   submit,
   work,
   seed,
+  online = false,
 }: {
   company: Company;
   game: Town;
   submit: Submit;
   work: (id: string) => void;
   seed: string;
+  /** アカウントの港（T-098）。書いたものを、社員への頼みとして送る。 */
+  online?: boolean;
 }) {
   const [brief, setBrief] = useState(seed);
   const recent = game.works.filter((w) => w.company === company.id).at(-1);
@@ -81,9 +85,7 @@ export function Brief({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
-            n.toString(16).padStart(2, "0"),
-          ).join("");
+          const id = newWorkId();
           submit({ kind: "idea", id, company: company.id, brief }, () => work(id));
         }}
       >
@@ -99,7 +101,7 @@ export function Brief({
           />
         </label>
         <button className="wm-primary" disabled={!brief.trim()}>
-          企画を残す
+          {online ? company.agent + "に頼む" : "企画を残す"}
         </button>
       </form>
       <div className="wm-textlinks">
@@ -272,29 +274,38 @@ export function EditWork({
 export function Reader({
   item,
   company,
+  online,
   edit,
   submit,
   after,
 }: {
   item: Work;
   company: Company;
+  /** アカウントの港（T-098）のとき、社員の進み。手では直さず、作業が終わってファイルがあれば街に出せる。 */
+  online?: OnlineWork;
   edit: () => void;
   submit: Submit;
   after: () => void;
 }) {
+  const releasable = !online || (!online.working && online.files.length > 0);
   return (
     <div className="wm-content">
       <div className="wm-page">
         <small>
-          {kindNames[item.kind]} ／ {company.name}
+          {online ? (online.working ? "作業中" : company.agent + "の報告") : kindNames[item.kind]} ／ {company.name}
         </small>
         <h3>{item.title}</h3>
         <p>{item.body}</p>
+        {online && online.files.length > 0 && <small>ファイル {online.files.join("、")}</small>}
       </div>
       <div className="wm-buttons">
-        <button onClick={edit}>直す</button>
+        {!online && <button onClick={edit}>直す</button>}
         {!item.released && (
-          <button className="wm-primary" onClick={() => submit({ kind: "release", id: item.id }, after)}>
+          <button
+            className="wm-primary"
+            disabled={!releasable}
+            onClick={() => submit({ kind: "release", id: item.id }, after)}
+          >
             街に出す
           </button>
         )}

@@ -22,6 +22,7 @@ import "./world.css";
 import "./workshop.css";
 import "./interior.css";
 import type { InteriorId } from "./interiors.ts";
+import type { OnlineWork } from "./server.ts";
 
 type Page =
   | "chart"
@@ -58,6 +59,8 @@ export default function Harbour({
   game,
   player,
   slot,
+  online,
+  notice,
   onMove,
   onTitle,
   onRename,
@@ -65,7 +68,15 @@ export default function Harbour({
   start?: "town" | InteriorId;
   game: Town;
   player: string;
-  slot: Slot;
+  /** 端末の記録の番号。アカウントの港（T-098）では省く。 */
+  slot?: Slot;
+  /**
+   * アカウントの港（T-098）のとき、作品ごとの社員の進み。作品は社員に頼み、本文は社員の報告。
+   * 手で直すことと資料は、まだ出さない（開く画面は T-101）。
+   */
+  online?: Record<string, OnlineWork>;
+  /** 開いたときに出す知らせ。 */
+  notice?: string;
   onMove: (action: Move) => Promise<void>;
   onTitle: () => void;
   onRename: (name: string) => Promise<void>;
@@ -79,7 +90,7 @@ export default function Harbour({
     [workId, pickWork] = useState("");
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [toast, announce] = useState(""),
+    [toast, announce] = useState(notice ?? ""),
     [labels, setLabels] = useState(true);
   const [seed, setSeed] = useState(""),
     [entering, setEntering] = useState<LocationId | null>(null);
@@ -235,8 +246,14 @@ export default function Harbour({
               <span>
                 <b>{w.title}</b>
                 <small>
-                  {game.companies.find((c) => c.id === w.company)?.name} · {kindNames[w.kind]} ·{" "}
-                  {w.released ? "街に出した" : "制作中"}
+                  {game.companies.find((c) => c.id === w.company)?.name} ·{" "}
+                  {online
+                    ? online[w.id]?.working
+                      ? "作業中"
+                      : w.released
+                        ? "街に出した"
+                        : "制作中"
+                    : kindNames[w.kind] + " · " + (w.released ? "街に出した" : "制作中")}
                 </small>
               </span>
               <Glyph name="arrow" />
@@ -388,7 +405,7 @@ export default function Harbour({
                 地図に建物名を表示
               </label>
               <h3>
-                ファイル {slot} · {player}
+                {slot ? "ファイル " + slot : "アカウント"} · {player}
               </h3>
               <form
                 className="wm-form"
@@ -419,7 +436,11 @@ export default function Harbour({
               <button className="wm-primary" onClick={onTitle} disabled={busy}>
                 航海記録に戻る
               </button>
-              <p>このブラウザに会社・作品・コインを保存します。社員との相談と作品づくりはこの端末で動きます。</p>
+              <p>
+                {online
+                  ? "会社・作品・コインは、アカウントに保存します。頼んだ仕事は、AI社員がサーバーで進めます。"
+                  : "このブラウザに会社・作品・コインを保存します。社員との相談と作品づくりはこの端末で動きます。"}
+              </p>
               <div className="wm-textlinks">
                 <Link to="/account">アカウント</Link>
                 <Link to="/account/stories">オンラインの制作記録</Link>
@@ -535,9 +556,11 @@ export default function Harbour({
                 company={company}
                 game={game}
                 submit={commit}
+                online={online !== undefined}
                 work={(id) => {
                   pickWork(id);
-                  open("editor");
+                  // アカウントの港では、頼んだ作品（社員の作業と報告）を開く。
+                  open(online ? "reader" : "editor");
                 }}
               />
             </>
@@ -612,10 +635,16 @@ export default function Harbour({
           {page === "editor" && item && (
             <EditWork item={item} game={game} submit={commit} after={() => read(item.id)} tools={() => open("tools")} />
           )}
+          {page === "reader" && !item && online && (
+            <p className="wm-empty" role="status">
+              社員に頼んでいます。
+            </p>
+          )}
           {page === "reader" && item && (
             <Reader
               item={item}
               company={game.companies.find((c) => c.id === item.company) ?? company}
+              online={online?.[item.id] ?? (online ? { working: false, files: [] } : undefined)}
               edit={() => open("editor")}
               submit={commit}
               after={() => {
@@ -696,7 +725,9 @@ export default function Harbour({
           )}
           {page === "archive" && (
             <div className="wm-content">
-              {game.archive ? (
+              {game.archive && online ? (
+                <p>資料棚を置きました。作品のファイルを開いて引き継ぐ画面は、準備しています。</p>
+              ) : game.archive ? (
                 <Archive game={game} submit={commit} />
               ) : (
                 <>

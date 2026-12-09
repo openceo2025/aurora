@@ -5,13 +5,13 @@ export const slots = [1, 2, 3] as const;
 export type Slot = (typeof slots)[number];
 export const founders = castIds;
 export type Founder = (typeof founders)[number];
-const playerNameSchema = z
+export const playerNameSchema = z
   .string()
   .trim()
   .min(1, "名前を入力してください。")
   .max(20, "名前は20文字までです。")
   .regex(/^[^\p{C}\r\n]+$/u, "名前に改行や制御文字は使えません。");
-const companyNameSchema = z
+export const companyNameSchema = z
   .string()
   .trim()
   .min(1, "会社の名前を入力してください。")
@@ -51,10 +51,28 @@ export function scenery(town: Town) {
     };
   return { id: "weathered", label: "潮風に眠る港", map: "/world/weathered.webp", chart: "/world/weathered-chart.webp" };
 }
-function readName(schema: typeof playerNameSchema, value: string) {
+/** 名前を確かめる。合わなければ、画面に出せる一文で投げる。 */
+export function readName(schema: typeof playerNameSchema, value: string) {
   const result = schema.safeParse(value);
   if (!result.success) throw new Error(result.error.issues[0]?.message ?? "名前を確認してください。");
   return result.data;
+}
+
+// 航海記録の一覧（端末の記録の選択と、取り込む記録の選択）に出すもの。
+/** 保存した日時。日本時間で見せる。 */
+export const savedDate = new Intl.DateTimeFormat("ja-JP", {
+  month: "short",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Asia/Tokyo",
+});
+export const slotNumber = (slot: Slot) => String(slot).padStart(2, "0");
+export const fileLabel = (file: IslandFile) => (file.phase === "legacy" ? "以前の記録" : file.player);
+export function describeFile(file: IslandFile) {
+  if (file.phase === "legacy") return "これまでの港の記録";
+  if (file.phase === "harbour") return file.town.companies[0]!.name + " · " + scenery(file.town).label;
+  return file.phase === "arrival" ? "島に到着" : file.phase === "partners" ? "相棒との出会い" : "開業の準備";
 }
 export function transition(
   current: IslandFile | null,

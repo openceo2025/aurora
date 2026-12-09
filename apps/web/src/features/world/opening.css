@@ -603,3 +603,35 @@ button.is-primary {
   color: #fff2dc;
   background: #794e45;
 }
+
+/* アカウントの航海記録（T-098）：記録がないときの案内と、端末の記録の取り込み。 */
+.is-account-note {
+  margin: 0;
+  padding: 14px 13px;
+  border: 1px dashed #6e7e7d8c;
+  color: #c9d4c9;
+  font-size: 14px;
+}
+.is-import {
+  padding: 14px 22px 22px;
+  color: #333e38;
+}
+.is-import p {
+  margin: 0 0 10px;
+  line-height: 1.7;
+}
+.is-import .is-file {
+  color: #f4ead2;
+}
+.is-import-name {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+}
+.is-import-name input {
+  min-height: 40px;
+  padding: 6px 9px;
+  border: 1px solid #a8a08a;
+  border-radius: 2px;
+  font-size: 16px;
+}

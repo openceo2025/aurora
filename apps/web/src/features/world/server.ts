@@ -1,7 +1,7 @@
-import { Command, HarbourImport, type CommandResult, type StaffRunView, type WorldView } from "@aurora/contracts";
+import { Command, HarbourImport, type HarbourRecordView, type StaffRunView, type WorldView } from "@aurora/contracts";
 import type { EntryStatus } from "../entry/api.ts";
-import type { IslandFile } from "./files.ts";
-import { balance, type Company, type Move, type Town, type Work } from "./game.ts";
+import { companyNameSchema, playerNameSchema, readName, type FileChange, type IslandFile } from "./files.ts";
+import { balance, newWorkId, type Company, type Move, type Town, type Work } from "./game.ts";
 
 // サーバーの港（T-098）。ログインした利用者の港は、写し（/api/view）と出来事で動き、変えるときは命令を送る。
 // 港の画面（Harbour.tsx）は端末の港と同じ形（Town）で描くので、ここで写しを Town に、操作を命令に読み替える。
@@ -83,8 +83,36 @@ export function harbourFromView(view: WorldView): { town: Town; works: Record<st
   };
 }
 
+/** 写しの記録を、序章の画面（Prologue）が読む形にする。会社を開いた記録は、港の画面で読む。 */
+export function prologueFile(record: HarbourRecordView): IslandFile {
+  const head = { token: "account", savedAt: record.updatedAt, player: record.player };
+  if (record.phase === "arrival") return { ...head, phase: "arrival" };
+  if (record.phase === "founding" && record.partner) return { ...head, phase: "founding", partner: record.partner };
+  return { ...head, phase: "partners" };
+}
+
+/** 序章の操作を、サーバーの命令にする。名前は端末の記録と同じ決まりで確かめ、画面に出せる一文で断る。 */
+export function commandForChange(change: FileChange): Command {
+  switch (change.type) {
+    case "start":
+      return Command.parse({ type: "harbour.begin", player: readName(playerNameSchema, change.player) });
+    case "listen":
+      return Command.parse({ type: "harbour.listen" });
+    case "choose":
+      return Command.parse({ type: "harbour.choose", partner: change.partner });
+    case "reconsider":
+      return Command.parse({ type: "harbour.reconsider" });
+    case "found":
+      return Command.parse({ type: "harbour.found", name: readName(companyNameSchema, change.name) });
+    case "rename":
+      return Command.parse({ type: "harbour.rename", player: readName(playerNameSchema, change.player) });
+    default:
+      throw new Error("この操作は、アカウントの航海記録では使えません。");
+  }
+}
+
 /** 港の画面の操作を、サーバーの命令にする。手で直すことと資料は、サーバーの港ではまだ使えない（T-101）。 */
-export function commandFor(move: Move, town: Town, id: () => string = () => crypto.randomUUID()): Command {
+export function commandFor(move: Move, town: Town, id: () => string = newWorkId): Command {
   switch (move.kind) {
     case "idea":
       return Command.parse({
@@ -195,9 +223,4 @@ export function portraitCommands(file: IslandFile): Command[] {
         ]
       : [],
   );
-}
-
-/** 断られた命令の、画面に出す一文。 */
-export function refusal(result: CommandResult) {
-  return result.ok ? "" : result.message;
 }
