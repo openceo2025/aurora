@@ -200,9 +200,22 @@ describe("写しから港の画面の形を作る（T-098）", () => {
       welcome: false,
     });
     expect(harbour?.works).toEqual({
-      [work(0)]: { working: false, reported: false, files: ["本文.md"] },
-      [work(1)]: { working: false, reported: true, files: ["朝市の案内.md"] },
-      [work(2)]: { working: true, reported: false, files: [] },
+      [work(0)]: { working: false, asking: false, reported: false, files: ["本文.md"], runs: [] },
+      [work(1)]: {
+        working: false,
+        asking: false,
+        reported: true,
+        files: ["朝市の案内.md"],
+        // 話す画面のやりとりは、古い頼みから（T-099）。
+        runs: [expect.objectContaining({ id: run(1) }), expect.objectContaining({ id: run(2) })],
+      },
+      [work(2)]: {
+        working: true,
+        asking: false,
+        reported: false,
+        files: [],
+        runs: [expect.objectContaining({ id: run(3), log: [] })],
+      },
     });
   });
 

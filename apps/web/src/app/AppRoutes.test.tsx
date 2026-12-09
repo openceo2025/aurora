@@ -33,7 +33,7 @@ describe("経路", () => {
 
   it("/lab は、試しの部屋へのリンクを並べる", () => {
     at("/lab");
-    for (const href of ["/lab/entry", "/lab/stage", "/lab/office", "/lab/ui"]) {
+    for (const href of ["/lab/entry", "/lab/stage", "/lab/office", "/lab/ui", "/lab/talk"]) {
       const link = screen.getAllByRole("link").find((element) => element.getAttribute("href") === href);
       expect(link, href).toBeTruthy();
     }
@@ -65,6 +65,14 @@ describe("経路", () => {
       load.mockRestore();
       pause.mockRestore();
     }
+  });
+
+  it("/lab/talk は、サーバーなしで社員と話す画面を出す（T-099）", async () => {
+    at("/lab/talk");
+    expect(await screen.findByRole("region", { name: "澪と話す" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "やりとり" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "様子" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "止める" })).toBeTruthy();
   });
 
   it("全体の枠に包まれている", () => {

@@ -18,6 +18,7 @@ const LabStage = lazy(() => import("../lab/stage/index.tsx"));
 const LabOffice = lazy(() => import("../lab/office/index.tsx"));
 const LabUi = lazy(() => import("../lab/ui/index.tsx"));
 const LabEntry = lazy(() => import("../features/entry/LabEntry.tsx"));
+const LabTalk = lazy(() => import("../features/world/TalkLab.tsx"));
 
 export function AppRoutes() {
   return (
@@ -49,6 +50,7 @@ export function AppRoutes() {
           <Route path="/lab/stage" element={<LabStage />} />
           <Route path="/lab/office" element={<LabOffice />} />
           <Route path="/lab/ui" element={<LabUi />} />
+          <Route path="/lab/talk" element={<LabTalk />} />
           <Route path="*" element={<Island />} />
         </Routes>
       </Suspense>

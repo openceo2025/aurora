@@ -21,6 +21,9 @@ export function LabIndex() {
         <li>
           <Link to="/lab/ui">見た目の部品（/lab/ui）</Link>
         </li>
+        <li>
+          <Link to="/lab/talk">社員と話す画面（/lab/talk）</Link>
+        </li>
       </ul>
       <p>
         <Link to="/">入口へ戻る</Link>

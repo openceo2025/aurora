@@ -198,6 +198,7 @@ function Account({
           onMove={async (move: Move) => {
             await send(commandFor(move, harbour.town));
           }}
+          onCommand={send}
           onRename={async (player) => {
             await send(commandForChange({ type: "rename", player }));
           }}

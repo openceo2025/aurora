@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import type { Command } from "@aurora/contracts";
 import {
   balance,
   kindNames,
@@ -18,6 +19,8 @@ import { Brief, Customize, EditWork, Reader, Sheet } from "./Panels.tsx";
 import { Room } from "./Room.tsx";
 import { Dialogue } from "./Dialogue.tsx";
 import { Equipment, Telescope } from "./Equipment.tsx";
+import { greeting } from "./talk.ts";
+import { Talk } from "./Talk.tsx";
 import "./world.css";
 import "./workshop.css";
 import "./interior.css";
@@ -45,7 +48,8 @@ type Page =
   | "editor"
   | "archive"
   | "square"
-  | "pier";
+  | "pier"
+  | "talk";
 const positions = [
   { label: "時計広場", x: 777, y: 568 },
   { label: "運河西通り", x: 269, y: 474 },
@@ -62,6 +66,7 @@ export default function Harbour({
   online,
   notice,
   onMove,
+  onCommand,
   onTitle,
   onRename,
 }: {
@@ -78,6 +83,8 @@ export default function Harbour({
   /** 開いたときに出す知らせ。 */
   notice?: string;
   onMove: (action: Move) => Promise<void>;
+  /** アカウントの港で、社員と話す画面の命令を送る（T-099）。断られたら、その一文で投げる。 */
+  onCommand?: (command: Command) => Promise<void>;
   onTitle: () => void;
   onRename: (name: string) => Promise<void>;
 }) {
@@ -87,7 +94,8 @@ export default function Harbour({
   const [page, setPage] = useState<Page | null>(game.welcome ? "welcome" : null),
     [plotId, pickPlot] = useState<string>("west"),
     [draftName, namePlot] = useState(""),
-    [workId, pickWork] = useState("");
+    [workId, pickWork] = useState(""),
+    [talkWork, setTalkWork] = useState<string | null>(null);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [toast, announce] = useState(notice ?? ""),
@@ -189,6 +197,26 @@ export default function Harbour({
   function leaveWelcome(next: Page | null) {
     commit({ kind: "greeted" }, () => open(next));
   }
+  /** 社員が進めている作品。なければ null（新しい作品）。 */
+  const workingOf = (id: string) => game.works.find((w) => w.company === id && online?.[w.id]?.working)?.id ?? null;
+  /**
+   * 企画を相談する。アカウントの港では社員と話す画面（T-099）で、社員が進めている作品か、新しい作品を開く。
+   * 端末の港は、今までどおり企画の画面。
+   */
+  function consult() {
+    setSeed("");
+    if (online) setTalkWork(workingOf(company.id));
+    const next = online ? "talk" : "brief";
+    if (page === "welcome") leaveWelcome(next);
+    else open(next);
+  }
+  /** 作品の話す画面を開く。 */
+  function talkAbout(work: Work) {
+    setCompany(work.company);
+    setTalkWork(work.id);
+    setSeed("");
+    open("talk");
+  }
   function agent(id: string) {
     if (id === "keeper") {
       open("keeper");
@@ -231,7 +259,11 @@ export default function Harbour({
     archive: "継続案件の資料棚",
     square: "時計広場",
     pier: "帆船桟橋",
+    talk: company.agent + "と話す",
   };
+  const talkItem = game.works.find((w) => w.id === talkWork);
+  const busyWork = game.works.find((w) => w.company === company.id && w.id !== talkWork && online?.[w.id]?.working);
+  const previousWork = talkWork === null ? game.works.filter((w) => w.company === company.id).at(-1) : undefined;
   function list(items: Work[], target: Page, empty: string) {
     return items.length ? (
       <div className="wm-list">
@@ -248,11 +280,13 @@ export default function Harbour({
                 <small>
                   {game.companies.find((c) => c.id === w.company)?.name} ·{" "}
                   {online
-                    ? online[w.id]?.working
-                      ? "作業中"
-                      : w.released
-                        ? "街に出した"
-                        : "制作中"
+                    ? online[w.id]?.asking
+                      ? "質問しています"
+                      : online[w.id]?.working
+                        ? "作業中"
+                        : w.released
+                          ? "街に出した"
+                          : "制作中"
                     : kindNames[w.kind] + " · " + (w.released ? "街に出した" : "制作中")}
                 </small>
               </span>
@@ -364,6 +398,7 @@ export default function Harbour({
           key={page}
           scene={page === "agent" || page === "keeper" || page === "welcome" || page === "tools"}
           wide={page === "chart"}
+          fill={page === "talk"}
           title={titles[page]}
           onClose={back}
         >
@@ -516,28 +551,9 @@ export default function Harbour({
               name={company.agent}
               role="AI社員"
               portrait={company.portrait ?? "/world/" + company.face + "-portrait.webp"}
-              line={
-                player +
-                "、" +
-                (page === "welcome"
-                  ? openingWords[company.face]
-                  : company.greeting ||
-                    (company.tone === "気さく"
-                      ? "今日は何を作ろうか。思いついたことから聞かせて。"
-                      : company.tone === "端的"
-                        ? "何を作る？ まず、案を聞かせて。"
-                        : "今日は何を作りましょうか。まだ名前のないアイデアでも、聞かせてください。"))
-              }
+              line={player + "、" + (page === "welcome" ? openingWords[company.face] : greeting(company))}
             >
-              <button
-                onClick={() => {
-                  setSeed("");
-                  if (page === "welcome") leaveWelcome("brief");
-                  else open("brief");
-                }}
-              >
-                企画を相談する
-              </button>
+              <button onClick={consult}>企画を相談する</button>
               {page === "welcome" ? (
                 <button onClick={() => leaveWelcome(null)}>部屋を見てみる</button>
               ) : (
@@ -556,11 +572,9 @@ export default function Harbour({
                 company={company}
                 game={game}
                 submit={commit}
-                online={online !== undefined}
                 work={(id) => {
                   pickWork(id);
-                  // アカウントの港では、頼んだ作品（社員の作業と報告）を開く。
-                  open(online ? "reader" : "editor");
+                  open("editor");
                 }}
               />
             </>
@@ -588,7 +602,9 @@ export default function Harbour({
             <Telescope
               take={(source) => {
                 setSeed(source);
-                open("brief");
+                // アカウントの港では、見つけた記事を新しい作品の頼みにする（T-099）。
+                if (online) setTalkWork(null);
+                open(online ? "talk" : "brief");
               }}
             />
           )}
@@ -635,17 +651,16 @@ export default function Harbour({
           {page === "editor" && item && (
             <EditWork item={item} game={game} submit={commit} after={() => read(item.id)} tools={() => open("tools")} />
           )}
-          {page === "reader" && !item && online && (
-            <p className="wm-empty" role="status">
-              社員に頼んでいます。
-            </p>
-          )}
           {page === "reader" && item && (
             <Reader
               item={item}
               company={game.companies.find((c) => c.id === item.company) ?? company}
-              online={online?.[item.id] ?? (online ? { working: false, reported: false, files: [] } : undefined)}
+              online={
+                online?.[item.id] ??
+                (online ? { working: false, asking: false, reported: false, files: [], runs: [] } : undefined)
+              }
               edit={() => open("editor")}
+              talk={online && onCommand ? () => talkAbout(item) : undefined}
               submit={commit}
               after={() => {
                 announce(
@@ -738,6 +753,22 @@ export default function Harbour({
                 </>
               )}
             </div>
+          )}
+          {page === "talk" && online && onCommand && (
+            <Talk
+              company={company}
+              player={player}
+              workId={talkWork}
+              work={
+                talkItem && online[talkItem.id] ? { title: talkItem.title, runs: online[talkItem.id]!.runs } : undefined
+              }
+              busy={busyWork && { id: busyWork.id, title: busyWork.title }}
+              previous={previousWork && { id: previousWork.id, title: previousWork.title }}
+              seed={seed}
+              send={onCommand}
+              onOpen={setTalkWork}
+              onRead={read}
+            />
           )}
           {(page === "square" || page === "pier") && (
             <div className="wm-content">

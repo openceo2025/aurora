@@ -2,6 +2,7 @@ import { Command, HarbourImport, type HarbourRecordView, type StaffRunView, type
 import type { EntryStatus } from "../entry/api.ts";
 import { companyNameSchema, playerNameSchema, readName, type FileChange, type IslandFile } from "./files.ts";
 import { balance, newWorkId, type Company, type Move, type Town, type Work } from "./game.ts";
+import { waitingQuestion } from "./talk.ts";
 
 // サーバーの港（T-098）。ログインした利用者の港は、写し（/api/view）と出来事で動き、変えるときは命令を送る。
 // 港の画面（Harbour.tsx）は端末の港と同じ形（Town）で描くので、ここで写しを Town に、操作を命令に読み替える。
@@ -23,10 +24,14 @@ export const portraitUrl = (companyId: string, version: number) => `/api/harbour
 export interface OnlineWork {
   /** 社員が作業している。 */
   working: boolean;
+  /** 社員が質問して、答えを待っている（T-099）。 */
+  asking: boolean;
   /** 本文が社員の報告（取り込んだ作品や、写しにない古い頼みの作品は報告を持たない）。 */
   reported: boolean;
   /** 作品のファイル（最新の版のパス）。 */
   files: string[];
+  /** 作品への頼み（古い順）。話す画面のやりとりは、これから作る（T-099）。 */
+  runs: StaffRunView[];
 }
 
 /** 作業していないときの作品の本文：最後の頼みの報告。なければ、終わり方か、ファイルのこと。 */
@@ -58,7 +63,13 @@ export function harbourFromView(view: WorldView): { town: Town; works: Record<st
     const latest = runs[0];
     const files = work.files.map(({ path }) => path);
     const working = latest?.state === "working";
-    works[work.id] = { working, reported: !working && Boolean(latest?.reply), files };
+    works[work.id] = {
+      working,
+      asking: waitingQuestion(latest) !== undefined,
+      reported: !working && Boolean(latest?.reply),
+      files,
+      runs: [...runs].reverse(),
+    };
     const agent = companies.find(({ id }) => id === work.companyId)?.agent ?? "社員";
     return {
       id: work.id,

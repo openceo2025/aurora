@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { WorldView, type CommandEnvelope } from "@aurora/contracts";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -220,36 +220,84 @@ describe("港の入口（T-098）", () => {
     await waitFor(() => expect(commands()[0]).toMatchObject({ type: "harbour.import", record: { player: "旅人" } }));
   });
 
-  it("記録があれば「続きから」で港に入り、作りたいものを書くと社員に頼む（staff.ask）", async () => {
-    const record = {
-      player: "汐見",
-      phase: "harbour",
-      welcome: false,
-      source: "new",
-      companies: [{ id: "studio", name: "汐風制作室", agent: "澪", face: "mio", tone: "穏やか", preference: "" }],
-      furniture: [],
-      released: 0,
-      updatedAt: at,
-    };
-    const { commands } = show({ step: "ready" }, viewOf(record));
+  const record = {
+    player: "汐見",
+    phase: "harbour",
+    welcome: false,
+    source: "new",
+    companies: [{ id: "studio", name: "汐風制作室", agent: "澪", face: "mio", tone: "穏やか", preference: "" }],
+    furniture: [],
+    released: 0,
+    updatedAt: at,
+  };
+
+  it("記録があれば「続きから」で港に入り、開業の日のあいさつから社員と話す画面を開いて頼む（staff.ask。T-099）", async () => {
+    const { commands } = show({ step: "ready" }, viewOf({ ...record, welcome: true }));
     expect(screen.queryByRole("button", { name: "はじめから" })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: "続きから" }));
-    fireEvent.click(await screen.findByRole("button", { name: "作品帳" }));
-    fireEvent.click(await screen.findByRole("button", { name: "社員に企画を相談" }));
     fireEvent.click(await screen.findByRole("button", { name: "企画を相談する" }));
-    fireEvent.change(await screen.findByRole("textbox", { name: "作りたいもの" }), {
+    await waitFor(() => expect(commands()).toEqual([{ type: "harbour.greeted" }]));
+    const talk = await screen.findByRole("dialog", { name: "澪と話す" });
+    expect(within(talk).getByText(/汐見、/)).toBeTruthy();
+    fireEvent.change(within(talk).getByRole("textbox", { name: "頼みごと" }), {
       target: { value: "朝市の案内を作って" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "澪に頼む" }));
-    await waitFor(() => expect(commands()).toHaveLength(1));
-    expect(commands()[0]).toEqual({
+    fireEvent.click(within(talk).getByRole("button", { name: "澪に頼む" }));
+    await waitFor(() => expect(commands()).toHaveLength(2));
+    expect(commands()[1]).toEqual({
       type: "staff.ask",
       runId: expect.stringMatching(uuid),
       workId: expect.stringMatching(uuid),
       companyId: "studio",
       text: "朝市の案内を作って",
     });
-    // 作品は出来事で届く。それまでは、頼んでいることを出す。
-    expect(await screen.findByText("社員に頼んでいます。")).toBeTruthy();
+    // 作品は出来事で届く。それまでは、送った頼みを出す。
+    expect(await within(talk).findByText("届きました")).toBeTruthy();
+    expect(within(talk).getByText("朝市の案内を作って")).toBeTruthy();
+  });
+
+  it("質問している作品は作品帳に出し、作品から社員と話す画面を開いて答える（staff.answer。T-099）", async () => {
+    const workId = "3b3b3b3b-0000-4000-8000-000000000001";
+    const runId = "5a5a5a5a-0000-4000-8000-000000000001";
+    const view = WorldView.parse({
+      ...viewOf(record),
+      staff: {
+        works: [{ id: workId, companyId: "studio", title: "朝市の案内", files: [], createdAt: at, updatedAt: at }],
+        runs: [
+          {
+            id: runId,
+            companyId: "studio",
+            workId,
+            state: "working",
+            ask: "朝市の案内を作って。雰囲気は？",
+            reply: "",
+            steps: [],
+            log: [
+              { kind: "thought", text: "雰囲気を決める前に、1つだけ聞きます。", at },
+              {
+                kind: "question",
+                text: "雰囲気はどれにしますか？",
+                choices: ["明るく", "落ち着いて", "にぎやかに"],
+                recommended: "明るく",
+                expiresAt: "2026-12-09T03:02:00.000Z",
+                at,
+              },
+            ],
+            startedAt: at,
+            updatedAt: at,
+          },
+        ],
+      },
+    });
+    const { commands } = show({ step: "ready" }, view);
+    fireEvent.click(await screen.findByRole("button", { name: "続きから" }));
+    fireEvent.click(await screen.findByRole("button", { name: "作品帳" }));
+    fireEvent.click(await screen.findByRole("button", { name: /朝市の案内.*質問しています/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "澪と話す" }));
+    const talk = await screen.findByRole("dialog", { name: "澪と話す" });
+    expect(within(talk).getByText("雰囲気はどれにしますか？")).toBeTruthy();
+    fireEvent.click(within(talk).getByRole("button", { name: "おまかせ" }));
+    await waitFor(() => expect(commands()).toEqual([{ type: "staff.answer", runId }]));
+    expect(within(talk).getByText("おまかせで答えています")).toBeTruthy();
   });
 });

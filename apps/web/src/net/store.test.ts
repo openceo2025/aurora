@@ -172,6 +172,7 @@ describe("航海記録と社員の出来事（T-098）", () => {
     ask: "朝市の案内",
     reply: "",
     steps: [],
+    log: [],
     startedAt: at,
     updatedAt: at,
   };
@@ -200,6 +201,24 @@ describe("航海記録と社員の出来事（T-098）", () => {
     ]);
     expect(view.lastSeq).toBe(8);
     expect(needsSnapshot(envelope(9, { type: "harbour.record_changed", record }))).toBe(false);
+  });
+
+  it("頼みの出来事は、話す画面のやりとり（log）ごと頼みを置き換える（T-099）", () => {
+    const log = [
+      { kind: "thought", text: "まず、作業場のファイルを見ます。", at },
+      { kind: "tool", tool: "list_files", ok: true, at },
+      { kind: "said", text: "見出しは短めに", heard: false, at },
+    ];
+    let view = applyEvent(harbourView, envelope(1, { type: "staff.run_changed", run: { ...run, log } }));
+    expect(view.staff?.runs[0]?.log).toEqual(log);
+    const heard = log.map((entry) => (entry.kind === "said" ? { ...entry, heard: true } : entry));
+    view = applyEvent(view, envelope(2, { type: "staff.run_changed", run: { ...run, log: heard } }));
+    expect(view.staff?.runs).toHaveLength(1);
+    expect(view.staff?.runs[0]?.log.at(-1)).toEqual({ kind: "said", text: "見出しは短めに", heard: true, at });
+    // T-099 より前の出来事（log なし）も読める。
+    const { log: _old, ...before } = run;
+    view = applyEvent(view, envelope(3, { type: "staff.run_changed", run: before }));
+    expect(view.staff?.runs[0]?.log).toEqual([]);
   });
 
   it("港をつないでいない写しは、記録と社員の出来事で形を変えない", () => {

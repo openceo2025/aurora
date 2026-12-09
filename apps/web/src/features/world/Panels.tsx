@@ -9,12 +9,15 @@ export function Sheet({
   children,
   wide = false,
   scene = false,
+  fill = false,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   wide?: boolean;
   scene?: boolean;
+  /** 高さを決めて、中身（話す画面。T-099）が自分で動く場所を持つ。狭い画面では全体に広げる。 */
+  fill?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -30,7 +33,7 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
-      className={scene ? "ws-dialog" : "wm-sheet " + (wide ? "wm-wide" : "")}
+      className={scene ? "ws-dialog" : "wm-sheet " + (wide ? "wm-wide" : fill ? "wm-fill" : "")}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();
@@ -62,21 +65,19 @@ export function Sheet({
   );
 }
 type Submit = (move: Move, after?: () => void) => void;
+/** 端末の港の企画の画面。アカウントの港では、社員と話す画面（Talk.tsx。T-099）で頼む。 */
 export function Brief({
   company,
   game,
   submit,
   work,
   seed,
-  online = false,
 }: {
   company: Company;
   game: Town;
   submit: Submit;
   work: (id: string) => void;
   seed: string;
-  /** アカウントの港（T-098）。書いたものを、社員への頼みとして送る。 */
-  online?: boolean;
 }) {
   const [brief, setBrief] = useState(seed);
   const recent = game.works.filter((w) => w.company === company.id).at(-1);
@@ -101,7 +102,7 @@ export function Brief({
           />
         </label>
         <button className="wm-primary" disabled={!brief.trim()}>
-          {online ? company.agent + "に頼む" : "企画を残す"}
+          企画を残す
         </button>
       </form>
       <div className="wm-textlinks">
@@ -276,6 +277,7 @@ export function Reader({
   company,
   online,
   edit,
+  talk,
   submit,
   after,
 }: {
@@ -284,6 +286,8 @@ export function Reader({
   /** アカウントの港（T-098）のとき、社員の進み。手では直さず、作業が終わってファイルがあれば街に出せる。 */
   online?: OnlineWork;
   edit: () => void;
+  /** アカウントの港で、この作品の話す画面を開く（T-099）。 */
+  talk?: () => void;
   submit: Submit;
   after: () => void;
 }) {
@@ -293,11 +297,13 @@ export function Reader({
       <div className="wm-page">
         <small>
           {online
-            ? online.working
-              ? "作業中"
-              : online.reported
-                ? company.agent + "の報告"
-                : "作品"
+            ? online.asking
+              ? "質問しています"
+              : online.working
+                ? "作業中"
+                : online.reported
+                  ? company.agent + "の報告"
+                  : "作品"
             : kindNames[item.kind]}{" "}
           ／ {company.name}
         </small>
@@ -307,6 +313,7 @@ export function Reader({
       </div>
       <div className="wm-buttons">
         {!online && <button onClick={edit}>直す</button>}
+        {talk && <button onClick={talk}>{company.agent}と話す</button>}
         {!item.released && (
           <button
             className="wm-primary"
