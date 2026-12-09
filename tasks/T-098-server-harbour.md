@@ -3,7 +3,7 @@ id: T-098
 title: ログインとサーバーの港（航海記録・会社・社員・家具）
 model: opus
 wave: 7
-status: in_progress
+status: done
 deps: [T-096, T-097]
 owns: [packages/contracts/src/harbour.ts, packages/contracts/src/harbour.test.ts, packages/contracts/src/staff.ts, packages/contracts/src/staff.test.ts, packages/contracts/src/commands.ts, packages/contracts/src/events.ts, packages/contracts/src/world.ts, packages/contracts/src/index.ts, packages/contracts/src/protocol.test.ts, apps/server/migrations/0180_harbour_records.sql, apps/server/src/harbour/**, apps/server/src/staff/**, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/index.ts, apps/server/src/projects/local-preview.ts, apps/server/src/projects/story-startup.test.ts, apps/server/src/api/view.ts, apps/web/src/features/world/**, apps/web/src/net/reduce.ts, apps/web/src/net/store.test.ts, docs/07-architecture.md, docs/setup/local.md]
 ---
@@ -130,4 +130,69 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が埋める：変えたファイル、確かめた結果、置いた仮定、見つけたこと、型の変更願い、外に出る操作の有無）
+作業：Claude Opus 5.5（2026-12-09）。
+
+### 変えたファイル
+
+- 型（`packages/contracts`）：
+  - `harbour.ts`：航海記録の写し（`HarbourRecordView`）、取り込みの形（`HarbourImport`）、5人の相棒（`harbourCast`）、空地・家具・支度金・お祝いの数。
+  - `commands.ts`：`harbour.begin`・`listen`・`choose`・`reconsider`・`found`・`rename`・`greeted`・`build`・`place`・`customize`・`import`、`staff.release`。
+  - `events.ts`：`harbour.record_changed`、`staff.work_changed`。`staff.ts`：作品の `releasedAt`。
+  - 試験は `harbour.test.ts`。
+- サーバー：
+  - `migrations/0180_harbour_records.sql`：`harbour_records`・`harbour_companies`・`harbour_furniture`。`staff_works.released_at`、`staff_runs.persona`。取り込んだファイルのために `staff_files.run_id` を空にできるようにした。
+  - `harbour/record.ts`・`record-commands.ts`・`portraits.ts`：記録の命令と写し、取り込み、立ち絵の経路、会社からの人格（`companyPersona`）。`harbour/index.ts` でつなぐ。
+  - `staff/`：`staff.ask` の会社を記録から引き、人格を頼みに写す（`persona.ts`・`records.ts`・`index.ts`）。`staff.release`（`commands.ts`）。
+  - `projects/story-runtime.ts`・`index.ts`・`local-preview.ts`：港をつなぐとき、記録と社員（命令、写し、ワーカー、立ち絵の経路、関門の `canRun`）もつなぐ。ローカルの試用の社員は模擬の社員。
+- 画面（`apps/web/src/features/world/`）：
+  - `Island.tsx`：港の経路（`Gate`）。決まるまでもタイトルの文字を出す。`/lab/world` は端末の港のまま。
+  - `Online.tsx`：サーバーの港の入口（続きから・はじめから・この端末の記録を取り込む）と、序章・港の切り替え。
+  - `server.ts`：写しから `Town` を作る、操作と序章の操作を命令にする、取り込みの形と立ち絵の命令を作る。
+  - `Prologue.tsx`：序章を `Island.tsx` から分けた（端末とアカウントで共有）。
+  - `Harbour.tsx`・`Panels.tsx`：サーバーの港の表示。「<社員>に頼む」、作業中、報告とファイル名、手で直すことと資料を出さない、街に出せるのは作業が終わってファイルがあるときだけ。
+  - `game.ts`・`files.ts`：決まりの数と相棒を contracts から取る。作品の番号を UUID に（`newWorkId`）。表示の補助を共有。`opening.css`：記録がないときの案内と取り込みの画面。
+  - `net/reduce.ts`：`harbour.record_changed`・`staff.*` の出来事を写しに当てる。
+- 文書：`docs/07-architecture.md`（8 に「港の記録とサーバーの港」、表・経路・図）、`docs/setup/local.md`（「ログインしてサーバーの港で社員に頼む」）、`apps/server/src/harbour/README.md`・`apps/server/src/staff/README.md`。
+- 票：触ってよい場所に `apps/server/src/projects/index.ts` を足した（社員の `canRun` を関門に渡す口が、ここにしかなかったため）。
+
+### 確かめた結果
+
+- `corepack pnpm run gate`：通った（型 167・core 53・content 16・画面 156・サーバー 244（3は飛ばす）、データ、ビルド、空白）。1回目は、子プロセスを使う試験2つ（`gateway/crash.test.ts`・`projects/restart.test.ts`）が20秒の待ちを超えて落ちた。2つだけでも、サーバーの試験全体でも通り、2回目の gate は通った（見つけたこと）。
+- ブラウザ（アプリ内のブラウザ、`AURORA_LOCAL_STORY=1` の試用、外部のAIなし）で、PC幅とスマホ幅（375×812）で通した：
+  - `/lab/world` で端末の記録（会社1つ、街に出した作品1つ、220コイン）を作り、`/` の「この端末の記録を取り込む」で選んで確かめて取り込む → 会社・作品・220コインのサーバーの港が開く。
+  - 社員に頼む → 「作業中」で「街に出す」が押せない → 数秒で報告とファイルが届き、押せる → 街に出すと340コイン。運河西に会社を建てて220、資料棚を置いて180。
+  - 読み込み直すと、タイトルに記録が出て「続きから」で港に戻る。
+  - 記録を消した新しい試用で、スマホ幅で「はじめから」→ 名前 → 相棒 → 会社 → 歓迎。歓迎を抜けて読み込み直すと、歓迎は出ない（`harbour.greeted`）。
+  - サーバーが起動しきる前に開くと、ログインの状態が読めず（502）、端末の港になる（決まりのとおり）。
+  - このときに直したもの：取り込む記録の一覧で名前が暗く読みにくかった（シートのボタンの色が勝っていた）。報告のない作品が「<社員>の報告」と出ていた。
+- 試験（このタスクで足したもの）：
+  - サーバー `harbour/record.test.ts`（6）：記録の進みと再送、順番の違う命令、空地と家具の条件とコイン（足りない・条件が足りない・二重にならない）、会社から作る人格と頼みへの写し、街に出したお祝いが1回（作業中・ファイルなしは出せない）、取り込み（1回だけ、形、残高、作品とファイルの版）、立ち絵（本人だけ、省く・替える・外す）、どれもほかの利用者から見えないこと。
+  - `projects/story-startup.test.ts`：ローカルの試用（`AURORA_LOCAL_STORY=1` と同じ組み立て）で、名前から会社を開き、作りたいものを頼むと模擬の社員が作品を作り、街に出すとコインが220（支度金100＋お祝い120）になる。実AIのつなぎ（DeepInfra は偽の部品）でも、社員への依頼に会社の人格（相棒の名前と会社の名前）が入り、立ち絵の経路がある。
+  - 型 `harbour.test.ts`（15）。画面 `server.test.ts`（14：経路の決め方、写しから `Town`、操作から命令、取り込みの形）、`Online.test.tsx`（10：端末の港・`/account`・サーバーの港への経路、記録なしで「はじめから」、端末の記録を選んで確かめてから取り込み立ち絵を送る、以前の記録は名前を聞く、記録ありで「続きから」→頼むと `staff.ask`）、`net/store.test.ts`（2：出来事の当て方）。
+- 試験とブラウザで確かめたのは、上の性質だけ。実機のスマホでの操作感と、実AIでの社員の働きは確かめていない（実AIの呼び出しはしていない）。
+
+### 置いた仮定
+
+- 取り込みは、アカウントに記録がないときだけ出す。記録があるときは出さない（サーバーも `not_accepted`）。始め直しはしない（票のやらないこと）。
+- 取り込んだ作品の時刻は、端末の並びを保つため、取り込んだ時刻から1ミリ秒ずつ前にずらす。題は40字で切る（社員の作品の題の上限）。残高は0〜1,000,000に収める。
+- 立ち絵を送れなかった会社があっても、取り込みは済ませ、「社員の設定から選び直してください」と知らせる。
+- サーバーの港のコインの頁は「いまの残高」1行（写しに台帳の明細がないため）。
+- 序章の途中（到着・相棒・開業の準備）の記録は、端末と同じ序章の画面で続ける。
+- 命令が通ったあとは、記録が出来事で届くまで「航海記録を開いています」で待つ（写しと出来事で更新する決まり）。
+
+### 見つけたこと
+
+- 取り込んだ作品と社員が作った作品の中身（ファイル）は、港の画面では開けない。写しにファイルの中身がないので、本文は社員の報告か「ファイルを開く画面は、準備しています。」とファイル名になる。開く画面は T-101。取り込んだ作品の文章が見えないのは、取り込んだ人には寂しいので、T-101 で先に扱うとよい。
+- ログインしている人でも、サーバーに一時的につながらないと端末の港に入る（票の決まり）。そこで進めた分は端末の記録になり、アカウントには入らない。本番の前に、つながらないときの見せ方（待つ、知らせる）を決めるとよい。
+- 子プロセスを使う試験2つ（`gateway/crash.test.ts`・`projects/restart.test.ts`）は、ほかの試験と並ぶと20秒の待ちを超えることがある（試験の中にも、並ぶと遅くなると書いてある。T-084）。このタスクで PGlite を使う試験が増え、並ぶ負荷も増えた。gate で続けて落ちるようなら、待ちを延ばすか、この2つを別に流す。
+- サーバーの港の入口は、サーバーなしの試しの部屋では見られない（`/lab/world` は端末の港のまま、と票が決めている）。見られるようにするには、港の命令をまねる偽のサーバーが要る。
+- 前の形の港の作品と相談（`harbour.commission`・`harbour.talk` ほか）は残っていて、会社は `studio` だけ。サーバーの港の画面は使わない（外すのは第7波の終わりの別の票）。
+- jsdom には `showModal`・`matchMedia`・`requestAnimationFrame` がないので、`Online.test.tsx` で補った。ほかの画面の試験でも要るなら、`src/test-setup.ts`（このタスクの外）に置くとよい。
+
+### 型の変更願い
+
+なし。contracts は、票の触ってよい場所の範囲で変えた。
+
+### 外に出る操作
+
+なし（外部のAIの呼び出し、GitHub への押し出し、配置はしていない）。
