@@ -6,6 +6,7 @@ import {
   HarbourRecordView,
   HarbourTone,
   IsoTime,
+  playerAddress,
   type UserId,
 } from "@aurora/contracts";
 import { z } from "zod";
@@ -108,18 +109,23 @@ export async function companyPersona(
   companyId: HarbourCompanyId,
 ): Promise<StaffPersona | undefined> {
   const [row] = await tx.query(
-    "select agent, name, tone, preference from harbour_companies where user_id = $1 and id = $2",
+    `select c.agent, c.name, c.tone, c.preference, r.player from harbour_companies c
+     join harbour_records r on r.user_id = c.user_id
+     where c.user_id = $1 and c.id = $2`,
     [userId, companyId],
   );
   if (row === undefined) return undefined;
   const company = z
-    .object({ agent: z.string(), name: z.string(), tone: z.string(), preference: z.string() })
+    .object({ agent: z.string(), name: z.string(), tone: z.string(), preference: z.string(), player: z.string() })
     .parse(row);
+  // 利用者の呼び名（T-099）。社員は、この名前で呼びかける（01の7）。
+  const owner = playerAddress(company.player).name;
   return {
     name: company.agent,
     company: company.name,
     tone: company.tone,
     ...(company.preference ? { preference: company.preference } : {}),
+    ...(owner ? { owner } : {}),
   };
 }
 

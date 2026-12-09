@@ -1,9 +1,10 @@
 import { harbourReleaseCoins, type HarbourCompanyId, type StaffRunId, type UserId } from "@aurora/contracts";
+import { z } from "zod";
 import { commandHandler, failure, type CommandContext } from "../commands/types.ts";
 import type { Queryable } from "../db/types.ts";
 import type { createLedger } from "../ledger/index.ts";
 import type { StaffPersona } from "./persona.ts";
-import { latestFiles, pastRuns, runFor, runViewFor, workFor, workViewFor } from "./records.ts";
+import { latestFiles, pastRuns, runFor, runViewFor, waitingQuestion, workFor, workViewFor } from "./records.ts";
 import { openingMessage, workTitle } from "./request.ts";
 
 /** 続きの頼みに渡す、前の頼みと報告の数。 */
@@ -18,6 +19,16 @@ export type PersonaSource = (
 
 /** 作品を街に出したお祝いの冪等キー。1作に1つ。 */
 export const staffReleaseKey = (workId: string) => `staff:${workId}:release`;
+
+/** 1回の頼みで、口を挟める回数（T-099）。 */
+export const staffSayLimit = 10;
+
+/** 進めていない頼みへの、口を挟む・答える命令の断り。 */
+const finished = {
+  ok: false as const,
+  code: "not_accepted" as const,
+  message: "社員はもう作業を終えています。続きを頼めます。",
+};
 
 async function runChanged(context: CommandContext, runId: StaffRunId) {
   await context.emit({ type: "staff.run_changed", run: await runViewFor(context.tx, context.userId, runId) });
@@ -102,6 +113,60 @@ export function staffCommands({
       );
       await runChanged(context, run.id);
       return done;
+    }),
+
+    // 口を挟む（T-099）。言葉は、受けたときの「出した呼び出しの数＋1」回目の呼び出しで渡す。
+    // ワーカーは呼び出しを出す前に、頼みの行を押さえて数を進めるので、すでに出した呼び出しの依頼は変わらない。
+    "staff.say": commandHandler("staff.say", async (command, context) => {
+      const { tx, userId, at } = context;
+      const run = await runFor(tx, userId, command.runId, true);
+      if (!run) return failure("not_found");
+      if (run.state !== "working") return finished;
+      const [row] = await tx.query(
+        `select count(*) filter (where role = 'user' and for_call is not null)::int as said, max(seq)::int as seq
+         from staff_messages where user_id = $1 and run_id = $2`,
+        [userId, run.id],
+      );
+      const { said, seq } = z.object({ said: z.number().int(), seq: z.number().int() }).parse(row);
+      if (said >= staffSayLimit) {
+        return { ok: false, code: "locked", message: `1回の頼みで口を挟めるのは${staffSayLimit}回までです。` };
+      }
+      await tx.query(
+        `insert into staff_messages (user_id, run_id, seq, role, content, for_call, created_at)
+         values ($1, $2, $3, 'user', $4, $5, $6)`,
+        [userId, run.id, seq + 1, command.text, run.startedCalls + 1, at],
+      );
+      await tx.query("update staff_runs set updated_at = $3 where user_id = $1 and id = $2", [userId, run.id, at]);
+      await runChanged(context, run.id);
+      return { ok: true, data: { runId: run.id } };
+    }),
+
+    // 質問に答える（T-099）。答えはワーカーが道具の返事にして、社員に返す。期限を過ぎていても、返す前なら受ける。
+    "staff.answer": commandHandler("staff.answer", async (command, context) => {
+      const { tx, userId, at } = context;
+      const run = await runFor(tx, userId, command.runId, true);
+      if (!run) return failure("not_found");
+      if (run.state !== "working") return finished;
+      const question = await waitingQuestion(tx, userId, run.id, true);
+      if (!question) {
+        return { ok: false, code: "not_accepted", message: "答えを待っている質問はありません。" };
+      }
+      await tx.query(
+        `update staff_questions set answer = $5, answered_by = $6, answered_at = $7
+         where user_id = $1 and run_id = $2 and reply_to = $3 and call_index = $4`,
+        [
+          userId,
+          run.id,
+          question.replyTo,
+          question.callIndex,
+          command.text ?? question.recommended,
+          command.text === undefined ? "omakase" : "owner",
+          at,
+        ],
+      );
+      await tx.query("update staff_runs set updated_at = $3 where user_id = $1 and id = $2", [userId, run.id, at]);
+      await runChanged(context, run.id);
+      return { ok: true, data: { runId: run.id } };
     }),
 
     "staff.release": commandHandler("staff.release", async (command, context) => {

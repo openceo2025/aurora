@@ -44,6 +44,47 @@ export const StaffStep = z.object({
 });
 export type StaffStep = z.infer<typeof StaffStep>;
 
+// ── 社員と話す（T-099） ──
+
+/** 作業中の利用者のひとこと（口を挟む）。社員の次の呼び出しで渡す。 */
+export const StaffSay = z.string().trim().min(1).max(1000);
+
+/** 社員の質問への答え。選択肢の1つか、利用者が書いた答え。 */
+export const StaffAnswer = z.string().trim().min(1).max(200);
+
+/** 答えの出どころ。owner：利用者が選んだ・書いた。omakase：「おまかせ」。timeout：期限までに答えがなかった。 */
+export const StaffAnswerBy = z.enum(["owner", "omakase", "timeout"]);
+export type StaffAnswerBy = z.infer<typeof StaffAnswerBy>;
+
+/** 頼みの中の出来事。話す画面のやりとりは、これを起きた順に並べる。 */
+export const StaffLogEntry = z.discriminatedUnion("kind", [
+  /** 社員の考えていること（道具に添えた一言と、報告にならなかった返事）。200字まで。 */
+  z.object({ kind: z.literal("thought"), text: z.string().max(200), at: IsoTime }),
+  /** 机の道具を使った。ファイルの中身は入れない。 */
+  z.object({
+    kind: z.literal("tool"),
+    tool: StaffTool,
+    path: z.string().optional(),
+    ok: z.boolean(),
+    at: IsoTime,
+  }),
+  /** 利用者が口を挟んだ。heard：社員の呼び出しに渡した。 */
+  z.object({ kind: z.literal("said"), text: z.string(), heard: z.boolean(), at: IsoTime }),
+  /** 社員の質問（1作品に1回まで）。 */
+  z.object({
+    kind: z.literal("question"),
+    text: z.string(),
+    choices: z.array(z.string()).min(2).max(4),
+    /** おすすめ。choices の1つ。「おまかせ」と期限切れのとき、これになる。 */
+    recommended: z.string(),
+    /** この時刻までに答えがなければ、社員はおすすめで進む。 */
+    expiresAt: IsoTime,
+    answer: z.object({ text: z.string(), by: StaffAnswerBy, at: IsoTime }).optional(),
+    at: IsoTime,
+  }),
+]);
+export type StaffLogEntry = z.infer<typeof StaffLogEntry>;
+
 export const StaffRunView = z.object({
   id: StaffRunId,
   companyId: HarbourCompanyId,
@@ -55,7 +96,10 @@ export const StaffRunView = z.object({
   stopReason: StaffStopReason.optional(),
   /** failed のときの理由の符号（provider_failed、daily_limit など）。 */
   failure: z.string().max(40).optional(),
+  /** 使った道具の流れ（机の道具だけ）。街の動き（T-100）で使う。 */
   steps: z.array(StaffStep),
+  /** 頼みの中の出来事（考えていること・道具・口を挟んだ言葉・質問）。起きた順。T-099 より前の出来事には入らない。 */
+  log: z.array(StaffLogEntry).default([]),
   startedAt: IsoTime,
   updatedAt: IsoTime,
 });

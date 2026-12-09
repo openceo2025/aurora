@@ -53,7 +53,7 @@ const fail = (tool: string, content: string, path?: string): ToolResult => ({
 });
 
 /** モデルが書いた引数を読む。読めないときは、モデルに返す理由を返す。 */
-function readArgs<T>(schema: z.ZodType<T>, raw: string): { ok: true; value: T } | { ok: false; reason: string } {
+export function readArgs<T>(schema: z.ZodType<T>, raw: string): { ok: true; value: T } | { ok: false; reason: string } {
   let value: unknown;
   try {
     value = JSON.parse(raw.trim() === "" ? "{}" : raw);

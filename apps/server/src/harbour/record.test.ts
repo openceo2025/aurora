@@ -379,9 +379,12 @@ describe("航海記録をサーバーに置く（T-098）", () => {
         expect(system).toContain("あなたは港の編集室で働くAIの社員、灯です");
         expect(system).toContain("口調は端的です");
         expect(system).toContain("利用者と決めた、一緒に仕事をするときの約束：見出しは短く。");
+        // 利用者を航海記録の名前で呼ぶ（T-099）。
+        expect(system).toContain("呼びかけには、次のJSON文字列に入った本人の名前をそのまま使う。");
+        expect(system).toContain('"汐見"');
       }
       expect(await db.query("select persona from staff_runs where user_id = $1 and id = $2", [alice, run(1)])).toEqual([
-        { persona: { name: "灯", company: "港の編集室", tone: "端的", preference: "見出しは短く。" } },
+        { persona: { name: "灯", company: "港の編集室", tone: "端的", preference: "見出しは短く。", owner: "汐見" } },
       ]);
 
       // 次の頼みは、変えたあとの社員で。

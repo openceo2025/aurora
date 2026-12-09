@@ -195,7 +195,15 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
       canRun: (id, key) => staff.canRun(id, key),
       async appendOutcome() {},
     });
-    const staff = createStaff({ db, generation: gateway, storage: ports.storage, model, now });
+    // 試しでは答える人がいないので、社員が聞いたら待たずにおすすめで進める（T-099）。
+    const staff = createStaff({
+      db,
+      generation: gateway,
+      storage: ports.storage,
+      model,
+      now,
+      limits: { answerWaitMs: 0 },
+    });
     const app = await buildApp({
       config,
       db,

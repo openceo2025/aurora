@@ -13,7 +13,11 @@ import { localAtelier } from "./local-atelier.ts";
 import { localQuiz } from "./local-quiz.ts";
 import { localMinigame } from "./local-minigame.ts";
 
-export async function buildLocalStory(config: Config, db: Db, root: string) {
+/**
+ * ローカルの試用。staffDelayMs は、模擬の社員が1回の呼び出しで待つ時間（話す画面で途中を見て、口を挟み、
+ * 止められるように。T-099）。試験では0にする。
+ */
+export async function buildLocalStory(config: Config, db: Db, root: string, { staffDelayMs = 1200 } = {}) {
   const userId = DEFAULT_DEV_USER_ID;
   const at = new Date().toISOString();
   await db.query(
@@ -42,6 +46,8 @@ export async function buildLocalStory(config: Config, db: Db, root: string) {
   // 社員（T-096、T-098）は模擬の社員が答える。外部のAIは呼ばない。
   ports.text.house = localStaffModel(
     localHarbourStaff(localHarbourWriter(localAtelier(localMinigame(localQuiz(ports.text.house))))),
+    0,
+    staffDelayMs,
   );
   ports.storage = createDiskStorage(join(root, "media"));
   const fake = createFakeAuth(config.env);

@@ -149,6 +149,7 @@ describe("社員の頼みを実AIの経路で通す（偽の DeepInfra）", { ti
       "read_file",
       "write_file",
       "edit_file",
+      "ask_question",
     ]);
     expect(first?.temperature).toBe(0.4);
     expect(first?.max_tokens).toBe(6000);

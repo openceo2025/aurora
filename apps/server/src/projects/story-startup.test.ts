@@ -188,7 +188,7 @@ it("ローカルの試用で、記録を始め、模擬の社員が作った作�
   let app: Awaited<ReturnType<typeof buildLocalStory>> | undefined;
   try {
     await runMigrations(db, await loadMigrations(fileURLToPath(new URL("../../migrations/", import.meta.url))));
-    app = await buildLocalStory(local, db, root);
+    app = await buildLocalStory(local, db, root, { staffDelayMs: 0 });
     const server = app;
     const headers = { origin: local.publicOrigin };
     const command = async (command: object) =>
@@ -227,6 +227,30 @@ it("ローカルの試用で、記録を始め、模擬の社員が作った作�
     const after = await view();
     expect(after.wallet.coins).toBe(220);
     expect(after.harbour?.record).toMatchObject({ phase: "harbour", released: 1 });
+
+    // 社員と話す（T-099）。「？」のある頼みで、模擬の社員が1回聞く。答えを待つ間に口を挟み、おまかせで答える。
+    const runId = randomUUID();
+    await command({
+      type: "staff.ask",
+      runId,
+      workId: randomUUID(),
+      companyId: "studio",
+      text: "灯台の案内。雰囲気は？",
+    });
+    await vi.waitFor(
+      async () => expect((await view()).staff?.runs[0]?.log.some(({ kind }) => kind === "question")).toBe(true),
+      { timeout: 10_000 },
+    );
+    expect(await command({ type: "staff.say", runId, text: "写真の場所も入れて" })).toMatchObject({ ok: true });
+    expect(await command({ type: "staff.answer", runId })).toMatchObject({ ok: true });
+    await vi.waitFor(async () => expect((await view()).staff?.runs[0]?.state).toBe("done"), { timeout: 10_000 });
+    const talked = (await view()).staff?.runs[0];
+    expect(talked?.reply).toContain("雰囲気は「明るく」にしました。");
+    expect(talked?.reply).toContain("途中でいただいた「写真の場所も入れて」も受け取りました。");
+    expect(talked?.log).toContainEqual(expect.objectContaining({ kind: "said", heard: true }));
+    expect(talked?.log).toContainEqual(
+      expect.objectContaining({ kind: "question", answer: expect.objectContaining({ by: "omakase" }) }),
+    );
   } finally {
     await app?.close();
     await db.close();

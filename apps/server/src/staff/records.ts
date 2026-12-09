@@ -1,6 +1,7 @@
 import {
   HarbourCompanyId,
   IsoTime,
+  StaffAnswerBy,
   StaffFileView,
   StaffRunId,
   StaffRunState,
@@ -10,6 +11,7 @@ import {
   StaffView,
   StaffWorkId,
   StaffWorkView,
+  type StaffLogEntry,
   type UserId,
 } from "@aurora/contracts";
 import { z } from "zod";
@@ -20,7 +22,7 @@ import { StaffPersona } from "./persona.ts";
 const iso = (column: string) => `to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
 
 const runColumns = `id, work_id as "workId", company_id as "companyId", state, ask, reply,
-  stop_reason as "stopReason", failure, persona, ${iso("started_at")} as "startedAt",
+  stop_reason as "stopReason", failure, persona, started_calls as "startedCalls", ${iso("started_at")} as "startedAt",
   ${iso("updated_at")} as "updatedAt"`;
 
 /** 頼みの行。 */
@@ -35,17 +37,21 @@ export const RunRow = z.object({
   failure: z.string().nullable(),
   /** 頼んだときの社員の人格。T-098 より前の頼みは null。 */
   persona: StaffPersona.nullable(),
+  /** 出した呼び出しの数（T-099）。口を挟んだ言葉は、この数＋1回目の呼び出しで渡す。 */
+  startedCalls: z.number().int().nonnegative(),
   startedAt: IsoTime,
   updatedAt: IsoTime,
 });
 export type RunRow = z.infer<typeof RunRow>;
 
-/** 発言の行。利用者の頼み、社員の返事（呼んだ道具つき）、道具の返事。 */
+/** 発言の行。利用者の頼みと口を挟んだ言葉、社員の返事（呼んだ道具つき）、道具の返事。 */
 export const MessageRow = z.object({
   seq: z.number().int().positive(),
   role: z.enum(["user", "assistant", "tool"]),
   content: z.string(),
   toolCalls: z.array(ToolCall).nullable(),
+  /** 口を挟んだ言葉を渡す呼び出しの番号（T-099）。最初の頼みの発言と、社員・道具の発言は null。 */
+  forCall: z.number().int().positive().nullable(),
   replyTo: z.number().int().positive().nullable(),
   callIndex: z.number().int().nonnegative().nullable(),
   toolCallId: z.string().nullable(),
@@ -68,15 +74,15 @@ export async function runFor(tx: Queryable, userId: UserId, id: StaffRunId, lock
 /** 頼みの発言を、順に読む。 */
 export async function messagesFor(tx: Queryable, userId: UserId, runId: StaffRunId) {
   const rows = await tx.query(
-    `select seq, role, content, tool_calls as "toolCalls", reply_to as "replyTo", call_index as "callIndex",
-       tool_call_id as "toolCallId", tool, path, ok, ${iso("created_at")} as "createdAt"
+    `select seq, role, content, tool_calls as "toolCalls", for_call as "forCall", reply_to as "replyTo",
+       call_index as "callIndex", tool_call_id as "toolCallId", tool, path, ok, ${iso("created_at")} as "createdAt"
      from staff_messages where user_id = $1 and run_id = $2 order by seq`,
     [userId, runId],
   );
   return z.array(MessageRow).parse(rows);
 }
 
-/** 使った道具の流れ。机の道具でない名前（モデルの書き間違い）は、画面に出さない。 */
+/** 使った道具の流れ。机の道具でない名前（モデルの書き間違い、質問の道具）は、画面に出さない。 */
 function stepsOf(rows: readonly Pick<MessageRow, "tool" | "path" | "ok" | "createdAt">[]) {
   return rows.flatMap(({ tool, path, ok, createdAt }) => {
     const known = StaffTool.safeParse(tool);
@@ -85,7 +91,127 @@ function stepsOf(rows: readonly Pick<MessageRow, "tool" | "path" | "ok" | "creat
   });
 }
 
-export function runView(run: RunRow, steps: readonly Pick<MessageRow, "tool" | "path" | "ok" | "createdAt">[]) {
+/** 考えていることとして写しに入れる字数。 */
+const thoughtCharLimit = 200;
+
+/** 写しのやりとりに使う発言（道具の返事の中身は読まない）。 */
+export const LogRow = MessageRow.pick({
+  seq: true,
+  role: true,
+  content: true,
+  forCall: true,
+  tool: true,
+  path: true,
+  ok: true,
+  createdAt: true,
+}).extend({ hasCalls: z.boolean() });
+export type LogRow = z.infer<typeof LogRow>;
+
+const logColumns = `seq, role,
+  case when role = 'tool' then '' else left(content, 1000) end as content,
+  tool_calls is not null as "hasCalls", for_call as "forCall", tool, path, ok, ${iso("created_at")} as "createdAt"`;
+/** 最初の頼みの発言は、写しの ask に出すので読まない。 */
+const logFilter = "(role <> 'user' or for_call is not null)";
+
+/** 社員の質問の行（T-099）。 */
+export const QuestionRow = z.object({
+  replyTo: z.number().int().positive(),
+  callIndex: z.number().int().nonnegative(),
+  question: z.string(),
+  choices: z.array(z.string()),
+  recommended: z.string(),
+  askedAt: IsoTime,
+  expiresAt: IsoTime,
+  answer: z.string().nullable(),
+  answeredBy: StaffAnswerBy.nullable(),
+  answeredAt: IsoTime.nullable(),
+});
+export type QuestionRow = z.infer<typeof QuestionRow>;
+
+const questionColumns = `reply_to as "replyTo", call_index as "callIndex", question, choices, recommended,
+  ${iso("asked_at")} as "askedAt", ${iso("expires_at")} as "expiresAt", answer, answered_by as "answeredBy",
+  ${iso("answered_at")} as "answeredAt"`;
+
+/** 頼みの1つの呼び出しの質問を読む。lock で行を押さえる。 */
+export async function questionFor(
+  tx: Queryable,
+  userId: UserId,
+  runId: StaffRunId,
+  replyTo: number,
+  callIndex: number,
+  lock = false,
+) {
+  const [row] = await tx.query(
+    `select ${questionColumns} from staff_questions
+     where user_id = $1 and run_id = $2 and reply_to = $3 and call_index = $4 ${lock ? "for update" : ""}`,
+    [userId, runId, replyTo, callIndex],
+  );
+  return row === undefined ? undefined : QuestionRow.parse(row);
+}
+
+/** 頼みの、答えを待っている質問。lock で行を押さえる。 */
+export async function waitingQuestion(tx: Queryable, userId: UserId, runId: StaffRunId, lock = false) {
+  const [row] = await tx.query(
+    `select ${questionColumns} from staff_questions where user_id = $1 and run_id = $2 and answer is null
+     ${lock ? "for update" : ""}`,
+    [userId, runId],
+  );
+  return row === undefined ? undefined : QuestionRow.parse(row);
+}
+
+/** 頼みの中の出来事を、起きた順に並べる（同じ時刻なら、発言の順）。 */
+function logOf(run: RunRow, rows: readonly LogRow[], questions: readonly QuestionRow[]): StaffLogEntry[] {
+  const report = run.state === "done" ? rows.findLast(({ role }) => role === "assistant") : undefined;
+  const entries: { order: number; entry: StaffLogEntry }[] = [];
+  for (const row of rows) {
+    const order = row.seq * 2;
+    const at = row.createdAt;
+    if (row.role === "assistant") {
+      // 終わった頼みの最後の返事は報告（写しの reply）。
+      if (row === report && !row.hasCalls) continue;
+      const text = Array.from(row.content.trim()).slice(0, thoughtCharLimit).join("");
+      if (text) entries.push({ order, entry: { kind: "thought", text, at } });
+    } else if (row.role === "user") {
+      if (row.forCall === null) continue;
+      entries.push({ order, entry: { kind: "said", text: row.content, heard: row.forCall <= run.startedCalls, at } });
+    } else {
+      const known = StaffTool.safeParse(row.tool);
+      if (!known.success) continue;
+      entries.push({
+        order,
+        entry: { kind: "tool", tool: known.data, ...(row.path ? { path: row.path } : {}), ok: row.ok === true, at },
+      });
+    }
+  }
+  for (const { question, choices, recommended, askedAt, expiresAt, answer, answeredBy, answeredAt } of questions) {
+    // 聞いた時刻に置く。同じ時刻の発言があれば、そのあと。
+    entries.push({
+      order: Number.MAX_SAFE_INTEGER,
+      entry: {
+        kind: "question",
+        text: question,
+        choices,
+        recommended,
+        expiresAt,
+        ...(answer !== null && answeredBy !== null && answeredAt !== null
+          ? { answer: { text: answer, by: answeredBy, at: answeredAt } }
+          : {}),
+        at: askedAt,
+      },
+    });
+  }
+  return entries
+    .map((item, index) => ({ ...item, index }))
+    .sort((a, b) => a.entry.at.localeCompare(b.entry.at) || a.order - b.order || a.index - b.index)
+    .map(({ entry }) => entry);
+}
+
+export function runView(
+  run: RunRow,
+  steps: readonly Pick<MessageRow, "tool" | "path" | "ok" | "createdAt">[],
+  rows: readonly LogRow[] = [],
+  questions: readonly QuestionRow[] = [],
+) {
   return StaffRunView.parse({
     id: run.id,
     companyId: run.companyId,
@@ -96,6 +222,7 @@ export function runView(run: RunRow, steps: readonly Pick<MessageRow, "tool" | "
     ...(run.stopReason ? { stopReason: run.stopReason } : {}),
     ...(run.failure ? { failure: run.failure } : {}),
     steps: stepsOf(steps),
+    log: logOf(run, rows, questions),
     startedAt: run.startedAt,
     updatedAt: run.updatedAt,
   });
@@ -105,12 +232,25 @@ export function runView(run: RunRow, steps: readonly Pick<MessageRow, "tool" | "
 export async function runViewFor(tx: Queryable, userId: UserId, id: StaffRunId) {
   const run = await runFor(tx, userId, id);
   if (!run) throw new Error("頼みを読み直せませんでした。");
-  const rows = await tx.query(
-    `select tool, path, ok, ${iso("created_at")} as "createdAt" from staff_messages
-     where user_id = $1 and run_id = $2 and role = 'tool' order by seq`,
-    [userId, id],
+  const rows = z
+    .array(LogRow)
+    .parse(
+      await tx.query(
+        `select ${logColumns} from staff_messages where user_id = $1 and run_id = $2 and ${logFilter} order by seq`,
+        [userId, id],
+      ),
+    );
+  const questions = z
+    .array(QuestionRow)
+    .parse(
+      await tx.query(`select ${questionColumns} from staff_questions where user_id = $1 and run_id = $2`, [userId, id]),
+    );
+  return runView(
+    run,
+    rows.filter(({ role }) => role === "tool"),
+    rows,
+    questions,
   );
-  return runView(run, z.array(MessageRow.pick({ tool: true, path: true, ok: true, createdAt: true })).parse(rows));
 }
 
 const FileRow = StaffFileView;
@@ -207,17 +347,25 @@ export async function readStaff(tx: Queryable, userId: UserId): Promise<StaffVie
         [userId],
       ),
     );
-  const steps = z
-    .array(MessageRow.pick({ tool: true, path: true, ok: true, createdAt: true }).extend({ runId: StaffRunId }))
-    .parse(
-      runs.length === 0
-        ? []
-        : await tx.query(
-            `select run_id as "runId", tool, path, ok, ${iso("created_at")} as "createdAt" from staff_messages
-             where user_id = $1 and run_id = any($2::uuid[]) and role = 'tool' order by run_id, seq`,
-            [userId, runs.map(({ id }) => id)],
-          ),
-    );
+  const ids = runs.map(({ id }) => id);
+  const rows = z.array(LogRow.extend({ runId: StaffRunId })).parse(
+    ids.length === 0
+      ? []
+      : await tx.query(
+          `select run_id as "runId", ${logColumns} from staff_messages
+             where user_id = $1 and run_id = any($2::uuid[]) and ${logFilter} order by run_id, seq`,
+          [userId, ids],
+        ),
+  );
+  const questions = z.array(QuestionRow.extend({ runId: StaffRunId })).parse(
+    ids.length === 0
+      ? []
+      : await tx.query(
+          `select run_id as "runId", ${questionColumns} from staff_questions
+             where user_id = $1 and run_id = any($2::uuid[])`,
+          [userId, ids],
+        ),
+  );
   return StaffView.parse({
     works: works.map((work) =>
       workView(
@@ -225,11 +373,14 @@ export async function readStaff(tx: Queryable, userId: UserId): Promise<StaffVie
         files.filter(({ workId }) => workId === work.id),
       ),
     ),
-    runs: runs.map((run) =>
-      runView(
+    runs: runs.map((run) => {
+      const own = rows.filter(({ runId }) => runId === run.id);
+      return runView(
         run,
-        steps.filter(({ runId }) => runId === run.id),
-      ),
-    ),
+        own.filter(({ role }) => role === "tool"),
+        own,
+        questions.filter(({ runId }) => runId === run.id),
+      );
+    }),
   });
 }

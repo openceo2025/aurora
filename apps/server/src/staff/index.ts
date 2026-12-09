@@ -7,14 +7,15 @@ import { ToolTurn } from "../gateway/requests.ts";
 import { GenerationError, type Outcome } from "../jobs/types.ts";
 import type { createLedger } from "../ledger/index.ts";
 import { staffCommands, type PersonaSource } from "./commands.ts";
-import { firstStaff, replyCharLimit, type StaffPersona } from "./persona.ts";
-import { messagesFor, readStaff, runFor, runViewFor, type MessageRow } from "./records.ts";
+import { firstStaff, questionTool, replyCharLimit, type StaffPersona } from "./persona.ts";
+import { askQuestion, questionAnswer } from "./question.ts";
+import { messagesFor, questionFor, readStaff, runFor, runViewFor, type MessageRow, type RunRow } from "./records.ts";
 import { cut, staffRequest } from "./request.ts";
 import { runTool, type ToolResult } from "./tools.ts";
 
 export { localStaffModel } from "./local-model.ts";
-export { staffReleaseKey, type PersonaSource } from "./commands.ts";
-export { firstStaff, staffInstructions, staffMarker, staffTools, type StaffPersona } from "./persona.ts";
+export { staffReleaseKey, staffSayLimit, type PersonaSource } from "./commands.ts";
+export { firstStaff, questionTool, staffInstructions, staffMarker, staffTools, type StaffPersona } from "./persona.ts";
 
 /** 1回の頼みの上限（docs/07-architecture.md の8）。 */
 export interface StaffLimits {
@@ -26,6 +27,8 @@ export interface StaffLimits {
   costMicroUsd: number;
   /** 次の呼び出しの原価の見込み（マイクロドル）。これを足して上限を超えるなら、呼ばずに止める。 */
   callEstimateMicroUsd: number;
+  /** 質問の答えを待つ時間（ミリ秒。T-099）。過ぎたら、社員はおすすめで進む。 */
+  answerWaitMs: number;
 }
 
 export const staffLimits: StaffLimits = {
@@ -33,6 +36,7 @@ export const staffLimits: StaffLimits = {
   toolsPerReply: 8,
   costMicroUsd: 50_000,
   callEstimateMicroUsd: 5_000,
+  answerWaitMs: 120_000,
 };
 
 /** 1回の返事の道具の呼び出しを、記録する数の上限（関門の依頼の形と同じ）。 */
@@ -68,7 +72,7 @@ const Working = z.object({ userId: UserId, id: StaffRunId });
 
 type Close = { state: "stopped"; reason: StaffStopReason } | { state: "failed"; failure: string };
 
-/** 道具の結果をまだ返していない、最後の返事の呼び出し。 */
+/** 道具の結果をまだ返していない、最後の返事の呼び出し。calls はその返事の呼び出しのすべて。 */
 function nextCall(messages: readonly MessageRow[]) {
   const reply = messages.findLast(({ role }) => role === "assistant");
   if (!reply?.toolCalls?.length) return undefined;
@@ -77,7 +81,7 @@ function nextCall(messages: readonly MessageRow[]) {
   );
   const index = reply.toolCalls.findIndex((_call, position) => !answered.has(position));
   const call = reply.toolCalls[index];
-  return call ? { reply: reply.seq, index, call } : undefined;
+  return call ? { reply: reply.seq, index, call, calls: reply.toolCalls } : undefined;
 }
 
 const calls = (messages: readonly MessageRow[]) => messages.filter(({ role }) => role === "assistant").length;
@@ -154,14 +158,32 @@ export function createStaff({
       // ほかのワーカーが先に実行していたら、何もしない（同じ呼び出しを二度実行しない）。
       if (!run || next?.reply !== reply || next.index !== index) return false;
       const at = now().toISOString();
-      const result: ToolResult =
-        index < limits.toolsPerReply
-          ? await runTool(tx, { userId, workId: run.workId, runId, at }, next.call)
-          : {
-              tool: next.call.name,
-              ok: false,
-              content: `1回の返事で使える道具は${limits.toolsPerReply}つまでです。この呼び出しは実行していません。要るなら、次の返事で呼び直してください。`,
-            };
+      let result: ToolResult;
+      if (index >= limits.toolsPerReply) {
+        result = {
+          tool: next.call.name,
+          ok: false,
+          content: `1回の返事で使える道具は${limits.toolsPerReply}つまでです。この呼び出しは実行していません。要るなら、次の返事で呼び直してください。`,
+        };
+      } else if (next.calls.slice(0, index).some(({ name }) => name === questionTool)) {
+        // 質問と同じ返事で、質問より後ろに呼んだ道具は、答えを見る前のものなので実行しない（T-099）。
+        result = {
+          tool: next.call.name,
+          ok: false,
+          content: "質問の答えを見てから、呼び直してください。この呼び出しは実行していません。",
+        };
+      } else if (next.call.name === questionTool) {
+        const step = await questionStep(tx, userId, run, reply, index, next.call, at);
+        if (step === "waiting") return false;
+        if (step === "asked") {
+          await tx.query("update staff_runs set updated_at = $3 where user_id = $1 and id = $2", [userId, runId, at]);
+          await changed(tx, userId, runId, at);
+          return true;
+        }
+        result = step;
+      } else {
+        result = await runTool(tx, { userId, workId: run.workId, runId, at }, next.call);
+      }
       await tx.query(
         `insert into staff_messages
            (user_id, run_id, seq, role, content, reply_to, call_index, tool_call_id, tool, path, ok, created_at)
@@ -187,6 +209,61 @@ export function createStaff({
     });
   }
 
+  /**
+   * 質問の道具の1手（T-099）。聞いていなければ聞く（asked）。答えか期限が来ていれば、道具の返事を返す。
+   * 答えを待っているなら waiting。形が合わない・この作品で聞き済みなら、失敗の返事を返す。
+   */
+  async function questionStep(
+    tx: Queryable,
+    userId: UserId,
+    run: RunRow,
+    reply: number,
+    index: number,
+    call: ToolCall,
+    at: string,
+  ): Promise<ToolResult | "asked" | "waiting"> {
+    const asked = await questionFor(tx, userId, run.id, reply, index, true);
+    if (!asked) {
+      const expiresAt = new Date(Date.parse(at) + limits.answerWaitMs);
+      return askQuestion(tx, { userId, run, reply, index, call, at, expiresAt });
+    }
+    if (asked.answer === null) {
+      if (Date.parse(at) < Date.parse(asked.expiresAt)) return "waiting";
+      // 期限までに答えがなければ、おすすめで進む。
+      await tx.query(
+        `update staff_questions set answer = recommended, answered_by = 'timeout', answered_at = $5
+         where user_id = $1 and run_id = $2 and reply_to = $3 and call_index = $4`,
+        [userId, run.id, reply, index, at],
+      );
+      return questionAnswer({ ...asked, answer: asked.recommended, answeredBy: "timeout" }, run.persona ?? persona);
+    }
+    return questionAnswer(asked, run.persona ?? persona);
+  }
+
+  /**
+   * n 回目の呼び出しを出す前に、頼みの「出した呼び出しの数」を n に進める（T-099）。
+   * これより後に口を挟んだ言葉は n+1 回目で渡すので、n 回目の依頼は変わらない。進めたら true。
+   */
+  async function begin(userId: UserId, runId: StaffRunId, n: number) {
+    return db.transaction(async (tx) => {
+      if (!(await lockWorking(tx, userId, runId))) return false;
+      const run = await runFor(tx, userId, runId);
+      if (!run || run.startedCalls >= n) return false;
+      await tx.query("update staff_runs set started_calls = $3 where user_id = $1 and id = $2", [userId, runId, n]);
+      const [heard] = await tx.query(
+        "select 1 from staff_messages where user_id = $1 and run_id = $2 and role = 'user' and for_call = $3 limit 1",
+        [userId, runId, n],
+      );
+      // 口を挟んだ言葉が社員に届くので、画面に知らせる。
+      if (heard) {
+        const at = now().toISOString();
+        await tx.query("update staff_runs set updated_at = $3 where user_id = $1 and id = $2", [userId, runId, at]);
+        await changed(tx, userId, runId, at);
+      }
+      return true;
+    });
+  }
+
   /** n 回目の呼び出しの返事を記録する。道具を呼ばなかった返事は報告で、頼みは終わる。 */
   async function record(userId: UserId, runId: StaffRunId, n: number, turn: ToolTurn) {
     return db.transaction(async (tx) => {
@@ -208,7 +285,15 @@ export function createStaff({
           at,
         ],
       );
-      if (toolCalls.length > 0) {
+      // 報告しようとした返事でも、まだ渡していない言葉（口を挟んだ言葉）があれば、終えずに続けて渡す（T-099）。
+      const [unheard] =
+        toolCalls.length > 0 || n >= limits.calls
+          ? []
+          : await tx.query(
+              "select 1 from staff_messages where user_id = $1 and run_id = $2 and role = 'user' and for_call > $3 limit 1",
+              [userId, runId, n],
+            );
+      if (toolCalls.length > 0 || unheard) {
         await tx.query("update staff_runs set updated_at = $3 where user_id = $1 and id = $2", [userId, runId, at]);
       } else {
         await tx.query(
@@ -249,7 +334,14 @@ export function createStaff({
     if (run?.state !== "working") return false;
     const messages = await messagesFor(db, userId, runId);
     const next = nextCall(messages);
-    if (next) return useTool(userId, runId, next.reply, next.index);
+    if (next) {
+      // 答えを待っている質問は、行を押さえずに見て、まだなら飛ばす。
+      if (next.call.name === questionTool) {
+        const asked = await questionFor(db, userId, runId, next.reply, next.index);
+        if (asked && asked.answer === null && now().getTime() < Date.parse(asked.expiresAt)) return false;
+      }
+      return useTool(userId, runId, next.reply, next.index);
+    }
 
     const n = calls(messages) + 1;
     const key = staffCallKey(runId, n);
@@ -260,9 +352,16 @@ export function createStaff({
       if ((await spent(userId, runId)) + limits.callEstimateMicroUsd > limits.costMicroUsd) {
         return close(userId, runId, { state: "stopped", reason: "limit" });
       }
+      let current = messages;
+      if (run.startedCalls < n) {
+        if (!(await begin(userId, runId, n))) return false;
+        // 出した数を進める前に受けた言葉を、読み直して入れる。ほかのワーカーが先へ進めていたら、次の手で見直す。
+        current = await messagesFor(db, userId, runId);
+        if (calls(current) !== n - 1 || nextCall(current)) return true;
+      }
       try {
         // 人格は頼んだときのもの。同じ頼みからは同じ依頼を作るので、ワーカーが重なっても仕事は1つにまとまる。
-        await generation.submit(userId, key, staffRequest(messages, run.persona ?? persona, model));
+        await generation.submit(userId, key, staffRequest(current, run.persona ?? persona, model, n));
       } catch (error) {
         if (!(error instanceof GenerationError)) throw error;
         return close(userId, runId, { state: "failed", failure: error.code });

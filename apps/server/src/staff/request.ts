@@ -1,6 +1,6 @@
 import type { StaffRunState, ToolCall } from "@aurora/contracts";
 import type { GenerationRequest } from "../gateway/requests.ts";
-import { staffInstructions, staffTools, type StaffPersona } from "./persona.ts";
+import { ownerOf, staffInstructions, staffTools, type StaffPersona } from "./persona.ts";
 import type { MessageRow } from "./records.ts";
 
 /** 字数（コードポイントで数える。データベースの char_length と同じ）。 */
@@ -58,6 +58,17 @@ export function openingMessage(ask: string, title: string, past: readonly PastRu
 
 type RequestMessage = Extract<GenerationRequest, { kind: "text" }>["request"]["messages"][number];
 
+/** 作業中に口を挟んだ言葉（T-099）。最初の頼みの発言ではない、利用者の発言。 */
+export const isSaid = (row: Pick<MessageRow, "role" | "forCall">) => row.role === "user" && row.forCall !== null;
+
+/** 口を挟んだ言葉を、モデルに渡す発言にする。作業中に届いたひとことだと分かる形にする。 */
+export function saidMessage(text: string, persona: StaffPersona): RequestMessage {
+  return {
+    role: "user",
+    content: `作業中の${ownerOf(persona)}から、ひとことが届きました。これを受けて、作業を続けてください。\n\n${text}`,
+  };
+}
+
 /** 発言の記録を、モデルに渡す発言にする。社員の発言は、どれも文だけ。 */
 function toTextMessage(row: MessageRow): RequestMessage {
   if (row.role === "user") return { role: "user", content: row.content };
@@ -69,17 +80,45 @@ function toTextMessage(row: MessageRow): RequestMessage {
 }
 
 /**
- * 社員の次の呼び出しの依頼。発言の記録だけから作るので、同じ手からは同じ依頼になる
- * （ワーカーが重なっても、関門の冪等キーで呼び出しは1つにまとまる）。
+ * n 回目の呼び出しに渡す発言。口を挟んだ言葉（T-099）は、渡す呼び出しの直前（前の返事の道具の返事のあと）に置き、
+ * n 回目より後で渡す言葉は入れない。受けた時刻ではなく渡す呼び出しで並べるので、言葉が届いた時刻によらず、
+ * 同じ手からは同じ発言の並びになる。
  */
-export function staffRequest(messages: readonly MessageRow[], persona: StaffPersona, model: string): GenerationRequest {
+export function requestMessages(messages: readonly MessageRow[], persona: StaffPersona, n: number) {
+  const said = messages.filter(isSaid);
+  const at = (call: number) =>
+    said.filter(({ forCall }) => forCall === call).map((row) => saidMessage(row.content, persona));
+  const out: RequestMessage[] = [];
+  let call = 0;
+  for (const row of messages) {
+    if (isSaid(row)) continue;
+    if (row.role === "assistant") {
+      call += 1;
+      out.push(...at(call));
+    }
+    out.push(toTextMessage(row));
+  }
+  if (call + 1 <= n) out.push(...at(call + 1));
+  return out;
+}
+
+/**
+ * 社員の n 回目の呼び出しの依頼。発言の記録だけから作るので、同じ手からは同じ依頼になる
+ * （ワーカーが重なっても、関門の冪等キーで呼び出しは1つにまとまる）。n を省くと、次の呼び出し。
+ */
+export function staffRequest(
+  messages: readonly MessageRow[],
+  persona: StaffPersona,
+  model: string,
+  n = messages.filter(({ role }) => role === "assistant").length + 1,
+): GenerationRequest {
   return {
     kind: "text",
     route: "house",
     request: {
       model,
       system: staffInstructions(persona),
-      messages: messages.map(toTextMessage),
+      messages: requestMessages(messages, persona, n),
       maxOutputTokens: 6000,
       temperature: 0.4,
       tools: staffTools,
