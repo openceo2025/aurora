@@ -620,7 +620,7 @@ button.is-primary {
   margin: 0 0 10px;
   line-height: 1.7;
 }
-.is-import .is-file {
+.is-title .is-import .is-file {
   color: #f4ead2;
 }
 .is-import-name {

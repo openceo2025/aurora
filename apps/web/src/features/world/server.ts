@@ -23,16 +23,19 @@ export const portraitUrl = (companyId: string, version: number) => `/api/harbour
 export interface OnlineWork {
   /** 社員が作業している。 */
   working: boolean;
+  /** 本文が社員の報告（取り込んだ作品や、写しにない古い頼みの作品は報告を持たない）。 */
+  reported: boolean;
   /** 作品のファイル（最新の版のパス）。 */
   files: string[];
 }
 
-/** 作業していないときの作品の本文：最後の頼みの報告。なければ、終わり方かファイル。 */
+/** 作業していないときの作品の本文：最後の頼みの報告。なければ、終わり方か、ファイルのこと。 */
 function summary(latest: StaffRunView | undefined, files: readonly string[]) {
   if (latest?.reply) return latest.reply;
   if (latest?.state === "failed") return "社員の作業が途中で止まりました。もう一度頼めます。";
   if (latest?.state === "stopped") return "作業を止めました。";
-  return files.length ? "ファイル：" + files.join("、") : "まだファイルはありません。";
+  // ファイルの中身を開く画面は T-101。
+  return files.length ? "ファイルを開く画面は、準備しています。" : "まだファイルはありません。";
 }
 
 /**
@@ -55,7 +58,7 @@ export function harbourFromView(view: WorldView): { town: Town; works: Record<st
     const latest = runs[0];
     const files = work.files.map(({ path }) => path);
     const working = latest?.state === "working";
-    works[work.id] = { working, files };
+    works[work.id] = { working, reported: !working && Boolean(latest?.reply), files };
     const agent = companies.find(({ id }) => id === work.companyId)?.agent ?? "社員";
     return {
       id: work.id,

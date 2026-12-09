@@ -644,7 +644,7 @@ export default function Harbour({
             <Reader
               item={item}
               company={game.companies.find((c) => c.id === item.company) ?? company}
-              online={online?.[item.id] ?? (online ? { working: false, files: [] } : undefined)}
+              online={online?.[item.id] ?? (online ? { working: false, reported: false, files: [] } : undefined)}
               edit={() => open("editor")}
               submit={commit}
               after={() => {

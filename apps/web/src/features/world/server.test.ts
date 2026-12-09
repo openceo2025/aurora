@@ -158,14 +158,14 @@ describe("写しから港の画面の形を作る（T-098）", () => {
         { ...studio, greeting: "おかえりなさい。", portrait: "/api/harbour/portraits/studio?v=2" },
         { id: "west", name: "運河西の工房", agent: "航", face: "ritsu", tone: "気さく", preference: "" },
       ],
-      // 港の画面は古い順。本文は社員の報告。作業中は作業中と出す。頼みのない作品はファイルを出す。
+      // 港の画面は古い順。本文は社員の報告。作業中は作業中と出す。報告のない作品は、ファイルを開く画面がまだないことを出す（T-101）。
       works: [
         {
           id: work(0),
           company: "studio",
           brief: "灯台の手紙",
           title: "灯台の手紙",
-          body: "ファイル：本文.md",
+          body: "ファイルを開く画面は、準備しています。",
           kind: "text",
           released: false,
           notes: "",
@@ -200,9 +200,9 @@ describe("写しから港の画面の形を作る（T-098）", () => {
       welcome: false,
     });
     expect(harbour?.works).toEqual({
-      [work(0)]: { working: false, files: ["本文.md"] },
-      [work(1)]: { working: false, files: ["朝市の案内.md"] },
-      [work(2)]: { working: true, files: [] },
+      [work(0)]: { working: false, reported: false, files: ["本文.md"] },
+      [work(1)]: { working: false, reported: true, files: ["朝市の案内.md"] },
+      [work(2)]: { working: true, reported: false, files: [] },
     });
   });
 

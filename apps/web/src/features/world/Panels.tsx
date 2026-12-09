@@ -292,7 +292,14 @@ export function Reader({
     <div className="wm-content">
       <div className="wm-page">
         <small>
-          {online ? (online.working ? "作業中" : company.agent + "の報告") : kindNames[item.kind]} ／ {company.name}
+          {online
+            ? online.working
+              ? "作業中"
+              : online.reported
+                ? company.agent + "の報告"
+                : "作品"
+            : kindNames[item.kind]}{" "}
+          ／ {company.name}
         </small>
         <h3>{item.title}</h3>
         <p>{item.body}</p>
