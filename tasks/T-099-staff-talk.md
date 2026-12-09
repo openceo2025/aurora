@@ -3,7 +3,7 @@ id: T-099
 title: 社員と話す画面（頼む・途中を見る・口を挟む・止める・1回の質問）
 model: opus
 wave: 7
-status: pending
+status: in_progress
 deps: [T-098]
 owns: [packages/contracts/src/staff.ts, packages/contracts/src/staff.test.ts, packages/contracts/src/commands.ts, packages/contracts/src/index.ts, packages/contracts/src/protocol.test.ts, apps/server/migrations/0190_staff_talk.sql, apps/server/src/staff/**, apps/server/src/harbour/record.ts, apps/server/src/harbour/record.test.ts, apps/server/src/projects/local-preview.ts, apps/server/src/projects/story-startup.test.ts, apps/web/src/features/world/**, apps/web/src/app/AppRoutes.tsx, apps/web/src/app/LabIndex.tsx, apps/web/src/app/AppRoutes.test.tsx, apps/web/src/net/reduce.ts, apps/web/src/net/store.test.ts, docs/07-architecture.md, docs/setup/local.md]
 ---
