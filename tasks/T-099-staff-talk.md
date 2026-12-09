@@ -3,7 +3,7 @@ id: T-099
 title: 社員と話す画面（頼む・途中を見る・口を挟む・止める・1回の質問）
 model: opus
 wave: 7
-status: in_progress
+status: done
 deps: [T-098]
 owns: [packages/contracts/src/staff.ts, packages/contracts/src/staff.test.ts, packages/contracts/src/commands.ts, packages/contracts/src/index.ts, packages/contracts/src/protocol.test.ts, apps/server/migrations/0190_staff_talk.sql, apps/server/src/staff/**, apps/server/src/harbour/record.ts, apps/server/src/harbour/record.test.ts, apps/server/src/projects/local-preview.ts, apps/server/src/projects/story-startup.test.ts, apps/web/src/features/world/**, apps/web/src/app/AppRoutes.tsx, apps/web/src/app/LabIndex.tsx, apps/web/src/app/AppRoutes.test.tsx, apps/web/src/net/reduce.ts, apps/web/src/net/store.test.ts, docs/07-architecture.md, docs/setup/local.md]
 ---
@@ -127,4 +127,83 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が書く）
+作業：Claude Opus 5.5（2026-12-10）。
+
+### 変えたファイル
+
+- 型（`packages/contracts`）：
+  - `staff.ts`：口を挟む言葉（`StaffSay`、1〜1000字）、答え（`StaffAnswer`、1〜200字）と出どころ（`StaffAnswerBy`）、やりとり（`StaffLogEntry`：thought・tool・said・question）、写しの `log`（古い写しは空として読む）。
+  - `commands.ts`：`staff.say`・`staff.answer`。試験は `staff.test.ts`。
+- サーバー：
+  - `migrations/0190_staff_talk.sql`：`staff_runs.started_calls`（出した呼び出しの数）、`staff_messages.for_call`（口を挟んだ言葉を渡す呼び出し）、`staff_questions`（1作品に1つの一意の索引）。
+  - `staff/commands.ts`：`staff.say`（10回まで）・`staff.answer`（省くと「おまかせ」）。
+  - `staff/index.ts`：呼び出しを出す前に数を進める手（`begin`）、質問を待つ・期限でおすすめにする（`answerWaitMs`、2分）、質問の後ろの道具を実行しない、報告の前に渡していない言葉があれば続ける。
+  - `staff/question.ts`（新しい）：質問の引数の確かめ、1作品1回、答えの道具の返事。
+  - `staff/request.ts`：言葉を、渡す呼び出しの直前に置く（`requestMessages`）。
+  - `staff/records.ts`：写しの `log`。
+  - `staff/persona.ts`：`ask_question`、道具に一言を添える指示、聞くのは分かれ道で1回、作業中のひとこと、呼び名。
+  - `staff/local-model.ts`：模擬の社員の一言、「？」で1回聞く、答えとひとことをファイルと報告に入れる、待つ時間。
+  - `staff/tools.ts`：`readArgs` を出す。
+  - `staff/live-agent.ts`：聞いたら待たずにおすすめで進める。
+  - `harbour/record.ts`：会社の人格に利用者の呼び名（`owner`）。
+  - `projects/local-preview.ts`：ローカルの試用の社員は1回1.2秒待つ（`staffDelayMs`）。
+- 画面（`apps/web/src/features/world/`）：
+  - `Talk.tsx`・`talk.ts`・`talk.css`（新しい）：社員と話す画面。上に社員と、いまの様子。中にやりとり（ここだけ動き、新しいものが来たら下まで送る）。下に入力と主ボタン。入力は、頼む・伝える・答える・止める・もう一度頼む。同じ社員が別の作品を進めているときは、その作品を開く口。押したら、出来事より先に、送っている言葉を出す。報告と考えていることは Markdown の印を外す。
+  - `TalkLab.tsx`（新しい）：試しの部屋 `/lab/talk`。様子を選べ、「社員を動かす」で模擬の社員と同じ順に1.2秒ごとに進む。
+  - `Harbour.tsx`：アカウントの港で「企画を相談する」を押すと、話す画面を開く（開業の日のあいさつ・望遠鏡からも）。作品帳で質問中の作品は「質問しています」。
+  - `Panels.tsx`：作品の「<社員>と話す」、高さを決めたシート（`fill`）。企画の画面（`Brief`）は端末の港だけにした。
+  - `server.ts`：作品ごとの頼み（古い順）と、質問しているか（`asking`）。
+  - `Online.tsx`：命令を話す画面へ渡す。
+  - `app/AppRoutes.tsx`・`LabIndex.tsx`：`/lab/talk`。
+- 試験：
+  - サーバー：`staff/talk.test.ts`（新しい）、`staff/staff.test.ts`・`live-agent.test.ts`（道具の一覧）、`harbour/record.test.ts`（呼び名）、`projects/story-startup.test.ts`（ローカルの試用）。
+  - 画面：`Talk.test.tsx`（新しい）、`Online.test.tsx`、`server.test.ts`、`net/store.test.ts`、`app/AppRoutes.test.tsx`。
+- 文書：`docs/07-architecture.md`（8 に「社員と話す画面」、表と図）、`docs/setup/local.md`（「社員と話す画面で、途中を見て、口を挟み、質問に答える」）、`apps/server/src/staff/README.md`。
+
+### 確かめた結果
+
+- `corepack pnpm run gate`：通った（型 170・core 53・content 16・画面 174・サーバー 252（3は飛ばす）、データ、ビルド、空白）。
+- 試験（このタスクで足したもの）：
+  - サーバー `staff/talk.test.ts`（8）：
+    - 口を挟む：言葉は次の呼び出しの直前に入り、すでに出した呼び出しの依頼は変わらない。報告しようとしたときに渡していない言葉があれば続けて渡し、上限なら終えて届かない。10回まで。ほかの利用者は `not_found`。終わった頼みは `not_accepted`。
+    - 質問：聞くと答えるまで呼び出しを出さない。答えは道具の返事で届き、後ろの道具は実行しない。おまかせと時間切れは、おすすめ。2回目・形の違う質問は失敗の返事で続き、続きの頼みでも聞けない。待っている間に止めると答えないまま終わる。ほかの利用者は答えられない。
+    - 模擬の社員：「？」で1回聞き、答えと口を挟んだ言葉がファイルと報告に入る。考えていることの並び。
+  - サーバーの `projects/story-startup.test.ts`：ローカルの試用の組み立てで、「？」の頼み → 質問 → 口を挟む → おまかせ → 報告に答えとひとことが入る。`harbour/record.test.ts`：人格と指示に呼び名が入る。
+  - 型 `staff.test.ts`：命令の字数と形、`log` の形、古い写しが読めること。
+  - 画面 `Talk.test.tsx`（10）：新しい作品（ひとこと・たたき台・頼むとすぐ出る）、前の作品を開く、断られたら一文と書いた言葉を戻す、進めている間のやりとりの並びと伝える・止める、質問（選ぶ・おすすめの印・期限・おまかせ・書いて答える・断られたら戻る）、報告の Markdown の整え方と続きの頼み・作品を開く・新しい作品、止めた・上限・失敗の一文（符号を見せない）ともう一度頼む、別の作品を進めているとき、下まで送る。
+  - 画面 `Online.test.tsx`：開業の日のあいさつから話す画面を開いて頼む（`harbour.greeted`→`staff.ask`）。作品帳の「質問しています」から作品を開き、「澪と話す」→おまかせで `staff.answer`。`net/store.test.ts`：頼みの出来事で `log` ごと置き換わる。`AppRoutes.test.tsx`：`/lab/talk`。
+- ブラウザ（アプリ内のブラウザ、`AURORA_LOCAL_STORY=1` の試用、外部のAIなし）で、スマホ幅（375×812）とPC幅で通した：
+  - はじめから → 会社 → 開業の日のあいさつの「企画を相談する」で話す画面（スマホでは画面いっぱい）→「朝市の案内を作って。雰囲気は？」を頼む → 質問（おすすめの印、期限の時刻）→ 書いて答える →「伝える」で口を挟む（「次の手で伝えます」→「届きました」）→ 考えていることと道具が順に出て、報告に答えとひとことが入った。
+  - 続きを頼んで「止める」→「ここで手を止めました。…」と「もう一度頼む」。「作品を開く」→「澪と話す」で戻る。
+  - `/lab/talk` の様子（進めている途中→報告まで自動で進む、質問に答える）。
+  - このときに直したもの：話す画面を開いたとき、やりとりが上に留まっていた（ダイアログが出る前に下へ送っていた）。試しの部屋の縦が画面からはみ出していた。
+- 試験とブラウザで確かめたのは、上の性質だけ。実機のスマホでの操作感と、実AIの社員が一言を添え、分かれ道で聞くかどうかは確かめていない（実AIの呼び出しはしていない）。
+
+### 置いた仮定
+
+- 1作品1回の質問は、続きの頼みにも及ぶ（作品で1つ）。
+- 口を挟んだ言葉は、受けたときに「出した呼び出しの数＋1」回目に決める。報告の手で渡していない言葉があれば、呼び出しを1回増やして渡す（上限12回の内）。
+- 考えていることは、道具を呼んだ返事の文と、報告にならなかった返事の文（200字で切る）。終わった頼みの最後の返事は報告なので、やりとりには入れない。
+- 作品から開く口の名前は「<社員の名前>と話す」（「<社員>に頼む」とそろえた）。
+- 望遠鏡で見つけた記事は、新しい作品の頼みの欄に入れる。
+- 失敗の一文は、`daily_limit`・`spend_cap`・`not_enough_energy` を言い分け、ほかは「途中でうまく進められませんでした。もう一度頼んでください。」。
+- 下の欄は Enter で改行、Ctrl（Mac は Command）＋Enter で送る。
+- 試しの部屋の社員の動きは、画面の中で模擬の社員の順をまねる（サーバーの模擬の社員と同じ一言）。
+
+### 見つけたこと
+
+- 社員のワーカー（`workOne`）は、進めている頼みを更新の古い順に50まで見る。答えを待っている頼み（2分まで）や、関門の返事を待っている頼みが先頭に並ぶと、利用者が増えたとき、ほかの頼みが後回しになる。待っている頼みを問い合わせで外すか、順番を変えるとよい。
+- 模擬の社員は、続きの頼みでも、その頼みの文から新しいファイルを作る（前のファイルを直さない）。実AIの社員の動きとは違う（T-096 からの模擬の作り）。
+- 止めた頼みのあとの作品の本文は「作業を止めました。」になり、前の報告が見えなくなる（T-098 の本文の作り）。T-101 でファイルを開けるようになれば目立たなくなる。
+- 写しの頼みは、全部の作品で新しい20まで。古い頼みのやりとりは、話す画面から消える。
+- 質問の期限は、ワーカーが回ったときに確かめるので、時間切れの答えは2分ちょうどより少し遅れることがある。
+- 新しい作品を頼んで、作品が出来事で届くまでの間（ふつう1秒たらず）、下の欄は出たまま、主ボタンは押せない。
+- ビルドで、500kB を超える塊の警告が出る（前から）。
+
+### 型の変更願い
+
+なし。contracts は、票の触ってよい場所の範囲で変えた（`staff.ts`・`commands.ts`）。
+
+### 外に出る操作
+
+なし（外部のAIの呼び出し、GitHub への押し出し、配置はしていない）。
