@@ -1,6 +1,8 @@
 # 汐灯港の作品
 
-`createHarbour` に、データベース、台帳、生成の関門、置き場、文章モデルを渡す。`commands` を `buildApp` の `game.commands` へ、`read` を `game.projection` の `harbour` へ登録する。ワーカーの `workOne` は、文章を作っている作品か、社員の返事を待つ発言を1つ進める。生成の関門の `workOne` は呼び出し側が回す。
+`createHarbour` に、データベース、台帳、生成の関門、置き場、文章モデルを渡す。`commands` を `buildApp` の `game.commands` へ、`read` を `game.projection` の `harbour` へ登録する。立ち絵の経路は `registerHarbourPortraits(app, db)` で足す。ワーカーの `workOne` は、文章を作っている作品か、社員の返事を待つ発言を1つ進める。生成の関門の `workOne` は呼び出し側が回す。
+
+港の記録（航海記録・会社と社員・家具）は、下の「航海記録・会社・家具（T-098）」。社員の頼みと街に出すことは `../staff/`。
 
 作ったものは、そのものの名前で呼ぶ（2026-12-07のオーナー決定）。作品は種類（`kind`、いまは `text`）で持つ。本・形式・謎解きの答え・刊行はない（T-088。0140 の本は 0150 で作品へ移した）。
 
@@ -48,3 +50,19 @@
   - 1つの相談で話すのは3回まで：最初の発言、質問があれば「おまかせ」、企画がまだなければ「その内容で企画にしてください。」。
   - 合格は、返事ができなかった発言がなく、質問が各相談で1回まで、各相談で企画が出て、受けた作品が文章になったとき。
   - 止まったときは `failures` に、段（相談の返事 `reply`、作品の文章 `writing`）・種類・理由の符号が出る（T-089 と同じ形）。会話の全文は `.data/evals/consult-<時刻>.md`（Git に入らない）。
+
+## 航海記録・会社・家具（T-098）
+
+ログインした利用者の港を、サーバーが持つ（`record.ts`・`record-commands.ts`・`portraits.ts`。表は `0180_harbour_records.sql`）。決まりの数（空地・家具・お祝い・5人の相棒）は `packages/contracts/src/harbour.ts` にあり、端末の港（`apps/web/src/features/world/game.ts`）と同じものを使う。
+
+- 命令（`recordCommands({ ledger })`）。記録・会社・家具を変えたら、同じトランザクションで出来事 `harbour.record_changed {record}` を足す。コインは台帳の `wallet.changed`。確かめる → コインを引く → 書く、の順にするので、途中で断っても何も残らない。
+  - 進み：`harbour.begin`（記録がなければ `arrival` で作る）→ `listen`（`partners`）→ `choose`（`founding`）。`reconsider` で `partners` に戻る。`found` で `harbour` になり、最初の会社 `studio` を相棒の名前・顔・口調で作り、支度金100（`milestone`、`harbour:welcome`）を足し、歓迎を立てる。`greeted` で歓迎を下ろす。`rename` で名前を変える。
+  - 進みと合わない命令は `not_accepted`。同じ中身の再送（読み込み直しのあとなど）で、記録がちょうどその命令のあとの形なら、何もせずに成功を返す（建てた空地、置いた家具も同じ）。
+  - `harbour.build`：空地に会社を建てる（`spend`、`harbour:build:<空地>`）。街に出した作品が足りなければ `locked`、コインが足りなければ `not_enough_coins`。社員の顔は空地の顔で、使われていれば空いている顔（端末の港と同じ）。
+  - `harbour.place`：家具（資料棚・望遠鏡）を置く（`spend`、`harbour:furniture:<家具>`）。条件とコインは `build` と同じ符号で断る。
+  - `harbour.customize`：会社の社員（名前・顔・口調・こだわり・あいさつ・立ち絵）を変える。ない会社は `not_found`。立ち絵は、省けばそのまま、`null` で外し、data URL で替える（版が上がる）。
+  - `harbour.import`：記録がないときだけ、端末の記録を取り込む（始め方 `device`。あれば `not_accepted`）。会社（立ち絵を除く）・家具・残高（`adjust`、`harbour:import`）・作品。作品は社員の作品になり、本文は `本文.md`（前の版を先に、20まで）、資料は `メモ.md`。取り込んだ作品は頼みを持たない。作品ごとに `staff.work_changed` も出す。
+- 写し（`readRecord`）は、記録がなければ `null`。会社の立ち絵は、あるかどうかと版だけを入れる。街に出した作品の数も入れる。
+- 立ち絵は `GET /api/harbour/portraits/:company`（本人だけ。webp、`Cache-Control: private, max-age=86400`、`nosniff`）。ないときは404。画面は版を `?v=` に付けて読む。
+- 社員の人格（`companyPersona`）は、その会社の社員の名前・会社の名前・口調・こだわり。`createStaff` の `personas` に渡す。
+- 記録は利用者ごとに1つ。写し・命令は、いつも利用者で絞る。
