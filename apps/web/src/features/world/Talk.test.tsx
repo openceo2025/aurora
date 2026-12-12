@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { StaffRunView, type Command, type StaffLogEntry } from "@aurora/contracts";
+import { StaffFileView, StaffRunView, type Command, type StaffLogEntry } from "@aurora/contracts";
 import { describe, expect, it, vi } from "vitest";
 import type { Company } from "./game.ts";
 import { Talk, type TalkWork, type WorkLink } from "./Talk.tsx";
@@ -42,11 +42,16 @@ const question: StaffLogEntry = {
 function Harbour({
   initial,
   runs,
+  files,
   onOpen,
   ...props
-}: Omit<Parameters<typeof Talk>[0], "workId" | "work"> & { initial: string | null; runs?: StaffRunView[] }) {
+}: Omit<Parameters<typeof Talk>[0], "workId" | "work"> & {
+  initial: string | null;
+  runs?: StaffRunView[];
+  files?: StaffFileView[];
+}) {
   const [workId, setWorkId] = useState(initial);
-  const work: TalkWork | undefined = runs && workId !== null ? { title: "朝市の案内を作って", runs } : undefined;
+  const work: TalkWork | undefined = runs && workId !== null ? { title: "朝市の案内を作って", runs, files } : undefined;
   return (
     <Talk
       {...props}
@@ -67,8 +72,10 @@ function show({
   busy,
   previous,
   reject,
+  files,
 }: {
   runs?: StaffRunView[];
+  files?: StaffFileView[];
   workId?: string | null;
   busy?: WorkLink;
   previous?: WorkLink;
@@ -93,14 +100,14 @@ function show({
     onRead,
     newId: () => uuid("9c9c9c9c", ++n),
   };
-  const view = render(<Harbour {...props} runs={runs} />);
+  const view = render(<Harbour {...props} runs={runs} files={files} />);
   return {
     sent,
     onOpen,
     onRead,
     unmount: view.unmount,
     /** 出来事が届いたあとの写しで描き直す。 */
-    rerender: (next: StaffRunView[]) => view.rerender(<Harbour {...props} runs={next} />),
+    rerender: (next: StaffRunView[]) => view.rerender(<Harbour {...props} runs={next} files={files} />),
   };
 }
 const log = () => within(screen.getByRole("list", { name: "やりとり" }));
@@ -115,8 +122,11 @@ describe("社員と話す画面（T-099）", () => {
     // たたき台をおまかせ。
     fireEvent.click(screen.getByRole("button", { name: "たたき台をおまかせ" }));
     expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "頼みごと" }).value).toBe(
-      "「灯台の手紙」の続きを、違う視点から考える",
+      "指で遊べる小さなゲームを作って",
     );
+    // もう一度押すと、別の例になる。文書ばかりにしない。
+    fireEvent.click(screen.getByRole("button", { name: "たたき台をおまかせ" }));
+    expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "頼みごと" }).value).toMatch(/アプリ/);
 
     fireEvent.change(screen.getByRole("textbox", { name: "頼みごと" }), { target: { value: "  朝市の案内を作って " } });
     fireEvent.click(screen.getByRole("button", { name: "澪に頼む" }));
@@ -290,6 +300,22 @@ describe("社員と話す画面（T-099）", () => {
         },
       ]),
     );
+  });
+
+  it("報告から、できたものを1回で開ける。進めている間も、いまのものを開ける（T-101）", () => {
+    const files = [
+      StaffFileView.parse({ workId: work, path: "ゲーム.html", version: 2, chars: 100, updatedAt: at }),
+      StaffFileView.parse({ workId: work, path: "メモ.md", version: 1, chars: 10, updatedAt: at }),
+    ];
+    const asked = { ask: "指で遊べる小さなゲームを作って" };
+    const done = runOf(1, "done", [], { ...asked, reply: "ゲーム.html を作りました。" });
+    const { onRead, rerender } = show({ runs: [done], files });
+    fireEvent.click(log().getByRole("button", { name: "ゲームを開く" }));
+    expect(onRead).toHaveBeenCalledWith(work);
+    rerender([done, runOf(2, "working", [])]);
+    expect(log().queryByRole("button", { name: "ゲームを開く" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "いまのゲームを開く" }));
+    expect(onRead).toHaveBeenCalledTimes(2);
   });
 
   it("同じ社員がほかの作品を進めていれば、頼めないことと、その作品を開く口を出す", () => {

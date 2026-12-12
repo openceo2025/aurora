@@ -581,8 +581,8 @@ describe("社員（AIエージェント）をサーバーに通す", () => {
       const later = await view(alice);
       expect(later?.works).toMatchObject([{ id: work(1), title: "アリスの案内" }]);
       expect(later?.works[0]?.files.map(({ path, version }) => [path, version])).toEqual([
-        ["アリスの案内.md", 2],
-        ["見出しを足して.md", 2],
+        // 続きの頼みは、前に作った同じファイルを直す（T-101）。
+        ["アリスの案内.md", 3],
       ]);
       expect(later?.runs.map(({ id, state }) => [id, state])).toEqual([
         [run(2), "done"],

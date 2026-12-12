@@ -158,14 +158,14 @@ describe("写しから港の画面の形を作る（T-098）", () => {
         { ...studio, greeting: "おかえりなさい。", portrait: "/api/harbour/portraits/studio?v=2" },
         { id: "west", name: "運河西の工房", agent: "航", face: "ritsu", tone: "気さく", preference: "" },
       ],
-      // 港の画面は古い順。本文は社員の報告。作業中は作業中と出す。報告のない作品は、ファイルを開く画面がまだないことを出す（T-101）。
+      // 港の画面は古い順。中身はファイルで、開く画面が読む（T-101）。
       works: [
         {
           id: work(0),
           company: "studio",
           brief: "灯台の手紙",
           title: "灯台の手紙",
-          body: "ファイルを開く画面は、準備しています。",
+          body: "",
           kind: "text",
           released: false,
           notes: "",
@@ -176,7 +176,7 @@ describe("写しから港の画面の形を作る（T-098）", () => {
           company: "studio",
           brief: "朝市の案内を作って",
           title: "朝市の案内",
-          body: "朝市の案内.md に見出しを足しました。",
+          body: "",
           kind: "text",
           released: true,
           notes: "",
@@ -187,7 +187,7 @@ describe("写しから港の画面の形を作る（T-098）", () => {
           company: "west",
           brief: "運河の地図を作って",
           title: "運河の地図",
-          body: "航が作業しています。",
+          body: "",
           kind: "text",
           released: false,
           notes: "",
@@ -200,19 +200,22 @@ describe("写しから港の画面の形を作る（T-098）", () => {
       welcome: false,
     });
     expect(harbour?.works).toEqual({
-      [work(0)]: { working: false, asking: false, reported: false, files: ["本文.md"], runs: [] },
+      [work(0)]: {
+        working: false,
+        asking: false,
+        files: [expect.objectContaining({ path: "本文.md" })],
+        runs: [],
+      },
       [work(1)]: {
         working: false,
         asking: false,
-        reported: true,
-        files: ["朝市の案内.md"],
+        files: [expect.objectContaining({ path: "朝市の案内.md" })],
         // 話す画面のやりとりは、古い頼みから（T-099）。
         runs: [expect.objectContaining({ id: run(1) }), expect.objectContaining({ id: run(2) })],
       },
       [work(2)]: {
         working: true,
         asking: false,
-        reported: false,
         files: [],
         runs: [expect.objectContaining({ id: run(3), log: [] })],
       },

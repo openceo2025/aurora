@@ -251,6 +251,30 @@ it("ローカルの試用で、記録を始め、模擬の社員が作った作�
     expect(talked?.log).toContainEqual(
       expect.objectContaining({ kind: "question", answer: expect.objectContaining({ by: "omakase" }) }),
     );
+
+    // 作って、開いて、直す（T-101）。ゲームは1つの HTML で、続きの頼みでは同じファイルが新しい版になる。
+    const gameId = randomUUID();
+    const askGame = async (text: string) => {
+      const runId = randomUUID();
+      expect(await command({ type: "staff.ask", runId, workId: gameId, companyId: "studio", text })).toMatchObject({
+        ok: true,
+      });
+      await vi.waitFor(async () => expect((await view()).staff?.runs[0]).toMatchObject({ id: runId, state: "done" }), {
+        timeout: 10_000,
+      });
+      return (await view()).staff?.works
+        .find(({ id }) => id === gameId)
+        ?.files.map(({ path, version }) => [path, version]);
+    };
+    const open = (kind: string) =>
+      server.inject({ url: `/api/staff/works/${gameId}/${kind}?path=${encodeURIComponent("ゲーム.html")}` });
+    expect(await askGame("指で遊べる小さなゲームを作って")).toEqual([["ゲーム.html", 2]]);
+    expect((await open("file")).body).toContain('"speed":1,');
+    expect(await askGame("もっと速くして")).toEqual([["ゲーム.html", 3]]);
+    expect((await open("file")).body).toContain('"speed":1.6,');
+    const page = await open("page");
+    expect(page.statusCode).toBe(200);
+    expect(page.headers["content-security-policy"]).toContain("connect-src 'none'");
   } finally {
     await app?.close();
     await db.close();

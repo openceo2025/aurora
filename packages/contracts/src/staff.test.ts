@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Command } from "./commands.ts";
 import { Event } from "./events.ts";
-import { StaffRunView, StaffView } from "./staff.ts";
+import { StaffRunView, StaffView, staffFileKind, staffPageSandbox } from "./staff.ts";
 import { WorldView } from "./world.ts";
 
 const runId = "00000000-0000-4000-8000-0000000000a1";
@@ -138,6 +138,19 @@ describe("社員の写しと出来事（T-096）", () => {
     expect(Event.parse({ type: "staff.run_changed", run })).toEqual({ type: "staff.run_changed", run });
     expect(Event.parse({ type: "staff.file_changed", file })).toEqual({ type: "staff.file_changed", file });
     expect(Event.safeParse({ type: "staff.file_changed", file: { ...file, version: 0 } }).success).toBe(false);
+  });
+
+  it("ファイルの名前の終わりから、動かすもの・読むもの・そのほかを見分ける（T-101）", () => {
+    expect(["ゲーム.html", "a/INDEX.HTM"].map(staffFileKind)).toEqual(["page", "page"]);
+    expect(["本文.md", "メモ.txt"].map(staffFileKind)).toEqual(["document", "document"]);
+    expect(["表.csv", "html", "見た目.css"].map(staffFileKind)).toEqual(["other", "other", "other"]);
+  });
+
+  it("ページを動かす枠は、本体と同じ場所として扱わせず、外の画面を動かさせない（T-101）", () => {
+    const allowed = staffPageSandbox.split(" ");
+    expect(allowed).toContain("allow-scripts");
+    for (const never of ["allow-same-origin", "allow-popups", "allow-downloads"]) expect(allowed).not.toContain(never);
+    expect(staffPageSandbox).not.toContain("allow-top-navigation");
   });
 
   it("写しの staff は、社員をサーバーにつないだ環境でだけ入る", () => {
