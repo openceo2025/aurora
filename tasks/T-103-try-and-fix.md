@@ -3,7 +3,7 @@ id: T-103
 title: 社員が、作ったものを動かして確かめ、出たエラーを自分で直す
 model: opus
 wave: 7
-status: in_progress
+status: done
 deps: [T-119]
 owns: [packages/contracts/src/staff.ts, packages/contracts/src/staff.test.ts, packages/contracts/src/commands.ts, packages/contracts/src/index.ts, packages/contracts/src/protocol.test.ts, apps/server/migrations/0210_staff_trials.sql, apps/server/src/staff/**, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/local-preview.ts, apps/server/src/projects/story-startup.test.ts, apps/web/src/features/world/**, apps/web/src/net/reduce.ts, apps/web/src/net/store.test.ts, docs/07-architecture.md, docs/setup/local.md]
 ---
@@ -75,4 +75,52 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が書く）
+### 変えたもの
+
+- 型（`packages/contracts`）：`staffTrialLimit`、`StaffPageError`、`StaffScreen`、`StaffTrialReport`、頼みの `log` の `trial`、枠から本体への `error`・`running`・`tried`（`staff.ts`）、命令 `staff.tried`（`commands.ts`）。
+- サーバー（`apps/server/src/staff/`）：`trial.ts`（新規。頼む、待つ、結果を社員への文にする）、`index.ts`、`commands.ts`、`records.ts`、`persona.ts`（道具 `try_page` と指示）、`files.ts`（エラーを拾う、試しの枠 `trial=1`）、`local-model.ts`、`live-agent.ts`、`0210_staff_trials.sql`。
+- 画面（`apps/web/src/features/world/`）：`Trial.tsx`・`trial.css`（新規）、`Talk.tsx`、`Open.tsx`、`Harbour.tsx`、`Online.tsx`、`open.ts`、`talk.ts`、`open.css`、試しの部屋2つ。
+- 文書：07の8と9、`local.md`、`staff/README.md`。
+- 依存は足していない。`story-runtime.ts`・`local-preview.ts`・`index.ts`（contracts）・`protocol.test.ts`・`reduce.ts`・`store.test.ts` は、変えずに済んだ。
+
+### 確かめたこと
+
+- `gate` が通った。「やること」の4の試験は、`talk.test.ts`・`storage.test.ts`・`files.test.ts`・`story-startup.test.ts`・`Trial.test.tsx`・`Open.test.tsx`・`Talk.test.tsx`・`contracts/staff.test.ts` にある。
+- スマホと同じ条件（本物の Chrome、375×812、指の入力、`http://` でPCの中ではないアドレス。ローカル試用、模擬の社員、記録が空の「はじめから」から）：
+  - 「まちがえてゲームを作って」→動かす→エラー1つ→直す→もう一度動かす→エラーなし→報告（約23秒）→開いて遊べた。動いている枠が小さく見え、その間に欄へ書いた文字も奪われない。
+  - 「見落としてゲームを作って」→開いて遊ぶ→「エラーが出ました」→「澪に直してもらう」→欄にエラーの文が入る（勝手には送らない）→「澪に頼む」→直り、終わりまで遊べた。
+  - 街にいる間、表紙にいる間に動かしても、結果が返った。見えない枠も、毎秒60回ほど描き続けた。
+  - 頼んだあとに画面を閉じても、終わりまで進み、「動かして確かめてはいません」と報告した。
+  - 社員に渡ったエラーの行は、その版のファイルの行と合っていた。
+- 隔離（攻めるページを作品に差し込んで、同じ条件で）：
+  - 社員が動かす試しの枠、試しの枠のURLを直接開いたとき、ふつうの枠を直接開いたとき、のどれも、Cookie・親の画面・本体の保存は触れず（SecurityError）、本体のAPIは送る前に止まり、外のURL（自分のPCに立てた受け口）に届いた要求は0件。同じページを隔離なしで開くと17種類が届いたので、調べ方は効いている（最上位と親の移動だけは、ほかの調べが途中で切れるため、隔離なしでは外した）。
+  - 中身のない接続だけが1件届いた。T-101 の報告にあるものと同じで、新しい穴ではない。
+  - 攻めるページが「合格」のふりと、書いたことの書き換えを送っても、本体は使わなかった。本体が送ったのは `staff.ask` と `staff.tried` だけで、残した中身は変わらない。`alert`・`confirm` の窓も出ない。
+  - 終わらない繰り返しのページを動かしても、PCの Chrome では Aurora は動き続けた（いちばん遅い応答が5ミリ秒）。はじめはこの回を「エラーは出なかった」と見せていたので、「確かめられなかった」に直し、試験を付けた。
+- 確かめていないこと：実機のスマホ、iPhone の Safari、実AIの社員が `try_page` を使うところ。
+
+### 残ったこと
+
+- なし（「出来上がりの条件」は満たした）。
+
+### 置いた仮定
+
+- `try_page` は、待っている間も見せたいので、道具の流れ（`steps`）ではなく、`log` の `trial` で見せる。
+- T-119 の「書いたことは社員に渡さない」を、試しの結果でも守る。書いたことが残っている作品では、ファイルにもとからある文字だけを渡し、ほかは「省略」とする。
+- `story-startup.test.ts` の、社員の通しの試験は、動かす手が増えて14秒から17秒になり、`gate` の中で20秒の上限を超えたので、上限を40秒にした。
+- 始めるボタンがなければ、最初のボタン、それもなければ画面のまん中を押す。
+- 社員が作業中に「直してもらう」を押したときは、話す画面を開くだけで、エラーの文は添えない。
+- 音を鳴らせないなど、作品が止まらない断りは、エラーに数えない。
+- 試しの枠だけ `allow-modals` を外した（きつくする方向）。
+
+### 見つけたこと
+
+- 数秒の試しで見つかるのは、開いてすぐと、始めてすぐのエラーだけ。難しすぎる、当たり判定がおかしい、といった「エラーにならない不具合」は見つけられない。
+- 画面を閉じていると、`try_page` 1回ごとに20秒待つ。
+- 途中で画面（街と話す画面）を移ると、枠は作り直しになり、はじめから動かす。結果は返る。
+- 終わらない繰り返しのページは、スマホの Chrome では、PCのように別の処理に分かれず、Aurora ごと重くなるかもしれない（確かめていない）。開く画面でも、もとから同じ。
+- T-105 の前に考えること（T-101 の報告の2つ）は、そのまま残る。
+
+### 外に出る操作
+
+- なし。実AIは呼んでいない。外のURLへの確かめは、自分のPCの中に立てた受け口だけを使った。
