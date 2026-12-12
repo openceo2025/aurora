@@ -103,6 +103,13 @@ export function requestMessages(messages: readonly MessageRow[], persona: StaffP
 }
 
 /**
+ * 1回の返事の出力の上限（関門の上限と同じ）。1つの HTML を1回で書けるようにする（T-118）。
+ * 20,000字の HTML は、1トークン3字とみて約6,700、JSON に入れる分の1割を足して約7,300トークン。
+ * 出力の原価は最大0.004ドルで、1回の見積もり0.01ドルのうち、入力に0.006ドル（40,000トークン）を残す。
+ */
+export const replyTokenLimit = 8000;
+
+/**
  * 社員の n 回目の呼び出しの依頼。発言の記録だけから作るので、同じ手からは同じ依頼になる
  * （ワーカーが重なっても、関門の冪等キーで呼び出しは1つにまとまる）。n を省くと、次の呼び出し。
  */
@@ -119,7 +126,7 @@ export function staffRequest(
       model,
       system: staffInstructions(persona),
       messages: requestMessages(messages, persona, n),
-      maxOutputTokens: 6000,
+      maxOutputTokens: replyTokenLimit,
       temperature: 0.4,
       tools: staffTools,
     },

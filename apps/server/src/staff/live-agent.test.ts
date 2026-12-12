@@ -1,8 +1,8 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { agentPassed, main, reviewed, runAgentTrial, trialAsk } from "./live-agent.ts";
+import { agentPassed, gameAsk, main, reviewed, runAgentTrial, trialAsk } from "./live-agent.ts";
 
 const glm = "zai-org/GLM-5.3-Flash";
 const deepseek = "deepseek-ai/DeepSeek-V4.1-Flash";
@@ -128,6 +128,9 @@ describe("社員の頼みを実AIの経路で通す（偽の DeepInfra）", { ti
       inputTokens: 5000,
       outputTokens: 1000,
       inputByCall: [1000, 1000, 1000, 1000, 1000],
+      outputByCall: [200, 200, 200, 200, 200],
+      thoughts: 1,
+      asked: false,
       fallbacks: 0,
       jobs: 5,
       reserves: 5,
@@ -137,6 +140,7 @@ describe("社員の頼みを実AIの経路で通す（偽の DeepInfra）", { ti
     });
     expect(summary.costMicroUsd).toBeGreaterThan(0);
     expect(summary.firstReplyMs).not.toBeNull();
+    expect(summary.msByCall).toHaveLength(5);
     expect(agentPassed(summary)).toBe(true);
 
     // 道具と指示の渡し方（DeepInfra の案内、T-083）。
@@ -152,7 +156,7 @@ describe("社員の頼みを実AIの経路で通す（偽の DeepInfra）", { ti
       "ask_question",
     ]);
     expect(first?.temperature).toBe(0.4);
-    expect(first?.max_tokens).toBe(6000);
+    expect(first?.max_tokens).toBe(8000);
     expect(first?.messages.map(({ role }) => role)).toEqual(["user"]);
     expect(first?.messages[0]?.content).toEqual(expect.stringContaining("AIの社員、澪"));
     expect(first?.messages[0]?.content).toEqual(expect.stringContaining(trialAsk));
@@ -170,6 +174,59 @@ describe("社員の頼みを実AIの経路で通す（偽の DeepInfra）", { ti
     expect(text).toContain("朝市は土曜の朝6時から。\n雨の日は休みです。");
     expect(text).toContain(report.text);
     expect(JSON.stringify(summary)).not.toMatch(/朝市は土曜|fake-key|deepinfra\.com/);
+  });
+
+  it("--game では、ゲームを頼み、作ったものを元の名前で書き出す。画面には中身を出さない", async () => {
+    const game = "ゲーム/星:ひろい.html";
+    const gamer: Script = (turn) => {
+      const replies: Reply[] = [
+        {
+          text: "遊び方を聞きます。",
+          calls: [
+            {
+              name: "ask_question",
+              args: { question: "どんな遊びにしますか？", choices: ["星を集める", "迷路"], recommended: "星を集める" },
+            },
+          ],
+        },
+        { text: "ゲームを書きます。", calls: [{ name: "write_file", args: { path: game, content: "<p>星A</p>" } }] },
+        { calls: [{ name: "read_file", args: { path: game } }] },
+        { calls: [{ name: "edit_file", args: { path: game, old_text: "ない文", new_text: "x" } }] },
+        { text: "直します。", calls: [{ name: "edit_file", args: { path: game, old_text: "星A", new_text: "星B" } }] },
+      ];
+      return sse(replies[turn] ?? { text: "星ひろいを作りました。" });
+    };
+    const { request, bodies } = deepinfra(gamer);
+    const said = vi.spyOn(console, "log").mockImplementation(() => {});
+    expect(await main(["--run", "--game"], env, { request, folder, pollMs: 5 })).toBe(0);
+
+    const opening = String(bodies[0]?.messages[0]?.content);
+    expect(opening).toContain(gameAsk);
+    expect(opening).not.toContain(trialAsk);
+    expect(opening).toContain("1つの HTML ファイル");
+
+    const names = await readdir(folder);
+    const report = names.find((name) => name.endsWith(".md")) ?? "";
+    const works = names.find((name) => !name.endsWith(".md")) ?? "";
+    expect(await readFile(path.join(folder, works, "ゲーム", "星_ひろい.html"), "utf8")).toBe("<p>星B</p>");
+    const text = await readFile(path.join(folder, report), "utf8");
+    const order = [
+      "一言：遊び方を聞きます。",
+      "質問：どんな遊びにしますか？",
+      "一言：ゲームを書きます。",
+      "一言：直します。",
+    ];
+    const places = order.map((line) => text.indexOf(line));
+    expect(places).not.toContain(-1);
+    expect(places).toEqual(places.toSorted((a, b) => a - b));
+    expect(text).toContain("→ 星を集める");
+    expect(text).toContain("（失敗：old_text がファイルの中に見つかりません。");
+
+    const printed = said.mock.calls.map((call) => call.join(" ")).join("\n");
+    expect(printed).toContain('"thoughts": 3');
+    expect(printed).toContain('"asked": true');
+    expect(printed).toContain("作ったもの: ");
+    expect(printed).not.toMatch(/星|遊び|fake-key|deepinfra\.com/);
   });
 
   it("読み直さない・直さない社員は、終わっても不合格", async () => {

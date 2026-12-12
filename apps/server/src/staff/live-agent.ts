@@ -3,7 +3,16 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
-import { StaffRunId, StaffWorkId, UserId, WorldView, type Ports, type TextPort, type Usage } from "@aurora/contracts";
+import {
+  StaffRunId,
+  StaffWorkId,
+  UserId,
+  WorldView,
+  type Ports,
+  type StaffLogEntry,
+  type TextPort,
+  type Usage,
+} from "@aurora/contracts";
 import { z } from "zod";
 import { buildApp } from "../app.ts";
 import { createFakeAuth, DEV_USER_HEADER } from "../auth/fake.ts";
@@ -20,8 +29,11 @@ import { createFakePorts } from "../providers/fakes.ts";
 import { createHousePorts, type HouseOptions } from "../providers/house.ts";
 import { createStaff } from "./index.ts";
 
-/** 試しの頼み。文書を作り、読み直して直すことを含む。 */
+/** 試しの頼み（既定）。文書を作り、読み直して直すことを含む。 */
 export const trialAsk = "港の朝市の案内を作ってください。書いたら読み直して、直すところを直してから報告してください。";
+/** `--game` の頼み。スマホで遊べるゲームを1つ作る（T-118）。 */
+export const gameAsk =
+  "スマホで遊べる、小さなゲームを1つ作ってください。できたら自分で読み直し、直すところを直してから報告してください。";
 
 const required = ["TEXT_HOUSE_API_KEY", "TEXT_HOUSE_MODEL"] as const;
 
@@ -34,6 +46,8 @@ export interface AgentTrialOptions {
   timeoutMs?: number;
   /** 控えのモデルを標準にして試す（比べるため。控えへの切り替えはしない）。 */
   fallback?: boolean;
+  /** 文書の代わりに、小さなゲームを頼む（T-118）。 */
+  game?: boolean;
 }
 
 /** 呼び出しで起きた失敗。中身（指示・応答・URL・鍵）は入れない。 */
@@ -54,6 +68,10 @@ export interface AgentTrialSummary {
   calls: number;
   /** 道具ごとの、通った数と失敗を返した数。 */
   tools: Record<string, { ok: number; failed: number }>;
+  /** 社員が道具に添えた一言の数（T-099）。中身は出さない。 */
+  thoughts: number;
+  /** 社員が質問をしたか（T-099）。中身は出さない。 */
+  asked: boolean;
   /** 書いたファイルを、そのあと読み直したか。 */
   readAfterWrite: boolean;
   /** 読み直したあと、同じファイルを直したか（edit_file か、書き直し）。 */
@@ -67,6 +85,10 @@ export interface AgentTrialSummary {
   outputTokens: number;
   /** 呼び出しごとの入力トークン（発言が増えるにつれての伸び方を見る）。 */
   inputByCall: number[];
+  /** 呼び出しごとの出力トークン。上限（replyTokenLimit）に届いていたら、途中で切れている。 */
+  outputByCall: number[];
+  /** 呼び出しごとの時間（ミリ秒）。 */
+  msByCall: number[];
   attempts: number;
   fallbacks: number;
   jobs: number;
@@ -80,14 +102,23 @@ export interface AgentTrialSummary {
   totalMs: number;
 }
 
-/** 文章の呼び出しを包み、使った量と失敗を残す。呼び出しの結果は変えない。 */
-function watch(port: TextPort, record: { usage: Usage[]; failures: AgentFailure[]; firstReply?: number }) {
+interface CallRecord {
+  usage: Usage[];
+  ms: number[];
+  failures: AgentFailure[];
+  firstReply?: number;
+}
+
+/** 文章の呼び出しを包み、使った量、時間、失敗を残す。呼び出しの結果は変えない。 */
+function watch(port: TextPort, record: CallRecord) {
   const text: TextPort = {
     async *stream(input, context) {
+      const began = performance.now();
       try {
         for await (const chunk of port.stream(input, context)) {
           if (chunk.type === "done") {
             record.usage.push(chunk.usage);
+            record.ms.push(Math.round(performance.now() - began));
             record.firstReply ??= performance.now();
           }
           yield chunk;
@@ -101,11 +132,11 @@ function watch(port: TextPort, record: { usage: Usage[]; failures: AgentFailure[
   return text;
 }
 
-const Step = z.object({ tool: z.string(), path: z.string().nullable(), ok: z.boolean() });
+const Step = z.object({ tool: z.string(), path: z.string().nullable(), ok: z.boolean(), content: z.string() });
 type Step = z.infer<typeof Step>;
 
 /** 書いたファイル（どれでもよい）を、そのあと読み直したか、さらにそのあと同じファイルを直したか。 */
-export function reviewed(steps: readonly Step[]) {
+export function reviewed(steps: readonly Omit<Step, "content">[]) {
   let readAfterWrite = false;
   let edited = false;
   steps.forEach(({ tool, path: target, ok }, wrote) => {
@@ -123,6 +154,24 @@ export function reviewed(steps: readonly Step[]) {
   return { readAfterWrite, edited };
 }
 
+/** 作品の中のパスを、このパソコンに書ける形にする（区切りは残し、Windows で使えない字を _ にする）。 */
+const localPath = (name: string) =>
+  path.join(...name.split("/").map((part) => part.replace(/[<>:"|?*]/gu, "_").replace(/[. ]+$/u, "_")));
+
+/** 起きた順のやりとり（写しの log）を、1つ1行にする。 */
+function logLine(entry: StaffLogEntry) {
+  switch (entry.kind) {
+    case "thought":
+      return `一言：${entry.text}`;
+    case "tool":
+      return `道具：${entry.tool} ${entry.path ?? ""}${entry.ok ? "" : "（失敗）"}`;
+    case "said":
+      return `利用者のひとこと：${entry.text}`;
+    case "question":
+      return `質問：${entry.text}（${entry.choices.join("／")}。おすすめ：${entry.recommended}）→ ${entry.answer?.text ?? "答えなし"}`;
+  }
+}
+
 /**
  * 実AI（DeepInfra）で社員を1回通す。メモリのDBと試験用の利用者で、頼み→道具を使う繰り返し→報告まで進める。
  * Aurora の側の審査はしない（T-095）。鍵、接続先、指示、応答の中身を、例外と出力に含めない。
@@ -137,6 +186,7 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
   const model = options.fallback && spare ? spare : configured;
   const fallbackModel = options.fallback ? undefined : spare;
   const { request, now = () => new Date(), pollMs = 250, timeoutMs = 600_000 } = options;
+  const ask = options.game ? gameAsk : trialAsk;
 
   let fallbacks = 0;
   const house = await createHousePorts({
@@ -153,7 +203,7 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
       throw new ProviderRejected(false);
     },
   };
-  const record: { usage: Usage[]; failures: AgentFailure[]; firstReply?: number } = { usage: [], failures: [] };
+  const record: CallRecord = { usage: [], ms: [], failures: [] };
   const ports: Ports = { ...createFakePorts(), text: { house: watch(house.text, record), premium: refuse } };
 
   // 要求ごとの記録は画面に出さない（失敗だけ出す）。
@@ -194,6 +244,8 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
       }),
       canRun: (id, key) => staff.canRun(id, key),
       async appendOutcome() {},
+      // 長いファイルを書く1回が、既定の2分で切れないようにする。かかった時間は msByCall で見る（T-118）。
+      leaseMs: 300_000,
     });
     // 試しでは答える人がいないので、社員が聞いたら待たずにおすすめで進める（T-099）。
     const staff = createStaff({
@@ -230,7 +282,7 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
         headers,
         payload: {
           commandId: randomUUID(),
-          command: { type: "staff.ask", runId, workId, companyId: "studio", text: trialAsk },
+          command: { type: "staff.ask", runId, workId, companyId: "studio", text: ask },
         },
       });
       if (asked.statusCode !== 200) throw new Error(`命令が通りませんでした（${asked.statusCode}）。`);
@@ -250,7 +302,7 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
         .array(Step)
         .parse(
           await db.query(
-            `select tool, path, ok from staff_messages where user_id = $1 and run_id = $2 and role = 'tool' order by seq`,
+            `select tool, path, ok, content from staff_messages where user_id = $1 and run_id = $2 and role = 'tool' order by seq`,
             [user, runId],
           ),
         );
@@ -282,6 +334,8 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
         failure: run.failure ?? null,
         calls: await count(`select 1 from staff_messages where user_id = $1 and role = 'assistant'`),
         tools,
+        thoughts: run.log.filter(({ kind }) => kind === "thought").length,
+        asked: run.log.some(({ kind }) => kind === "question"),
         ...reviewed(steps),
         files: files.length,
         fileChars: files.reduce((sum, { content }) => sum + Array.from(content).length, 0),
@@ -291,6 +345,8 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
         inputTokens: record.usage.reduce((sum, { inputTokens = 0 }) => sum + inputTokens, 0),
         outputTokens: record.usage.reduce((sum, { outputTokens = 0 }) => sum + outputTokens, 0),
         inputByCall: record.usage.map(({ inputTokens = 0 }) => inputTokens),
+        outputByCall: record.usage.map(({ outputTokens = 0 }) => outputTokens),
+        msByCall: record.ms,
         attempts: jobs.reduce((sum, { attempts }) => sum + attempts, 0),
         fallbacks,
         jobs: jobs.length,
@@ -305,13 +361,14 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
       const folder =
         options.folder ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../.data/evals");
       await mkdir(folder, { recursive: true });
-      const file = path.join(folder, `agent-${now().toISOString().replace(/[:.]/g, "-")}.md`);
+      const works = path.join(folder, `agent-${now().toISOString().replace(/[:.]/g, "-")}`);
+      const file = `${works}.md`;
       await writeFile(
         file,
         [
           `# 社員の頼み（実AI）`,
           ``,
-          `- 頼み：${trialAsk}`,
+          `- 頼み：${ask}`,
           "```json",
           JSON.stringify(summary, null, 2),
           "```",
@@ -319,8 +376,13 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
           `## 使った道具`,
           ``,
           ...steps.map(
-            ({ tool, path: touched, ok }, index) => `${index + 1}. ${tool} ${touched ?? ""}${ok ? "" : "（失敗）"}`,
+            ({ tool, path: touched, ok, content }, index) =>
+              `${index + 1}. ${tool} ${touched ?? ""}${ok ? "" : `（失敗：${content}）`}`,
           ),
+          ``,
+          `## やりとり（起きた順）`,
+          ``,
+          ...run.log.map((entry) => `- ${logLine(entry).replace(/\s+/gu, " ")}`),
           ``,
           `## 報告`,
           ``,
@@ -330,7 +392,18 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
         ].join("\n"),
         "utf8",
       );
-      return { summary, file };
+      // 作ったものを、そのまま開けるように、元の名前でも書き出す。書けない名前でも、中身は全文のファイルに残る。
+      let unsaved = 0;
+      for (const { path: name, content } of files) {
+        const target = path.join(works, localPath(name));
+        try {
+          await mkdir(path.dirname(target), { recursive: true });
+          await writeFile(target, content, "utf8");
+        } catch {
+          unsaved += 1;
+        }
+      }
+      return { summary, file, works, unsaved };
     } finally {
       await app.close();
     }
@@ -339,7 +412,7 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
   }
 }
 
-/** 社員が、頼みから文書を作り、自分で読み直して直し、報告して終わったか。呼び出しは二重にならず、予約は確定したか。 */
+/** 社員が、頼みからファイルを作り、自分で読み直して直し、報告して終わったか。呼び出しは二重にならず、予約は確定したか。 */
 export function agentPassed(summary: AgentTrialSummary) {
   return (
     summary.state === "done" &&
@@ -360,9 +433,15 @@ export async function main(args: readonly string[], env: NodeJS.ProcessEnv, opti
     console.error("オーナーが実接続を了承した場合のみ --run を指定してください。");
     return 1;
   }
-  const { summary, file } = await runAgentTrial(env, { ...options, fallback: args.includes("--fallback") });
+  const { summary, file, works, unsaved } = await runAgentTrial(env, {
+    ...options,
+    fallback: args.includes("--fallback"),
+    game: args.includes("--game"),
+  });
   console.log(JSON.stringify(summary, null, 2));
   console.log(`全文: ${path.relative(process.cwd(), file)}`);
+  if (summary.files > unsaved) console.log(`作ったもの: ${path.relative(process.cwd(), works)}`);
+  if (unsaved > 0) console.log(`元の名前で書けなかったファイル: ${unsaved}（中身は全文にあります）`);
   return agentPassed(summary) ? 0 : 1;
 }
 
