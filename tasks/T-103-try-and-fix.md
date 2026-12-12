@@ -3,7 +3,7 @@ id: T-103
 title: 社員が、作ったものを動かして確かめ、出たエラーを自分で直す
 model: opus
 wave: 7
-status: pending
+status: in_progress
 deps: [T-119]
 owns: [packages/contracts/src/staff.ts, packages/contracts/src/staff.test.ts, packages/contracts/src/commands.ts, packages/contracts/src/index.ts, packages/contracts/src/protocol.test.ts, apps/server/migrations/0210_staff_trials.sql, apps/server/src/staff/**, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/local-preview.ts, apps/server/src/projects/story-startup.test.ts, apps/web/src/features/world/**, apps/web/src/net/reduce.ts, apps/web/src/net/store.test.ts, docs/07-architecture.md, docs/setup/local.md]
 ---
