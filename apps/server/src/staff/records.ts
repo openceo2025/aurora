@@ -268,12 +268,19 @@ export async function latestFiles(tx: Queryable, userId: UserId, workIds: readon
   return z.array(FileRow).parse(rows);
 }
 
-/** ファイルの最新の版を、中身つきで読む。 */
-export async function readFile(tx: Queryable, userId: UserId, workId: StaffWorkId, path: string) {
+/** ファイルを、中身つきで読む。version を省くと、最新の版。 */
+export async function readFile(
+  tx: Queryable,
+  userId: UserId,
+  workId: StaffWorkId,
+  path: string,
+  version: number | null = null,
+) {
   const [row] = await tx.query(
     `select version, content from staff_files where user_id = $1 and work_id = $2 and path = $3
+       and ($4::int is null or version = $4)
      order by version desc limit 1`,
-    [userId, workId, path],
+    [userId, workId, path, version],
   );
   return row === undefined
     ? undefined

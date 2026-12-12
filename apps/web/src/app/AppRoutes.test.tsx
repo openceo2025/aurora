@@ -75,6 +75,12 @@ describe("経路", () => {
     expect(screen.getByRole("button", { name: "止める" })).toBeTruthy();
   });
 
+  it("/lab/open は、サーバーなしで、できたものを開く画面を出す（T-101）", async () => {
+    at("/lab/open");
+    expect((await screen.findByTitle("ゲーム.html")).getAttribute("sandbox")).not.toContain("allow-same-origin");
+    expect(screen.getByRole("button", { name: "澪に直してもらう" })).toBeTruthy();
+  });
+
   it("全体の枠に包まれている", () => {
     const { container } = at("/");
     expect(container.querySelector(".app-frame")).toBeTruthy();

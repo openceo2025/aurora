@@ -338,7 +338,7 @@ export default function TalkLab() {
             previous={previous && { id: previous.id, title: previous.title }}
             send={send}
             onOpen={(next) => setState((known) => ({ ...known, open: next }))}
-            onRead={() => setNotice("作品を開く画面（街に出す）は、港の画面で開きます。")}
+            onRead={() => setNotice("できたものを開く画面は、/lab/open で見られます。")}
             newId={newWorkId}
           />
         </section>

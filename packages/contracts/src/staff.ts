@@ -134,3 +134,21 @@ export const StaffView = z.object({
   runs: z.array(StaffRunView),
 });
 export type StaffView = z.infer<typeof StaffView>;
+
+// ── できたものを開く（T-101） ──
+
+/** ファイルの種類。page：動かせるもの（ゲーム、アプリ、ページ）。document：読む文書。other：そのほか。 */
+export type StaffFileKind = "page" | "document" | "other";
+
+/** ファイルの名前の終わりから、種類を決める。 */
+export function staffFileKind(path: string): StaffFileKind {
+  if (/\.html?$/iu.test(path)) return "page";
+  return /\.(?:md|markdown|txt)$/iu.test(path) ? "document" : "other";
+}
+
+/**
+ * 社員が作ったページを動かす枠の許し（iframe の sandbox と、配る応答の Content-Security-Policy の sandbox で同じもの）。
+ * allow-same-origin は入れない（枠の中のコードを、本体のログイン・データ・画面から切り離す）。
+ * allow-forms は入力欄を送る動き（中の JavaScript が受ける）、allow-modals は alert・confirm のため。外へは送れない。
+ */
+export const staffPageSandbox = "allow-scripts allow-forms allow-modals";

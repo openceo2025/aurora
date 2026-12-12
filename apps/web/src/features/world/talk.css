@@ -229,6 +229,18 @@
 .wm-game .wt-choices .wt-omakase {
   background: #f6eed9;
 }
+/* 報告から、できたものを開く。 */
+.wm-game .wm-paper .wt-open {
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 8px 18px;
+  border: 1px solid #264639;
+  border-radius: 4px;
+  background: #dfe8d2;
+  color: #213f35;
+  font-size: 16px;
+  font-weight: 650;
+}
 .wt-foot {
   display: grid;
   gap: 8px;

@@ -1,0 +1,233 @@
+/* できたものを開く画面（T-101）。1画面に収め、中にできたものを大きく出す。 */
+.wo-open {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wm-game .wm-sheet.wm-fill:has(.wo-open) {
+  width: 900px;
+  max-width: 94vw;
+  height: 90dvh;
+}
+.wo-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 6px 16px;
+  background: #f7f0de;
+  border-bottom: 1px solid var(--line);
+  color: #44584d;
+  font-size: 14px;
+}
+.wo-state b {
+  color: #293d39;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.wo-state i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #3f8f6b;
+}
+.wo-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fffdf6;
+}
+.wo-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #fff;
+}
+.wo-reading {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 18px 28px;
+}
+.wo-text,
+.wo-plain {
+  max-width: 40em;
+  margin: 0 auto;
+  font-size: 17px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.wo-plain {
+  font-family: inherit;
+  white-space: pre-wrap;
+}
+.wo-text h3 {
+  margin: 0 0 12px;
+  font-size: 23px;
+  line-height: 1.45;
+}
+.wo-text h4 {
+  margin: 24px 0 8px;
+  font-size: 19px;
+}
+.wo-text h5 {
+  margin: 18px 0 6px;
+  font-size: 17px;
+}
+.wo-text p,
+.wo-text blockquote {
+  margin: 0 0 12px;
+  white-space: pre-wrap;
+}
+.wo-text blockquote {
+  padding-left: 12px;
+  border-left: 3px solid #c9b38e;
+  color: #4c5f55;
+}
+.wo-text ul,
+.wo-text ol {
+  margin: 0 0 12px;
+  padding-left: 1.5em;
+}
+.wo-text pre {
+  overflow-x: auto;
+  padding: 10px 12px;
+  background: #f3ebd8;
+  font-size: 15px;
+}
+.wo-text a {
+  color: #2f6b52;
+}
+.wo-table {
+  margin: 0 0 12px;
+  overflow-x: auto;
+}
+.wo-table table {
+  border-collapse: collapse;
+}
+.wo-table th,
+.wo-table td {
+  padding: 6px 10px;
+  border: 1px solid #c9bf9f;
+  text-align: left;
+  vertical-align: top;
+}
+.wo-none {
+  margin: auto;
+  padding: 20px;
+  color: #4c5f55;
+  font-size: 16px;
+  text-align: center;
+}
+.wo-files {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 10px 14px;
+  list-style: none;
+}
+.wm-game .wo-files button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font-size: 16px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.wm-game .wo-files button[aria-current] {
+  background: #eef0dc;
+  font-weight: 650;
+}
+.wo-files small {
+  flex: none;
+  color: #617362;
+}
+.wo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
+  background: #f3ebd8;
+  border-top: 1px solid var(--line);
+}
+.wo-more {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+}
+.wo-more:empty {
+  display: none;
+}
+.wm-game .wo-more > *,
+.wm-game .wo-none button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #9a9980;
+  border-radius: 4px;
+  background: #f6eed9;
+  color: #28483d;
+  font-size: 15px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.wm-game .wo-more > :disabled {
+  opacity: 0.5;
+}
+.wm-game .wo-foot .wm-primary {
+  flex: 1 1 220px;
+  max-width: 340px;
+  min-height: 46px;
+  border: 1px solid #264639;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 650;
+}
+@media (max-width: 580px) {
+  .wm-game .wm-sheet.wm-fill:has(.wo-open) {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+  }
+  .wo-more > * {
+    flex: 1;
+  }
+  .wm-game .wo-foot .wm-primary {
+    max-width: none;
+  }
+}
+/* 横に持ったスマホでは、題と操作を薄くして、できたものを広く出す。 */
+@media (max-height: 480px) {
+  .wm-game .wm-sheet.wm-fill:has(.wo-open) {
+    height: 100dvh;
+  }
+  .wm-game .wm-fill:has(.wo-open) .wm-paper > header {
+    padding: 3px 14px;
+  }
+  .wo-state {
+    padding: 2px 14px;
+  }
+  .wo-foot {
+    flex-wrap: nowrap;
+    padding-top: 4px;
+    padding-bottom: calc(4px + env(safe-area-inset-bottom));
+  }
+}

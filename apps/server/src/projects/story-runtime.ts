@@ -18,7 +18,7 @@ import { registerArcade } from "./arcade.ts";
 import { registerTown } from "./town.ts";
 import { registerHomeScenes } from "./home-scenes.ts";
 import { companyPersona, createHarbour, registerHarbourPortraits } from "../harbour/index.ts";
-import { createStaff } from "../staff/index.ts";
+import { createStaff, registerStaffFiles } from "../staff/index.ts";
 
 type StoryRuntimeOptions = Pick<AppDeps, "config" | "db" | "auth"> &
   Pick<ProjectOptions, "ports" | "models" | "prices" | "quote"> & {
@@ -179,6 +179,7 @@ export async function buildStoryRuntime({
   registerMarketHistory(app);
   registerStoryShelf(app);
   if (harbour) registerHarbourPortraits(app, db);
+  if (staff) registerStaffFiles(app, db);
   if (worksOrigin) registerPublicStory(app, worksOrigin, ports.storage);
   registerArcade(app, db, ports.storage, config.consent);
   await registerTown(app, ports.storage, config, hiring);
