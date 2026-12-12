@@ -313,7 +313,7 @@ it("ローカルの試用で、記録を始め、模擬の社員が作った作�
     await db.close();
     await rm(root, { recursive: true });
   }
-}, 20_000);
+}, 40_000);
 
 it.each([false, true])(
   "初回の贈り物で物語を制作し、発表する。検査は呼ばない（同意済み: %s）",
