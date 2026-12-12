@@ -634,7 +634,7 @@ describe("社員と話す（T-099）", () => {
       await drain();
       const done = await latest(alice);
       expect(done).toMatchObject({ state: "done" });
-      expect(trials(done)).toHaveLength(3);
+      expect(trials(done).map(({ state }) => state)).toEqual(["unseen", "unseen", "unseen"]);
       const all = (await replies(run(1))).filter(({ tool }) => tool === "try_page");
       expect(all.map(({ ok }) => ok)).toEqual([false, false, false, true, true, true, false]);
       expect(all[3]?.content).toContain("画面の様子が返ってきませんでした");

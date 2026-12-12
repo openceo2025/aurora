@@ -116,7 +116,7 @@ export const StaffLogEntry = z.discriminatedUnion("kind", [
   }),
   /**
    * 作ったものを動かして確かめる（T-103）。動かすのは、利用者が開いている画面の中の、隔離した枠。
-   * running：画面が動かすのを待っている。tried：動かした（errors は出たエラーの数）。unseen：結果が来なかった。
+   * running：画面が動かすのを待っている。tried：動かした（errors は出たエラーの数）。unseen：結果が来なかったか、様子を返さずに止まった。
    */
   z.object({
     kind: z.literal("trial"),

@@ -342,7 +342,12 @@ function trialOf(input: TextRequest) {
   const text = resultOf(input, trialTool);
   if (text === undefined) return undefined;
   const errors = Number(/^エラーが(\d+)つ出ました。$/mu.exec(text)?.[1] ?? 0);
-  return { errors, unseen: !/スマホの大きさで動かしました/u.test(text), slipped: text.includes("prepareStars") };
+  return {
+    errors,
+    unseen: !/スマホの大きさで動かしました/u.test(text),
+    stuck: text.includes("画面の様子が返ってきませんでした"),
+    slipped: text.includes("prepareStars"),
+  };
 }
 
 /** 待つ。止められていれば待たない。 */
@@ -471,7 +476,9 @@ export function localStaffModel(next?: TextPort, costMicroUsd = 0, delayMs = 0):
                 ? "画面が開いていなかったので、動かして確かめてはいません。"
                 : trial.errors > 0
                   ? `動かすと、エラーが${trial.errors}つ残っています。`
-                  : "動かして、エラーが出ないことを確かめました。",
+                  : trial.stuck
+                    ? "動かすと、途中で止まってしまい、確かめられませんでした。"
+                    : "動かして、エラーが出ないことを確かめました。",
             ]
           : []),
         ...(answer ? [`雰囲気は「${answer}」にしました。`] : []),

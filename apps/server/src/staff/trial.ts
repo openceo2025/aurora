@@ -175,10 +175,12 @@ export async function keepTrial(
     written: (await readKept(tx, userId, run.workId)).length > 0,
     left: staffTrialLimit - trial.trial,
   });
+  // エラーも様子も返らなかった回（動き始めてすぐ止まった）は、「エラーは出なかった」と見せない。
+  const state = report.screens || report.errors.length > 0 ? "tried" : "unseen";
   await tx.query(
-    `update staff_trials set state = 'tried', errors = $4, result = $5, finished_at = $6
+    `update staff_trials set state = $4, errors = $5, result = $6, finished_at = $7
      where user_id = $1 and run_id = $2 and trial = $3`,
-    [userId, run.id, trial.trial, report.errors.length, result, at],
+    [userId, run.id, trial.trial, state, report.errors.length, result, at],
   );
   return true;
 }

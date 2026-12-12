@@ -12,7 +12,7 @@ create table staff_trials (
   version integer not null check (version > 0),
   asked_at timestamptz not null,
   expires_at timestamptz not null,
-  -- running：結果を待っている。tried：画面が動かして結果を返した。unseen：期限までに来なかった。
+  -- running：結果を待っている。tried：画面が動かして結果を返した。unseen：期限までに来なかったか、様子を返さずに止まった。
   state text not null default 'running' check (state in ('running', 'tried', 'unseen')),
   -- 出たエラーの数。
   errors integer not null default 0 check (errors >= 0),
