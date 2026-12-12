@@ -13,6 +13,7 @@ import { messagesFor, questionFor, readStaff, runFor, runViewFor, type MessageRo
 import { cut, staffRequest } from "./request.ts";
 import { runTool, type ToolResult } from "./tools.ts";
 
+export { registerStaffFiles } from "./files.ts";
 export { localStaffModel } from "./local-model.ts";
 export { staffReleaseKey, staffSayLimit, type PersonaSource } from "./commands.ts";
 export { firstStaff, questionTool, staffInstructions, staffMarker, staffTools, type StaffPersona } from "./persona.ts";
