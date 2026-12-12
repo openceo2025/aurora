@@ -3,7 +3,7 @@ id: T-101
 title: できたものを開いて、その場で遊ぶ（ゲームとアプリは動き、文書は読める）
 model: opus
 wave: 7
-status: in_progress
+status: done
 deps: [T-099]
 owns: [packages/contracts/src/staff.ts, packages/contracts/src/staff.test.ts, apps/server/src/staff/index.ts, apps/server/src/staff/records.ts, apps/server/src/staff/files.ts, apps/server/src/staff/files.test.ts, apps/server/src/staff/local-model.ts, apps/server/src/staff/staff.test.ts, apps/server/src/staff/talk.test.ts, apps/server/src/staff/README.md, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/local-preview.ts, apps/server/src/projects/story-startup.test.ts, apps/web/src/features/world/**, apps/web/src/app/AppRoutes.tsx, apps/web/src/app/AppRoutes.test.tsx, apps/web/src/app/LabIndex.tsx, apps/web/vite.config.ts, docs/07-architecture.md, docs/setup/local.md]
 ---
@@ -80,4 +80,59 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が書く）
+作業：Claude Opus 5.5（2026-12-12）。
+
+### 変えたファイル
+
+- 型（`packages/contracts/src/staff.ts`）：ファイルの種類（`staffFileKind`：page・document・other）と、枠の属性（`staffPageSandbox`）。画面とサーバーで同じものを使う。
+- サーバー：
+  - `staff/files.ts`（新しい）：ファイルの中身の経路、ページを隔離して動かす経路（`registerStaffFiles`）、応答の決まり（`pageIsolation`）、外枠と補い（`isolatedPage`）。
+  - `staff/records.ts`：`readFile` で版を指定できる。`staff/index.ts`：公開。`projects/story-runtime.ts`：社員をつなぐときに経路も足す。
+  - `staff/local-model.ts`：「ゲーム・アプリ・ページ・サイト」の頼みで、指で遊べるゲーム「星ひろい」を作る。続きの頼みは同じファイルを直す。
+- 画面（`apps/web/src/features/world/`）：
+  - `Open.tsx`・`open.ts`・`open.css`・`Document.tsx`（新しい）：開く画面、先に開くものと呼び方、文書の読める形。依存は足していない。
+  - `OpenLab.tsx`（新しい）：試しの部屋 `/lab/open`（`app/AppRoutes.tsx`・`LabIndex.tsx`）。
+  - `Talk.tsx`・`talk.ts`・`talk.css`・`TalkLab.tsx`：報告から開く、作業中にいまの版を開く、例とたたき台にゲーム・アプリ・日々の用事。
+  - `Harbour.tsx`・`Panels.tsx`・`server.ts`：アカウントの港は開く画面、端末の港は今までどおりの読む画面。
+- 試験：`contracts` の `staff.test.ts`、サーバーの `staff/files.test.ts`（新しい）・`staff/staff.test.ts`・`projects/story-startup.test.ts`、画面の `Open.test.tsx`（新しい）・`Talk.test.tsx`・`server.test.ts`・`AppRoutes.test.tsx`。
+- 文書：`docs/07-architecture.md`（8・9、経路の表）、`docs/setup/local.md`、`apps/server/src/staff/README.md`。
+- `apps/web/vite.config.ts` は変えていない（いまの `/api` の中継で足りた）。
+
+### 確かめた結果
+
+- `corepack pnpm run gate`：通った（型 172・core 53・content 16・画面 191・サーバー 258（3は飛ばす）、データ、ビルド、空白）。
+- ブラウザの通し（本物の Chrome を Playwright で操作。`AURORA_LOCAL_STORY=1`、外部のAIなし）。スマホ幅 375×812 と PC幅 1366×850 の両方で通った：
+  - ゲームを頼む → 「ゲームを開く」→ 遊ぶ（星を受けて点が入り、3つ落とすと終わる）→「もっと速くして」→ 作業中は前の版のまま遊べて、作業中と出る → 新しい版に替わり、星の速さが1から1.6になっている → 端末に保存（中身はそのまま）→ 文書を頼んで読む → 街に出して220コイン。
+  - 画面のはみ出しとコンソールのエラーはなし。
+- 隔離（届こうとするコードを書いた HTML を社員のファイルとして置き、アプリの中と、URLを直接開いたときの両方で動かした）：
+  - Cookie：読めない（SecurityError）。
+  - 親の画面：触れない（SecurityError）。
+  - 本体のAPI：`/api/view` と `/api/command` は、送る前に止まる。
+  - 外のURL：画像・部品・枠・fetch・beacon・WebSocket・EventSource・新しい窓・リンク・フォーム・自分や最上位の移動を試し、自分で立てた受け口に届いたものは0件。同じ HTML を隔離なしで開くと全部届いたので、調べ方は効いている。
+  - `localStorage` に触っても止まらない。入力欄の送信処理と `#` のリンクも動く。
+- T-118 の実AIが作ったゲーム「星つみ」のファイルを読むだけで借り、同じ枠で動かした。始めて操作でき、星が落ち、残り時間が減り、エラーはなかった。
+- 見つけて直した不具合：ページのコードが枠の大きさの決まる前に動き、幅0で始まることがあった（5回中3回）。大きさが決まってから中身を入れる形にし、12回中12回、正しい大きさで始まった。
+- 確かめていないこと：実機のスマホ、iPhone の Safari（この PC に WebKit がない）、`dev:lan` での実際のつながり。
+
+### 残ったこと
+
+- なし（「出来上がりの条件」は満たした）。
+
+### 置いた仮定
+
+- 主ボタンは「<社員>に直してもらう」。街に出す・保存・ほかのファイルは、脇の操作にした。
+- 作業中は、開いたときの版を、終わるまで替えない（遊んでいる途中で画面が変わらないように）。
+- 呼び方は、題、頼み、ファイルの名前の順に「ゲーム・アプリ・ページ」を探す。
+- 枠の中のフォームと、`alert` などの小窓は許した（外へは送れず、ToDo や計算のアプリで使うため）。
+- 配る場所は、いまは本体と同じ。替えるところは、画面の `pagesOrigin`（`open.ts`）と、応答の `frame-ancestors`（`files.ts`）。別の場所には本体のログインが届かないので、T-105・T-111 では、開くための短い許しが要る。
+
+### 見つけたこと
+
+- **枠の中の保存は、閉じると消える。** ゲームの最高点だけでなく、家計簿や ToDo のようなアプリの中身も残らない。「アプリを作ってもらって使い続ける」には、作品ごとの保存場所（枠から本体へ預ける口）が要る。いまの計画（09）には、それを作る票がない（T-103 か T-110 に入れるか、別の票が要る）。
+- 動くのは1つの HTML ファイルだけ。社員が `style.css` や `game.js` に分けると、その部分は読み込まれない。大きな作品を作るときに要る。
+- WebRTC だけは、応答の決まりでは止められず、部品を外して防いでいる。いまは自分の作品だけを開くので足りるが、他人の作品を開く T-105 では、別の手も考える。
+- Claude のデスクトップアプリの中のブラウザは、隔離した枠から手元のサーバーへの読み込みを自分で止めるので、枠が真っ白になる。確かめは Chrome で行う（local.md に書いた）。
+
+### 外に出る操作
+
+- なし。実AIは呼んでいない。外のURLへの確かめは、自分のPCの中に立てた受け口だけを使った。
