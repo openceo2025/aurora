@@ -3,9 +3,9 @@ id: T-101
 title: できたものを開いて、その場で遊ぶ（ゲームとアプリは動き、文書は読める）
 model: opus
 wave: 7
-status: done
+status: in_progress
 deps: [T-099]
-owns: [packages/contracts/src/staff.ts, packages/contracts/src/staff.test.ts, apps/server/src/staff/index.ts, apps/server/src/staff/records.ts, apps/server/src/staff/files.ts, apps/server/src/staff/files.test.ts, apps/server/src/staff/local-model.ts, apps/server/src/staff/staff.test.ts, apps/server/src/staff/talk.test.ts, apps/server/src/staff/README.md, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/local-preview.ts, apps/server/src/projects/story-startup.test.ts, apps/web/src/features/world/**, apps/web/src/app/AppRoutes.tsx, apps/web/src/app/AppRoutes.test.tsx, apps/web/src/app/LabIndex.tsx, apps/web/vite.config.ts, docs/07-architecture.md, docs/setup/local.md]
+owns: [packages/contracts/src/staff.ts, packages/contracts/src/staff.test.ts, apps/server/src/staff/index.ts, apps/server/src/staff/records.ts, apps/server/src/staff/files.ts, apps/server/src/staff/files.test.ts, apps/server/src/staff/local-model.ts, apps/server/src/staff/staff.test.ts, apps/server/src/staff/talk.test.ts, apps/server/src/staff/README.md, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/local-preview.ts, apps/server/src/projects/story-startup.test.ts, apps/web/src/features/world/**, apps/web/src/net/**, apps/web/src/features/entry/api.ts, apps/web/src/app/AppRoutes.tsx, apps/web/src/app/AppRoutes.test.tsx, apps/web/src/app/LabIndex.tsx, apps/web/vite.config.ts, docs/07-architecture.md, docs/setup/local.md]
 ---
 
 ## 目的
@@ -136,3 +136,14 @@ corepack pnpm run gate
 ### 外に出る操作
 
 - なし。実AIは呼んでいない。外のURLへの確かめは、自分のPCの中に立てた受け口だけを使った。
+
+### 検査で戻したこと（2026-12-12、取りまとめ役）
+
+取り込んだ main を、スマホと同じ条件で通した（本物の Chrome、375×812、指の入力、`http://` でPCの中ではないアドレス）。頼む、開いて遊ぶ、「もっと速くして」で直る、は通った。隔離の4つと、T-118 の「星つみ」を終わりまで遊ぶことも確かめた。次の2つは、利用者がスマホで遊ぶのを妨げるので、直す。
+
+1. **スマホからは、港に入れない。** `dev:lan` のアドレス（`http://<PCのアドレス>:5273`）で開くと、最初の「この名前で始める」で `crypto.randomUUID is not a function` と出て、先へ進めない。`crypto.randomUUID` は、https か自分のPCの中でしか使えない。使っているのは `apps/web/src/net/commands.ts` と `apps/web/src/features/entry/api.ts`。港の番号を作る `newWorkId`（`features/world/game.ts`）は、この理由で別の作り方をしている。番号の作り方を1つにまとめて、どこからもそれを使う。
+2. **遊んでいる途中で、前のページに戻ってしまう。** ゲームの始まりや終わりの画面を指で横に滑らせると、ブラウザの「戻る」が働き、Aurora ごと閉じる。枠のページ（`files.ts` の `isolatedPage`）の `html` に `overscroll-behavior: none` を足すと止まる。中の枠や本体に足すだけでは止まらない。
+
+どちらも、再現する試験を付ける。直したあと、スマホと同じ条件で「はじめから」から通し、始まりの画面と終わりの画面を横と下に滑らせても、とどまることを確かめる。PCだけで同じ条件にするには、Chrome を `--host-resolver-rules="MAP 192.168.50.50 127.0.0.1"` で起こし、`http://192.168.50.50:5273/home` を開く。
+
+直さずに、T-105（他人の作品を開く）の前に考えること：枠の中に枠を作ると、外したはずの WebRTC の部品がまた使える。隔離した枠から、中身のない接続だけが1件、外の受け口に届いた。
