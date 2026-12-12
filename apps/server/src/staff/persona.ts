@@ -63,7 +63,7 @@ export function staffInstructions(persona: StaffPersona) {
   ].join("\n");
 }
 
-const path = { type: "string", description: "ファイルのパス。/ で区切る。例：星ひろい.html、案内/朝市.md" };
+const path = { type: "string", description: "ファイルのパス。/ で区切る。例：index.html、案内/朝市.md" };
 
 /** 質問の決まり（ask_question の引数）。合わなければ、道具の失敗としてモデルに返す。 */
 export const questionLimits = { question: 200, choice: 60, choicesMin: 2, choicesMax: 4 } as const;
