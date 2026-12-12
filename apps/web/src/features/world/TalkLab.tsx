@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { StaffRunView, type Command, type StaffLogEntry } from "@aurora/contracts";
-import { newWorkId, type Company } from "./game.ts";
+import { newId } from "../../net/id.ts";
+import { type Company } from "./game.ts";
 import { Talk, type TalkWork } from "./Talk.tsx";
 import { waitingQuestion } from "./talk.ts";
 import "./world.css";
@@ -339,7 +340,7 @@ export default function TalkLab() {
             send={send}
             onOpen={(next) => setState((known) => ({ ...known, open: next }))}
             onRead={() => setNotice("できたものを開く画面は、/lab/open で見られます。")}
-            newId={newWorkId}
+            newId={newId}
           />
         </section>
       </div>

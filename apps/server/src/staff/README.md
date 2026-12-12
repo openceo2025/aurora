@@ -50,6 +50,7 @@
 - `GET /api/staff/works/:work/file?path=&v=&download=1`：中身を文字のまま返す。`download=1` なら端末に保存する形。直接開いても何も動かない。
 - `GET /api/staff/works/:work/page?path=&v=`：ページ（`.html`・`.htm`）を、隔離して動かす形で返す。隔離の決まりと理由は [docs/07-architecture.md](../../../../docs/07-architecture.md) の9。
   - 外枠のページが、自分の大きさが決まってから、社員のファイルを中の枠（`srcdoc`）に入れる。先に動かすと、幅と高さが0で始まり、大きさを1回だけ測るゲームが崩れる。
+  - 外枠の `html` に `overscroll-behavior: none` を付ける。ないと、指で横に滑らせたとき、ブラウザの「戻る」が働いて Aurora ごと閉じる。
   - 中の枠では、社員のコードより先に補い（`preparation`）を動かす：閉じるまで覚えている `localStorage`・`sessionStorage`、WebRTC を外す、`#` のリンクを枠の中で済ませる。
   - 動くのは1つのファイルだけ。ほかのファイル（`style.css`・`game.js`・画像）は読み込まない。
 

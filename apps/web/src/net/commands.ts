@@ -1,4 +1,5 @@
 import { CommandEnvelope, CommandId, type Command, type CommandResult } from "@aurora/contracts";
+import { newId } from "./id.ts";
 import { HttpFailure, type GameTransport } from "./transport.ts";
 
 /** 手動でやり直すときも、同じ命令オブジェクトの send を使う。 */
@@ -7,7 +8,7 @@ export function prepareCommand(
   input: Command,
   options: { id?: () => string; wait?: (ms: number) => Promise<void> } = {},
 ) {
-  const id = options.id ?? (() => crypto.randomUUID());
+  const id = options.id ?? newId;
   const wait = options.wait ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const request = CommandEnvelope.parse({ commandId: CommandId.parse(id()), command: input });
   return {

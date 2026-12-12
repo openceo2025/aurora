@@ -144,4 +144,8 @@ describe("できたものを開く（T-101）", () => {
     );
     expect(page.replace(value, "")).not.toContain("outside()");
   });
+
+  it("指で滑らせても、ブラウザの「戻る」や読み直しが働かないように、外枠の html で止める", () => {
+    expect(isolatedPage("<p>ゲーム</p>")).toMatch(/<style>[^<]*html\{[^}]*overscroll-behavior:none/);
+  });
 });

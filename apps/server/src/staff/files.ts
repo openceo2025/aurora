@@ -82,6 +82,7 @@ const attribute = (text: string) => text.replaceAll("&", "&amp;").replaceAll('"'
  * ページを動かす外枠。社員のファイルは、外枠の中の枠（srcdoc）で動かす。中の枠は外枠の決まり（CSP）を引き継ぎ、
  * 外枠の frame-src が、中の枠から外のページへの移動も止める。だから、直接開いても、同じ隔離になる。
  * 中身は、枠の大きさが決まってから入れる（先に動くと、幅と高さが0で始まり、画面の大きさを1回だけ測るゲームが崩れる）。
+ * 指で滑らせたとき、ブラウザの「戻る」や読み直しが働かないように、外枠の html で止める（中の枠や本体では止まらない）。
  */
 export function isolatedPage(html: string) {
   const inner = `<!doctype html><script>${preparation}</script>${html}`;
@@ -90,7 +91,7 @@ export function isolatedPage(html: string) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>作品</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}iframe{display:block;width:100%;height:100%;border:0}</style>
+<style>html{overscroll-behavior:none}html,body{margin:0;height:100%;overflow:hidden;background:#fff}iframe{display:block;width:100%;height:100%;border:0}</style>
 <iframe title="作品" sandbox="${staffPageSandbox}" data-page="${attribute(inner)}"></iframe>
 <script>
 const frame = document.querySelector("iframe");

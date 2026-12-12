@@ -1,4 +1,5 @@
 import { z } from "zod/mini";
+import { newId } from "../../net/id.ts";
 
 const Status = z.discriminatedUnion("step", [
   z.object({ step: z.literal("login"), available: z.boolean() }),
@@ -51,7 +52,7 @@ export const httpEntry: EntryApi = {
       import("../../net/transport.ts"),
     ]);
     const result = await createHttpTransport().command({
-      commandId: CommandId.parse(crypto.randomUUID()),
+      commandId: CommandId.parse(newId()),
       command: { type: "profile.accept", adult: true, consentVersion: version },
     });
     return result.ok;

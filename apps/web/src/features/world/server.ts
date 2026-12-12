@@ -8,7 +8,8 @@ import {
 } from "@aurora/contracts";
 import type { EntryStatus } from "../entry/api.ts";
 import { companyNameSchema, playerNameSchema, readName, type FileChange, type IslandFile } from "./files.ts";
-import { balance, newWorkId, type Company, type Move, type Town, type Work } from "./game.ts";
+import { newId } from "../../net/id.ts";
+import { balance, type Company, type Move, type Town, type Work } from "./game.ts";
 import { waitingQuestion } from "./talk.ts";
 
 // サーバーの港（T-098）。ログインした利用者の港は、写し（/api/view）と出来事で動き、変えるときは命令を送る。
@@ -118,7 +119,7 @@ export function commandForChange(change: FileChange): Command {
 }
 
 /** 港の画面の操作を、サーバーの命令にする。手で直すことと資料は、サーバーの港ではまだ使えない。 */
-export function commandFor(move: Move, town: Town, id: () => string = newWorkId): Command {
+export function commandFor(move: Move, town: Town, id: () => string = newId): Command {
   switch (move.kind) {
     case "idea":
       return Command.parse({

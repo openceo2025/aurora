@@ -3,7 +3,7 @@ id: T-101
 title: できたものを開いて、その場で遊ぶ（ゲームとアプリは動き、文書は読める）
 model: opus
 wave: 7
-status: in_progress
+status: done
 deps: [T-099]
 owns: [packages/contracts/src/staff.ts, packages/contracts/src/staff.test.ts, apps/server/src/staff/index.ts, apps/server/src/staff/records.ts, apps/server/src/staff/files.ts, apps/server/src/staff/files.test.ts, apps/server/src/staff/local-model.ts, apps/server/src/staff/staff.test.ts, apps/server/src/staff/talk.test.ts, apps/server/src/staff/README.md, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/local-preview.ts, apps/server/src/projects/story-startup.test.ts, apps/web/src/features/world/**, apps/web/src/net/**, apps/web/src/features/entry/api.ts, apps/web/src/app/AppRoutes.tsx, apps/web/src/app/AppRoutes.test.tsx, apps/web/src/app/LabIndex.tsx, apps/web/vite.config.ts, docs/07-architecture.md, docs/setup/local.md]
 ---
@@ -147,3 +147,24 @@ corepack pnpm run gate
 どちらも、再現する試験を付ける。直したあと、スマホと同じ条件で「はじめから」から通し、始まりの画面と終わりの画面を横と下に滑らせても、とどまることを確かめる。PCだけで同じ条件にするには、Chrome を `--host-resolver-rules="MAP 192.168.50.50 127.0.0.1"` で起こし、`http://192.168.50.50:5273/home` を開く。
 
 直さずに、T-105（他人の作品を開く）の前に考えること：枠の中に枠を作ると、外したはずの WebRTC の部品がまた使える。隔離した枠から、中身のない接続だけが1件、外の受け口に届いた。
+
+### 戻された2点を直した報告（Claude Opus 5.5、2026-12-12）
+
+変えたもの：
+
+- 1：番号の作り方を `apps/web/src/net/id.ts` の `newId` の1つにまとめ（`game.ts` の `newWorkId` を移した）、命令（`net/commands.ts`）、同意（`features/entry/api.ts`）、作品と頼み（`Panels.tsx`・`server.ts`・`Talk.tsx`・`TalkLab.tsx`）で使う。画面に `crypto.randomUUID` を呼ぶところは残っていない。
+- 2：外枠のページ（`files.ts` の `isolatedPage`）の `html` に `overscroll-behavior: none`。
+- 試験：`net/id.test.ts`（新しい。`crypto.randomUUID` がない所で、番号・命令・同意。直す前は、命令と同意が `crypto.randomUUID is not a function` で落ちた）。`staff/files.test.ts`（外枠の決まり）。
+- 文書：`apps/web/src/net/README.md`、`apps/server/src/staff/README.md`。
+
+確かめた結果：
+
+- `corepack pnpm run gate`：通った（型 172・core 53・content 16・画面 194・サーバー 260（3は飛ばす）、データ、ビルド、空白）。
+- スマホと同じ条件（本物の Chrome 158、375×812、指の入力、`http://192.168.50.50:5273/home`、`dev:lan`、模擬の社員、外部のAIなし）。`crypto.randomUUID` がないことを確かめてから通した。
+  - 記録が空の「はじめから」→ 名前 → 相棒 → 会社 → ゲームを頼む → 開く → 遊んで終わる →「もっと速くして」→ 速くなったゲームで遊ぶ → 端末に保存、まで通った。コンソールのエラーなし。
+  - 始まりの画面と終わりの画面を、右・左・下・上に滑らせても、とどまる。直す前は、同じ滑らせ方で、始まりの画面から前のページ（`/lab`）へ戻った。
+  - 滑らせる距離が短いと、PCの Chrome では「戻る」が働かず、直す前でもとどまって見える（画面の外まで長く滑らせて確かめる）。
+- 「はじめから」の通しは2回行った。1回目は、滑らせる確かめまで済んだあと、直したゲームで遊ぶところで、付けていた115秒の上限に当たり、Chrome の「Page crashed」も出た。2回目と、「続きから」の5回は、どれも50秒以内で最後まで通った。1回目が上限で切れただけか、ほかの理由かは、分かっていない。
+- 実機のスマホと iPhone の Safari では、確かめていない。
+
+外に出る操作：なし。

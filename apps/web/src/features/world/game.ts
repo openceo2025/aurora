@@ -155,17 +155,6 @@ export type Work = z.infer<typeof workSchema>;
 export const balance = (game: Town) => game.ledger.reduce((sum, e) => sum + e.amount, 0);
 /** 街に出した作品の数。 */
 export const releasedCount = (game: Town) => game.works.filter((w) => w.released).length;
-/**
- * 作品と頼みの番号（UUID v4）。サーバーの港の番号は UUID。
- * crypto.randomUUID は安全な接続でしか使えないので、同じネットワークでの試用でも動く getRandomValues から作る。
- */
-export function newWorkId() {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
-  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (n) => n.toString(16).padStart(2, "0")).join("");
-  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
-}
 export const newTown = (): Town => ({
   version: 2,
   companies: [{ id: "studio", name: "汐風制作室", agent: "澪", face: "mio", tone: "穏やか", preference: "" }],

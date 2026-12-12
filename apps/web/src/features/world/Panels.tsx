@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { castIds, kindNames, newWorkId, tones, type Company, type Move, type Town, type Work } from "./game.ts";
+import { newId } from "../../net/id.ts";
+import { castIds, kindNames, tones, type Company, type Move, type Town, type Work } from "./game.ts";
 import { importPortrait } from "./portrait.ts";
 import { Glyph } from "./Glyph.tsx";
 export function Sheet({
@@ -85,7 +86,7 @@ export function Brief({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          const id = newWorkId();
+          const id = newId();
           submit({ kind: "idea", id, company: company.id, brief }, () => work(id));
         }}
       >

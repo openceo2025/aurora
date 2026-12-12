@@ -1,6 +1,7 @@
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { Command, type StaffFileView, type StaffLogEntry, type StaffRunView } from "@aurora/contracts";
-import { newWorkId, type Company } from "./game.ts";
+import { newId as makeId } from "../../net/id.ts";
+import { type Company } from "./game.ts";
 import { Glyph } from "./Glyph.tsx";
 import { firstFile, nameOf } from "./open.ts";
 import {
@@ -63,7 +64,7 @@ export function Talk({
   send,
   onOpen,
   onRead,
-  newId = newWorkId,
+  newId = makeId,
 }: {
   company: Company;
   /** 利用者の呼び名。 */
