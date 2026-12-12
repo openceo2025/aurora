@@ -355,6 +355,10 @@ function wait(ms: number, signal?: { aborted: boolean }) {
   return ms > 0 && !signal?.aborted ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
 }
 
+/** 社員の仕事の依頼か（指示に staffMarker があり、道具を渡された依頼）。 */
+export const isStaffRequest = (input: { system: string; tools?: readonly unknown[] }) =>
+  input.system.includes(staffMarker) && Boolean(input.tools?.length);
+
 /**
  * 外部のAIを呼ばない、模擬の社員。社員の仕事（指示に staffMarker があり、道具を渡された依頼）にだけ、
  * 決まった順で答える：（頼みに「？」があれば、1回だけ聞く →）一覧を見る → 書く → 読み直す → 1か所直す → 報告する。
@@ -369,7 +373,7 @@ function wait(ms: number, signal?: { aborted: boolean }) {
 export function localStaffModel(next?: TextPort, costMicroUsd = 0, delayMs = 0): TextPort {
   return {
     async *stream(input, context) {
-      if (!input.system.includes(staffMarker) || !input.tools?.length) {
+      if (!isStaffRequest(input)) {
         if (!next) throw new Error("社員の仕事だけを受け持つ、模擬の社員です。");
         yield* next.stream(input, context);
         return;

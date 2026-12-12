@@ -11,6 +11,8 @@
     "gate": "node tools/gate.mjs",
     "dev": "node tools/dev.mjs",
     "dev:lan": "node tools/dev.mjs --lan",
+    "try": "node tools/dev.mjs --try",
+    "try:live": "node tools/dev.mjs --try --live",
     "lint": "eslint .",
     "format": "node tools/format.mjs",
     "format:check": "node tools/format.mjs --check",

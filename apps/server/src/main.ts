@@ -7,6 +7,7 @@ import { type Config, ConfigError, loadConfig } from "./config.ts";
 import { loadMigrations, runMigrations } from "./db/migrate.ts";
 import { openDb } from "./db/open.ts";
 import type { Db } from "./db/types.ts";
+import { loadLocalLive, prepareLocalLive, type LocalLive } from "./projects/local-live.ts";
 import { loadStorySettings, prepareStoryRuntime } from "./projects/story-startup.ts";
 
 const MIGRATIONS_DIR = fileURLToPath(new URL("../migrations/", import.meta.url));
@@ -18,6 +19,7 @@ async function start(
   db: Db,
   localStoryRoot?: string,
   story?: Awaited<ReturnType<typeof prepareStoryRuntime>>,
+  live?: LocalLive,
 ): Promise<void> {
   if (config.migrateOnStart) {
     const result = await runMigrations(db, await loadMigrations(MIGRATIONS_DIR));
@@ -25,7 +27,7 @@ async function start(
   }
 
   const app = localStoryRoot
-    ? await (await import("./projects/local-preview.ts")).buildLocalStory(config, db, localStoryRoot)
+    ? await (await import("./projects/local-preview.ts")).buildLocalStory(config, db, localStoryRoot, { live })
     : story
       ? await story(config, db)
       : await buildApp({ config, db });
@@ -57,6 +59,7 @@ async function start(
   console.log(
     `Aurora サーバー：http://${config.host}:${config.port}（${config.env}、認証：${config.authMode}、データベース：${config.database.kind}）`,
   );
+  if (localStoryRoot) console.log(live?.notice ?? "社員は模擬です。外部のAIは呼びません。");
 }
 
 async function main(): Promise<void> {
@@ -71,9 +74,11 @@ async function main(): Promise<void> {
     : loaded;
   const settings = loadStorySettings(process.env, config);
   const story = settings ? await prepareStoryRuntime(settings) : undefined;
+  const liveSettings = loadLocalLive(process.env, loaded);
+  const live = liveSettings ? await prepareLocalLive(liveSettings) : undefined;
   const db = await openDb(config);
   try {
-    await start(config, db, root, story);
+    await start(config, db, root, story, live);
   } catch (error) {
     // 起動の途中で失敗したら、開いたデータベースを閉じてから終わる（埋め込みのデータベースを、書きかけで残さない）。
     try {
