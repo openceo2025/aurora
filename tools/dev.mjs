@@ -98,7 +98,7 @@ async function startTrial(env) {
     child.on("exit", (status, signal) => {
       code ??= status ?? (signal ? 1 : 0);
       left -= 1;
-      if (left === 0) process.exit(code);
+      if (left === 0) process.exit(stopping ? 0 : code);
       if (!stopping) stopAll();
     });
   }

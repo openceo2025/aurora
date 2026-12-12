@@ -7,10 +7,10 @@ AIエージェントを体験するWebサービスを開発しています。港
 
 ## 状態（2026-12-12）
 
-手元のPCと、同じネットワークのスマホで試せます（`AURORA_LOCAL_STORY=1` と `dev:lan`。手順は [docs/setup/local.md](docs/setup/local.md)）。
+手元のPCと、同じネットワークのスマホで試せます（`corepack pnpm run try`。手順は [docs/setup/local.md](docs/setup/local.md)）。
 
 - できること：社員に話して頼む。働いているところを見て、口を挟む、止める。社員は、作ったものを動かして確かめ、エラーが出れば直してから報告する。できたゲームやアプリをその場で開いて使う（書いたことは、次に開いても、別の端末でも残る）。遊んでいてエラーが出たら、1回押して社員に伝える。文書を読む。続きの頼みで直してもらう。端末に保存する。
-- この試用の社員は模擬で、外部のAIを呼びません。実AI（DeepInfra の GLM-5.3-Flash）の社員は、2026-12-12 に小さなゲームを1回作り、終わりまで遊べました。
+- `try` の社員は模擬で、外部のAIを呼びません。`try:live` にすると、同じ画面のまま実AIの社員に頼めます（費用は全員の合計で1日0.5ドルまで。スマホと同じ条件で、偽の応答では通しました。実AIでは、まだ通していません）。実AI（DeepInfra の GLM-5.3-Flash）の社員は、2026-12-12 に小さなゲームを1回作り、終わりまで遊べました。
 - まだできないこと：複数の仕事を同時に進めること、仕事に合わせた街の動き、絵、URLでの公開、支払い、本番のURL。順番は [docs/09-plan.md](docs/09-plan.md)。
 
 端末にだけ保存する前の版は、[オーナー用Sites](https://aurora-shioakari-playtest.mokoshgiruook.chatgpt.site/) で開けます（[各室の試遊リンクと更新手順](docs/setup/sites.md)）。
@@ -47,6 +47,8 @@ AIエージェントを体験するWebサービスを開発しています。港
 corepack pnpm install
 corepack pnpm dev          # サーバー（127.0.0.1:4310）と画面（127.0.0.1:5273）を起こす
 corepack pnpm dev:lan      # 画面を、同じネットワークのスマホから開けるようにする
+corepack pnpm run try      # スマホから、模擬の社員に頼む（外部のAIを呼ばない）
+corepack pnpm run try:live # スマホから、実AIの社員に頼む（費用がかかる。1日0.5ドルで止まる）
 corepack pnpm run gate     # 検査をすべて実行する
 ```
 

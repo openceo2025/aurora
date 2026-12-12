@@ -3,7 +3,7 @@ id: T-121
 title: 手元の試用で、実AIの社員にスマホから頼めるようにする
 model: opus
 wave: 7
-status: in_progress
+status: done
 deps: [T-103]
 owns: [package.json, tools/dev.mjs, .env.example, README.md, apps/server/src/main.ts, apps/server/src/projects/local-preview.ts, apps/server/src/projects/local-live.ts, apps/server/src/projects/local-live.test.ts, apps/server/src/projects/story-startup.ts, apps/server/src/projects/story-startup.test.ts, apps/server/src/staff/local-model.ts, apps/server/src/staff/README.md, docs/setup/local.md]
 ---
@@ -79,3 +79,45 @@ corepack pnpm run gate
 ```
 
 ## 報告
+
+### 変えたもの
+
+- 起こし方：`package.json`（`try`・`try:live`）、`tools/dev.mjs`（`--try`・`--live`。子に渡す設定、使用中の番号の確かめ、スマホで開くURL）。
+- サーバー：`projects/local-live.ts`（新規。設定の検査、社員の依頼だけを実AIへ、見込みと上限、起動の文）、`local-preview.ts`、`main.ts`、`staff/local-model.ts`（社員の依頼の見分けを `isStaffRequest` にした）。
+- 試験：`projects/local-live.test.ts`（新規、5本）。
+- 文書：`docs/setup/local.md`、`.env.example`、`README.md`、`staff/README.md`。
+- `story-startup.ts` は変えずに済んだ。依存は足していない。
+
+### 確かめたこと
+
+- `gate` が通った。
+- 試験（偽の DeepInfra。外へ通信しない）：社員の頼みが実AIの口へ行き、ファイル・報告・台帳の原価が入る。相談の返事は模擬のまま。ほかの利用者の分と合わせて上限の手前で止まり、次の呼び出しが出ず、起こし直しても出ない。切り替えがなければ通信しない。設定が足りなければ名前だけ。本番・Google・127.0.0.1 以外では断る。鍵が、DBの全部の表と出力にない。
+- 本物の `corepack pnpm run try:live`（偽の鍵、`fetch` だけを偽の応答に差し替え。ターミナルに `NODE_ENV=production`・`AUTH_MODE=google`・`HOST=0.0.0.0`・`AURORA_LIVE_STORY=1` を残した）を、スマホと同じ条件（本物の Chrome、375×812、指の入力、PCの Wi-Fi のアドレスの `http://`。`isSecureContext` は false）で通した。
+  - 「はじめから」→会社→「指で遊べるゲームを作って」→動かして確かめる→報告、まで1回目。閉じて「続きから」→新しいゲームを頼む→開いて遊ぶ→「もっと速くして」→直ったゲームで遊ぶ、まで2回目。コンソールのエラーなし。
+  - 1回で約0.51ドルかかる偽の返事のあと、次の頼みで「今日の分はここまでです。明日また頼んでください。」と出て、呼び出しは増えなかった。
+  - 画面が受け取った応答とターミナルの出力に、鍵はなかった。
+- 同じデータで、偽の `.env` とターミナルの両方に `AURORA_LOCAL_LIVE=1` を残して `try` を起こすと、模擬で起き、上限に届いた同じ日でも社員は仕事を終え、DeepInfra への呼び出しは0回。画面の開発サーバーに `.env` を8通りのURLで求めても、鍵は返らなかった。
+- 設定なしの `try:live` は、名前だけを出して、画面も一緒に止まる。二重に起こすと、使用中と出て止まる。Ctrl+C で、データベースを閉じてから終わる。
+- 確かめていないこと：本物の DeepInfra、実機のスマホ、Windows のファイアウォールの許可。
+
+### 残ったこと
+
+- なし（「出来上がりの条件」は満たした）。実AIで通すのは、オーナーの了承のあと、取りまとめ役。
+
+### 置いた仮定
+
+- 上限は「使った分＋進行中の見込み＋次の見込み0.01ドル」が0.5ドルを超えるなら出さない。1回の返事の原価が見込みを超えたときは、その分だけ0.5ドルをわずかに超えうる（超えた呼び出しはそこで止まり、使った分は数える）。
+- 切り替えの名前は `AURORA_LOCAL_LIVE`。`dev`・`dev:lan` でも、残った値を使わず0を渡す。
+- `try` は `pnpm` の並行実行と `--watch` を使わず、サーバーと画面を直接起こす。片方が止まったら両方止め、社員の仕事の最中に起き直さないため。要求ごとの記録は出さない（URLが流れるため）。
+- 模擬の見込みは0のまま、上限をなくした。前は0.001ドルで、実AIを使った同じ日に `try` へ戻すと模擬の社員まで止まるため。
+- `PORT`・`WEB_PORT` は、ターミナルの値があれば使う。`.env` の `PORT` は使わない（画面の中継先とずれるため）。
+
+### 見つけたこと
+
+- 1回の返事を待つ時間は、関門の2分（`live:agent` は5分）。実AIの返事が2分を超えると、その頼みは「途中でうまく進められませんでした」で終わり、見込みの0.01ドルを使ったことになる。
+- 1回の返事の原価が0.01ドルを超えると、その返事は捨てられ、頼みは失敗で終わる。大きなファイルを何度も読み直すと、届くことがある。
+- 仕事は1つずつ進む（`story-runtime.ts` の繰り返しが、1回の呼び出しの終わりを待つ）。実AIでは、1人の返事を待つ間、ほかの頼みも止まって見える。段2の「同時に進める」で要る。
+
+### 外に出る操作
+
+- なし。実AIは呼んでいない。本物の `.env` は読んでいない。確かめに使ったサーバーとブラウザは止めた。
