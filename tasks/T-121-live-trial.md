@@ -3,7 +3,7 @@ id: T-121
 title: 手元の試用で、実AIの社員にスマホから頼めるようにする
 model: opus
 wave: 7
-status: pending
+status: in_progress
 deps: [T-103]
 owns: [package.json, tools/dev.mjs, .env.example, README.md, apps/server/src/main.ts, apps/server/src/projects/local-preview.ts, apps/server/src/projects/local-live.ts, apps/server/src/projects/local-live.test.ts, apps/server/src/projects/story-startup.ts, apps/server/src/projects/story-startup.test.ts, apps/server/src/staff/local-model.ts, apps/server/src/staff/README.md, docs/setup/local.md]
 ---
