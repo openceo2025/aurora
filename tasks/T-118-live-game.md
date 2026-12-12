@@ -3,7 +3,7 @@ id: T-118
 title: 実AIの社員に小さなゲームを作らせて、遊べるかを確かめる
 model: opus
 wave: 7
-status: pending
+status: in_progress
 deps: [T-099]
 owns: [apps/server/src/staff/live-agent.ts, apps/server/src/staff/live-agent.test.ts, apps/server/src/staff/persona.ts, apps/server/src/staff/request.ts, apps/server/src/staff/README.md, docs/setup/local.md]
 ---
