@@ -28,7 +28,7 @@ const work: OpenedWork = {
 };
 
 function show(initial: Partial<OpenedWork> = {}, source?: FileSource) {
-  const onTalk = vi.fn<() => void>(),
+  const onTalk = vi.fn<(words?: string) => void>(),
     onRelease = vi.fn<() => void>();
   const element = (changes: Partial<OpenedWork>) => (
     <Open work={{ ...work, ...changes }} agent="澪" onTalk={onTalk} onRelease={onRelease} source={source} />
@@ -204,6 +204,53 @@ describe("アプリに書いたことを残す（T-119）", () => {
     await vi.waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(keeper.erase.mock.calls).toEqual([[workId], [workId]]);
     expect(frame()).not.toBe(before);
+  });
+});
+
+describe("使っていて出たエラー（T-103）", () => {
+  const broken = (message: string, line?: number) =>
+    act(
+      () =>
+        void window.dispatchEvent(
+          new MessageEvent("message", {
+            source: frame().contentWindow,
+            data: { kind: "error", error: { message, ...(line ? { line } : {}) } },
+          }),
+        ),
+    );
+  const fix = () => fireEvent.click(screen.getByRole("button", { name: "澪に直してもらう" }));
+
+  it("短く知らせ、押すと、エラーの文を添えた頼みを渡す。勝手には渡さない", () => {
+    const { onTalk, rerender } = show();
+    fix();
+    expect(onTalk).toHaveBeenLastCalledWith(undefined);
+    broken("ReferenceError: stars is\nnot defined", 24);
+    broken("ReferenceError: stars is\nnot defined", 24);
+    broken("<b>止まった</b>");
+    expect(screen.getByRole("status").textContent).toBe("ゲームエラーが出ました");
+    expect(onTalk).toHaveBeenCalledTimes(1);
+    fix();
+    expect(onTalk).toHaveBeenLastCalledWith(
+      [
+        "「ゲーム.html」を使っていたら、エラーが出ました。直してください。",
+        "",
+        "出たエラー：",
+        "・ReferenceError: stars is not defined（2版目の24行目）",
+        "・<b>止まった</b>",
+      ].join("\n"),
+    );
+    // 直った版を開いたら、知らせは消える。
+    rerender({ files: [file("ゲーム.html", 3)] });
+    expect(screen.getByRole("status").textContent).toBe("ゲーム3版目");
+    fix();
+    expect(onTalk).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it("エラーが続けて出ても、頼みは送れる長さに収まる", () => {
+    const { onTalk } = show();
+    for (let index = 0; index < 20; index++) broken(index + "あ".repeat(298), 1);
+    fix();
+    expect(onTalk.mock.lastCall?.[0]?.length).toBeLessThan(1100);
   });
 });
 

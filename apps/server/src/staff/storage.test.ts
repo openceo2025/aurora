@@ -32,10 +32,14 @@ function openBox(html: string) {
   const inner = value.replaceAll("&quot;", '"').replaceAll("&amp;", "&");
   const code = /^<!doctype html><script>([\s\S]*?)<\/script>/.exec(inner)?.[1] ?? "";
   const sent: unknown[] = [];
+  const listeners: Record<string, ((event: unknown) => void)[]> = {};
   const context: Record<string, unknown> = {
     parent: { postMessage: (data: unknown) => sent.push(structuredClone(data)) },
     document: { currentScript: { remove: () => undefined } },
-    addEventListener: () => undefined,
+    addEventListener: (type: string, listener: (event: unknown) => void) => (listeners[type] ??= []).push(listener),
+    HTMLElement: class {},
+    Element: class {},
+    ErrorEvent: Object,
     DOMException,
     setTimeout,
     queueMicrotask,
@@ -43,7 +47,11 @@ function openBox(html: string) {
   context.window = context;
   createContext(context);
   runInContext(code, context);
-  return { run: (script: string): unknown => runInContext(script, context), sent };
+  return {
+    run: (script: string): unknown => runInContext(script, context),
+    sent,
+    emit: (type: string, event: object) => listeners[type]?.forEach((listener) => listener(event)),
+  };
 }
 
 describe("アプリに書いたことを残す（T-119）", () => {
@@ -205,7 +213,12 @@ describe("枠の中の localStorage（T-119）", () => {
     await settle();
     run("localStorage.clear()");
     await settle(150);
-    expect(sent.map((one) => StaffPageMessage.parse(one).entries)).toEqual([
+    expect(
+      sent.map((one) => {
+        const message = StaffPageMessage.parse(one);
+        return message.kind === "kept" ? message.entries : message;
+      }),
+    ).toEqual([
       [
         ["a", "1"],
         ["b", "2"],
@@ -229,5 +242,33 @@ describe("枠の中の localStorage（T-119）", () => {
     expect(attempt(`localStorage.setItem("a", "x".repeat(${staffKeptLimit - 1}))`)).toBe("ok");
     expect(attempt('localStorage.setItem("b", "")')).toBe("QuotaExceededError");
     expect(attempt('localStorage.setItem("a", ""); localStorage.setItem("b", "1")')).toBe("ok");
+  });
+});
+
+describe("枠の中のエラーと、試しの枠（T-103）", () => {
+  it("エラーを、社員のファイルの行で渡す。同じ文は1回、5つまで。困らない知らせは渡さない", () => {
+    const html = isolatedPage("<p>1行目</p>\n<script>\nstars();\n</script>");
+    const inner = /data-page="([^"]*)"/.exec(html)?.[1] ?? "";
+    // 枠の中の、社員のファイルの3行目。
+    const lineno = inner.split("\n").findIndex((row) => row === "stars();") + 1;
+    const { sent, emit } = openBox(html);
+    const fail = (message: string, more: object = {}) => {
+      const filename = "about:srcdoc";
+      emit("error", { message, filename, lineno, error: new Error(message), ...more });
+    };
+    fail("Uncaught ReferenceError: stars is not defined");
+    fail("Uncaught ReferenceError: stars is not defined");
+    fail("ResizeObserver loop completed with undelivered notifications.");
+    expect(sent).toEqual([{ kind: "error", error: { message: "ReferenceError: stars is not defined", line: 3 } }]);
+    for (let index = 0; index < 9; index++) fail(`Uncaught Error: ${index}${"x".repeat(400)}`, { filename: "" });
+    expect(sent).toHaveLength(5);
+    for (const one of sent) expect(StaffPageMessage.safeParse(one).success).toBe(true);
+  });
+
+  it("試しの枠に書いたことは、外へ渡さない", async () => {
+    const { run, sent } = openBox(isolatedPage("", [["best", "3"]], true));
+    expect(run('localStorage.setItem("best", "9"); localStorage.best')).toBe("9");
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(sent).toEqual([{ kind: "running" }]);
   });
 });

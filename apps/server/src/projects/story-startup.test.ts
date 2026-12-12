@@ -259,9 +259,21 @@ it("ローカルの試用で、記録を始め、模擬の社員が作った作�
       expect(await command({ type: "staff.ask", runId, workId, companyId: "studio", text })).toMatchObject({
         ok: true,
       });
-      await vi.waitFor(async () => expect((await view()).staff?.runs[0]).toMatchObject({ id: runId, state: "done" }), {
-        timeout: 10_000,
-      });
+      await vi.waitFor(
+        async () => {
+          const run = (await view()).staff?.runs[0];
+          // 画面の代わりに、動かした結果を返す（T-103）。画面には、書いたことも出ている。
+          const trial = run?.log.find((entry) => entry.kind === "trial" && entry.state === "running");
+          if (trial?.kind === "trial") {
+            const look = { text: "星ひろい\n牛乳と卵", buttons: ["牛乳と卵を消す"] };
+            const report = { errors: [], screens: { opened: look, after: look } };
+            await command({ type: "staff.tried", runId, trial: trial.trial, report });
+          }
+          expect(run).toMatchObject({ id: runId, state: "done" });
+          expect(run?.reply).toContain("動かして、エラーが出ないことを確かめました。");
+        },
+        { timeout: 10_000 },
+      );
       return (await view()).staff?.works
         .find(({ id }) => id === workId)
         ?.files.map(({ path, version }) => [path, version]);
@@ -289,6 +301,8 @@ it("ローカルの試用で、記録を始め、模擬の社員が作った作�
       payload: { opening: randomUUID(), seq: 1, entries: [["items", "牛乳と卵"]] },
     });
     expect(saved.statusCode).toBe(204);
+    // 社員が動かして確かめた結果（T-103）にも、書いたことは入らない。
+    await db.query("delete from staff_messages where content like '%牛乳と卵%'");
     expect(await askGame("もっと見やすくして", listId)).toEqual([["アプリ.html", 3]]);
     expect(await openList("file")).toContain('"size":23,');
     expect(await openList("page")).toContain("牛乳と卵");

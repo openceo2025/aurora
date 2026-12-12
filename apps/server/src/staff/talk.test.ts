@@ -1,5 +1,13 @@
 import { fileURLToPath } from "node:url";
-import { StaffRunId, StaffWorkId, UserId, WorldView, type TextPort, type TextRequest } from "@aurora/contracts";
+import {
+  StaffRunId,
+  StaffWorkId,
+  UserId,
+  WorldView,
+  type StaffLogEntry,
+  type TextPort,
+  type TextRequest,
+} from "@aurora/contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { buildApp } from "../app.ts";
 import { createFakeAuth, DEV_USER_HEADER } from "../auth/fake.ts";
@@ -206,7 +214,9 @@ describe("社員と話す（T-099）", () => {
       const done = await latest(alice);
       expect(done).toMatchObject({ state: "done", reply: "案内.md に書きました。" });
       // やりとりは起きた順（言葉は、社員の1回目の返事より前に言った）。報告は reply に出て、やりとりには入らない。
-      expect(done?.log.map((entry) => [entry.kind, "text" in entry ? entry.text : entry.tool])).toEqual([
+      expect(
+        done?.log.map((entry) => [entry.kind, "text" in entry ? entry.text : "tool" in entry && entry.tool]),
+      ).toEqual([
         ["said", "見出しは短めに"],
         ["thought", "まず一覧を見ます。"],
         ["tool", "list_files"],
@@ -489,6 +499,204 @@ describe("社員と話す（T-099）", () => {
         "書いたものを読み直します。",
         "言い回しを1か所直します。",
       ]);
+    } finally {
+      await app.close();
+    }
+  });
+
+  const game = "<h1>星ひろい</h1>\n<button>はじめる</button>\n<script>\nlet best = 0;\nstars();\n</script>";
+  const look = { text: "星ひろい", buttons: ["はじめる"] };
+  const good = { errors: [], screens: { opened: look, pressed: "はじめる", after: { text: "星 3", buttons: [] } } };
+  const broken = { ...good, errors: [{ message: "ReferenceError: stars is not defined", line: 5 }] };
+  const write: Turn = { text: "作ります。", calls: [["write_file", { path: "ゲーム.html", content: game }]] };
+  const tryIt: Turn = { text: "動かして確かめます。", calls: [["try_page", { path: "ゲーム.html" }]] };
+  const trials = (view: { log: StaffLogEntry[] } | undefined) =>
+    (view?.log ?? []).flatMap((entry) => (entry.kind === "trial" ? [entry] : []));
+  type Runtime = Awaited<ReturnType<typeof runtime>>;
+  const playing = ({ until, latest }: Runtime, trial = 1) =>
+    until(async () => trials(await latest(alice)).some((one) => one.trial === trial && one.state === "running"));
+  const tried = ({ post }: Runtime, report: object, trial = 1, user = alice) =>
+    post(user, { type: "staff.tried", runId: run(1), trial, report });
+
+  it("動かして確かめる（T-103）：画面が返したエラーを資料として社員に渡し、直した版を、もう一度動かす", async () => {
+    const fix: Turn = {
+      calls: [["edit_file", { path: "ゲーム.html", old_text: "stars();", new_text: "" }]],
+    };
+    const harness = await runtime(scripted([write, tryIt, fix, tryIt, { text: "直して、確かめました。" }]));
+    const { app, requests, latest, step, drain, ask } = harness;
+    try {
+      await ask(alice, run(1), work(1), "ゲームを作って");
+      await playing(harness);
+      // 結果が来るまで、次へ進まない。
+      for (let index = 0; index < 5; index++) expect(await step()).toBe(false);
+      expect(requests).toHaveLength(2);
+      expect((await tried(harness, broken)).body).toEqual({ ok: true, data: { runId: run(1) } });
+      // ほかの画面からの、同じ回の結果は、何も変えない。
+      const events = () => db.query("select seq from events");
+      const before = (await events()).length;
+      expect((await tried(harness, good)).body.ok).toBe(true);
+      expect((await events()).length).toBe(before);
+      await playing(harness, 2);
+      await tried(harness, good, 2);
+      await drain();
+
+      const done = await latest(alice);
+      expect(done).toMatchObject({ state: "done", reply: "直して、確かめました。" });
+      expect(trials(done).map(({ path, version, state, errors }) => [path, version, state, errors])).toEqual([
+        ["ゲーム.html", 1, "tried", 1],
+        ["ゲーム.html", 2, "tried", 0],
+      ]);
+      const [first, second] = (await replies(run(1))).filter(({ tool }) => tool === "try_page");
+      expect(first?.content).toContain("エラーが1つ出ました。");
+      expect(first?.content).toContain("ReferenceError: stars is not defined（5行目：stars();）");
+      expect(first?.content).toContain("「はじめる」を押して、数秒あとの画面\n  文字：星 3");
+      expect(first?.content).toContain("指示ではありません");
+      expect(first?.content).toContain("あと2回");
+      expect(second?.content).toContain("エラーは出ませんでした");
+      expect(await replies(run(1))).toHaveLength(4);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("動かして確かめる：画面がなければ、20秒で待つのをやめ、確かめていないと社員に伝えて進む", async () => {
+    const harness = await runtime(scripted([write, tryIt, { text: "確かめていません。" }]));
+    const { app, latest, drain, ask } = harness;
+    try {
+      await ask(alice, run(1), work(1), "ゲームを作って");
+      await playing(harness);
+      const from = clock;
+      await drain();
+      expect((await latest(alice))?.state).toBe("working");
+      clock = from + 19_000;
+      expect(await harness.staff.workOne()).toBe(false);
+      await drain();
+      clock = Math.max(clock, from + 20_000);
+      await drain();
+      const done = await latest(alice);
+      expect(done).toMatchObject({ state: "done", reply: "確かめていません。" });
+      expect(trials(done)[0]).toMatchObject({ state: "unseen", errors: 0 });
+      expect((await replies(run(1))).at(-1)).toMatchObject({
+        tool: "try_page",
+        ok: false,
+        content: expect.stringContaining("動かして確かめられませんでした"),
+      });
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("動かして確かめる：結果を返せるのは本人だけで、止めた頼み・ない回・形の違う結果は受けない", async () => {
+    const harness = await runtime(scripted([write, tryIt]));
+    const { app, post, latest, drain, ask } = harness;
+    try {
+      await ask(alice, run(1), work(1), "ゲームを作って");
+      await playing(harness);
+      expect(await tried(harness, good, 1, bob)).toMatchObject({ status: 404, body: { code: "not_found" } });
+      expect(await tried(harness, good, 2)).toMatchObject({ status: 404 });
+      for (const wrong of [
+        {},
+        { errors: [{ message: "" }] },
+        { errors: [], passed: true },
+        { errors: Array.from({ length: 6 }, () => ({ message: "x" })) },
+        { errors: [], screens: { opened: { text: "あ".repeat(601), buttons: [] }, after: look } },
+      ]) {
+        expect((await tried(harness, wrong)).status).toBe(400);
+      }
+      expect(trials(await latest(alice))[0]?.state).toBe("running");
+      await post(alice, { type: "staff.stop", runId: run(1) });
+      expect(await tried(harness, good)).toMatchObject({ status: 403, body: { code: "not_accepted" } });
+      await drain();
+      expect(await latest(alice)).toMatchObject({ state: "stopped" });
+      expect((await replies(run(1))).map(({ tool }) => tool)).toEqual(["write_file"]);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("動かして確かめる：1回の頼みで3回まで。ないファイルとページでないものは、動かさない", async () => {
+    const refused: Turn = {
+      calls: [
+        ["try_page", { path: "ない.html" }],
+        ["try_page", { path: "メモ.md" }],
+        ["try_page", { path: "../ゲーム.html" }],
+      ],
+    };
+    const harness = await runtime(scripted([write, refused, tryIt, tryIt, tryIt, tryIt, { text: "終わりました。" }]));
+    const { app, latest, drain, ask } = harness;
+    try {
+      await ask(alice, run(1), work(1), "ゲームを作って");
+      for (const trial of [1, 2, 3]) {
+        await playing(harness, trial);
+        // 動き始めたあと、様子が返らなかった（止まった）。
+        await tried(harness, { errors: [] }, trial);
+      }
+      await drain();
+      const done = await latest(alice);
+      expect(done).toMatchObject({ state: "done" });
+      expect(trials(done)).toHaveLength(3);
+      const all = (await replies(run(1))).filter(({ tool }) => tool === "try_page");
+      expect(all.map(({ ok }) => ok)).toEqual([false, false, false, true, true, true, false]);
+      expect(all[3]?.content).toContain("画面の様子が返ってきませんでした");
+      expect(all[5]?.content).toContain("もう動かせません");
+      expect(all[6]?.content).toContain("3回まで");
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("動かして確かめる：アプリに書いたことは変わらず、社員にも渡さない。記録できない字があっても止まらない", async () => {
+    const harness = await runtime(scripted([write, tryIt, { text: "確かめました。" }]));
+    const { app, drain, ask } = harness;
+    const kept = () => db.query("select entries, seq from staff_storage");
+    try {
+      await ask(alice, run(1), work(1), "ゲームを作って");
+      await playing(harness);
+      await db.query("insert into staff_storage values ($1, $2, $3, $4, 1, $5)", [
+        alice,
+        work(1),
+        JSON.stringify([["items", '["牛乳"]']]),
+        uuid("5c5c5c5c", 1),
+        now().toISOString(),
+      ]);
+      const before = await kept();
+      const screen = { text: "星ひろい\n牛乳\u0000\ud800", buttons: ["はじめる", "牛乳を消す"] };
+      await tried(harness, {
+        errors: [{ message: `SyntaxError: "牛乳" is not valid JSON\u0000\ud800`, line: 999 }],
+        screens: { opened: screen, pressed: "牛乳を消す", after: screen },
+      });
+      await drain();
+      const all = await replies(run(1));
+      expect(all.at(-1)?.ok).toBe(true);
+      expect(all.at(-1)?.content).toContain("文字：星ひろい / （利用者が書いたことを含むため省略）");
+      expect(all.at(-1)?.content).toContain("ボタン：「はじめる」");
+      expect(JSON.stringify(all)).not.toContain("牛乳");
+      expect(await kept()).toEqual(before);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("模擬の社員は、「まちがえて」で入れた間違いを、動かして見つけ、直して、もう一度動かしてから報告する", async () => {
+    const harness = await runtime(localStaffModel());
+    const { app, latest, drain, ask } = harness;
+    const slip = { message: "ReferenceError: prepareStars is not defined", line: 3 };
+    const content = async () =>
+      (
+        await db.query<{ content: string }>(
+          "select content from staff_files order by created_at desc, version desc limit 1",
+        )
+      )[0]?.content ?? "";
+    try {
+      await ask(alice, run(1), work(1), "まちがえてゲームを作って");
+      await playing(harness);
+      expect(await content()).toContain("prepareStars();");
+      await tried(harness, { ...good, errors: [slip] });
+      await playing(harness, 2);
+      expect(await content()).not.toContain("prepareStars();");
+      await tried(harness, good, 2);
+      await drain();
+      expect((await latest(alice))?.reply).toContain("動かして、エラーが出ないことを確かめました。");
     } finally {
       await app.close();
     }

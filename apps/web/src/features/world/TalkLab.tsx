@@ -4,7 +4,7 @@ import { StaffRunView, type Command, type StaffLogEntry } from "@aurora/contract
 import { newId } from "../../net/id.ts";
 import { type Company } from "./game.ts";
 import { Talk, type TalkWork } from "./Talk.tsx";
-import { waitingQuestion } from "./talk.ts";
+import { runningTrial, waitingQuestion } from "./talk.ts";
 import "./world.css";
 import "./talk.css";
 
@@ -19,10 +19,11 @@ const id = (n: number) => `1ab0${String(n).padStart(4, "0")}-0000-4000-8000-0000
 
 type LabWork = TalkWork & { id: string };
 type Works = Record<string, LabWork>;
-type Scene = "new" | "working" | "question" | "done" | "stopped" | "failed" | "busy";
+type Scene = "new" | "working" | "trial" | "question" | "done" | "stopped" | "failed" | "busy";
 const scenes: Record<Scene, string> = {
   new: "新しい作品",
   working: "進めている途中",
+  trial: "動かして確かめる",
   question: "質問",
   done: "報告",
   stopped: "止めた",
@@ -56,6 +57,12 @@ const question = (time: string): StaffLogEntry => ({
   expiresAt: later(time, 120),
   at: time,
 });
+/** 動かして確かめるもの。配る側の補いの代わりに、自分で様子を伝える。 */
+const trialPage = `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#14284a;color:#fff;font:30px sans-serif}
+div{position:absolute;left:150px;font-size:70px;animation:a 1.4s linear infinite}@keyframes a{from{top:-80px}to{top:680px}}</style>
+<p>星ひろい</p><div>★</div><script>
+const post=(data)=>parent.postMessage(data,"*"),look={text:"星ひろい",buttons:["はじめる"]};
+post({kind:"running"});setTimeout(()=>post({kind:"tried",opened:look,pressed:"はじめる",after:look}),4500);</script>`;
 /** 頼みの1行目から作るファイルの名前（模擬の社員と同じ形）。 */
 const fileOf = (ask: string) => (ask.split("\n")[0] ?? ask).slice(0, 20).replace(/[\\/]/g, "・") + ".md";
 
@@ -79,6 +86,21 @@ function sceneOf(scene: Scene): { works: Works; open: string | null } {
       return { works: { [other]: { id: other, title: "灯台の手紙", runs: [] } }, open: null };
     case "working":
       return { works: one([run(1, work, ask, "working", early)]), open: work };
+    case "trial":
+      return {
+        works: one([
+          run(1, work, "星をひろうゲームを作って", "working", [
+            thought("「ゲーム.html」を作ります。", at(62)),
+            tool("write_file", at(63), "ゲーム.html"),
+            thought("動かして確かめます。", at(64)),
+            { kind: "trial", trial: 1, path: "ゲーム.html", version: 1, state: "tried", errors: 1, at: at(64) },
+            thought("エラーが出たので、原因の1行を直します。", at(70)),
+            tool("edit_file", at(71), "ゲーム.html"),
+            { kind: "trial", trial: 2, path: "ゲーム.html", version: 2, state: "running", errors: 0, at: at(72) },
+          ]),
+        ]),
+        open: work,
+      };
     case "question":
       return {
         works: one([
@@ -171,6 +193,7 @@ function advance(current: StaffRunView, time: string): StaffRunView {
     if (Date.parse(waiting.expiresAt) > Date.parse(time)) return current;
     return answered(current, waiting.recommended, "timeout", time);
   }
+  if (runningTrial(current)) return current;
   // 口を挟んだ言葉は、次の手で届く。
   const log = current.log.map((entry) => (entry.kind === "said" && !entry.heard ? { ...entry, heard: true } : entry));
   const step = plan(current.ask)[log.filter(({ kind }) => kind === "thought").length];
@@ -277,6 +300,18 @@ export default function TalkLab() {
         replaceRun(answered(target, command.text ?? waiting.recommended, command.text ? "owner" : "omakase", time));
         return;
       }
+      case "staff.tried": {
+        const target = latestOf(command.runId);
+        if (!target) return;
+        const errors = command.report.errors.length;
+        replaceRun({
+          ...target,
+          log: target.log.map((entry) =>
+            entry.kind === "trial" && entry.trial === command.trial ? { ...entry, state: "tried", errors } : entry,
+          ),
+        });
+        return;
+      }
       case "staff.stop": {
         const target = latestOf(command.runId);
         if (target?.state === "working")
@@ -341,6 +376,7 @@ export default function TalkLab() {
             onOpen={(next) => setState((known) => ({ ...known, open: next }))}
             onRead={() => setNotice("できたものを開く画面は、/lab/open で見られます。")}
             newId={newId}
+            trialSource={() => ({ srcDoc: trialPage })}
           />
         </section>
       </div>

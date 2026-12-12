@@ -344,4 +344,40 @@ describe("社員の文を、画面で読む文にする", () => {
     // 行の途中の # や、かけ算の * はそのまま。
     expect(plain("色は #fff。2 * 3 = 6")).toBe("色は #fff。2 * 3 = 6");
   });
+
+  it("動かして確かめている間は、動いている枠を小さく見せ、結果をやりとりに出す（T-103）", async () => {
+    const trial = (n: number, state: "running" | "tried" | "unseen", errors = 0): StaffLogEntry => ({
+      kind: "trial",
+      trial: n,
+      path: "ゲーム.html",
+      version: n,
+      state,
+      errors,
+      at,
+    });
+    const { sent, rerender } = show({ runs: [runOf(1, "working", [trial(1, "tried", 1), trial(2, "running")])] });
+    expect(screen.getByRole("status").textContent).toContain("動かして確かめています");
+    expect(log().getByText("「ゲーム.html」を動かすと、エラーが1つ出た")).toBeTruthy();
+    expect(log().getByText("「ゲーム.html」を動かしている")).toBeTruthy();
+    const frame = screen.getByTitle<HTMLIFrameElement>("ゲーム.htmlを試しに動かす枠");
+    const look = { text: "星ひろい", buttons: [] };
+    act(
+      () =>
+        void window.dispatchEvent(
+          new MessageEvent("message", {
+            source: frame.contentWindow,
+            data: { kind: "tried", opened: look, after: look },
+          }),
+        ),
+    );
+    expect(sent).toEqual([
+      { type: "staff.tried", runId: run(1), trial: 2, report: { errors: [], screens: { opened: look, after: look } } },
+    ]);
+    rerender([runOf(1, "working", [trial(1, "unseen"), trial(2, "tried")])]);
+    expect(screen.queryByTitle("ゲーム.htmlを試しに動かす枠")).toBeNull();
+    expect(log().getByText("「ゲーム.html」を動かして確かめられなかった")).toBeTruthy();
+    expect(log().getByText("「ゲーム.html」を動かした。エラーは出なかった")).toBeTruthy();
+    rerender([runOf(1, "stopped", [trial(1, "running")], { stopReason: "user" })]);
+    expect(log().getByText("「ゲーム.html」を動かす前に終わった")).toBeTruthy();
+  });
 });

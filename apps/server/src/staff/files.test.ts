@@ -148,4 +148,13 @@ describe("できたものを開く（T-101）", () => {
   it("指で滑らせても、ブラウザの「戻る」や読み直しが働かないように、外枠の html で止める", () => {
     expect(isolatedPage("<p>ゲーム</p>")).toMatch(/<style>[^<]*html\{[^}]*overscroll-behavior:none/);
   });
+
+  it("試しの枠（T-103）も、同じ隔離で返し、本人だけが開ける", async () => {
+    const page = await get("page", { path: "ゲーム.html", trial: "1" });
+    expect(page.statusCode).toBe(200);
+    expect(page.headers["content-security-policy"]).toBe(pageIsolation);
+    expect(page.body).toContain("kind: &quot;tried&quot;");
+    expect((await get("page", { path: "ゲーム.html" })).body).not.toContain("kind: &quot;tried&quot;");
+    expect((await get("page", { path: "ゲーム.html", trial: "1" }, bob)).statusCode).toBe(404);
+  });
 });

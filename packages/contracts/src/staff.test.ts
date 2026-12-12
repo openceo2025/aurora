@@ -67,6 +67,25 @@ describe("社員の命令（T-096）", () => {
   });
 });
 
+describe("動かした結果を返す命令（T-103）", () => {
+  it("エラーは5つ、画面の文字は600字、回は1〜3まで。合格などを画面から申告させない", () => {
+    const look = { text: "あ".repeat(600), buttons: ["はじめる"] };
+    const tried = { type: "staff.tried", runId, trial: 1 };
+    const full = { errors: [{ message: "x", line: 3 }], screens: { opened: look, pressed: "はじめる", after: look } };
+    expect(Command.parse({ ...tried, report: full })).toEqual({ ...tried, report: full });
+    expect(Command.safeParse({ ...tried, report: { errors: [] } }).success).toBe(true);
+    expect(Command.safeParse({ ...tried, trial: 4, report: full }).success).toBe(false);
+    expect(Command.safeParse({ ...tried, report: { ...full, passed: true } }).success).toBe(false);
+    for (const errors of [[{ message: "x".repeat(301) }], Array.from({ length: 6 }, () => ({ message: "x" }))]) {
+      expect(Command.safeParse({ ...tried, report: { errors } }).success).toBe(false);
+    }
+    const long = { ...look, text: "あ".repeat(601) };
+    expect(
+      Command.safeParse({ ...tried, report: { errors: [], screens: { opened: long, after: look } } }).success,
+    ).toBe(false);
+  });
+});
+
 describe("社員と話す命令（T-099）", () => {
   it("口を挟む命令は、頼みの番号と1〜1000字の言葉を受け、前後の空白を取る", () => {
     const say = { type: "staff.say", runId };

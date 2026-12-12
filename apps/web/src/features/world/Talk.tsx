@@ -12,11 +12,14 @@ import {
   heardLine,
   ideas,
   plain,
+  runningTrial,
   stateLine,
   toolLine,
+  trialLine,
   waitingQuestion,
   type QuestionEntry,
 } from "./talk.ts";
+import { Trial, type TrialSource } from "./Trial.tsx";
 import "./talk.css";
 
 // 社員と話す画面（T-099）。上に社員、中にやりとり（ここだけ動く）、下に入力と主ボタン。
@@ -65,6 +68,7 @@ export function Talk({
   onOpen,
   onRead,
   newId = makeId,
+  trialSource,
 }: {
   company: Company;
   /** 利用者の呼び名。 */
@@ -86,6 +90,8 @@ export function Talk({
   /** できたものを開く（T-101）。 */
   onRead: (workId: string) => void;
   newId?: () => string;
+  /** 社員が確かめるときに動かすもの（試しの部屋だけ）。 */
+  trialSource?: TrialSource;
 }) {
   const [text, setText] = useState(seed),
     [sending, setSending] = useState(false),
@@ -307,6 +313,14 @@ export function Talk({
             <small>{!item.sent ? "送っています" : item.kind === "ask" ? "届きました" : "次の手で伝えます"}</small>
           </li>
         ))}
+        {latest && runningTrial(latest) && (
+          <li className="wr-stage" aria-hidden="true">
+            <div inert>
+              <Trial run={latest} send={send} source={trialSource} />
+            </div>
+            <small>いま動かしています</small>
+          </li>
+        )}
       </ol>
       <form
         className="wt-foot"
@@ -440,6 +454,13 @@ function Entry({
         <li className="wt-tool" data-ok={entry.ok}>
           <Glyph name={entry.tool === "write_file" || entry.tool === "edit_file" ? "quill" : "book"} size={15} />
           {toolLine(entry)}
+        </li>
+      );
+    case "trial":
+      return (
+        <li className="wt-tool" data-ok={entry.state !== "unseen" && entry.errors === 0}>
+          <Glyph name="gear" size={15} />
+          {trialLine(entry, run)}
         </li>
       );
     case "said":

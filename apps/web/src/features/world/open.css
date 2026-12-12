@@ -54,6 +54,10 @@
   font-size: 16px;
   overflow-wrap: anywhere;
 }
+.wo-state strong {
+  color: #8a3d1f;
+  font-size: 15px;
+}
 .wo-state i {
   display: inline-block;
   width: 8px;

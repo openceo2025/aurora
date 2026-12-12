@@ -22,6 +22,7 @@ import { Equipment, Telescope } from "./Equipment.tsx";
 import { greeting } from "./talk.ts";
 import { Open } from "./Open.tsx";
 import { Talk } from "./Talk.tsx";
+import { HiddenTrials } from "./Trial.tsx";
 import "./world.css";
 import "./workshop.css";
 import "./interior.css";
@@ -211,11 +212,11 @@ export default function Harbour({
     if (page === "welcome") leaveWelcome(next);
     else open(next);
   }
-  /** 作品の話す画面を開く。 */
-  function talkAbout(work: Work) {
+  /** 作品の話す画面を開く。words は、頼みの欄に入れておく言葉。 */
+  function talkAbout(work: Work, words = "") {
     setCompany(work.company);
     setTalkWork(work.id);
-    setSeed("");
+    setSeed(words);
     open("talk");
   }
   function agent(id: string) {
@@ -404,6 +405,14 @@ export default function Harbour({
         <div className="wm-toast" role="alert">
           {error}
         </div>
+      )}
+      {online && onCommand && (
+        <HiddenTrials
+          runs={Object.entries(online).flatMap(([id, { runs }]) =>
+            page === "talk" && id === talkWork ? [] : runs.slice(-1),
+          )}
+          send={onCommand}
+        />
       )}
       {page && (
         <Sheet
@@ -677,7 +686,7 @@ export default function Harbour({
               }}
               agent={companyOf(item).agent}
               busy={busy}
-              onTalk={onCommand && (() => talkAbout(item))}
+              onTalk={onCommand && ((words) => talkAbout(item, words))}
               onRelease={() => commit({ kind: "release", id: item.id }, released)}
             />
           )}

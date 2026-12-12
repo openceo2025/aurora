@@ -255,6 +255,7 @@ describe("社員（AIエージェント）をサーバーに通す", () => {
         "read_file",
         "write_file",
         "edit_file",
+        "try_page",
         "ask_question",
       ]);
       expect(requests[0]?.messages).toEqual([{ role: "user", content: expect.stringContaining("朝市の案内を作って") }]);

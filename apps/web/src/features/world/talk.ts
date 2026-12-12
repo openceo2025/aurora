@@ -4,6 +4,7 @@ import type { StaffLogEntry, StaffRunView } from "@aurora/contracts";
 
 export type ToolEntry = Extract<StaffLogEntry, { kind: "tool" }>;
 export type SaidEntry = Extract<StaffLogEntry, { kind: "said" }>;
+export type TrialEntry = Extract<StaffLogEntry, { kind: "trial" }>;
 export type QuestionEntry = Extract<StaffLogEntry, { kind: "question" }>;
 
 /**
@@ -46,6 +47,25 @@ export function toolLine({ tool, path, ok }: ToolEntry) {
       return name + (ok ? "を書いた" : "を書けなかった");
     case "edit_file":
       return name + (ok ? "を直した" : "を直せなかった");
+  }
+}
+
+/** 画面が動かすのを待っている回（T-103）。進めている頼みだけ。 */
+export function runningTrial(run: StaffRunView | undefined): TrialEntry | undefined {
+  if (run?.state !== "working") return undefined;
+  return run.log.findLast((entry): entry is TrialEntry => entry.kind === "trial" && entry.state === "running");
+}
+
+/** 作ったものを動かして確かめた一文（T-103）。 */
+export function trialLine({ path, state, errors }: TrialEntry, run: Pick<StaffRunView, "state">) {
+  const name = "「" + path + "」";
+  switch (state) {
+    case "running":
+      return run.state === "working" ? name + "を動かしている" : name + "を動かす前に終わった";
+    case "unseen":
+      return name + "を動かして確かめられなかった";
+    case "tried":
+      return name + (errors > 0 ? "を動かすと、エラーが" + errors + "つ出た" : "を動かした。エラーは出なかった");
   }
 }
 
@@ -108,6 +128,7 @@ export function endingLine(run: StaffRunView) {
 export function stateLine(run: StaffRunView | undefined) {
   if (!run) return "頼みを待っています";
   if (waitingQuestion(run)) return "質問の答えを待っています";
+  if (runningTrial(run)) return "動かして確かめています";
   switch (run.state) {
     case "working":
       return "作業しています";

@@ -19,6 +19,7 @@ import Harbour from "./Harbour.tsx";
 import { Sheet } from "./Panels.tsx";
 import { Prologue } from "./Prologue.tsx";
 import { readFiles } from "./save.ts";
+import { HiddenTrials } from "./Trial.tsx";
 import { commandFor, commandForChange, harbourFromView, importFrom, portraitCommands, prologueFile } from "./server.ts";
 import "./opening.css";
 
@@ -224,6 +225,8 @@ function Account({
   const town = harbourFromView(view)?.town;
   return (
     <main className="is-title" aria-busy={busy}>
+      {/* 表紙にいる間も、社員が作ったものを動かして確かめる（T-103）。 */}
+      <HiddenTrials runs={view.staff?.runs ?? []} send={send} />
       <div className="is-title-content">
         <Wordmark />
         <section className="is-register" aria-label="アカウントの航海記録">

@@ -43,6 +43,11 @@ const trip = `# 一泊二日の持ち物
 `;
 const texts: Record<string, string> = {
   "ゲーム.html": game,
+  // 配る側の補いの代わりに、自分でエラーを伝える。
+  "止まるゲーム.html": game.replace(
+    "</script>",
+    'parent.postMessage({kind:"error",error:{message:"ReferenceError: star is not defined",line:12}},"*");</script>',
+  ),
   "持ち物.md": trip,
   "メモ.txt": "色は黄色。\nもう少し速くしてもよい。",
 };
@@ -72,6 +77,7 @@ const scenes: Record<string, OpenedWork> = {
     files: [file("メモ.txt"), file("持ち物.md"), file("ゲーム.html", 3)],
     runs: [run("まるを押すゲーム", "done")],
   },
+  エラーが出た: { ...base, title: "まるを押すゲーム", files: [file("止まるゲーム.html")], runs: [] },
   保存を待っている: { ...base, title: "まるを押すゲーム", files: [file("ゲーム.html")], runs: [] },
   作業中: {
     ...base,
@@ -155,7 +161,7 @@ export default function OpenLab() {
             agent="澪"
             source={source}
             keeper={scene === "保存を待っている" ? offline : keeper}
-            onTalk={() => setNotice("社員と話す画面を開きます。")}
+            onTalk={(words) => setNotice(words ?? "社員と話す画面を開きます。")}
             onRelease={() => setNotice("街に出します。")}
           />
         </section>
