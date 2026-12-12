@@ -152,3 +152,39 @@ export function staffFileKind(path: string): StaffFileKind {
  * allow-forms は入力欄を送る動き（中の JavaScript が受ける）、allow-modals は alert・confirm のため。外へは送れない。
  */
 export const staffPageSandbox = "allow-scripts allow-forms allow-modals";
+
+// ── アプリに書いたことを残す（T-119） ──
+
+/** 1作品で残せる字数（鍵と値の合計。ブラウザの localStorage と同じく、UTF-16 の数で数える）。 */
+export const staffKeptLimit = 200_000;
+
+/**
+ * 作品のコードが localStorage に入れたもの。鍵と値の組を、入れた順に並べる。
+ * 鍵には何でも入る（__proto__ など）ので、オブジェクトにしない。中身は、ただの文字として扱う。
+ */
+export const StaffKept = z
+  .array(z.tuple([z.string(), z.string()]))
+  .refine((entries) => entries.reduce((sum, [key, value]) => sum + key.length + value.length, 0) <= staffKeptLimit)
+  .refine((entries) => new Set(entries.map(([key]) => key)).size === entries.length);
+export type StaffKept = z.infer<typeof StaffKept>;
+
+/**
+ * 書いたことを残す要求（PUT /api/staff/works/:work/kept）。いつも全部を送り、後から届いたものが残る。
+ * 同じ画面（opening）からは、順番（seq）の新しいものだけを受ける（再送と、追い越しで、古い中身に戻さない）。
+ */
+export const StaffKeptSave = z.object({
+  opening: z.uuid(),
+  seq: z.number().int().positive().max(2_000_000_000),
+  entries: StaffKept,
+});
+export type StaffKeptSave = z.infer<typeof StaffKeptSave>;
+
+/**
+ * 枠の中のページから、本体の画面へ渡すもの（postMessage）。種類（kind）を足して広げる。
+ * AIが書いたコードも同じ形を送れるので、本体は、いま開いている枠から来たものだけを受け、この形で確かめる。
+ * - kept：localStorage の中身が変わった。いまの全部。
+ */
+export const StaffPageMessage = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("kept"), entries: StaffKept }),
+]);
+export type StaffPageMessage = z.infer<typeof StaffPageMessage>;

@@ -179,7 +179,9 @@ export async function buildStoryRuntime({
   registerMarketHistory(app);
   registerStoryShelf(app);
   if (harbour) registerHarbourPortraits(app, db);
-  if (staff) registerStaffFiles(app, db);
+  if (staff) {
+    registerStaffFiles(app, db, auth?.mode === "google" ? { writeOrigin: config.publicOrigin } : {});
+  }
   if (worksOrigin) registerPublicStory(app, worksOrigin, ports.storage);
   registerArcade(app, db, ports.storage, config.consent);
   await registerTown(app, ports.storage, config, hiring);
