@@ -169,6 +169,8 @@ function logLine(entry: StaffLogEntry) {
       return `利用者のひとこと：${entry.text}`;
     case "question":
       return `質問：${entry.text}（${entry.choices.join("／")}。おすすめ：${entry.recommended}）→ ${entry.answer?.text ?? "答えなし"}`;
+    case "trial":
+      return `動かす：${entry.path}（版${entry.version}）→ ${entry.state === "tried" ? `エラー${entry.errors}つ` : "確かめられなかった"}`;
   }
 }
 
@@ -247,14 +249,15 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
       // 長いファイルを書く1回が、既定の2分で切れないようにする。かかった時間は msByCall で見る（T-118）。
       leaseMs: 300_000,
     });
-    // 試しでは答える人がいないので、社員が聞いたら待たずにおすすめで進める（T-099）。
+    // 試しでは答える人も画面もないので、社員が聞いたら待たずにおすすめで進め（T-099）、
+    // 動かして確かめようとしたら待たずに「確かめられなかった」で進める（T-103）。
     const staff = createStaff({
       db,
       generation: gateway,
       storage: ports.storage,
       model,
       now,
-      limits: { answerWaitMs: 0 },
+      limits: { answerWaitMs: 0, trialWaitMs: 0 },
     });
     const app = await buildApp({
       config,

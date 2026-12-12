@@ -38,7 +38,15 @@ import {
   HarbourWorkId,
 } from "./harbour.ts";
 import { AgentBuild, LaunchLookId } from "./parts.ts";
-import { StaffAnswer, StaffAsk, StaffRunId, StaffSay, StaffWorkId } from "./staff.ts";
+import {
+  StaffAnswer,
+  StaffAsk,
+  StaffRunId,
+  StaffSay,
+  StaffTrialReport,
+  StaffWorkId,
+  staffTrialLimit,
+} from "./staff.ts";
 
 const omakase = z.literal("omakase");
 
@@ -165,6 +173,13 @@ export const Command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("staff.say"), runId: StaffRunId, text: StaffSay }),
   /** 社員の質問に答える。text を省くと「おまかせ」（社員がおすすめで決める。T-099）。 */
   z.strictObject({ type: z.literal("staff.answer"), runId: StaffRunId, text: StaffAnswer.optional() }),
+  /** 社員が作ったものを、画面が動かした結果を返す。同じ回の結果は、最初の1つだけを使う（T-103）。 */
+  z.strictObject({
+    type: z.literal("staff.tried"),
+    runId: StaffRunId,
+    trial: z.number().int().min(1).max(staffTrialLimit),
+    report: StaffTrialReport,
+  }),
   /** 作品を街に出す。1作に1回、お祝いのコインはサーバーが台帳に付ける（T-098）。 */
   z.strictObject({ type: z.literal("staff.release"), workId: StaffWorkId }),
 

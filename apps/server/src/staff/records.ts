@@ -159,8 +159,39 @@ export async function waitingQuestion(tx: Queryable, userId: UserId, runId: Staf
   return row === undefined ? undefined : QuestionRow.parse(row);
 }
 
+/** 作ったものを動かして確かめる1回の行（T-103）。 */
+export const TrialRow = z.object({
+  trial: z.number().int().positive(),
+  replyTo: z.number().int().positive(),
+  callIndex: z.number().int().nonnegative(),
+  path: z.string(),
+  version: z.number().int().positive(),
+  askedAt: IsoTime,
+  expiresAt: IsoTime,
+  state: z.enum(["running", "tried", "unseen"]),
+  errors: z.number().int().nonnegative(),
+});
+export type TrialRow = z.infer<typeof TrialRow>;
+
+const trialColumns = `trial, reply_to as "replyTo", call_index as "callIndex", path, version,
+  ${iso("asked_at")} as "askedAt", ${iso("expires_at")} as "expiresAt", state, errors`;
+
+/** 頼みの、動かして確かめた回（順に）。社員に返す文は読まない。 */
+export async function trialsFor(tx: Queryable, userId: UserId, runId: StaffRunId) {
+  const rows = await tx.query(
+    `select ${trialColumns} from staff_trials where user_id = $1 and run_id = $2 order by trial`,
+    [userId, runId],
+  );
+  return z.array(TrialRow).parse(rows);
+}
+
 /** 頼みの中の出来事を、起きた順に並べる（同じ時刻なら、発言の順）。 */
-function logOf(run: RunRow, rows: readonly LogRow[], questions: readonly QuestionRow[]): StaffLogEntry[] {
+function logOf(
+  run: RunRow,
+  rows: readonly LogRow[],
+  questions: readonly QuestionRow[],
+  trials: readonly TrialRow[],
+): StaffLogEntry[] {
   const report = run.state === "done" ? rows.findLast(({ role }) => role === "assistant") : undefined;
   const entries: { order: number; entry: StaffLogEntry }[] = [];
   for (const row of rows) {
@@ -200,6 +231,12 @@ function logOf(run: RunRow, rows: readonly LogRow[], questions: readonly Questio
       },
     });
   }
+  for (const { trial, path, version, state, errors, askedAt } of trials) {
+    entries.push({
+      order: Number.MAX_SAFE_INTEGER,
+      entry: { kind: "trial", trial, path, version, state, errors, at: askedAt },
+    });
+  }
   return entries
     .map((item, index) => ({ ...item, index }))
     .sort((a, b) => a.entry.at.localeCompare(b.entry.at) || a.order - b.order || a.index - b.index)
@@ -211,6 +248,7 @@ export function runView(
   steps: readonly Pick<MessageRow, "tool" | "path" | "ok" | "createdAt">[],
   rows: readonly LogRow[] = [],
   questions: readonly QuestionRow[] = [],
+  trials: readonly TrialRow[] = [],
 ) {
   return StaffRunView.parse({
     id: run.id,
@@ -222,7 +260,7 @@ export function runView(
     ...(run.stopReason ? { stopReason: run.stopReason } : {}),
     ...(run.failure ? { failure: run.failure } : {}),
     steps: stepsOf(steps),
-    log: logOf(run, rows, questions),
+    log: logOf(run, rows, questions, trials),
     startedAt: run.startedAt,
     updatedAt: run.updatedAt,
   });
@@ -250,6 +288,7 @@ export async function runViewFor(tx: Queryable, userId: UserId, id: StaffRunId) 
     rows.filter(({ role }) => role === "tool"),
     rows,
     questions,
+    await trialsFor(tx, userId, id),
   );
 }
 
@@ -373,6 +412,15 @@ export async function readStaff(tx: Queryable, userId: UserId): Promise<StaffVie
           [userId, ids],
         ),
   );
+  const trials = z.array(TrialRow.extend({ runId: StaffRunId })).parse(
+    ids.length === 0
+      ? []
+      : await tx.query(
+          `select run_id as "runId", ${trialColumns} from staff_trials
+             where user_id = $1 and run_id = any($2::uuid[]) order by run_id, trial`,
+          [userId, ids],
+        ),
+  );
   return StaffView.parse({
     works: works.map((work) =>
       workView(
@@ -387,6 +435,7 @@ export async function readStaff(tx: Queryable, userId: UserId): Promise<StaffVie
         own.filter(({ role }) => role === "tool"),
         own,
         questions.filter(({ runId }) => runId === run.id),
+        trials.filter(({ runId }) => runId === run.id),
       );
     }),
   });

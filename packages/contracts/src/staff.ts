@@ -56,6 +56,38 @@ export const StaffAnswer = z.string().trim().min(1).max(200);
 export const StaffAnswerBy = z.enum(["owner", "omakase", "timeout"]);
 export type StaffAnswerBy = z.infer<typeof StaffAnswerBy>;
 
+// ── 作ったものを動かして確かめる（T-103） ──
+
+/** 1回の頼みで、動かして確かめられる回数。 */
+export const staffTrialLimit = 3;
+
+/**
+ * 作品のコードが出したエラー。文は作品の中のコードが作るので、参考の資料として扱う。
+ * line は、社員のファイルの中の行（分かるときだけ）。
+ */
+export const StaffPageError = z.object({
+  message: z.string().trim().min(1).max(300),
+  line: z.number().int().positive().max(1_000_000).optional(),
+});
+export type StaffPageError = z.infer<typeof StaffPageError>;
+
+/** 画面に出ている文字と、ボタンの名前。どちらも作品の中のコードが作る。 */
+export const StaffScreen = z.object({
+  text: z.string().max(600),
+  buttons: z.array(z.string().max(40)).max(12),
+});
+export type StaffScreen = z.infer<typeof StaffScreen>;
+
+/** 開いてすぐの画面、押したもの、押して数秒見たあとの画面。 */
+const screens = { opened: StaffScreen, pressed: z.string().max(40).optional(), after: StaffScreen };
+
+/** 動かした結果。screens がなければ、動き始めたあと、画面の様子が返ってこなかった（重い処理で止まったなど）。 */
+export const StaffTrialReport = z.strictObject({
+  errors: z.array(StaffPageError).max(5),
+  screens: z.object(screens).optional(),
+});
+export type StaffTrialReport = z.infer<typeof StaffTrialReport>;
+
 /** 頼みの中の出来事。話す画面のやりとりは、これを起きた順に並べる。 */
 export const StaffLogEntry = z.discriminatedUnion("kind", [
   /** 社員の考えていること（道具に添えた一言と、報告にならなかった返事）。200字まで。 */
@@ -80,6 +112,20 @@ export const StaffLogEntry = z.discriminatedUnion("kind", [
     /** この時刻までに答えがなければ、社員はおすすめで進む。 */
     expiresAt: IsoTime,
     answer: z.object({ text: z.string(), by: StaffAnswerBy, at: IsoTime }).optional(),
+    at: IsoTime,
+  }),
+  /**
+   * 作ったものを動かして確かめる（T-103）。動かすのは、利用者が開いている画面の中の、隔離した枠。
+   * running：画面が動かすのを待っている。tried：動かした（errors は出たエラーの数）。unseen：結果が来なかった。
+   */
+  z.object({
+    kind: z.literal("trial"),
+    /** この頼みで何回目か。結果を返す命令（staff.tried）に付ける。 */
+    trial: z.number().int().min(1).max(staffTrialLimit),
+    path: z.string(),
+    version: z.number().int().positive(),
+    state: z.enum(["running", "tried", "unseen"]),
+    errors: z.number().int().nonnegative(),
     at: IsoTime,
   }),
 ]);
@@ -183,8 +229,13 @@ export type StaffKeptSave = z.infer<typeof StaffKeptSave>;
  * 枠の中のページから、本体の画面へ渡すもの（postMessage）。種類（kind）を足して広げる。
  * AIが書いたコードも同じ形を送れるので、本体は、いま開いている枠から来たものだけを受け、この形で確かめる。
  * - kept：localStorage の中身が変わった。いまの全部。
+ * - error：作品のコードがエラーを出した（T-103）。
+ * - running：試しの枠が動き始めた。tried：試しの枠で、押して見た画面の様子（T-103）。
  */
 export const StaffPageMessage = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("kept"), entries: StaffKept }),
+  z.object({ kind: z.literal("error"), error: StaffPageError }),
+  z.object({ kind: z.literal("running") }),
+  z.object({ kind: z.literal("tried"), ...screens }),
 ]);
 export type StaffPageMessage = z.infer<typeof StaffPageMessage>;

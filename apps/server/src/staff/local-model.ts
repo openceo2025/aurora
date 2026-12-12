@@ -1,6 +1,6 @@
 import { staffFileKind, type TextMessage, type TextPort, type TextRequest } from "@aurora/contracts";
 import { z } from "zod";
-import { questionTool, staffMarker } from "./persona.ts";
+import { questionTool, staffMarker, trialTool } from "./persona.ts";
 import { askHeading, cut } from "./request.ts";
 
 /** 発言の文（文の部品のときは空）。 */
@@ -70,6 +70,18 @@ function resultOf(input: TextRequest, name: string) {
   return reply && textOf(reply);
 }
 
+/**
+ * わざと入れる間違い（T-103）。ない働きを呼ぶ1行で、動かすとそこで止まる。頼みに「まちがえて」があれば、
+ * 動かして確かめるとすぐ見つかる所（start）に、「見落として」があれば、数秒見ただけでは出ない所（later）に入れる。
+ */
+const slipLine = "  prepareStars(); // ここが間違い";
+type Slip = "start" | "later" | undefined;
+const slipOf = (ask: string): Slip =>
+  /まちがえて|間違えて/u.test(ask) ? "start" : /見落として/u.test(ask) ? "later" : undefined;
+const slipAt = (slip: Slip, place: Slip) => (slip === place ? `\n${slipLine}` : "");
+/** 間違いの1行を消す。 */
+const fixSlip = (path: string) => call("edit_file", { path, old_text: `${slipLine}\n`, new_text: "" });
+
 /** 続きの頼みで直すファイル。一覧の返事から選ぶ（動くもの、なければ最後の文書）。新しく作るときは undefined。 */
 function existingPath(input: TextRequest, ask: string) {
   const listed = resultOf(input, "list_files") ?? "";
@@ -125,7 +137,7 @@ function adjustedList(settings: ListSettings, words: string): ListSettings {
 const listTitle = (ask: string) => cut(/[^、。\s]*?(?:リスト|ToDo|家計簿)/iu.exec(ask)?.[0] ?? "わたしのリスト", 20);
 
 /** 書いて残せる小さなリストのアプリ（T-119）。書いたことは localStorage に入れる。 */
-function listPage(settings: ListSettings) {
+function listPage(settings: ListSettings, slip?: Slip) {
   return `<!doctype html>
 <html lang="ja">
 <head>
@@ -158,10 +170,10 @@ ${settingsLine(settings)}
 const pick = (id) => document.getElementById(id);
 let items = [];
 try { items = JSON.parse(localStorage.getItem("items") || "[]"); } catch { items = []; }
-function keep() {
+function keep() {${slipAt(slip, "later")}
   try { localStorage.setItem("items", JSON.stringify(items)); } catch { pick("note").textContent = "これ以上は書けません。"; }
 }
-function draw() {
+function draw() {${slipAt(slip, "start")}
   pick("list").replaceChildren(...items.map((item, index) => {
     const row = document.createElement("li"), label = document.createElement("label");
     const check = document.createElement("input"), text = document.createElement("span"), drop = document.createElement("button");
@@ -194,7 +206,7 @@ draw();
 }
 
 /** 指で遊べる小さなゲーム（落ちてくる星を、かごで受け止める）。1つの HTML で、外の部品は使わない。 */
-function gamePage(settings: GameSettings) {
+function gamePage(settings: GameSettings, slip?: Slip) {
   return `<!doctype html>
 <html lang="ja">
 <head>
@@ -237,13 +249,13 @@ function show(message, label) {
   pick("panel").hidden = false;
 }
 function count() { pick("score").textContent = playing ? "星 " + score + " / のこり " + (3 - misses) : ""; }
-function start() {
+function start() {${slipAt(slip, "start")}
   stars = []; score = 0; misses = 0; next = 0; playing = true; last = performance.now();
   pick("panel").hidden = true;
   count();
   requestAnimationFrame(tick);
 }
-function finish() {
+function finish() {${slipAt(slip, "later")}
   playing = false;
   best = Math.max(best, score);
   localStorage.setItem("best", String(best));
@@ -311,6 +323,7 @@ function adjustLine(text: string, words: string) {
 
 /** 続きの頼みでの直し方。ゲームとリストは決まりの1行、文書は終わりに足す。 */
 function revision(path: string, words: string, current: string) {
+  if (/エラー/u.test(words) && current.includes(slipLine)) return fixSlip(path);
   const line = /^const settings = (\{.*\});$/mu.exec(current);
   const adjustedLine = line?.[1] ? adjustLine(line[1], words) : undefined;
   if (line && adjustedLine) return call("edit_file", { path, old_text: line[0], new_text: adjustedLine });
@@ -324,6 +337,14 @@ const call = (name: string, args: object) => ({ name, arguments: JSON.stringify(
 /** 1手。添える一言と、呼ぶ道具。 */
 type Step = [thought: string, make: () => ReturnType<typeof call>];
 
+/** 動かして確かめた結果（道具の返事から読む。T-103）。動かしていなければ undefined。 */
+function trialOf(input: TextRequest) {
+  const text = resultOf(input, trialTool);
+  if (text === undefined) return undefined;
+  const errors = Number(/^エラーが(\d+)つ出ました。$/mu.exec(text)?.[1] ?? 0);
+  return { errors, unseen: !/スマホの大きさで動かしました/u.test(text), slipped: text.includes("prepareStars") };
+}
+
 /** 待つ。止められていれば待たない。 */
 function wait(ms: number, signal?: { aborted: boolean }) {
   return ms > 0 && !signal?.aborted ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
@@ -335,6 +356,7 @@ function wait(ms: number, signal?: { aborted: boolean }) {
  * 頼みに「ゲーム」「ページ」などがあれば指で遊べる小さなゲームを、「リスト」「ToDo」「家計簿」「アプリ」があれば
  * 書いて残せる小さなリストのアプリを（T-119）、1つの HTML で作る。
  * 続きの頼みでは、前に作った同じファイルを直す（一覧を見る → 読む → 直す → 報告する。T-101）。
+ * 動くものは、報告の前に動かして確かめ、自分の入れた間違いでエラーが出たら、直してもう一度動かす（T-103）。
  * どの道具にも、いま何をするかの一言を添える。答えと、作業中に届いたひとことは、ファイルと報告に入れる（T-099）。
  * 何手目かは、依頼の中の社員の返事の数で決める。ほかの依頼は、次の部品にそのまま渡す。
  * delayMs は1回の呼び出しで待つ時間（ローカルの試用で、途中を見て、口を挟み、止められるように）。試験では待たない。
@@ -392,7 +414,11 @@ export function localStaffModel(next?: TextPort, costMicroUsd = 0, delayMs = 0):
           ? [
               [
                 `「${path}」を作ります。`,
-                () => call("write_file", { path, content: list ? listPage(paper) : gamePage(game) }),
+                () =>
+                  call("write_file", {
+                    path,
+                    content: list ? listPage(paper, slipOf(ask)) : gamePage(game, slipOf(ask)),
+                  }),
               ],
               ["書いたものを読み直します。", () => call("read_file", { path })],
               [
@@ -413,7 +439,18 @@ export function localStaffModel(next?: TextPort, costMicroUsd = 0, delayMs = 0):
                 () => call("edit_file", { path, old_text: "（下書き）", new_text: "（読み直して整えました）" }),
               ],
             ];
-      const step = [...first, ...rest][done];
+      const steps = [...first, ...rest];
+      const trial = trialOf(input);
+      if (staffFileKind(path) === "page") {
+        const lastCall = input.messages.findLast((message) => message.role === "assistant")?.toolCalls?.at(-1)?.name;
+        const checked = lastCall === trialTool;
+        if (done >= steps.length && !checked) {
+          steps[done] = ["動かして確かめます。", () => call(trialTool, { path })];
+        } else if (checked && trial?.slipped) {
+          steps[done] = ["エラーが出たので、原因の1行を直します。", () => fixSlip(path)];
+        }
+      }
+      const step = steps[done];
       if (step) {
         const [text, make] = step;
         yield { type: "done", text, usage, toolCalls: [{ id: `call_${done + 1}`, ...make() }] };
@@ -428,6 +465,15 @@ export function localStaffModel(next?: TextPort, costMicroUsd = 0, delayMs = 0):
               ? `${path} に、書いて残せる「${paper.title}」を作り、読み直して1か所直しました。書いたことは、次に開いても残ります。`
               : `${path} に、指で遊べる小さなゲーム「${game.title}」を作り、読み直して1か所直しました。`
             : `${path} に「${cut(ask, 40)}」を書き、読み直して1か所直しました。`,
+        ...(trial
+          ? [
+              trial.unseen
+                ? "画面が開いていなかったので、動かして確かめてはいません。"
+                : trial.errors > 0
+                  ? `動かすと、エラーが${trial.errors}つ残っています。`
+                  : "動かして、エラーが出ないことを確かめました。",
+            ]
+          : []),
         ...(answer ? [`雰囲気は「${answer}」にしました。`] : []),
         ...(latest ? [`途中でいただいた「${cut(latest, 40)}」も受け取りました。`] : []),
       ].join("");

@@ -7,11 +7,21 @@ import { ToolTurn } from "../gateway/requests.ts";
 import { GenerationError, type Outcome } from "../jobs/types.ts";
 import type { createLedger } from "../ledger/index.ts";
 import { staffCommands, type PersonaSource } from "./commands.ts";
-import { firstStaff, questionTool, replyCharLimit, type StaffPersona } from "./persona.ts";
+import { firstStaff, questionTool, replyCharLimit, trialTool, type StaffPersona } from "./persona.ts";
 import { askQuestion, questionAnswer } from "./question.ts";
-import { messagesFor, questionFor, readStaff, runFor, runViewFor, type MessageRow, type RunRow } from "./records.ts";
+import {
+  messagesFor,
+  questionFor,
+  readStaff,
+  runFor,
+  runViewFor,
+  trialsFor,
+  type MessageRow,
+  type RunRow,
+} from "./records.ts";
 import { cut, staffRequest } from "./request.ts";
 import { runTool, type ToolResult } from "./tools.ts";
+import { askTrial, unseenResult } from "./trial.ts";
 
 export { registerStaffFiles } from "./files.ts";
 export { localStaffModel } from "./local-model.ts";
@@ -30,6 +40,8 @@ export interface StaffLimits {
   callEstimateMicroUsd: number;
   /** 質問の答えを待つ時間（ミリ秒。T-099）。過ぎたら、社員はおすすめで進む。 */
   answerWaitMs: number;
+  /** 作ったものを画面が動かして、結果を返すのを待つ時間（ミリ秒。T-103）。過ぎたら「確かめられなかった」で進む。 */
+  trialWaitMs: number;
 }
 
 export const staffLimits: StaffLimits = {
@@ -38,6 +50,7 @@ export const staffLimits: StaffLimits = {
   costMicroUsd: 50_000,
   callEstimateMicroUsd: 5_000,
   answerWaitMs: 120_000,
+  trialWaitMs: 20_000,
 };
 
 /** 1回の返事の道具の呼び出しを、記録する数の上限（関門の依頼の形と同じ）。 */
@@ -173,8 +186,9 @@ export function createStaff({
           ok: false,
           content: "質問の答えを見てから、呼び直してください。この呼び出しは実行していません。",
         };
-      } else if (next.call.name === questionTool) {
-        const step = await questionStep(tx, userId, run, reply, index, next.call, at);
+      } else if (next.call.name === questionTool || next.call.name === trialTool) {
+        const waits = next.call.name === questionTool ? questionStep : trialStep;
+        const step = await waits(tx, userId, run, reply, index, next.call, at);
         if (step === "waiting") return false;
         if (step === "asked") {
           await tx.query("update staff_runs set updated_at = $3 where user_id = $1 and id = $2", [userId, runId, at]);
@@ -240,6 +254,47 @@ export function createStaff({
     }
     return questionAnswer(asked, run.persona ?? persona);
   }
+
+  /**
+   * 動かして確かめる道具の1手（T-103）。画面に頼んでいなければ頼む（asked）。結果か期限が来ていれば、道具の返事を返す。
+   * 待っているなら waiting。動かせないもの・上限を超えた回なら、失敗の返事を返す。
+   */
+  async function trialStep(
+    tx: Queryable,
+    userId: UserId,
+    run: RunRow,
+    reply: number,
+    index: number,
+    call: ToolCall,
+    at: string,
+  ): Promise<ToolResult | "asked" | "waiting"> {
+    const trial = await trialAt(tx, userId, run.id, reply, index);
+    if (!trial) {
+      const expiresAt = new Date(Date.parse(at) + limits.trialWaitMs);
+      return askTrial(tx, { userId, run, reply, index, call, at, expiresAt });
+    }
+    const { path } = trial;
+    if (trial.state === "running") {
+      if (Date.parse(at) < Date.parse(trial.expiresAt)) return "waiting";
+      const result = unseenResult(path, run.persona ?? persona);
+      await tx.query(
+        `update staff_trials set state = 'unseen', result = $4, finished_at = $5
+         where user_id = $1 and run_id = $2 and trial = $3`,
+        [userId, run.id, trial.trial, result, at],
+      );
+      return { tool: trialTool, path, ok: false, content: result };
+    }
+    const [row] = await tx.query("select result from staff_trials where user_id = $1 and run_id = $2 and trial = $3", [
+      userId,
+      run.id,
+      trial.trial,
+    ]);
+    return { tool: trialTool, path, ok: true, content: z.object({ result: z.string() }).parse(row).result };
+  }
+
+  /** 1つの呼び出しの、動かして確かめる回。 */
+  const trialAt = async (tx: Queryable, userId: UserId, runId: StaffRunId, reply: number, index: number) =>
+    (await trialsFor(tx, userId, runId)).find(({ replyTo, callIndex }) => replyTo === reply && callIndex === index);
 
   /**
    * n 回目の呼び出しを出す前に、頼みの「出した呼び出しの数」を n に進める（T-099）。
@@ -340,6 +395,10 @@ export function createStaff({
       if (next.call.name === questionTool) {
         const asked = await questionFor(db, userId, runId, next.reply, next.index);
         if (asked && asked.answer === null && now().getTime() < Date.parse(asked.expiresAt)) return false;
+      }
+      if (next.call.name === trialTool) {
+        const trial = await trialAt(db, userId, runId, next.reply, next.index);
+        if (trial?.state === "running" && now().getTime() < Date.parse(trial.expiresAt)) return false;
       }
       return useTool(userId, runId, next.reply, next.index);
     }

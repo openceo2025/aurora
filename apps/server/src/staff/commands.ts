@@ -4,8 +4,18 @@ import { commandHandler, failure, type CommandContext } from "../commands/types.
 import type { Queryable } from "../db/types.ts";
 import type { createLedger } from "../ledger/index.ts";
 import type { StaffPersona } from "./persona.ts";
-import { latestFiles, pastRuns, runFor, runViewFor, waitingQuestion, workFor, workViewFor } from "./records.ts";
+import {
+  latestFiles,
+  pastRuns,
+  runFor,
+  runViewFor,
+  trialsFor,
+  waitingQuestion,
+  workFor,
+  workViewFor,
+} from "./records.ts";
 import { openingMessage, workTitle } from "./request.ts";
+import { keepTrial } from "./trial.ts";
 
 /** 続きの頼みに渡す、前の頼みと報告の数。 */
 const historyLimit = 3;
@@ -166,6 +176,21 @@ export function staffCommands({
       );
       await tx.query("update staff_runs set updated_at = $3 where user_id = $1 and id = $2", [userId, run.id, at]);
       await runChanged(context, run.id);
+      return { ok: true, data: { runId: run.id } };
+    }),
+
+    // 画面が動かした結果を受ける（T-103）。社員に返すのはワーカー。2つの画面が開いていても、使うのは最初の1つだけ。
+    "staff.tried": commandHandler("staff.tried", async (command, context) => {
+      const { tx, userId, at } = context;
+      const run = await runFor(tx, userId, command.runId, true);
+      if (!run) return failure("not_found");
+      if (run.state !== "working") return finished;
+      const trial = (await trialsFor(tx, userId, run.id)).find((one) => one.trial === command.trial);
+      if (!trial) return failure("not_found");
+      if (await keepTrial(tx, { userId, run, trial, report: command.report, at })) {
+        await tx.query("update staff_runs set updated_at = $3 where user_id = $1 and id = $2", [userId, run.id, at]);
+        await runChanged(context, run.id);
+      }
       return { ok: true, data: { runId: run.id } };
     }),
 
