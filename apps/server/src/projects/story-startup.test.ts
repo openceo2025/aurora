@@ -254,16 +254,16 @@ it("ローカルの試用で、記録を始め、模擬の社員が作った作�
 
     // 作って、開いて、直す（T-101）。ゲームは1つの HTML で、続きの頼みでは同じファイルが新しい版になる。
     const gameId = randomUUID();
-    const askGame = async (text: string) => {
+    const askGame = async (text: string, workId = gameId) => {
       const runId = randomUUID();
-      expect(await command({ type: "staff.ask", runId, workId: gameId, companyId: "studio", text })).toMatchObject({
+      expect(await command({ type: "staff.ask", runId, workId, companyId: "studio", text })).toMatchObject({
         ok: true,
       });
       await vi.waitFor(async () => expect((await view()).staff?.runs[0]).toMatchObject({ id: runId, state: "done" }), {
         timeout: 10_000,
       });
       return (await view()).staff?.works
-        .find(({ id }) => id === gameId)
+        .find(({ id }) => id === workId)
         ?.files.map(({ path, version }) => [path, version]);
     };
     const open = (kind: string) =>
@@ -275,6 +275,25 @@ it("ローカルの試用で、記録を始め、模擬の社員が作った作�
     const page = await open("page");
     expect(page.statusCode).toBe(200);
     expect(page.headers["content-security-policy"]).toContain("connect-src 'none'");
+
+    // アプリに書いたことは、直してもらっても残る（T-119）。
+    const listId = randomUUID();
+    const openList = async (kind: string) =>
+      (await server.inject({ url: `/api/staff/works/${listId}/${kind}?path=${encodeURIComponent("アプリ.html")}` }))
+        .body;
+    expect(await askGame("買い物リストのアプリを作って", listId)).toEqual([["アプリ.html", 2]]);
+    expect(await openList("file")).toContain('"title":"買い物リスト","size":18,');
+    const saved = await server.inject({
+      method: "PUT",
+      url: `/api/staff/works/${listId}/kept`,
+      payload: { opening: randomUUID(), seq: 1, entries: [["items", "牛乳と卵"]] },
+    });
+    expect(saved.statusCode).toBe(204);
+    expect(await askGame("もっと見やすくして", listId)).toEqual([["アプリ.html", 3]]);
+    expect(await openList("file")).toContain('"size":23,');
+    expect(await openList("page")).toContain("牛乳と卵");
+    // 社員には渡さない。
+    expect(JSON.stringify(await db.query("select content from staff_messages"))).not.toContain("牛乳と卵");
   } finally {
     await app?.close();
     await db.close();

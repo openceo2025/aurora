@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { Command } from "./commands.ts";
 import { Event } from "./events.ts";
-import { StaffRunView, StaffView, staffFileKind, staffPageSandbox } from "./staff.ts";
+import {
+  StaffKept,
+  StaffPageMessage,
+  StaffRunView,
+  StaffView,
+  staffKeptLimit,
+  staffFileKind,
+  staffPageSandbox,
+} from "./staff.ts";
 import { WorldView } from "./world.ts";
 
 const runId = "00000000-0000-4000-8000-0000000000a1";
@@ -151,6 +159,23 @@ describe("社員の写しと出来事（T-096）", () => {
     expect(allowed).toContain("allow-scripts");
     for (const never of ["allow-same-origin", "allow-popups", "allow-downloads"]) expect(allowed).not.toContain(never);
     expect(staffPageSandbox).not.toContain("allow-top-navigation");
+  });
+
+  it("アプリに書いたことは、鍵と値の文字の組で、合計20万字まで。鍵は重ならない（T-119）", () => {
+    const ok = (value: unknown) => StaffKept.safeParse(value).success;
+    expect([ok([]), ok([["__proto__", ""]]), ok([["a", "x".repeat(staffKeptLimit - 1)]])]).toEqual([true, true, true]);
+    expect(ok([["a", "x".repeat(staffKeptLimit)]])).toBe(false);
+    for (const wrong of [
+      { a: "1" },
+      [["a", 1]],
+      [
+        ["a", "1"],
+        ["a", "2"],
+      ],
+    ])
+      expect(ok(wrong)).toBe(false);
+    expect(StaffPageMessage.safeParse({ kind: "kept", entries: [["a", "1"]] }).success).toBe(true);
+    expect(StaffPageMessage.safeParse({ kind: "command", entries: [] }).success).toBe(false);
   });
 
   it("写しの staff は、社員をサーバーにつないだ環境でだけ入る", () => {

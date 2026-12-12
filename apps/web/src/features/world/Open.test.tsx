@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { StaffFileView, staffPageSandbox } from "@aurora/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { Document } from "./Document.tsx";
 import { Open, type FileSource, type OpenedWork } from "./Open.tsx";
+import type { Keeper, KeptState } from "./kept.ts";
 import { fileUrl, firstFile, nameOf, pageUrl, saveUrl } from "./open.ts";
 
 // できたものを開く画面（T-101）。何を先に開くか、枠の属性、版の替わり方。
@@ -119,6 +120,90 @@ describe("開く画面", () => {
     fireEvent.click(screen.getByRole("button", { name: "もう一度読む" }));
     expect(await screen.findByRole("heading", { name: "遊び方" })).toBeTruthy();
     expect(screen.getByRole("listitem").textContent).toBe("指で動かす");
+  });
+});
+
+describe("アプリに書いたことを残す（T-119）", () => {
+  function setup(first: KeptState = "saved") {
+    let state = first;
+    let tell: () => void = () => undefined;
+    const keeper = {
+      put: vi.fn<Keeper["put"]>(),
+      erase: vi.fn<Keeper["erase"]>(async () => undefined),
+      state: () => state,
+      subscribe(listener: () => void) {
+        const before = tell;
+        tell = () => (before(), listener());
+        return () => undefined;
+      },
+      flush: () => undefined,
+    };
+    const element = (version: number) => (
+      <Open work={{ ...work, files: [file("ゲーム.html", version)] }} agent="澪" onRelease={vi.fn()} keeper={keeper} />
+    );
+    const view = render(element(2));
+    const turn = (next: KeptState) =>
+      act(() => {
+        state = next;
+        tell();
+      });
+    return { keeper, turn, update: (version: number) => view.rerender(element(version)) };
+  }
+  const entries = [["best", "<b>12</b>"]];
+  const post = (source: Window | null, data: unknown) =>
+    act(() => void window.dispatchEvent(new MessageEvent("message", { source, data })));
+
+  it("いま開いている枠から来た、形の合うものだけを受ける", () => {
+    const { keeper, update } = setup();
+    const old = frame().contentWindow;
+    for (const data of [
+      null,
+      "kept",
+      { kind: "kept" },
+      { kind: "other", entries },
+      { kind: "kept", entries: [["a", 1]] },
+    ])
+      post(old, data);
+    post(window, { kind: "kept", entries });
+    post(null, { kind: "kept", entries });
+    expect(keeper.put).not.toHaveBeenCalled();
+    post(old, { kind: "kept", entries });
+    expect(keeper.put.mock.calls).toEqual([[workId, entries]]);
+    update(3);
+    post(old, { kind: "kept", entries });
+    expect(keeper.put).toHaveBeenCalledTimes(1);
+    post(frame().contentWindow, { kind: "kept", entries });
+    expect(keeper.put).toHaveBeenCalledTimes(2);
+  });
+
+  it("つながらないときは知らせる。送り残しがある間は、古い中身で開かない", () => {
+    const { turn, update } = setup();
+    turn("waiting");
+    expect(screen.getByRole("status").textContent).toContain("まだ保存できていません");
+    expect(frame()).toBeTruthy();
+    update(3);
+    expect(screen.queryByTitle("ゲーム.html")).toBeNull();
+    turn("saved");
+    expect(frame().getAttribute("src")).toContain("v=3");
+    expect(screen.getByRole("status").textContent).toBe("ゲーム3版目");
+  });
+
+  it("書いたことは、1回確かめてから消し、はじめから開き直す。消せなければ知らせる", async () => {
+    const { keeper } = setup();
+    const before = frame();
+    const ask = () => fireEvent.click(screen.getByRole("button", { name: "書いたことを消す" }));
+    ask();
+    fireEvent.click(screen.getByRole("button", { name: "やめる" }));
+    expect(keeper.erase).not.toHaveBeenCalled();
+    ask();
+    keeper.erase.mockRejectedValueOnce(new Error("切れた"));
+    fireEvent.click(screen.getByRole("button", { name: "消す" }));
+    expect(await screen.findByText(/消せませんでした/)).toBeTruthy();
+    expect(frame()).toBe(before);
+    fireEvent.click(screen.getByRole("button", { name: "消す" }));
+    await vi.waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(keeper.erase.mock.calls).toEqual([[workId], [workId]]);
+    expect(frame()).not.toBe(before);
   });
 });
 

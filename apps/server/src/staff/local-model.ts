@@ -55,7 +55,11 @@ function documentName(ask: string) {
 }
 
 /** 動かして使うものの頼みなら、そのものの名前。文書の頼みなら undefined。 */
-const playable = (ask: string) => /ゲーム|アプリ|ページ|サイト/u.exec(ask)?.[0];
+const playable = (ask: string) =>
+  /ゲーム|アプリ|ページ|サイト/u.exec(ask)?.[0] ?? (listed.test(ask) ? "アプリ" : undefined);
+/** 書いて残すものの頼み（T-119）。ゲームの頼みでなければ、小さなリストのアプリを作る。 */
+const listed = /リスト|ToDo|家計簿/iu;
+const isList = (ask: string) => !/ゲーム/u.test(ask) && (listed.test(ask) || /アプリ/u.test(ask));
 
 /** 道具の返事のうち、name の道具の最後のもの。 */
 function resultOf(input: TextRequest, name: string) {
@@ -78,7 +82,11 @@ function existingPath(input: TextRequest, ask: string) {
 const GameSettings = z.object({ title: z.string(), speed: z.number(), color: z.string(), note: z.string() });
 type GameSettings = z.infer<typeof GameSettings>;
 
-const settingsLine = (settings: GameSettings) =>
+/** 模擬の社員が作るリストのアプリの決まり（T-119）。size は文字の大きさ（px）。 */
+const ListSettings = z.object({ title: z.string(), size: z.number(), color: z.string(), note: z.string() });
+type ListSettings = z.infer<typeof ListSettings>;
+
+const settingsLine = (settings: GameSettings | ListSettings) =>
   `const settings = ${JSON.stringify(settings).replaceAll("<", "\\u003c")};`;
 
 const colors: [RegExp, string][] = [
@@ -99,6 +107,90 @@ function adjusted(settings: GameSettings, words: string): GameSettings {
     color: colors.find(([word]) => word.test(words))?.[1] ?? settings.color,
     note: cut(words.replaceAll("\n", " "), 40),
   };
+}
+
+/** 頼みの言葉で、リストの決まりを変える。大きさと色のほかは、頼みを画面に書くだけ。 */
+function adjustedList(settings: ListSettings, words: string): ListSettings {
+  const larger = /見やす|大き/u.test(words);
+  const smaller = /小さ/u.test(words);
+  return {
+    ...settings,
+    size: Math.min(34, Math.max(14, settings.size + (larger ? 5 : smaller ? -3 : 0))),
+    color: colors.find(([word]) => word.test(words))?.[1] ?? settings.color,
+    note: cut(words.replaceAll("\n", " "), 40),
+  };
+}
+
+/** リストの題。頼みの中の「買い物リスト」などの言葉。 */
+const listTitle = (ask: string) => cut(/[^、。\s]*?(?:リスト|ToDo|家計簿)/iu.exec(ask)?.[0] ?? "わたしのリスト", 20);
+
+/** 書いて残せる小さなリストのアプリ（T-119）。書いたことは localStorage に入れる。 */
+function listPage(settings: ListSettings) {
+  return `<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>リスト</title>
+<style>
+html, body { margin: 0; height: 100%; background: #fbf8ef; color: #26352f; font-family: sans-serif; }
+body { display: flex; flex-direction: column; box-sizing: border-box; padding: 14px; }
+h1 { margin: 0 0 4px; padding-left: 10px; border-left: 8px solid; font-size: 24px; }
+p { margin: 0 0 10px; font-size: 14px; color: #5d6b63; }
+form { display: flex; gap: 8px; }
+input[type=text] { flex: 1; min-width: 0; padding: 12px; border: 1px solid #9aa79f; border-radius: 10px; font-size: 18px; }
+button { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: #2f6b52; color: #fff; font-size: 16px; font-weight: 700; }
+ul { flex: 1; overflow-y: auto; margin: 12px 0 0; padding: 0; list-style: none; }
+li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #ddd8c6; }
+label { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 44px; overflow-wrap: anywhere; }
+label input { width: 24px; height: 24px; }
+.done { text-decoration: line-through; opacity: 0.55; }
+li button { background: #e9e3d0; color: #6b3b2a; }
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<p id="note"></p>
+<form id="form"><input id="text" type="text" aria-label="書くこと" placeholder="書いて足す" autocomplete="off"><button>足す</button></form>
+<ul id="list"></ul>
+<script>
+${settingsLine(settings)}
+const pick = (id) => document.getElementById(id);
+let items = [];
+try { items = JSON.parse(localStorage.getItem("items") || "[]"); } catch { items = []; }
+function keep() {
+  try { localStorage.setItem("items", JSON.stringify(items)); } catch { pick("note").textContent = "これ以上は書けません。"; }
+}
+function draw() {
+  pick("list").replaceChildren(...items.map((item, index) => {
+    const row = document.createElement("li"), label = document.createElement("label");
+    const check = document.createElement("input"), text = document.createElement("span"), drop = document.createElement("button");
+    check.type = "checkbox"; check.checked = item.done;
+    check.addEventListener("change", () => { item.done = check.checked; keep(); draw(); });
+    text.textContent = item.text; text.className = item.done ? "done" : "";
+    drop.type = "button"; drop.textContent = "消す";
+    drop.addEventListener("click", () => { items.splice(index, 1); keep(); draw(); });
+    label.append(check, text); row.append(label, drop);
+    return row;
+  }));
+}
+pick("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const text = pick("text").value.trim();
+  if (!text) return;
+  items.push({ text, done: false });
+  pick("text").value = "";
+  keep(); draw();
+});
+pick("title").textContent = settings.title;
+pick("title").style.borderColor = settings.color;
+pick("note").textContent = settings.note ? "ひとこと：" + settings.note : "";
+pick("list").style.fontSize = settings.size + "px";
+draw();
+</script>
+</body>
+</html>
+`;
 }
 
 /** 指で遊べる小さなゲーム（落ちてくる星を、かごで受け止める）。1つの HTML で、外の部品は使わない。 */
@@ -204,22 +296,24 @@ show("指でかごを動かして、星を受け止めます。3つ落とした�
 `;
 }
 
-/** 決まりの1行を読む。模擬の社員が書いた形でなければ undefined。 */
-function readSettings(text: string) {
+/** 決まりの1行を読み、言葉のとおりに変える。模擬の社員が書いた形でなければ undefined。 */
+function adjustLine(text: string, words: string) {
   try {
-    return GameSettings.safeParse(JSON.parse(text)).data;
+    const value: unknown = JSON.parse(text);
+    const game = GameSettings.safeParse(value).data;
+    if (game) return settingsLine(adjusted(game, words));
+    const list = ListSettings.safeParse(value).data;
+    return list && settingsLine(adjustedList(list, words));
   } catch {
     return undefined;
   }
 }
 
-/** 続きの頼みでの直し方。ゲームは決まりの1行、文書は終わりに足す。 */
+/** 続きの頼みでの直し方。ゲームとリストは決まりの1行、文書は終わりに足す。 */
 function revision(path: string, words: string, current: string) {
   const line = /^const settings = (\{.*\});$/mu.exec(current);
-  const settings = line?.[1] ? readSettings(line[1]) : undefined;
-  if (line && settings) {
-    return call("edit_file", { path, old_text: line[0], new_text: settingsLine(adjusted(settings, words)) });
-  }
+  const adjustedLine = line?.[1] ? adjustLine(line[1], words) : undefined;
+  if (line && adjustedLine) return call("edit_file", { path, old_text: line[0], new_text: adjustedLine });
   // 模擬の社員が作っていないページは、直し方を知らないので、1行足すだけにする。
   const added = staffFileKind(path) === "page" ? `<p>${words.replaceAll("<", "&lt;")}</p>` : `追記：${words}`;
   return call("write_file", { path, content: `${current.trimEnd()}\n\n${added}\n` });
@@ -238,7 +332,8 @@ function wait(ms: number, signal?: { aborted: boolean }) {
 /**
  * 外部のAIを呼ばない、模擬の社員。社員の仕事（指示に staffMarker があり、道具を渡された依頼）にだけ、
  * 決まった順で答える：（頼みに「？」があれば、1回だけ聞く →）一覧を見る → 書く → 読み直す → 1か所直す → 報告する。
- * 頼みに「ゲーム」「アプリ」「ページ」などがあれば、指で遊べる小さなゲームを1つの HTML で作る。
+ * 頼みに「ゲーム」「ページ」などがあれば指で遊べる小さなゲームを、「リスト」「ToDo」「家計簿」「アプリ」があれば
+ * 書いて残せる小さなリストのアプリを（T-119）、1つの HTML で作る。
  * 続きの頼みでは、前に作った同じファイルを直す（一覧を見る → 読む → 直す → 報告する。T-101）。
  * どの道具にも、いま何をするかの一言を添える。答えと、作業中に届いたひとことは、ファイルと報告に入れる（T-099）。
  * 何手目かは、依頼の中の社員の返事の数で決める。ほかの依頼は、次の部品にそのまま渡す。
@@ -266,7 +361,11 @@ export function localStaffModel(next?: TextPort, costMicroUsd = 0, delayMs = 0):
       if (/[？?]/u.test(ask)) {
         first.unshift(["雰囲気を決める前に、1つだけ聞きます。", () => call(questionTool, mockQuestion)]);
       }
-      const settings: GameSettings = { title: "星ひろい", speed: 1, color: "#ffd25e", note: "" };
+      const list = isList(ask);
+      const game: GameSettings = { title: "星ひろい", speed: 1, color: "#ffd25e", note: "" };
+      const paper: ListSettings = { title: listTitle(ask), size: 18, color: "#7fdc8f", note: "" };
+      const note = cut([answer, ...said].filter(Boolean).join("／"), 40);
+      const heard = said.join("／");
       const draft = [
         `# ${cut(ask, 40)}`,
         "",
@@ -291,18 +390,18 @@ export function localStaffModel(next?: TextPort, costMicroUsd = 0, delayMs = 0):
           ]
         : thing
           ? [
-              [`「${path}」を作ります。`, () => call("write_file", { path, content: gamePage(settings) })],
+              [
+                `「${path}」を作ります。`,
+                () => call("write_file", { path, content: list ? listPage(paper) : gamePage(game) }),
+              ],
               ["書いたものを読み直します。", () => call("read_file", { path })],
               [
                 "最初の画面を1か所直します。",
                 () =>
                   call("edit_file", {
                     path,
-                    old_text: settingsLine(settings),
-                    new_text: settingsLine({
-                      ...adjusted(settings, said.join("／")),
-                      note: cut([answer, ...said].filter(Boolean).join("／"), 40),
-                    }),
+                    old_text: settingsLine(list ? paper : game),
+                    new_text: settingsLine({ ...(list ? adjustedList(paper, heard) : adjusted(game, heard)), note }),
                   }),
               ],
             ]
@@ -325,7 +424,9 @@ export function localStaffModel(next?: TextPort, costMicroUsd = 0, delayMs = 0):
         existing
           ? `${path} を「${cut(ask, 40)}」のとおりに直しました。`
           : thing
-            ? `${path} に、指で遊べる小さなゲーム「${settings.title}」を作り、読み直して1か所直しました。`
+            ? list
+              ? `${path} に、書いて残せる「${paper.title}」を作り、読み直して1か所直しました。書いたことは、次に開いても残ります。`
+              : `${path} に、指で遊べる小さなゲーム「${game.title}」を作り、読み直して1か所直しました。`
             : `${path} に「${cut(ask, 40)}」を書き、読み直して1か所直しました。`,
         ...(answer ? [`雰囲気は「${answer}」にしました。`] : []),
         ...(latest ? [`途中でいただいた「${cut(latest, 40)}」も受け取りました。`] : []),

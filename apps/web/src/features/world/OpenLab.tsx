@@ -97,7 +97,21 @@ const source: FileSource = {
 
 // ここでは何も残さない。「保存を待っている」は、開いたあとで、つながらなくなった様子。
 const keeper = createKeeper({ save: async () => "done", erase: async () => undefined });
-const offline: Keeper = { ...keeper, state: () => "waiting" };
+let down = false;
+const offline: Keeper = {
+  ...keeper,
+  state: () => (down ? "waiting" : "saved"),
+  subscribe(listener) {
+    const timer = setTimeout(() => {
+      down = true;
+      listener();
+    }, 500);
+    return () => {
+      clearTimeout(timer);
+      down = false;
+    };
+  },
+};
 
 export default function OpenLab() {
   const [scene, setScene] = useState("ゲーム"),
