@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { StaffFileView, StaffRunView } from "@aurora/contracts";
 import { Open, type FileSource, type OpenedWork } from "./Open.tsx";
+import { createKeeper, type Keeper } from "./kept.ts";
 import { Glyph } from "./Glyph.tsx";
 import "./world.css";
 import "./talk.css";
@@ -71,6 +72,7 @@ const scenes: Record<string, OpenedWork> = {
     files: [file("メモ.txt"), file("持ち物.md"), file("ゲーム.html", 3)],
     runs: [run("まるを押すゲーム", "done")],
   },
+  保存を待っている: { ...base, title: "まるを押すゲーム", files: [file("ゲーム.html")], runs: [] },
   作業中: {
     ...base,
     title: "まるを押すゲーム",
@@ -92,6 +94,10 @@ const source: FileSource = {
   text: async ({ path }) => texts[path] ?? "",
   save: ({ path }) => "data:application/octet-stream;charset=utf-8," + encodeURIComponent(texts[path] ?? ""),
 };
+
+// ここでは何も残さない。「保存を待っている」は、開いたあとで、つながらなくなった様子。
+const keeper = createKeeper({ save: async () => "done", erase: async () => undefined });
+const offline: Keeper = { ...keeper, state: () => "waiting" };
 
 export default function OpenLab() {
   const [scene, setScene] = useState("ゲーム"),
@@ -134,6 +140,7 @@ export default function OpenLab() {
             work={work}
             agent="澪"
             source={source}
+            keeper={scene === "保存を待っている" ? offline : keeper}
             onTalk={() => setNotice("社員と話す画面を開きます。")}
             onRelease={() => setNotice("街に出します。")}
           />

@@ -12,15 +12,42 @@
 }
 .wo-state {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-  margin: 0;
-  padding: 6px 16px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
   background: #f7f0de;
   border-bottom: 1px solid var(--line);
   color: #44584d;
   font-size: 14px;
+}
+.wo-state p {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 6px 0;
+}
+.wo-state em {
+  flex-basis: 100%;
+  color: #8a3d1f;
+  font-style: normal;
+  font-weight: 650;
+}
+.wm-game .wo-state button {
+  flex: none;
+  min-height: 44px;
+  padding: 4px 0 4px 8px;
+  border: 0;
+  background: none;
+  color: #44584d;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wm-game .wo-state button:disabled {
+  opacity: 0.5;
 }
 .wo-state b {
   color: #293d39;
@@ -36,6 +63,7 @@
   background: #3f8f6b;
 }
 .wo-stage {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -48,6 +76,43 @@
   min-height: 0;
   border: 0;
   background: #fff;
+}
+.wo-erase {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: #fffdf6f2;
+  font-size: 17px;
+  line-height: 1.7;
+  text-align: center;
+}
+.wo-erase p {
+  max-width: 22em;
+  margin: 0;
+}
+.wo-erase div {
+  display: flex;
+  gap: 12px;
+}
+.wm-game .wo-erase button {
+  min-width: 112px;
+  min-height: 46px;
+  padding: 6px 16px;
+  border: 1px solid #9a9980;
+  border-radius: 4px;
+  background: #f6eed9;
+  color: #28483d;
+  font-size: 16px;
+  font-weight: 650;
+}
+.wm-game .wo-erase button:last-child {
+  border-color: #8a3d1f;
+  color: #8a3d1f;
 }
 .wo-reading {
   flex: 1;
@@ -223,7 +288,13 @@
     padding: 3px 14px;
   }
   .wo-state {
-    padding: 2px 14px;
+    padding: 0 14px;
+  }
+  .wo-state p {
+    padding: 2px 0;
+  }
+  .wm-game .wo-state button {
+    min-height: 36px;
   }
   .wo-foot {
     flex-wrap: nowrap;

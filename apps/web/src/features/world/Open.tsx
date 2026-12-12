@@ -1,11 +1,19 @@
-import { useEffect, useState } from "react";
-import { staffFileKind, staffPageSandbox, type StaffFileView, type StaffRunView } from "@aurora/contracts";
+import { useEffect, useRef, useState } from "react";
+import {
+  StaffPageMessage,
+  staffFileKind,
+  staffPageSandbox,
+  type StaffFileView,
+  type StaffRunView,
+} from "@aurora/contracts";
 import { Document } from "./Document.tsx";
+import { keeper as serverKeeper, useKeptState, type Keeper } from "./kept.ts";
 import { baseName, fileUrl, firstFile, nameOf, pageUrl, saveUrl } from "./open.ts";
 import "./open.css";
 
 // できたものを開く画面（T-101）。上に何を開いているか、中にできたもの（ゲーム・アプリはその場で動き、文書は読める）、
 // 下に操作。ページは、本体のログイン・データ・画面に触れない隔離した枠で動かす。
+// アプリに書いたことは、枠から受け取って残す（T-119。kept.ts）。
 
 export interface OpenedWork {
   id: string;
@@ -46,6 +54,7 @@ export function Open({
   onTalk,
   onRelease,
   source = server,
+  keeper = serverKeeper,
 }: {
   work: OpenedWork;
   /** 社員の名前。 */
@@ -56,29 +65,55 @@ export function Open({
   onTalk?: () => void;
   onRelease: () => void;
   source?: FileSource;
+  /** アプリに書いたことを残すもの。 */
+  keeper?: Keeper;
 }) {
   // 社員が作業している間は、開いたときの版のまま出す（遊んでいる途中で、作りかけに替えない）。終わったら新しい版にする。
   const [files, setFiles] = useState(work.files);
   if ((!work.working || files.length === 0) && signature(files) !== signature(work.files)) setFiles(work.files);
   const [chosen, choose] = useState<string | null>(null),
-    [listing, list] = useState(false);
+    [listing, list] = useState(false),
+    [erasing, setErasing] = useState<"asking" | "busy" | "failed" | null>(null),
+    // 書いたことを消した回数。消したら、枠をはじめから開き直す。
+    [erased, setErased] = useState(0);
+  const kept = useKeptState(keeper, work.id);
   const file = files.find(({ path }) => path === chosen) ?? firstFile(files);
   const thing = file && nameOf(file, work.title, work.runs);
+  const page = file !== undefined && staffFileKind(file.path) === "page";
+  async function erase() {
+    setErasing("busy");
+    try {
+      await keeper.erase(work.id);
+      setErased((times) => times + 1);
+      setErasing(null);
+    } catch {
+      setErasing("failed");
+    }
+  }
   return (
     <div className="wo-open">
-      <p className="wo-state" role="status">
-        <b>{thing ?? "まだ何もありません"}</b>
-        {work.asking ? (
-          <span>{agent}が質問しています</span>
-        ) : work.working ? (
-          <span>
-            <i />
-            {agent}が作業しています{file && "。終わると新しくなります"}
-          </span>
-        ) : (
-          file && <span>{file.version}版目</span>
+      <div className="wo-state">
+        <p role="status">
+          <b>{thing ?? "まだ何もありません"}</b>
+          {work.asking ? (
+            <span>{agent}が質問しています</span>
+          ) : work.working ? (
+            <span>
+              <i />
+              {agent}が作業しています{file && "。終わると新しくなります"}
+            </span>
+          ) : (
+            file && <span>{file.version}版目</span>
+          )}
+          {kept === "waiting" && <em>書いたことを、まだ保存できていません。つながると保存します。</em>}
+          {kept === "refused" && <em>書いたことを、保存できませんでした。</em>}
+        </p>
+        {page && !listing && (
+          <button type="button" disabled={erasing !== null} onClick={() => setErasing("asking")}>
+            書いたことを消す
+          </button>
         )}
-      </p>
+      </div>
       <div className="wo-stage">
         {listing ? (
           <ul className="wo-files" aria-label="ファイル">
@@ -99,11 +134,28 @@ export function Open({
             ))}
           </ul>
         ) : file ? (
-          <Content key={`${file.path}@${file.version}`} file={file} source={source} />
+          <Content key={`${file.path}@${file.version}#${erased}`} file={file} source={source} keeper={keeper} />
         ) : (
           <p className="wo-none">
             {work.working ? "できあがると、ここに出ます。" : `${agent}に頼むと、できたものがここに出ます。`}
           </p>
+        )}
+        {erasing && page && !listing && (
+          <div className="wo-erase" role="alertdialog" aria-label="書いたことを消す">
+            <p>
+              {erasing === "failed"
+                ? "消せませんでした。つながっているか確かめて、もう一度お試しください。"
+                : `この${thing}に書いたことや記録を、全部消します。元には戻せません。`}
+            </p>
+            <div>
+              <button type="button" disabled={erasing === "busy"} onClick={() => setErasing(null)}>
+                やめる
+              </button>
+              <button type="button" disabled={erasing === "busy"} onClick={() => void erase()}>
+                {erasing === "busy" ? "消しています" : "消す"}
+              </button>
+            </div>
+          </div>
         )}
       </div>
       <footer className="wo-foot">
@@ -135,14 +187,39 @@ export function Open({
 }
 
 /** ファイルの中身。ページは枠の中で動かし、ほかは読む。 */
-function Content({ file, source }: { file: StaffFileView; source: FileSource }) {
-  const kind = staffFileKind(file.path);
-  if (kind === "page") {
-    return (
-      <iframe className="wo-frame" title={baseName(file.path)} sandbox={staffPageSandbox} {...source.page(file)} />
-    );
-  }
+function Content({ file, source, keeper }: { file: StaffFileView; source: FileSource; keeper: Keeper }) {
+  if (staffFileKind(file.path) === "page") return <Page file={file} source={source} keeper={keeper} />;
   return <Text file={file} source={source} markdown={/\.(?:md|markdown)$/iu.test(file.path)} />;
+}
+
+/** ページの枠。枠から渡されたもの（StaffPageMessage）は、この枠から来て、形が合うものだけを受ける。 */
+function Page({ file, source, keeper }: { file: StaffFileView; source: FileSource; keeper: Keeper }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  // 前に書いたことを送り終わる前に開くと、古い中身で始まる。送り終わってから開く。
+  const state = useKeptState(keeper, file.workId);
+  const sent = state === "saved" || state === "refused";
+  const [opened, open] = useState(sent);
+  if (sent && !opened) open(true);
+  const { workId } = file;
+  useEffect(() => {
+    const receive = (event: MessageEvent<unknown>) => {
+      if (!frame.current || event.source !== frame.current.contentWindow) return;
+      const message = StaffPageMessage.safeParse(event.data);
+      if (message.success) keeper.put(workId, message.data.entries);
+    };
+    addEventListener("message", receive);
+    return () => removeEventListener("message", receive);
+  }, [keeper, workId]);
+  if (!opened) return <p className="wo-none">書いたことを保存してから、開きます。</p>;
+  return (
+    <iframe
+      ref={frame}
+      className="wo-frame"
+      title={baseName(file.path)}
+      sandbox={staffPageSandbox}
+      {...source.page(file)}
+    />
+  );
 }
 
 function Text({ file, source, markdown }: { file: StaffFileView; source: FileSource; markdown: boolean }) {
