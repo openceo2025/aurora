@@ -76,7 +76,7 @@ export function Open({
             {agent}が作業しています{file && "。終わると新しくなります"}
           </span>
         ) : (
-          file && <span>{file.version === 1 ? "できたて" : "直したもの（" + file.version + "版目）"}</span>
+          file && <span>{file.version}版目</span>
         )}
       </p>
       <div className="wo-stage">

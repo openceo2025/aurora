@@ -20,7 +20,7 @@ p{margin:14px;font-size:18px}</style>
 <script>
 const dot=document.getElementById("dot"),count=document.getElementById("count");let score=0;
 function move(){dot.style.left=Math.random()*(innerWidth-74)+"px";dot.style.top=50+Math.random()*(innerHeight-130)+"px"}
-dot.addEventListener("click",()=>{score++;count.textContent=score+"回";move()});move();
+dot.addEventListener("click",()=>{score++;count.textContent=score+"回";move()});addEventListener("resize",move);move();
 </script></html>`;
 const trip = `# 一泊二日の持ち物
 

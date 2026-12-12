@@ -171,6 +171,9 @@
   flex: 1 1 auto;
   gap: 8px;
 }
+.wo-more:empty {
+  display: none;
+}
 .wm-game .wo-more > *,
 .wm-game .wo-none button {
   display: inline-flex;
