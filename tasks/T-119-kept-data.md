@@ -3,7 +3,7 @@ id: T-119
 title: アプリに書いたことが、次に開いても残る
 model: opus
 wave: 7
-status: pending
+status: in_progress
 deps: [T-101, T-118]
 owns: [packages/contracts/src/staff.ts, packages/contracts/src/staff.test.ts, apps/server/migrations/0200_staff_storage.sql, apps/server/src/staff/**, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/local-preview.ts, apps/server/src/projects/story-startup.test.ts, apps/web/src/features/world/**, docs/07-architecture.md, docs/setup/local.md]
 ---
