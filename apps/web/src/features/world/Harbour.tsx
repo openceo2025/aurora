@@ -20,6 +20,7 @@ import { Room } from "./Room.tsx";
 import { Dialogue } from "./Dialogue.tsx";
 import { Equipment, Telescope } from "./Equipment.tsx";
 import { greeting } from "./talk.ts";
+import { Open } from "./Open.tsx";
 import { Talk } from "./Talk.tsx";
 import "./world.css";
 import "./workshop.css";
@@ -76,8 +77,8 @@ export default function Harbour({
   /** 端末の記録の番号。アカウントの港（T-098）では省く。 */
   slot?: Slot;
   /**
-   * アカウントの港（T-098）のとき、作品ごとの社員の進み。作品は社員に頼み、本文は社員の報告。
-   * 手で直すことと資料は、まだ出さない（開く画面は T-101）。
+   * アカウントの港（T-098）のとき、作品ごとの社員の進みとファイル。作品は社員に頼み、できたものを開く（T-101）。
+   * 手で直すことと資料は、まだ出さない。
    */
   online?: Record<string, OnlineWork>;
   /** 開いたときに出す知らせ。 */
@@ -224,6 +225,17 @@ export default function Harbour({
     }
     setCompany(id);
     open("agent");
+  }
+  const companyOf = (work: Work) => game.companies.find((c) => c.id === work.company) ?? company;
+  /** 街に出したあと、ギャラリーの展示棚を見せる。 */
+  function released() {
+    announce(
+      num === 0
+        ? "最初の作品を街に出しました。ギャラリーに灯りがともりました。"
+        : "作品を街に出しました。ギャラリーの展示棚に並んでいます。",
+    );
+    setRoom("gallery");
+    open("display");
   }
   function back() {
     if (page === "welcome") {
@@ -398,7 +410,7 @@ export default function Harbour({
           key={page}
           scene={page === "agent" || page === "keeper" || page === "welcome" || page === "tools"}
           wide={page === "chart"}
-          fill={page === "talk"}
+          fill={page === "talk" || (page === "reader" && online !== undefined)}
           title={titles[page]}
           onClose={back}
         >
@@ -651,26 +663,31 @@ export default function Harbour({
           {page === "editor" && item && (
             <EditWork item={item} game={game} submit={commit} after={() => read(item.id)} tools={() => open("tools")} />
           )}
-          {page === "reader" && item && (
+          {page === "reader" && item && online && (
+            <Open
+              key={item.id}
+              work={{
+                id: item.id,
+                title: item.title,
+                released: item.released,
+                asking: online[item.id]?.asking ?? false,
+                working: online[item.id]?.working ?? false,
+                files: online[item.id]?.files ?? [],
+                runs: online[item.id]?.runs ?? [],
+              }}
+              agent={companyOf(item).agent}
+              busy={busy}
+              onTalk={onCommand && (() => talkAbout(item))}
+              onRelease={() => commit({ kind: "release", id: item.id }, released)}
+            />
+          )}
+          {page === "reader" && item && !online && (
             <Reader
               item={item}
-              company={game.companies.find((c) => c.id === item.company) ?? company}
-              online={
-                online?.[item.id] ??
-                (online ? { working: false, asking: false, reported: false, files: [], runs: [] } : undefined)
-              }
+              company={companyOf(item)}
               edit={() => open("editor")}
-              talk={online && onCommand ? () => talkAbout(item) : undefined}
               submit={commit}
-              after={() => {
-                announce(
-                  num === 0
-                    ? "最初の作品を街に出しました。ギャラリーに灯りがともりました。"
-                    : "作品を街に出しました。ギャラリーの展示棚に並んでいます。",
-                );
-                setRoom("gallery");
-                open("display");
-              }}
+              after={released}
             />
           )}
           {page === "plot" && (
@@ -741,7 +758,7 @@ export default function Harbour({
           {page === "archive" && (
             <div className="wm-content">
               {game.archive && online ? (
-                <p>資料棚を置きました。作品のファイルを開いて引き継ぐ画面は、準備しています。</p>
+                <p>資料棚を置きました。これまでの作品は、作品帳から開けます。</p>
               ) : game.archive ? (
                 <Archive game={game} submit={commit} />
               ) : (
@@ -759,9 +776,7 @@ export default function Harbour({
               company={company}
               player={player}
               workId={talkWork}
-              work={
-                talkItem && online[talkItem.id] ? { title: talkItem.title, runs: online[talkItem.id]!.runs } : undefined
-              }
+              work={talkItem && online[talkItem.id] ? { title: talkItem.title, ...online[talkItem.id]! } : undefined}
               busy={busyWork && { id: busyWork.id, title: busyWork.title }}
               previous={previousWork && { id: previousWork.id, title: previousWork.title }}
               seed={seed}

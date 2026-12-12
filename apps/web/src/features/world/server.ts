@@ -1,4 +1,11 @@
-import { Command, HarbourImport, type HarbourRecordView, type StaffRunView, type WorldView } from "@aurora/contracts";
+import {
+  Command,
+  HarbourImport,
+  type HarbourRecordView,
+  type StaffFileView,
+  type StaffRunView,
+  type WorldView,
+} from "@aurora/contracts";
 import type { EntryStatus } from "../entry/api.ts";
 import { companyNameSchema, playerNameSchema, readName, type FileChange, type IslandFile } from "./files.ts";
 import { balance, newWorkId, type Company, type Move, type Town, type Work } from "./game.ts";
@@ -26,26 +33,15 @@ export interface OnlineWork {
   working: boolean;
   /** 社員が質問して、答えを待っている（T-099）。 */
   asking: boolean;
-  /** 本文が社員の報告（取り込んだ作品や、写しにない古い頼みの作品は報告を持たない）。 */
-  reported: boolean;
-  /** 作品のファイル（最新の版のパス）。 */
-  files: string[];
+  /** 作品のファイル（最新の版）。開く画面（Open.tsx。T-101）が、これから中身を読む。 */
+  files: StaffFileView[];
   /** 作品への頼み（古い順）。話す画面のやりとりは、これから作る（T-099）。 */
   runs: StaffRunView[];
 }
 
-/** 作業していないときの作品の本文：最後の頼みの報告。なければ、終わり方か、ファイルのこと。 */
-function summary(latest: StaffRunView | undefined, files: readonly string[]) {
-  if (latest?.reply) return latest.reply;
-  if (latest?.state === "failed") return "社員の作業が途中で止まりました。もう一度頼めます。";
-  if (latest?.state === "stopped") return "作業を止めました。";
-  // ファイルの中身を開く画面は T-101。
-  return files.length ? "ファイルを開く画面は、準備しています。" : "まだファイルはありません。";
-}
-
 /**
  * 写しから、港の画面の形（Town）と作品の進みを作る。会社を開く前は undefined。
- * 作品は社員の作品。本文は社員の報告で、作業している間は作業中と出す。コインは写しの残高。
+ * 作品は社員の作品で、中身はファイル（開く画面が読む）。コインは写しの残高。
  */
 export function harbourFromView(view: WorldView): { town: Town; works: Record<string, OnlineWork> } | undefined {
   const record = view.harbour?.record;
@@ -61,22 +57,18 @@ export function harbourFromView(view: WorldView): { town: Town; works: Record<st
   const list = [...staff.works].reverse().map((work): Work => {
     const runs = staff.runs.filter(({ workId }) => workId === work.id);
     const latest = runs[0];
-    const files = work.files.map(({ path }) => path);
-    const working = latest?.state === "working";
     works[work.id] = {
-      working,
+      working: latest?.state === "working",
       asking: waitingQuestion(latest) !== undefined,
-      reported: !working && Boolean(latest?.reply),
-      files,
+      files: work.files,
       runs: [...runs].reverse(),
     };
-    const agent = companies.find(({ id }) => id === work.companyId)?.agent ?? "社員";
     return {
       id: work.id,
       company: work.companyId,
       brief: runs.at(-1)?.ask ?? work.title,
       title: work.title,
-      body: working ? agent + "が作業しています。" : summary(latest, files),
+      body: "",
       kind: "text",
       released: work.releasedAt !== undefined,
       notes: "",
@@ -125,7 +117,7 @@ export function commandForChange(change: FileChange): Command {
   }
 }
 
-/** 港の画面の操作を、サーバーの命令にする。手で直すことと資料は、サーバーの港ではまだ使えない（T-101）。 */
+/** 港の画面の操作を、サーバーの命令にする。手で直すことと資料は、サーバーの港ではまだ使えない。 */
 export function commandFor(move: Move, town: Town, id: () => string = newWorkId): Command {
   switch (move.kind) {
     case "idea":

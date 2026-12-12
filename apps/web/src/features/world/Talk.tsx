@@ -1,13 +1,15 @@
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
-import { Command, type StaffLogEntry, type StaffRunView } from "@aurora/contracts";
+import { Command, type StaffFileView, type StaffLogEntry, type StaffRunView } from "@aurora/contracts";
 import { newWorkId, type Company } from "./game.ts";
 import { Glyph } from "./Glyph.tsx";
+import { firstFile, nameOf } from "./open.ts";
 import {
   answerLine,
   endingLine,
   expiresLine,
   greeting,
   heardLine,
+  ideas,
   plain,
   stateLine,
   toolLine,
@@ -19,10 +21,11 @@ import "./talk.css";
 // 社員と話す画面（T-099）。上に社員、中にやりとり（ここだけ動く）、下に入力と主ボタン。
 // やりとりは写しと出来事（頼みの log）から作る。押したら、出来事が届く前に、送っている言葉を出す。
 
-/** 話す画面に出す作品。runs は古い順。 */
+/** 話す画面に出す作品。runs は古い順。files は、できたもの。 */
 export interface TalkWork {
   title: string;
   runs: StaffRunView[];
+  files?: StaffFileView[];
 }
 
 /** ほかの作品への口。 */
@@ -79,7 +82,7 @@ export function Talk({
   send: (command: Command) => Promise<void>;
   /** 作品を替える。null は新しい作品。 */
   onOpen: (workId: string | null) => void;
-  /** 作品を開く（街に出す画面）。 */
+  /** できたものを開く（T-101）。 */
   onRead: (workId: string) => void;
   newId?: () => string;
 }) {
@@ -93,6 +96,10 @@ export function Talk({
   const lock = useRef(false),
     log = useRef<HTMLOListElement>(null);
   const runs = work?.runs ?? [];
+  // できたものの名前（ゲーム、アプリ、文書、またはファイルの名前）。まだファイルがなければ undefined。
+  const made = work && firstFile(work.files ?? []);
+  const thing = work && made && nameOf(made, work.title, runs);
+  const [idea, setIdea] = useState(0);
   const latest = runs.at(-1);
   const working = latest?.state === "working";
   const question = waitingQuestion(latest);
@@ -218,7 +225,7 @@ export function Talk({
         ? {
             label: "伝えること",
             limit: limits.say,
-            placeholder: "作業中の" + company.agent + "に伝える（たとえば、見出しは短めに）",
+            placeholder: "作業中の" + company.agent + "に伝える（たとえば、色は明るめに）",
             button: "伝える",
           }
         : {
@@ -226,8 +233,8 @@ export function Talk({
             limit: limits.ask,
             placeholder:
               workId === null
-                ? "たとえば、港の朝市を紹介する短い案内文"
-                : "続きの頼みごと（たとえば、見出しをもう少し短く）",
+                ? "たとえば、" + ideas[0]
+                : "続きの頼みごと（たとえば、" + (thing === "文書" ? "もう少し短くして" : "もっと速くして") + "）",
             button: company.agent + "に頼む",
           };
   return (
@@ -279,6 +286,11 @@ export function Talk({
                   <small>{company.agent}の報告</small>
                   {plain(run.reply)}
                 </p>
+                {run === latest && workId !== null && thing && (
+                  <button type="button" className="wt-open" onClick={() => onRead(workId)}>
+                    {thing}を開く
+                  </button>
+                )}
               </li>
             )}
             {endingLine(run) && (
@@ -353,18 +365,22 @@ export function Talk({
             </button>
           )}
         </div>
+        {mode !== "ask" && workId !== null && thing && (
+          <div className="wm-textlinks">
+            <button type="button" onClick={() => onRead(workId)}>
+              いまの{thing}を開く
+            </button>
+          </div>
+        )}
         {mode === "ask" && (
           <div className="wm-textlinks">
             {workId === null && !blocked && (
               <button
                 type="button"
-                onClick={() =>
-                  setText(
-                    previous
-                      ? "「" + previous.title + "」の続きを、違う視点から考える"
-                      : "港の朝市を紹介する、短い案内文",
-                  )
-                }
+                onClick={() => {
+                  setText(ideas[idea % ideas.length] ?? "");
+                  setIdea(idea + 1);
+                }}
               >
                 たたき台をおまかせ
               </button>

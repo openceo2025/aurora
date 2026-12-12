@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { castIds, kindNames, newWorkId, tones, type Company, type Move, type Town, type Work } from "./game.ts";
 import { importPortrait } from "./portrait.ts";
-import type { OnlineWork } from "./server.ts";
 import { Glyph } from "./Glyph.tsx";
 export function Sheet({
   title,
@@ -272,54 +271,33 @@ export function EditWork({
     </form>
   );
 }
+/** 端末の港の作品を読む画面。アカウントの港では、できたものを開く画面（Open.tsx。T-101）。 */
 export function Reader({
   item,
   company,
-  online,
   edit,
-  talk,
   submit,
   after,
 }: {
   item: Work;
   company: Company;
-  /** アカウントの港（T-098）のとき、社員の進み。手では直さず、作業が終わってファイルがあれば街に出せる。 */
-  online?: OnlineWork;
   edit: () => void;
-  /** アカウントの港で、この作品の話す画面を開く（T-099）。 */
-  talk?: () => void;
   submit: Submit;
   after: () => void;
 }) {
-  const releasable = !online || (!online.working && online.files.length > 0);
   return (
     <div className="wm-content">
       <div className="wm-page">
         <small>
-          {online
-            ? online.asking
-              ? "質問しています"
-              : online.working
-                ? "作業中"
-                : online.reported
-                  ? company.agent + "の報告"
-                  : "作品"
-            : kindNames[item.kind]}{" "}
-          ／ {company.name}
+          {kindNames[item.kind]} ／ {company.name}
         </small>
         <h3>{item.title}</h3>
         <p>{item.body}</p>
-        {online && online.files.length > 0 && <small>ファイル {online.files.join("、")}</small>}
       </div>
       <div className="wm-buttons">
-        {!online && <button onClick={edit}>直す</button>}
-        {talk && <button onClick={talk}>{company.agent}と話す</button>}
+        <button onClick={edit}>直す</button>
         {!item.released && (
-          <button
-            className="wm-primary"
-            disabled={!releasable}
-            onClick={() => submit({ kind: "release", id: item.id }, after)}
-          >
+          <button className="wm-primary" onClick={() => submit({ kind: "release", id: item.id }, after)}>
             街に出す
           </button>
         )}

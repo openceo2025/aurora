@@ -1,4 +1,5 @@
-import type { TextMessage, TextPort, TextRequest } from "@aurora/contracts";
+import { staffFileKind, type TextMessage, type TextPort, type TextRequest } from "@aurora/contracts";
+import { z } from "zod";
 import { questionTool, staffMarker } from "./persona.ts";
 import { askHeading, cut } from "./request.ts";
 
@@ -45,13 +46,189 @@ function answerOf(input: TextRequest) {
 // eslint-disable-next-line no-control-regex -- パスに使えない制御文字を見つけるための正規表現。
 const unusable = /[\\/\u0000-\u001f\u007f]/gu;
 
-/** 頼みの1行目から、ファイルの名前を作る（パスに使えない字は ・ にする）。 */
-function fileName(ask: string) {
+/** 頼みの1行目から、文書の名前を作る（パスに使えない字は ・ にする）。 */
+function documentName(ask: string) {
   const base = cut(ask.split("\n")[0] ?? ask, 20)
     .replace(unusable, "・")
     .trim();
   return `${base === "" || base === "." || base === ".." ? "文書" : base}.md`;
 }
+
+/** 動かして使うものの頼みなら、そのものの名前。文書の頼みなら undefined。 */
+const playable = (ask: string) => /ゲーム|アプリ|ページ|サイト/u.exec(ask)?.[0];
+
+/** 道具の返事のうち、name の道具の最後のもの。 */
+function resultOf(input: TextRequest, name: string) {
+  const call = input.messages
+    .flatMap((message) => (message.role === "assistant" ? (message.toolCalls ?? []) : []))
+    .findLast((made) => made.name === name);
+  const reply = input.messages.find((message) => message.role === "tool" && message.toolCallId === call?.id);
+  return reply && textOf(reply);
+}
+
+/** 続きの頼みで直すファイル。一覧の返事から選ぶ（動くもの、なければ最後の文書）。新しく作るときは undefined。 */
+function existingPath(input: TextRequest, ask: string) {
+  const listed = resultOf(input, "list_files") ?? "";
+  const paths = [...listed.matchAll(/^(.+)（版\d+、\d+字）$/gmu)].flatMap(([, path]) => (path ? [path] : []));
+  const page = paths.find((path) => staffFileKind(path) === "page");
+  return page ?? (playable(ask) ? undefined : paths.findLast((path) => staffFileKind(path) === "document"));
+}
+
+/** 模擬の社員が作るゲームの決まり。ファイルの中の1行（const settings = …;）に入れ、続きの頼みではこの行を直す。 */
+const GameSettings = z.object({ title: z.string(), speed: z.number(), color: z.string(), note: z.string() });
+type GameSettings = z.infer<typeof GameSettings>;
+
+const settingsLine = (settings: GameSettings) =>
+  `const settings = ${JSON.stringify(settings).replaceAll("<", "\\u003c")};`;
+
+const colors: [RegExp, string][] = [
+  [/赤/u, "#ff6b5e"],
+  [/青/u, "#6fb7ff"],
+  [/緑/u, "#7fdc8f"],
+  [/桃|ピンク/u, "#ff9ccf"],
+  [/白/u, "#ffffff"],
+];
+
+/** 頼みの言葉で、ゲームの決まりを変える。速さと色のほかは、頼みを画面に書くだけ。 */
+function adjusted(settings: GameSettings, words: string): GameSettings {
+  const faster = /速|早|はや/u.test(words);
+  const slower = /遅|ゆっくり/u.test(words);
+  return {
+    ...settings,
+    speed: Math.round(settings.speed * (faster ? 1.6 : slower ? 0.6 : 1) * 100) / 100,
+    color: colors.find(([word]) => word.test(words))?.[1] ?? settings.color,
+    note: cut(words.replaceAll("\n", " "), 40),
+  };
+}
+
+/** 指で遊べる小さなゲーム（落ちてくる星を、かごで受け止める）。1つの HTML で、外の部品は使わない。 */
+function gamePage(settings: GameSettings) {
+  return `<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星ひろい</title>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #14284a; color: #fff; font-family: sans-serif; }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#score { position: fixed; top: 10px; left: 14px; font-size: 18px; }
+#panel { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; background: #14284acc; }
+#panel[hidden] { display: none; }
+h1 { margin: 0; font-size: 30px; }
+p { margin: 0; font-size: 16px; }
+button { min-width: 180px; padding: 14px 20px; border: 0; border-radius: 12px; background: #ffd25e; color: #14284a; font-size: 19px; font-weight: 700; }
+</style>
+</head>
+<body>
+<canvas id="sea"></canvas>
+<div id="score"></div>
+<div id="panel"><h1 id="title"></h1><p id="message"></p><p id="note"></p><button id="start">はじめる</button></div>
+<script>
+${settingsLine(settings)}
+const pick = (id) => document.getElementById(id);
+const canvas = pick("sea"), pen = canvas.getContext("2d");
+let width = 0, height = 0, basket = 0, stars = [], score = 0, misses = 0, playing = false, last = 0, next = 0;
+let best = Number(localStorage.getItem("best") || 0);
+function fit() {
+  const scale = window.devicePixelRatio || 1;
+  width = innerWidth; height = innerHeight;
+  canvas.width = width * scale; canvas.height = height * scale;
+  pen.setTransform(scale, 0, 0, scale, 0, 0);
+  basket = basket || width / 2;
+}
+function show(message, label) {
+  pick("title").textContent = settings.title;
+  pick("message").textContent = message;
+  pick("note").textContent = settings.note ? "ひとこと：" + settings.note : "";
+  pick("start").textContent = label;
+  pick("panel").hidden = false;
+}
+function count() { pick("score").textContent = playing ? "星 " + score + " / のこり " + (3 - misses) : ""; }
+function start() {
+  stars = []; score = 0; misses = 0; next = 0; playing = true; last = performance.now();
+  pick("panel").hidden = true;
+  count();
+  requestAnimationFrame(tick);
+}
+function finish() {
+  playing = false;
+  best = Math.max(best, score);
+  localStorage.setItem("best", String(best));
+  count();
+  show(score + "こ ひろいました（いちばん多いとき " + best + "こ）", "もう一度");
+}
+function star(x, y, r) {
+  pen.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5, size = i % 2 ? r * 0.45 : r;
+    pen.lineTo(x + Math.cos(a) * size, y + Math.sin(a) * size);
+  }
+  pen.closePath();
+  pen.fill();
+}
+function tick(now) {
+  if (!playing) return;
+  const step = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  next -= step;
+  if (next <= 0) {
+    stars.push({ x: 24 + Math.random() * (width - 48), y: -20 });
+    next = 0.9 / settings.speed;
+  }
+  const floor = height - 70;
+  for (const one of stars) {
+    one.y += (150 + score * 4) * settings.speed * step;
+    if (one.y > floor && one.y < floor + 30 && Math.abs(one.x - basket) < 52) { one.gone = true; score++; count(); }
+    else if (one.y > height + 20) { one.gone = true; misses++; count(); }
+  }
+  stars = stars.filter((one) => !one.gone);
+  pen.clearRect(0, 0, width, height);
+  pen.fillStyle = settings.color;
+  for (const one of stars) star(one.x, one.y, 17);
+  pen.fillStyle = "#c98a4b";
+  pen.beginPath();
+  pen.roundRect(basket - 46, floor, 92, 34, [6, 6, 18, 18]);
+  pen.fill();
+  if (misses >= 3) finish(); else requestAnimationFrame(tick);
+}
+canvas.addEventListener("pointermove", (event) => { basket = event.clientX; });
+canvas.addEventListener("pointerdown", (event) => { basket = event.clientX; });
+addEventListener("resize", fit);
+pick("start").addEventListener("click", start);
+fit();
+show("指でかごを動かして、星を受け止めます。3つ落としたら、おしまい。", "はじめる");
+</script>
+</body>
+</html>
+`;
+}
+
+/** 決まりの1行を読む。模擬の社員が書いた形でなければ undefined。 */
+function readSettings(text: string) {
+  try {
+    return GameSettings.safeParse(JSON.parse(text)).data;
+  } catch {
+    return undefined;
+  }
+}
+
+/** 続きの頼みでの直し方。ゲームは決まりの1行、文書は終わりに足す。 */
+function revision(path: string, words: string, current: string) {
+  const line = /^const settings = (\{.*\});$/mu.exec(current);
+  const settings = line?.[1] ? readSettings(line[1]) : undefined;
+  if (line && settings) {
+    return call("edit_file", { path, old_text: line[0], new_text: settingsLine(adjusted(settings, words)) });
+  }
+  // 模擬の社員が作っていないページは、直し方を知らないので、1行足すだけにする。
+  const added = staffFileKind(path) === "page" ? `<p>${words.replaceAll("<", "&lt;")}</p>` : `追記：${words}`;
+  return call("write_file", { path, content: `${current.trimEnd()}\n\n${added}\n` });
+}
+
+const call = (name: string, args: object) => ({ name, arguments: JSON.stringify(args) });
+
+/** 1手。添える一言と、呼ぶ道具。 */
+type Step = [thought: string, make: () => ReturnType<typeof call>];
 
 /** 待つ。止められていれば待たない。 */
 function wait(ms: number, signal?: { aborted: boolean }) {
@@ -61,6 +238,8 @@ function wait(ms: number, signal?: { aborted: boolean }) {
 /**
  * 外部のAIを呼ばない、模擬の社員。社員の仕事（指示に staffMarker があり、道具を渡された依頼）にだけ、
  * 決まった順で答える：（頼みに「？」があれば、1回だけ聞く →）一覧を見る → 書く → 読み直す → 1か所直す → 報告する。
+ * 頼みに「ゲーム」「アプリ」「ページ」などがあれば、指で遊べる小さなゲームを1つの HTML で作る。
+ * 続きの頼みでは、前に作った同じファイルを直す（一覧を見る → 読む → 直す → 報告する。T-101）。
  * どの道具にも、いま何をするかの一言を添える。答えと、作業中に届いたひとことは、ファイルと報告に入れる（T-099）。
  * 何手目かは、依頼の中の社員の返事の数で決める。ほかの依頼は、次の部品にそのまま渡す。
  * delayMs は1回の呼び出しで待つ時間（ローカルの試用で、途中を見て、口を挟み、止められるように）。試験では待たない。
@@ -77,13 +256,17 @@ export function localStaffModel(next?: TextPort, costMicroUsd = 0, delayMs = 0):
       const ask = askOf(input);
       const said = saidOf(input);
       const answer = answerOf(input);
-      const path = fileName(ask);
+      const thing = playable(ask);
+      const existing = existingPath(input, ask);
+      const path = existing ?? (thing ? `${thing}.html` : documentName(ask));
       const usage = { costMicroUsd };
       const done = input.messages.filter(({ role }) => role === "assistant").length;
-      const call = (thought: string, name: string, args: object) => ({
-        thought,
-        call: { id: `call_${done + 1}`, name, arguments: JSON.stringify(args) },
-      });
+      const words = [ask, ...said].join("／");
+      const first: Step[] = [["まず、作業場のファイルを見ます。", () => call("list_files", {})]];
+      if (/[？?]/u.test(ask)) {
+        first.unshift(["雰囲気を決める前に、1つだけ聞きます。", () => call(questionTool, mockQuestion)]);
+      }
+      const settings: GameSettings = { title: "星ひろい", speed: 1, color: "#ffd25e", note: "" };
       const draft = [
         `# ${cut(ask, 40)}`,
         "",
@@ -94,25 +277,56 @@ export function localStaffModel(next?: TextPort, costMicroUsd = 0, delayMs = 0):
         "（下書き）",
         "",
       ].join("\n");
-      const steps = [
-        ...(/[？?]/u.test(ask) ? [call("雰囲気を決める前に、1つだけ聞きます。", questionTool, mockQuestion)] : []),
-        call("まず、作業場のファイルを見ます。", "list_files", {}),
-        call(`「${path}」を書きます。`, "write_file", { path, content: draft }),
-        call("書いたものを読み直します。", "read_file", { path }),
-        call("言い回しを1か所直します。", "edit_file", {
-          path,
-          old_text: "（下書き）",
-          new_text: "（読み直して整えました）",
-        }),
-      ];
-      const step = steps[done];
+      const rest: Step[] = existing
+        ? [
+            [`「${path}」を読みます。`, () => call("read_file", { path })],
+            [
+              "頼まれたところを直します。",
+              () => {
+                // 道具の返事の1行目は見出し（パスと版）。
+                const current = resultOf(input, "read_file") ?? "";
+                return revision(path, words, current.slice(current.indexOf("\n") + 1));
+              },
+            ],
+          ]
+        : thing
+          ? [
+              [`「${path}」を作ります。`, () => call("write_file", { path, content: gamePage(settings) })],
+              ["書いたものを読み直します。", () => call("read_file", { path })],
+              [
+                "最初の画面を1か所直します。",
+                () =>
+                  call("edit_file", {
+                    path,
+                    old_text: settingsLine(settings),
+                    new_text: settingsLine({
+                      ...adjusted(settings, said.join("／")),
+                      note: cut([answer, ...said].filter(Boolean).join("／"), 40),
+                    }),
+                  }),
+              ],
+            ]
+          : [
+              [`「${path}」を書きます。`, () => call("write_file", { path, content: draft })],
+              ["書いたものを読み直します。", () => call("read_file", { path })],
+              [
+                "言い回しを1か所直します。",
+                () => call("edit_file", { path, old_text: "（下書き）", new_text: "（読み直して整えました）" }),
+              ],
+            ];
+      const step = [...first, ...rest][done];
       if (step) {
-        yield { type: "done", text: step.thought, usage, toolCalls: [step.call] };
+        const [text, make] = step;
+        yield { type: "done", text, usage, toolCalls: [{ id: `call_${done + 1}`, ...make() }] };
         return;
       }
       const latest = said.at(-1);
       const report = [
-        `${path} に「${cut(ask, 40)}」を書き、読み直して1か所直しました。`,
+        existing
+          ? `${path} を「${cut(ask, 40)}」のとおりに直しました。`
+          : thing
+            ? `${path} に、指で遊べる小さなゲーム「${settings.title}」を作り、読み直して1か所直しました。`
+            : `${path} に「${cut(ask, 40)}」を書き、読み直して1か所直しました。`,
         ...(answer ? [`雰囲気は「${answer}」にしました。`] : []),
         ...(latest ? [`途中でいただいた「${cut(latest, 40)}」も受け取りました。`] : []),
       ].join("");
