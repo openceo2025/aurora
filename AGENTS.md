@@ -115,4 +115,4 @@ corepack pnpm run gate
 
 ## 10. モデルの担当
 
-担当と回し方は [docs/09-plan.md](docs/09-plan.md) の3と4。票の `model` は目安で、同格以上のモデルが代わってよい。
+担当と回し方は [docs/09-plan.md](docs/09-plan.md) の4と5。票の `model` は目安で、同格以上のモデルが代わってよい。
