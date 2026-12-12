@@ -3,7 +3,7 @@ id: T-119
 title: アプリに書いたことが、次に開いても残る
 model: opus
 wave: 7
-status: in_progress
+status: done
 deps: [T-101, T-118]
 owns: [packages/contracts/src/staff.ts, packages/contracts/src/staff.test.ts, apps/server/migrations/0200_staff_storage.sql, apps/server/src/staff/**, apps/server/src/projects/story-runtime.ts, apps/server/src/projects/local-preview.ts, apps/server/src/projects/story-startup.test.ts, apps/web/src/features/world/**, docs/07-architecture.md, docs/setup/local.md]
 ---
@@ -70,4 +70,54 @@ corepack pnpm run gate
 
 ## 報告
 
-（作業した人が書く）
+作業：Claude Opus 5.5（2026-12-12）。
+
+### 変えたファイル
+
+- 型（`packages/contracts/src/staff.ts`）：残す中身（`StaffKept`。鍵と値の組、合計20万字）、残す要求（`StaffKeptSave`）、枠から本体へ渡すもの（`StaffPageMessage`。種類を足して広げる）。
+- サーバー：`migrations/0200_staff_storage.sql`、`staff/storage.ts`（新しい。読む・入れ替える・消す）、`staff/files.ts`（`PUT`・`DELETE …/kept`、枠の中の `localStorage`、外枠の取り次ぎ）、`projects/story-runtime.ts`（Google の認証では、Aurora の画面の場所からの要求だけ）、`staff/persona.ts`（社員への指示）、`staff/local-model.ts`（リストのアプリ）。
+- 画面（`apps/web/src/features/world/`）：`kept.ts`（新しい。送る順番、つながらないときの送り直し）、`Open.tsx`・`open.css`（枠から受ける、知らせ、「書いたことを消す」）、`OpenLab.tsx`（様子「保存を待っている」）。
+- 試験：`staff/storage.test.ts`・`kept.test.ts`（新しい）、`Open.test.tsx`、`story-startup.test.ts`、`contracts` の `staff.test.ts`。
+- 文書：`docs/07-architecture.md`、`docs/setup/local.md`、`apps/server/src/staff/README.md`。
+- 依存は足していない。`projects/local-preview.ts` は変えずに足りた。
+
+### 確かめた結果
+
+- `corepack pnpm run gate`：通った（型 173・core 53・content 16・画面 204・サーバー 268（3は飛ばす）、データ、ビルド、空白）。
+- スマホと同じ条件（本物の Chrome を Playwright で操作。375×812、指の入力、`http://192.168.50.50:5273`、`crypto.randomUUID` なし。`AURORA_LOCAL_STORY=1`、外部のAIなし）。記録が空の「はじめから」で通した：
+  - 「買い物リストのアプリを作って」→ 開いて書く → 書いてすぐ閉じる → ページを読み直す → 別のブラウザ（空の設定）で開くと、全部残っている（`</script>` と引用符の入った行も）。
+  - 通信を切って書くと知らせが出て、つながると保存され、別のブラウザで見える。書いてすぐタブを閉じても残る。
+  - 2つのブラウザで開いたままにすると、後から書いたほうが残る。
+  - 「もっと見やすくして」で文字が大きくなり（18→23px）、書いたことは残る。作業中に開いて書いたことも、新しい版に残る。
+  - 「書いたことを消す」：やめれば残る。消すと空になり、開き直しても空で、また書けば残る。
+  - T-118 の「星つみ」を30秒遊び、最高点33が、別のブラウザで残った。
+- 隔離（同じ条件。届こうとするコードを書いた HTML を、アプリの中と、URLを直接開いたときの両方で動かした）：
+  - Cookie、親の画面、本体の画面と保存：触れない（SecurityError）。
+  - 本体のAPI：`/api/view`・`/api/command`・`…/kept` は、どれも届かない（送る前に止まる）。
+  - 外のURL：画像・部品・見た目・枠・fetch・beacon・WebSocket・EventSource・新しい窓・フォーム・最上位と親と自分の移動を試し、自分で立てた受け口に届いたものは0件。同じ HTML を隔離なしで開くと届いたので、調べ方は効いている（自分の移動だけは、先に親の移動が効くので、隔離なしでは比べていない）。1回目は受け口のアドレスの割り当てを誤り、隔離なしでも0件だったので、直してやり直した。
+  - 枠から渡す口：決まりにない種類、形の違うもの、外枠を通らないものを送っても、本体は受けなかった。本体が送ったのは、`localStorage` に入れたものだけ。
+- 確かめていないこと：実機のスマホ、iPhone の Safari、実AIの社員が新しい指示で作るアプリ。
+
+### 残ったこと
+
+- なし（「出来上がりの条件」は満たした）。
+
+### 置いた仮定
+
+- いつも全部を送って入れ替える（違いだけを送らない）。2つの端末で開いたときは、後から書いたほうの全部が残る。
+- 字数は、ブラウザと同じく UTF-16 の数で、鍵と値の合計を数える。
+- 送り残しがある間に同じ作品を開くと、保存が済むまで待ってから開く（古い中身で始まらないように）。
+- 「ページ」「サイト」の頼みは、今までどおり模擬ではゲームになる。「ゲームのアプリ」もゲーム。
+- 社員への指示に、直すときは保存の鍵と形を変えないことも足した（変えると、直したあとで読めなくなるため）。
+- 「書いたことを消す」は、動くもの（`.html`）を開いたときにいつも出す。何も書いていなくても出る。
+
+### 見つけたこと
+
+- 圏外で書き、つながる前に Aurora のページ自体を閉じる（または、スマホがページを片付ける）と、その分は失われる。画面には「まだ保存できていません」と出ている。端末にも控えを置けば防げる。
+- 別の端末で開いたままの古い画面は、新しい中身に変わらない。そこで書くと、古いほうの全部で上書きされる（票の決まりどおり）。困るようなら、画面に戻ったときに開き直す手がある。
+- T-105（他人に見せる）では、ページの応答に持ち主の書いたことが入る作りを、そのまま使わないこと（いまは本人しか開けないので問題はない）。
+- T-103 へ：枠の中の補い（`files.ts` の `preparation`）は、社員のコードより先に動くので、エラーはそこで拾える。口の中身は、AIが書いたコードも自由に作れるので、伝わったエラーは参考の資料として扱い、命令や合格の証拠にしない。
+
+### 外に出る操作
+
+- なし。実AIは呼んでいない。外のURLへの確かめは、自分のPCの中に立てた受け口だけを使った。
