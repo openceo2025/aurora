@@ -27,8 +27,8 @@ const server: TrialSource = (file) => ({ src: trialUrl(file) });
 /** 試しの枠では、alert や confirm の窓で、利用者の画面を止めない。 */
 const sandbox = staffPageSandbox.replace(" allow-modals", "");
 
-/** 動き始めてから、画面の様子を待つ時間（ミリ秒）。ふつうは5秒足らずで届く。サーバーは20秒まで待つ。 */
-const patience = 10_000;
+/** 動き始めてから、画面の様子を待つ時間（ミリ秒）。触りながら見るので、ふつうは約10秒で届く（T-122）。サーバーは40秒まで待つ。 */
+const patience = 20_000;
 const errorLimit = 5;
 
 const seen = () => document.visibilityState !== "hidden";
@@ -101,8 +101,13 @@ function Frame({
           if (errors.length < errorLimit) errors.push(message.data.error);
           return;
         case "tried": {
-          const { opened, pressed, after } = message.data;
-          end({ opened, ...(pressed === undefined ? {} : { pressed }), after });
+          const { opened, pressed, after, moments } = message.data;
+          end({
+            opened,
+            ...(pressed === undefined ? {} : { pressed }),
+            after,
+            ...(moments === undefined ? {} : { moments }),
+          });
           return;
         }
         case "kept":

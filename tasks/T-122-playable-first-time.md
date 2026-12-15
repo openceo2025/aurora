@@ -117,3 +117,39 @@ corepack pnpm run gate
 ```
 
 ## 報告
+### 途中の報告（2026-12-15、カエデ。実AIの了承の前まで）
+
+手元でできるところ（やること1〜7）は済んだ。残りは、実AIで10種類を前後で通して、最初から遊べた数を比べること（オーナーの了承待ち）。
+
+変えたもの：
+
+- 型：`packages/contracts/src/staff.ts`（`StaffMoment`・`staffMomentLimit`。`StaffTrialReport` と `StaffPageMessage` の `tried` に、省ける `moments`）。
+- 試し：`staff/files.ts`（`driver` を、押したあと触りながら約12秒見る形に。`trialMoves`）、`staff/trial.ts`（途中の様子の行、`stillness`・`stillNotes`）。
+- 確かめ：`staff/request.ts`（`checkHeading`・`pagesOf`・`checkedCalls`・`checkMessage`、`requestMessages` で確かめの言葉を置く）、`staff/index.ts`（`record` で最初の報告を止める、`checkBeforeReport`、`trialWaitMs` 40秒）。
+- 指示：`staff/persona.ts`（報告の前の確かめ、専門語を使わない報告、`try_page` の説明）。
+- 模擬の社員：`staff/local-model.ts`（確かめの言葉を口を挟んだ言葉と取り違えず、同じ報告を返す）。
+- 画面：`apps/web/src/features/world/Trial.tsx`（途中の様子を渡す、待ちを20秒）。
+- 10種類の道具：`staff/live-agent.ts`（`gameAsks`・`runGames`・`--games`・`--before`・`--only`・`--budget`・`--mock`、要約に `trials`・`checked`、全文に社員へ返した文）、`staff/trial-browser.ts`（新規。手元の Chrome で、開く画面と同じ隔離で動かす）。
+- 依存：`apps/server` の開発用に `playwright-core`（^1.65.0）。社員が作ったページを、`--games` で本当に動かすため。`apps/web` の画面の試験ですでに使っていて、手元の Chrome（`channel: "chrome"`）を使う。Apache-2.0。
+- 試験：`staff/trial.test.ts`（新規、5本）、`staff/talk.test.ts`（確かめ2本、既存3本を直した）、`staff/live-agent.test.ts`（`--games` 2本、既存1本を直した）、`Trial.test.tsx`（1本、既存1本を直した）。
+- 文書：`docs/07-architecture.md`、`docs/setup/local.md`、`staff/README.md`。
+
+確かめたこと：
+
+- 検査の段（票、書式、型、lint、道具の試験、試験、データ、ビルド、空白）は、1つずつ全部通った。
+- ただし `gate` を一度に通すと、`apps/server` の子プロセスを使う試験（`gateway/crash.test.ts`、`projects/restart.test.ts` ほか）が時間切れで落ちた。この日のPCは、ほかの社員の作業でCPUが7〜9割使われていた。同じ時に main で `gate` を通しても、同じ試験が6つ落ちた。この2つは、単独で通る。この票は、その試験の場所を変えていない。
+- 手元の Chrome で、模擬の社員の `--games --mock --only=1,7` を通した（外へ通信なし）。ゲームでは途中の様子が届き、リストのアプリでは「欄に「ためし」と書いて決めた → 画面が変わった。文字：…ためし / 消す」が届いた。
+- T-121 で魚が1ぴきしか出なかったゲーム（直す前と後）を、手元の Chrome で動かした。直す前は、途中の様子の文字で「🐟 が消えて、🐱 だけになる」が見え、直した後は 🐟・🐡 が次々に出た。ただし、このゲームは背景の泡が動き続けるので、「止まっていました」の添え書きは出ない（見えるのは途中の様子の文字だけ）。
+
+置いた仮定：
+
+- 「途中の様子も社員に伝える」は、触りながら見た画面の移り変わりを、動かした結果として社員に渡すこと、と読んだ。
+- 確かめは、ページを書いたか直した頼みだけに入れる（文書だけの頼みには入れない）。費用は呼び出し1回分（小さなゲームで約0.0003ドル）。
+- 画面が変わったかの印では、数字を除く（残り時間と点数だけの変化を、動いていると見ない）。
+
+見つけたこと：
+
+- 背景の飾りが動き続けるゲームでは、画面の印だけでは「止まった」が分からない。社員が途中の様子の文字から読むことになる。実AIの10種類の結果を見て、足りなければ段の終わりにまとめる。
+- PCが混んでいると、`gate` の子プロセスの試験が時間切れで落ちる（main でも同じ）。待つ時間（20秒）を延ばすか、子プロセスの試験だけを順に動かす案がある。
+
+外に出る操作：なし（実AIも GitHub も使っていない）。

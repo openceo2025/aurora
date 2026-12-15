@@ -91,7 +91,7 @@ describe("社員と話す（T-099）", () => {
     await db.close();
   });
 
-  async function runtime(model: TextPort, limits?: Partial<StaffLimits>) {
+  async function runtime(model: TextPort, limits?: Partial<StaffLimits>, checkBeforeReport?: boolean) {
     const ports = createFakePorts({ costMicroUsd: 3 });
     const requests: TextRequest[] = [];
     ports.text.house = {
@@ -123,7 +123,15 @@ describe("社員と話す（T-099）", () => {
       canRun: (userId, key) => staff.canRun(userId, key),
       async appendOutcome() {},
     });
-    const staff = createStaff({ db, generation: gateway, storage: ports.storage, model: "fake", now, limits });
+    const staff = createStaff({
+      db,
+      generation: gateway,
+      storage: ports.storage,
+      model: "fake",
+      now,
+      limits,
+      ...(checkBeforeReport === undefined ? {} : { checkBeforeReport }),
+    });
     const app = await buildApp({
       config,
       db,
@@ -522,7 +530,9 @@ describe("社員と話す（T-099）", () => {
     const fix: Turn = {
       calls: [["edit_file", { path: "ゲーム.html", old_text: "stars();", new_text: "" }]],
     };
-    const harness = await runtime(scripted([write, tryIt, fix, tryIt, { text: "直して、確かめました。" }]));
+    const harness = await runtime(
+      scripted([write, tryIt, fix, tryIt, { text: "直しました。" }, { text: "直して、確かめました。" }]),
+    );
     const { app, requests, latest, step, drain, ask } = harness;
     try {
       await ask(alice, run(1), work(1), "ゲームを作って");
@@ -559,8 +569,8 @@ describe("社員と話す（T-099）", () => {
     }
   });
 
-  it("動かして確かめる：画面がなければ、20秒で待つのをやめ、確かめていないと社員に伝えて進む", async () => {
-    const harness = await runtime(scripted([write, tryIt, { text: "確かめていません。" }]));
+  it("動かして確かめる：画面がなければ、40秒で待つのをやめ、確かめていないと社員に伝えて進む", async () => {
+    const harness = await runtime(scripted([write, tryIt, { text: "報告します。" }, { text: "確かめていません。" }]));
     const { app, latest, drain, ask } = harness;
     try {
       await ask(alice, run(1), work(1), "ゲームを作って");
@@ -568,10 +578,10 @@ describe("社員と話す（T-099）", () => {
       const from = clock;
       await drain();
       expect((await latest(alice))?.state).toBe("working");
-      clock = from + 19_000;
+      clock = from + 39_000;
       expect(await harness.staff.workOne()).toBe(false);
       await drain();
-      clock = Math.max(clock, from + 20_000);
+      clock = Math.max(clock, from + 40_000);
       await drain();
       const done = await latest(alice);
       expect(done).toMatchObject({ state: "done", reply: "確かめていません。" });
@@ -699,6 +709,96 @@ describe("社員と話す（T-099）", () => {
       expect((await latest(alice))?.reply).toContain("動かして、エラーが出ないことを確かめました。");
     } finally {
       await app.close();
+    }
+  });
+
+  const stopped = {
+    errors: [],
+    screens: {
+      opened: look,
+      pressed: "はじめる",
+      after: { text: "魚 1", buttons: [] },
+      moments: [
+        { at: 3, did: "最初のボタンを押して待った", changed: true, text: "魚 1" },
+        { at: 4.6, did: "下の方を左から右へなぞった", changed: false, text: "魚 1" },
+        { at: 5.9, did: "左と右を1回ずつ押した", changed: false, text: "魚 1" },
+        { at: 7.4, did: "何もせず待った", changed: false, text: "魚 1" },
+        { at: 8.9, did: "何もせず待った", changed: false, text: "魚 1" },
+      ],
+    },
+  };
+  const checks = (input: TextRequest | undefined) =>
+    (input?.messages ?? []).filter(
+      ({ role, content }) => role === "user" && typeof content === "string" && content.startsWith("報告の前の確かめ"),
+    );
+
+  it("報告の前の確かめ（T-122）：ページを作った頼みでは、最初の報告で終えず、確かめを1回だけ渡す", async () => {
+    const harness = await runtime(
+      scripted([
+        write,
+        { text: "ゲームを作りました。" },
+        tryIt,
+        {
+          text: "止まっていたので直します。",
+          calls: [["edit_file", { path: "ゲーム.html", old_text: "stars();", new_text: "" }]],
+        },
+        { text: "魚が次々に落ちるように直しました。" },
+      ]),
+    );
+    const { app, requests, latest, drain, ask } = harness;
+    try {
+      await ask(alice, run(1), work(1), "ねこが魚をつかまえるゲームを作って");
+      await playing(harness);
+      expect((await latest(alice))?.state).toBe("working");
+      // 2回目の報告の依頼に、確かめが入る。最後に変えてから動かしていないページの名前を挙げる。
+      const [check] = checks(requests[2]);
+      expect(check?.content).toContain("「今回の頼み」を読み返し");
+      expect(check?.content).toContain("まだ動かしていないページがあります：ゲーム.html");
+      expect(requests[2]?.messages.at(-1)).toBe(check);
+      await tried(harness, stopped);
+      await drain();
+
+      const done = await latest(alice);
+      expect(done).toMatchObject({ state: "done", reply: "魚が次々に落ちるように直しました。" });
+      // 確かめは1回だけ。2回目の報告で終わる。あとの依頼でも、同じ場所に同じ言葉が残る。
+      expect(requests).toHaveLength(5);
+      expect(checks(requests[4])).toEqual([check]);
+      const roles = (requests[4]?.messages ?? []).map(({ role }) => role);
+      expect(roles.slice(0, 5)).toEqual(["user", "assistant", "tool", "assistant", "user"]);
+      expect(done?.log).toContainEqual(expect.objectContaining({ kind: "thought", text: "ゲームを作りました。" }));
+      // 途中の様子と、止まっていたことが、社員に届く。
+      const [result] = (await replies(run(1))).filter(({ tool }) => tool === "try_page");
+      expect(result?.content).toContain("途中の様子（「はじめる」を押し、そのあと触りながら見ました）：");
+      expect(result?.content).toContain("  7.4秒 何もせず待った → 画面は変わらなかった");
+      expect(result?.content).toContain("最後に何もせず待った間、画面は止まっていました。");
+      expect(result?.content).toContain("なぞっても押しても、画面は変わりませんでした。");
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("報告の前の確かめは、文書だけの頼み、呼び出しの上限、入れない設定では入らない", async () => {
+    const doc = scripted([
+      { text: "書きます。", calls: [["write_file", { path: "案内.md", content: "朝市" }]] },
+      { text: "書きました。" },
+    ]);
+    const made = () => scripted([write, { text: "作りました。" }]);
+    const cases = [
+      [doc, undefined, undefined, "朝市の案内を作って"],
+      [made(), { calls: 2 }, undefined, "ゲームを作って"],
+      [made(), undefined, false, "ゲームを作って"],
+    ] as const;
+    for (const [index, [model, limits, check, ask]] of cases.entries()) {
+      const { app, requests, latest, drain, ask: send } = await runtime(model, limits, check);
+      try {
+        await send(alice, run(index + 1), work(index + 1), ask);
+        await drain();
+        expect((await latest(alice))?.state).toBe("done");
+        expect(requests).toHaveLength(2);
+        expect(requests.flatMap(checks)).toEqual([]);
+      } finally {
+        await app.close();
+      }
     }
   });
 });

@@ -154,39 +154,163 @@ const preparation = `((before, limit, skipped, trial) => {
   document.currentScript.remove();
 })`;
 
+/** 試しの枠で、人の代わりにすること（T-122）。社員に返す文（trial.ts）も、これで途中の様子を見分ける。 */
+export const trialMoves = {
+  pressed: "最初のボタンを押して待った",
+  swiped: "下の方を左から右へなぞった",
+  tapped: "左と右を1回ずつ押した",
+  wrote: "欄に「ためし」と書いて決めた",
+  still: "何もせず待った",
+} as const;
+
 /**
- * 試しの枠で、人の代わりに動かす（T-103）：開いて少し待つ → 画面を読む → 始めるボタンのような最初のボタンを押す
- * （ボタンがなければ画面のまん中を押す）→ 数秒見る → 画面を読む。社員のコードより先に、使う部品を取っておく。
+ * 試しの枠で、人の代わりに動かす（T-103、T-122）：開いて少し待つ → 画面を読む → 始めるボタンのような最初のボタンを
+ * 押す（ボタンがなければ画面のまん中を押す）→ 待つ → なぞる → 左と右を押す → 欄があれば書いて決める → 何もせず待つ（3回）。
+ * 1つするごとに、途中の様子（いつ、何をしたか、画面が変わったか、画面の文字）を控える。全部で約12秒。
+ * 画面が変わったかは、文字（数字を除く）・要素の位置・キャンバスの絵（小さく縮めたもの）から作る印で比べる。
+ * 数字を除くのは、残り時間や点数だけが変わる画面を、動いていると見ないため。
+ * 社員のコードより先に、使う部品を取っておく。
  */
 const driver = `((shell) => {
   const wait = setTimeout, post = (data) => shell.postMessage(data, "*");
+  const clock = Date.now, began = clock();
+  const moves = ${JSON.stringify(trialMoves)};
   // 利用者が別の所に書いている途中で、入力の場所を奪わない。作った指の動きでは、指をつかめない（つかむとエラーになる）。
   HTMLElement.prototype.focus = window.focus = () => {};
   Element.prototype.setPointerCapture = Element.prototype.releasePointerCapture = () => {};
   const trim = (text, length) => text.replace(/\\s+/g, " ").trim().slice(0, length);
+  const visible = (one) => !one.disabled && one.getClientRects().length && getComputedStyle(one).visibility === "visible";
   const buttons = () =>
     [...document.querySelectorAll('button, [role="button"], input[type="button"], input[type="submit"]')]
-      .filter((one) => !one.disabled && one.getClientRects().length && getComputedStyle(one).visibility === "visible")
+      .filter(visible)
       .map((one) => ({ one, name: trim(one.innerText || one.value || one.getAttribute("aria-label") || "", 40) }));
+  const words = (length) =>
+    (document.body?.innerText ?? "").split("\\n").map((line) => trim(line, length)).filter(Boolean);
   const look = () => ({
-    text: (document.body?.innerText ?? "").split("\\n").map((line) => trim(line, 600)).filter(Boolean).join("\\n").slice(0, 600),
+    text: words(600).join("\\n").slice(0, 600),
     buttons: buttons().map(({ name }) => name).filter(Boolean).slice(0, 12),
   });
+  // 画面の印。同じ画面なら同じ数になる。
+  let pen = null;
+  const mark = () => {
+    if (!pen) {
+      const small = document.createElement("canvas");
+      small.width = small.height = 48;
+      pen = small.getContext("2d", { willReadFrequently: true });
+    }
+    let sum = 7;
+    const add = (n) => { sum = (Math.imul(sum, 31) + (n | 0)) | 0; };
+    const text = document.body?.innerText ?? "";
+    // 数字（残り時間や点数）だけが変わっても、画面が動いたとは見ない。
+    for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) < 48 || text.charCodeAt(i) > 57) add(text.charCodeAt(i));
+    const all = document.body ? document.body.getElementsByTagName("*") : [];
+    for (let i = 0; i < Math.min(all.length, 400); i++) {
+      const { left, top, width, height } = all[i].getBoundingClientRect();
+      add(left); add(top); add(width); add(height);
+    }
+    for (const one of [...document.getElementsByTagName("canvas")].slice(0, 3)) {
+      try {
+        pen.clearRect(0, 0, 48, 48);
+        pen.drawImage(one, 0, 0, 48, 48);
+        const data = pen.getImageData(0, 0, 48, 48).data;
+        for (let i = 0; i < data.length; i += 4) add(data[i] + data[i + 1] * 256 + data[i + 2] * 65536);
+      } catch {
+        add(-1);
+      }
+    }
+    return sum;
+  };
+  const moments = [];
+  let last = 0;
+  const note = (did) => {
+    const now = mark();
+    moments.push({ at: Math.min(60, Math.round((clock() - began) / 100) / 10), did, changed: now !== last, text: words(200).join(" / ").slice(0, 200) });
+    last = now;
+  };
+  const touch = (type, x, y, target) => {
+    const at = { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y };
+    target.dispatchEvent(new PointerEvent("pointer" + type, { ...at, pointerId: 1, isPrimary: true, pointerType: "touch" }));
+    try {
+      const finger = new Touch({ identifier: 1, target, clientX: x, clientY: y });
+      const fingers = type === "up" ? [] : [finger];
+      target.dispatchEvent(new TouchEvent({ down: "touchstart", move: "touchmove", up: "touchend" }[type], { ...at, touches: fingers, targetTouches: fingers, changedTouches: [finger] }));
+    } catch {
+      // 指の出来事を作れないブラウザでは、指の分は送らない。
+    }
+    target.dispatchEvent(new MouseEvent("mouse" + type, at));
+  };
+  const at = (x, y) => document.elementFromPoint(x, y) ?? document.body ?? document.documentElement;
+  const tap = (x, y, one = at(x, y)) => {
+    touch("down", x, y, one);
+    touch("up", x, y, one);
+    one.click ? one.click() : one.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y }));
+  };
   const press = (one) => {
     const { left, top, width, height } = one.getBoundingClientRect();
-    const at = { bubbles: true, cancelable: true, view: window, clientX: left + width / 2, clientY: top + height / 2 };
-    for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"])
-      one.dispatchEvent(new (type.startsWith("pointer") ? PointerEvent : MouseEvent)(type, { ...at, pointerId: 1, isPrimary: true }));
-    one.click ? one.click() : one.dispatchEvent(new MouseEvent("click", at));
+    tap(left + width / 2, top + height / 2, one);
+  };
+  const swipe = (done) => {
+    const y = innerHeight * 0.75, from = innerWidth * 0.15, to = innerWidth * 0.85, target = at(from, y);
+    touch("down", from, y, target);
+    let step = 0;
+    const next = () => {
+      step += 1;
+      touch(step < 10 ? "move" : "up", from + ((to - from) * step) / 10, y, target);
+      if (step < 10) wait(next, 50);
+      else done();
+    };
+    wait(next, 50);
+  };
+  const write = () => {
+    const field = [...document.querySelectorAll('textarea, input:not([type]), input[type="text"], input[type="search"], input[type="number"]')].find(visible);
+    if (!field) return false;
+    const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), "value")?.set;
+    setter ? setter.call(field, field.type === "number" ? "1" : "ためし") : (field.value = "ためし");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+    const enter = { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true };
+    field.dispatchEvent(new KeyboardEvent("keydown", enter));
+    field.dispatchEvent(new KeyboardEvent("keyup", enter));
+    const form = field.form;
+    const near = (form ?? field.parentElement)?.querySelectorAll('button, input[type="submit"], input[type="button"]') ?? [];
+    const button = [...near].find(visible);
+    if (button) press(button);
+    else if (form) form.requestSubmit?.();
+    return true;
   };
   post({ kind: "running" });
   wait(() => {
     const opened = look(), all = buttons();
+    last = mark();
     const first = all.find(({ name }) => /はじ|始|スタート|プレイ|遊|あそ|start|play/i.test(name)) ?? all[0];
-    const target = first?.one ?? document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+    const target = first?.one ?? at(innerWidth / 2, innerHeight / 2);
     if (target) press(target);
     const pressed = first ? first.name || "名前のないボタン" : target ? "画面のまん中" : undefined;
-    wait(() => post({ kind: "tried", opened, ...(pressed ? { pressed } : {}), after: look() }), 3000);
+    const steps = [
+      (go) => wait(() => (note(moves.pressed), go()), 1500),
+      (go) => swipe(() => wait(() => (note(moves.swiped), go()), 1000)),
+      (go) => {
+        tap(innerWidth * 0.25, innerHeight * 0.6);
+        wait(() => {
+          tap(innerWidth * 0.75, innerHeight * 0.6);
+          wait(() => (note(moves.tapped), go()), 1000);
+        }, 300);
+      },
+      (go) => (write() ? wait(() => (note(moves.wrote), go()), 1000) : go()),
+      (go) => wait(() => (note(moves.still), go()), 1500),
+      (go) => wait(() => (note(moves.still), go()), 1500),
+      (go) => wait(() => (note(moves.still), go()), 1500),
+    ];
+    const run = (index) => {
+      const step = steps[index];
+      if (!step) return post({ kind: "tried", opened, ...(pressed ? { pressed } : {}), after: look(), moments });
+      try {
+        step(() => run(index + 1));
+      } catch {
+        run(index + 1);
+      }
+    };
+    run(0);
   }, 1500);
 })`;
 

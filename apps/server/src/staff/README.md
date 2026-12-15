@@ -48,7 +48,9 @@
 `try_page {path}` は、サーバーでは動かさず、利用者が開いている画面に動かしてもらう。流れと上限は [docs/07-architecture.md](../../../../docs/07-architecture.md) の8の「作ったものを動かして確かめる」。
 
 - 呼ばれると、`staff_trials` に1行足す（`askTrial`。頼みの中の何回目か、返事の番号と呼び出しの順番、パス、そのときの版、期限）。結果か期限まで、ワーカーは頼みを進めない。1回の頼みで3回まで（`staffTrialLimit`）。
-- 画面は `staff.tried {runId, trial, report}` を送る（`keepTrial`）。待っている回だけが受け、社員に返す文（`trialResult`）をそのとき作って持つ。期限（`trialWaitMs`。既定20秒。`live:agent` は0）が過ぎれば `unseen` で進む。エラーも様子もない結果（途中で止まった）も `unseen`。
+- 画面は `staff.tried {runId, trial, report}` を送る（`keepTrial`）。待っている回だけが受け、社員に返す文（`trialResult`）をそのとき作って持つ。期限（`trialWaitMs`。既定40秒。`live:agent` は0、`--games` は120秒）が過ぎれば `unseen` で進む。エラーも様子もない結果（途中で止まった）も `unseen`。
+- 試しの枠は、押したあと触りながら約10秒見て、途中の様子（`moments`）を返す（T-122。`files.ts` の `driver` と `trialMoves`）。社員に返す文には、起きた順に1行ずつ入れ、止まって見えたことを `stillness` で添える。
+- 報告の前の確かめ（T-122。`index.ts` の `record`、`request.ts` の `checkedCalls`・`checkMessage`）：ページを書いたか直した頼みで、最初の報告では終えず、確かめの言葉を渡してもう1回だけ呼ぶ。言葉は記録に足さず、発言の記録から作る。`createStaff` の `checkBeforeReport: false` で入れない（`live:agent --games --before` だけが使う）。
 - 報告の中身は、作品の中のコードが作れる。形と大きさは `StaffTrialReport` で確かめ、社員には資料として渡す。
 - 利用者がアプリに書いたことが残っている作品では、ファイルにもとからある文字だけを社員に渡す（書いたことは渡さない。T-119）。
 - 写しの `log` に `trial`（何回目、パス、版、`running`・`tried`・`unseen`、エラーの数）を出す。エラーの文は出さない。
@@ -107,7 +109,7 @@
 
 ## 実AIでの試し（`live-agent.ts`、T-097）
 
-`live:agent` は、オーナーが了承したときだけ、実際の DeepInfra で社員を1回通す（`--run` がなければ通信しない）。使い方は [docs/setup/local.md](../../../../docs/setup/local.md) の「社員（AIエージェント）を実AIで通す」。
+`live:agent` は、オーナーが了承したときだけ、実際の DeepInfra で社員を1回通す（`--run` がなければ通信しない）。`--games` は10の頼みを順に通し、社員が動かすページを手元の Chrome で動かす（`trial-browser.ts`。T-122）。使い方は [docs/setup/local.md](../../../../docs/setup/local.md) の「社員（AIエージェント）を実AIで通す」。
 
 - メモリのDBと試験用の利用者で、`staff.ask` を HTTP で送り、生成の関門と社員の `workOne` を、頼みが `working` でなくなるまで回す（既定で10分まで）。答える人がいないので、社員が聞いたら待たずにおすすめで進める（`answerWaitMs: 0`。T-099）。動かす画面もないので、`try_page` は待たずに「確かめられなかった」で進める（`trialWaitMs: 0`。T-103）。
 - 関門の見積もりは1回0.01ドル、上限はこの流し全体で0.1ドル、予約は0E。社員の上限（呼び出し12回、0.05ドル）はそのまま。

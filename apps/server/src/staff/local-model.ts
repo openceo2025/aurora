@@ -1,7 +1,7 @@
 import { staffFileKind, type TextMessage, type TextPort, type TextRequest } from "@aurora/contracts";
 import { z } from "zod";
 import { questionTool, staffMarker, trialTool } from "./persona.ts";
-import { askHeading, cut } from "./request.ts";
+import { askHeading, checkHeading, cut } from "./request.ts";
 
 /** 発言の文（文の部品のときは空）。 */
 const textOf = (message: TextMessage | undefined) => (typeof message?.content === "string" ? message.content : "");
@@ -12,10 +12,14 @@ function askOf(input: TextRequest) {
   return text.slice(text.lastIndexOf(askHeading) + askHeading.length).trim() || "頼み";
 }
 
-/** 作業中に届いたひとこと（最初の発言より後ろの、利用者の発言の本文。T-099）。 */
+/** 報告の前の確かめ（T-122）の発言か。 */
+const isCheck = (message: TextMessage | undefined) =>
+  message?.role === "user" && textOf(message).startsWith(checkHeading);
+
+/** 作業中に届いたひとこと（最初の発言より後ろの、利用者の発言の本文。報告の前の確かめは除く。T-099）。 */
 function saidOf(input: TextRequest) {
   return input.messages
-    .filter(({ role }, index) => role === "user" && index > 0)
+    .filter((message, index) => message.role === "user" && index > 0 && !isCheck(message))
     .map((message) => {
       const text = textOf(message);
       return text.slice(text.indexOf("\n\n") + 2).trim();
@@ -366,6 +370,7 @@ export const isStaffRequest = (input: { system: string; tools?: readonly unknown
  * 書いて残せる小さなリストのアプリを（T-119）、1つの HTML で作る。
  * 続きの頼みでは、前に作った同じファイルを直す（一覧を見る → 読む → 直す → 報告する。T-101）。
  * 動くものは、報告の前に動かして確かめ、自分の入れた間違いでエラーが出たら、直してもう一度動かす（T-103）。
+ * 報告の前の確かめ（T-122）が届いたら、まだ動かしていないページがあれば動かし、なければ同じ報告を返す。
  * どの道具にも、いま何をするかの一言を添える。答えと、作業中に届いたひとことは、ファイルと報告に入れる（T-099）。
  * 何手目かは、依頼の中の社員の返事の数で決める。ほかの依頼は、次の部品にそのまま渡す。
  * delayMs は1回の呼び出しで待つ時間（ローカルの試用で、途中を見て、口を挟み、止められるように）。試験では待たない。
@@ -459,7 +464,13 @@ export function localStaffModel(next?: TextPort, costMicroUsd = 0, delayMs = 0):
           steps[done] = ["エラーが出たので、原因の1行を直します。", () => fixSlip(path)];
         }
       }
-      const step = steps[done];
+      // 報告の前の確かめ（T-122）には、まだ動かしていないページがあれば動かし、なければ同じ報告を返す。
+      const check = input.messages.at(-1);
+      const step: Step | undefined = isCheck(check)
+        ? textOf(check).includes("まだ動かしていないページ")
+          ? ["確かめの前に、もう一度動かします。", () => call(trialTool, { path })]
+          : undefined
+        : steps[done];
       if (step) {
         const [text, make] = step;
         yield { type: "done", text, usage, toolCalls: [{ id: `call_${done + 1}`, ...make() }] };

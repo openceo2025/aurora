@@ -27,7 +27,11 @@ import { ProviderRejected } from "../providers/errors.ts";
 import { failureOf, type Failure } from "../providers/failure.ts";
 import { createFakePorts } from "../providers/fakes.ts";
 import { createHousePorts, type HouseOptions } from "../providers/house.ts";
-import { createStaff } from "./index.ts";
+import { createStaff, localStaffModel, staffLimits } from "./index.ts";
+import { messagesFor } from "./records.ts";
+import { checkedCalls } from "./request.ts";
+import { openBrowserTrials, type TrialRunner } from "./trial-browser.ts";
+import { stillNotes } from "./trial.ts";
 
 /** 試しの頼み（既定）。文書を作り、読み直して直すことを含む。 */
 export const trialAsk = "港の朝市の案内を作ってください。書いたら読み直して、直すところを直してから報告してください。";
@@ -36,6 +40,23 @@ export const gameAsk =
   "スマホで遊べる、小さなゲームを1つ作ってください。できたら自分で読み直し、直すところを直してから報告してください。";
 
 const required = ["TEXT_HOUSE_API_KEY", "TEXT_HOUSE_MODEL"] as const;
+
+/**
+ * `--games` の10の頼み（T-122）。ゲームとアプリ。最初に届いたものが、そのまま遊べる・使えるかを見る。
+ * 1つ目は T-121 で魚が1ぴきしか出なかった頼み。
+ */
+export const gameAsks = [
+  "ねこが魚をつかまえる、小さなゲームを作って。指で遊べるようにして",
+  "落ちてくるブロックをよけるゲームを作って",
+  "タップでジャンプして、穴を飛びこえて進むゲームを作って",
+  "神経衰弱のカードゲームを作って。16枚で",
+  "1分間で、出てきたもぐらをたたくゲームを作って",
+  "指でボールをはじいて、ブロックをくずすゲームを作って",
+  "買い物リストのアプリを作って。書いたものは次に開いても残るように",
+  "毎日の水を飲んだ回数を数えるアプリを作って",
+  "3分と5分が選べる、キッチンタイマーを作って",
+  "今日の気分を絵文字で記録して、1週間ぶん見られるアプリを作って",
+] as const;
 
 export interface AgentTrialOptions {
   request?: HouseOptions["request"];
@@ -48,6 +69,16 @@ export interface AgentTrialOptions {
   fallback?: boolean;
   /** 文書の代わりに、小さなゲームを頼む（T-118）。 */
   game?: boolean;
+  /** 頼み（T-122）。省くと trialAsk か gameAsk。 */
+  ask?: string;
+  /** 社員が try_page を呼んだら、このページを本当に動かす（T-122）。省くと、待たずに「確かめられなかった」で進む。 */
+  trials?: TrialRunner;
+  /** 報告の前の確かめ（T-122）を入れるか。既定は入れる。 */
+  checkBeforeReport?: boolean;
+  /** 実AIの代わりに使う部品（--mock。外へ通信しない）。渡すと、鍵とモデルの設定は要らない。 */
+  text?: TextPort;
+  /** 全文と作ったものの名前（既定は agent-<時刻>）。 */
+  name?: string;
 }
 
 /** 呼び出しで起きた失敗。中身（指示・応答・URL・鍵）は入れない。 */
@@ -100,6 +131,10 @@ export interface AgentTrialSummary {
   /** 頼んでから、最初の返事が届くまで。 */
   firstReplyMs: number | null;
   totalMs: number;
+  /** 動かして確かめた回（T-122）。tried：様子が返った、errors：エラーが出た、still：止まって見えた。 */
+  trials: { asked: number; tried: number; errors: number; still: number };
+  /** 報告の前の確かめを渡したか（T-122）。 */
+  checked: boolean;
 }
 
 interface CallRecord {
@@ -179,34 +214,43 @@ function logLine(entry: StaffLogEntry) {
  * Aurora の側の審査はしない（T-095）。鍵、接続先、指示、応答の中身を、例外と出力に含めない。
  */
 export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialOptions = {}) {
-  const missing = required.filter((name) => !env[name]?.trim());
+  const missing = options.text ? [] : required.filter((name) => !env[name]?.trim());
   if (missing.length > 0) throw new Error(`必要な設定: ${missing.join(", ")}`);
-  const configured = env.TEXT_HOUSE_MODEL?.trim() ?? "";
+  const configured = options.text ? "mock" : (env.TEXT_HOUSE_MODEL?.trim() ?? "");
   const spare = env.TEXT_HOUSE_FALLBACK_MODEL?.trim() || undefined;
   if (options.fallback && !spare) throw new Error("必要な設定: TEXT_HOUSE_FALLBACK_MODEL");
   // --fallback では、控えのモデルを標準にして、切り替えずに1回試す。
   const model = options.fallback && spare ? spare : configured;
   const fallbackModel = options.fallback ? undefined : spare;
   const { request, now = () => new Date(), pollMs = 250, timeoutMs = 600_000 } = options;
-  const ask = options.game ? gameAsk : trialAsk;
+  const ask = options.ask ?? (options.game ? gameAsk : trialAsk);
+  const { trials, checkBeforeReport = true } = options;
 
   let fallbacks = 0;
-  const house = await createHousePorts({
-    apiKey: env.TEXT_HOUSE_API_KEY?.trim() ?? "",
-    model,
-    fallbackModel,
-    request,
-    onFallback: () => {
-      fallbacks += 1;
-    },
-  });
+  // 模擬の社員（--mock）では、提供元の部品を作らない（鍵と価格表が要らない）。
+  const text =
+    options.text ??
+    (
+      await createHousePorts({
+        apiKey: env.TEXT_HOUSE_API_KEY?.trim() ?? "",
+        model,
+        fallbackModel,
+        request,
+        onFallback: () => {
+          fallbacks += 1;
+        },
+      })
+    ).text;
   const refuse: Ports["text"]["premium"] = {
     stream() {
       throw new ProviderRejected(false);
     },
   };
   const record: CallRecord = { usage: [], ms: [], failures: [] };
-  const ports: Ports = { ...createFakePorts(), text: { house: watch(house.text, record), premium: refuse } };
+  const ports: Ports = {
+    ...createFakePorts(),
+    text: { house: watch(text, record), premium: refuse },
+  };
 
   // 要求ごとの記録は画面に出さない（失敗だけ出す）。
   const config = loadConfig({ NODE_ENV: "development", LOG_LEVEL: "error" });
@@ -249,15 +293,16 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
       // 長いファイルを書く1回が、既定の2分で切れないようにする。かかった時間は msByCall で見る（T-118）。
       leaseMs: 300_000,
     });
-    // 試しでは答える人も画面もないので、社員が聞いたら待たずにおすすめで進め（T-099）、
-    // 動かして確かめようとしたら待たずに「確かめられなかった」で進める（T-103）。
+    // 試しでは答える人がいないので、社員が聞いたら待たずにおすすめで進める（T-099）。
+    // 動かす部品がなければ、動かして確かめようとしたら待たずに「確かめられなかった」で進める（T-103）。
     const staff = createStaff({
       db,
       generation: gateway,
       storage: ports.storage,
       model,
       now,
-      limits: { answerWaitMs: 0, trialWaitMs: 0 },
+      limits: { answerWaitMs: 0, trialWaitMs: trials ? 120_000 : 0 },
+      checkBeforeReport,
     });
     const app = await buildApp({
       config,
@@ -292,10 +337,32 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
 
       const until = Date.now() + timeoutMs;
       let run = await current();
+      const handled = new Set<number>();
       while (run?.state === "working" && Date.now() <= until) {
         const worked = await gateway.workOne();
         const advanced = await staff.workOne();
-        if (!worked && !advanced) await new Promise((resolve) => setTimeout(resolve, pollMs));
+        // 動かすのを頼まれた回は、画面の代わりに動かして、結果を返す（T-122）。
+        const waiting = trials
+          ? run.log.find((entry) => entry.kind === "trial" && entry.state === "running" && !handled.has(entry.trial))
+          : undefined;
+        if (trials && waiting?.kind === "trial") {
+          handled.add(waiting.trial);
+          const [page] = await db.query<{ content: string }>(
+            "select content from staff_files where user_id = $1 and work_id = $2 and path = $3 and version = $4",
+            [user, workId, waiting.path, waiting.version],
+          );
+          const report = await trials(page?.content ?? "");
+          const tried = await app.inject({
+            method: "POST",
+            url: "/api/command",
+            headers,
+            payload: {
+              commandId: randomUUID(),
+              command: { type: "staff.tried", runId, trial: waiting.trial, report },
+            },
+          });
+          if (tried.statusCode !== 200) throw new Error(`動かした結果を渡せませんでした（${tried.statusCode}）。`);
+        } else if (!worked && !advanced) await new Promise((resolve) => setTimeout(resolve, pollMs));
         run = await current();
       }
       if (!run) throw new Error("頼みを読み直せませんでした。");
@@ -309,6 +376,18 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
             [user, runId],
           ),
         );
+      const trialRows = z
+        .array(z.object({ state: z.string(), errors: z.number().nullable(), result: z.string().nullable() }))
+        .parse(
+          await db.query(
+            "select state, errors, result from staff_trials where user_id = $1 and run_id = $2 order by trial",
+            [user, runId],
+          ),
+        );
+      const messages = await messagesFor(db, user, runId);
+      const madeCalls = messages.filter(({ role }) => role === "assistant").length;
+      // 最後の返事（報告）のあとに呼び出しはないので、それまでの呼び出しに確かめを渡したかを見る。
+      const checked = checkedCalls(messages).some((call) => call <= madeCalls);
       const tools: AgentTrialSummary["tools"] = {};
       for (const { tool, ok } of steps) {
         const entry = (tools[tool] ??= { ok: 0, failed: 0 });
@@ -359,12 +438,20 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
         failures: record.failures,
         firstReplyMs: record.firstReply === undefined ? null : Math.round(record.firstReply - started),
         totalMs,
+        trials: {
+          asked: trialRows.length,
+          tried: trialRows.filter(({ state }) => state === "tried").length,
+          errors: trialRows.filter(({ errors }) => (errors ?? 0) > 0).length,
+          still: trialRows.filter(({ result }) => Object.values(stillNotes).some((note) => result?.includes(note)))
+            .length,
+        },
+        checked,
       };
 
       const folder =
         options.folder ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../.data/evals");
       await mkdir(folder, { recursive: true });
-      const works = path.join(folder, `agent-${now().toISOString().replace(/[:.]/g, "-")}`);
+      const works = path.join(folder, options.name ?? `agent-${now().toISOString().replace(/[:.]/g, "-")}`);
       const file = `${works}.md`;
       await writeFile(
         file,
@@ -383,6 +470,18 @@ export async function runAgentTrial(env: NodeJS.ProcessEnv, options: AgentTrialO
               `${index + 1}. ${tool} ${touched ?? ""}${ok ? "" : `（失敗：${content}）`}`,
           ),
           ``,
+          `## 動かした結果（社員に返した文）`,
+          ``,
+          ...(trialRows.length === 0
+            ? ["（動かしていません）", ""]
+            : trialRows.flatMap(({ state, result }, index) => [
+                `### ${index + 1}回目（${state}）`,
+                ``,
+                "```text",
+                result ?? "（結果なし）",
+                "```",
+                ``,
+              ])),
           `## やりとり（起きた順）`,
           ``,
           ...run.log.map((entry) => `- ${logLine(entry).replace(/\s+/gu, " ")}`),
@@ -430,14 +529,141 @@ export function agentPassed(summary: AgentTrialSummary) {
   );
 }
 
+export interface GamesOptions extends AgentTrialOptions {
+  /** この票の前の働き方（途中の様子を渡さない、報告の前の確かめをしない）で頼む。 */
+  before?: boolean;
+  /** 全部で使ってよい原価（マイクロドル）。次の頼みが1回の上限まで使うと超えるなら、頼まない。 */
+  budgetMicroUsd?: number;
+  /** 頼む番号（1から）。省くと全部。 */
+  only?: readonly number[];
+  /** ページを動かす部品を開く（既定は手元の Chrome）。 */
+  openTrials?: () => Promise<{ run: TrialRunner; close: () => Promise<void> }>;
+}
+
+/** --games の1つの頼みの結果。中身（頼み・報告・ファイル）は入れない。 */
+export interface GameRow {
+  number: number;
+  state: string;
+  calls: number;
+  costMicroUsd: number;
+  trials: AgentTrialSummary["trials"];
+  checked: boolean;
+  totalMs: number;
+}
+
+/**
+ * 10の頼み（gameAsks）を、実AIの社員に順に頼む（T-122）。社員が動かすと、手元の Chrome で本当に動かす。
+ * 1つごとの全文と作ったものを `games-<時刻>/<番号>` に残し、表を `games-<時刻>/summary.md` に書く。
+ * 最初から遊べたかは、人が遊んで決める（ここでは決めない）。
+ */
+export async function runGames(env: NodeJS.ProcessEnv, options: GamesOptions = {}) {
+  const {
+    before = false,
+    budgetMicroUsd = 500_000,
+    only,
+    openTrials = openBrowserTrials,
+    now = () => new Date(),
+  } = options;
+  const base = options.folder ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../.data/evals");
+  const folder = path.join(base, `games-${now().toISOString().replace(/[:.]/g, "-")}${before ? "-before" : ""}`);
+  await mkdir(folder, { recursive: true });
+  const browser = await openTrials();
+  // 前の働き方では、途中の様子を渡さない（この票の前の画面と同じ形にする）。
+  const trials: TrialRunner = async (html) => {
+    const report = await browser.run(html);
+    if (!before || !report.screens) return report;
+    const { moments: _dropped, ...screens } = report.screens;
+    return { ...report, screens };
+  };
+  const rows: GameRow[] = [];
+  let spent = 0;
+  try {
+    for (const [index, ask] of gameAsks.entries()) {
+      const number = index + 1;
+      if (only && !only.includes(number)) continue;
+      if (spent + staffLimits.costMicroUsd > budgetMicroUsd) break;
+      const { summary } = await runAgentTrial(env, {
+        ...options,
+        ask,
+        trials,
+        checkBeforeReport: !before,
+        folder,
+        name: String(number).padStart(2, "0"),
+      });
+      spent += summary.costMicroUsd;
+      rows.push({
+        number,
+        state: summary.state,
+        calls: summary.calls,
+        costMicroUsd: summary.costMicroUsd,
+        trials: summary.trials,
+        checked: summary.checked,
+        totalMs: summary.totalMs,
+      });
+    }
+  } finally {
+    await browser.close();
+  }
+  const file = path.join(folder, "summary.md");
+  await writeFile(
+    file,
+    [
+      `# 10種類の頼み（${before ? "この票の前の働き方" : "T-122 の働き方"}）`,
+      ``,
+      `- 原価の合計：${spent}マイクロドル（上限 ${budgetMicroUsd}）`,
+      `- 最初から遊べたか：人が遊んで、下の表の「遊べた」に書く。`,
+      ``,
+      `| # | 頼み | 状態 | 呼び出し | 動かした | エラー | 止まって見えた | 確かめ | 秒 | 遊べた |`,
+      `|---|---|---|---|---|---|---|---|---|---|`,
+      ...rows.map(
+        (row) =>
+          `| ${row.number} | ${gameAsks[row.number - 1]} | ${row.state} | ${row.calls} | ${row.trials.tried}/${row.trials.asked} | ${row.trials.errors} | ${row.trials.still} | ${row.checked ? "あり" : "なし"} | ${Math.round(row.totalMs / 1000)} |  |`,
+      ),
+      ``,
+    ].join("\n"),
+    "utf8",
+  );
+  return { rows, spent, folder, file };
+}
+
+/** 引数の `--name=値` を読む。 */
+const value = (args: readonly string[], name: string) =>
+  args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+
 /** 命令の入口。終わりの符号（0：合格、1：不合格か実行しなかった）を返す。 */
-export async function main(args: readonly string[], env: NodeJS.ProcessEnv, options: AgentTrialOptions = {}) {
-  if (!args.includes("--run")) {
+export async function main(args: readonly string[], env: NodeJS.ProcessEnv, options: GamesOptions = {}) {
+  const mock = args.includes("--mock");
+  if (!args.includes("--run") && !mock) {
     console.error("オーナーが実接続を了承した場合のみ --run を指定してください。");
     return 1;
   }
+  // --mock は、実AIの代わりに模擬の社員を使う（外へ通信しない。手元の Chrome で動かすところを確かめる）。
+  const text = mock ? localStaffModel() : options.text;
+  if (args.includes("--games")) {
+    const budget = Number(value(args, "budget") ?? "0.5");
+    if (!Number.isFinite(budget) || budget <= 0) {
+      console.error("--budget は、ドルの正の数にしてください（例：--budget=0.3）。");
+      return 1;
+    }
+    const only = value(args, "only")
+      ?.split(",")
+      .map(Number)
+      .filter((n) => Number.isInteger(n) && n >= 1 && n <= gameAsks.length);
+    const { rows, spent, folder } = await runGames(env, {
+      ...options,
+      ...(text ? { text } : {}),
+      before: args.includes("--before"),
+      budgetMicroUsd: Math.round(budget * 1_000_000),
+      ...(only?.length ? { only } : {}),
+    });
+    console.log(JSON.stringify({ spentMicroUsd: spent, rows }, null, 2));
+    console.log(`全文と作ったもの: ${path.relative(process.cwd(), folder)}`);
+    const wanted = only?.length ? only.length : gameAsks.length;
+    return rows.length === wanted && rows.every(({ state }) => state === "done") ? 0 : 1;
+  }
   const { summary, file, works, unsaved } = await runAgentTrial(env, {
     ...options,
+    ...(text ? { text } : {}),
     fallback: args.includes("--fallback"),
     game: args.includes("--game"),
   });
@@ -454,7 +680,9 @@ if (import.meta.main) {
       process.exitCode = code;
     },
     (error: unknown) => {
-      const known = error instanceof Error && /^(必要な設定|命令が通り|写しを読め|頼みを読み直せ)/.test(error.message);
+      const known =
+        error instanceof Error &&
+        /^(必要な設定|命令が通り|写しを読め|頼みを読み直せ|動かした結果を)/.test(error.message);
       console.error(known ? error.message : "社員の頼みを通せませんでした。設定と価格表を確かめてください。");
       process.exitCode = 1;
     },

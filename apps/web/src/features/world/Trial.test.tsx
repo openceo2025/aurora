@@ -80,13 +80,27 @@ describe("動かして確かめる枠", () => {
     expect(frame()).toBeNull();
   });
 
+  it("触りながら見た途中の様子を、そのままサーバーへ渡す（T-122）", () => {
+    const { sent } = show();
+    const moments = [
+      { at: 3, did: "最初のボタンを押して待った", changed: true, text: "魚 1" },
+      { at: 9.5, did: "何もせず待った", changed: false, text: "魚 1" },
+    ];
+    post({ kind: "running" });
+    post({ kind: "tried", opened: look, pressed: "はじめる", after: look, moments });
+    const report = { errors: [], screens: { opened: look, pressed: "はじめる", after: look, moments } };
+    expect(sent).toEqual([{ type: "staff.tried", runId, trial: 1, report }]);
+  });
+
   it("動き始めたあと、様子が返らなければ、出たエラーだけを返す。動き始めなければ、何も返さない", () => {
     const { sent, update } = show();
     act(() => void vi.advanceTimersByTime(60_000));
     expect(sent).toEqual([]);
     post({ kind: "running" });
     post({ kind: "error", error });
-    act(() => void vi.advanceTimersByTime(10_000));
+    act(() => void vi.advanceTimersByTime(19_000));
+    expect(sent).toEqual([]);
+    act(() => void vi.advanceTimersByTime(1_000));
     expect(sent).toEqual([{ type: "staff.tried", runId, trial: 1, report: { errors: [error] } }]);
     update(run(2, "running", "stopped"));
     expect(frame()).toBeNull();

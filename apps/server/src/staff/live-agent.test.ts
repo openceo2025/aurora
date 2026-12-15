@@ -2,7 +2,8 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { agentPassed, gameAsk, main, reviewed, runAgentTrial, trialAsk } from "./live-agent.ts";
+import type { StaffTrialReport } from "@aurora/contracts";
+import { agentPassed, gameAsk, gameAsks, main, reviewed, runAgentTrial, trialAsk } from "./live-agent.ts";
 
 const glm = "zai-org/GLM-5.3-Flash";
 const deepseek = "deepseek-ai/DeepSeek-V4.1-Flash";
@@ -224,7 +225,9 @@ describe("社員の頼みを実AIの経路で通す（偽の DeepInfra）", { ti
     expect(text).toContain("（失敗：old_text がファイルの中に見つかりません。");
 
     const printed = said.mock.calls.map((call) => call.join(" ")).join("\n");
-    expect(printed).toContain('"thoughts": 3');
+    // 最初の報告は、報告の前の確かめ（T-122）で続いたので、考えていることに数える。
+    expect(printed).toContain('"thoughts": 4');
+    expect(JSON.stringify(bodies.at(-1)?.messages.at(-1))).toContain("報告の前の確かめ");
     expect(printed).toContain('"asked": true');
     expect(printed).toContain("作ったもの: ");
     expect(printed).not.toMatch(/星|遊び|fake-key|deepinfra\.com/);
@@ -318,5 +321,79 @@ describe("社員の頼みを実AIの経路で通す（偽の DeepInfra）", { ti
     expect(printed).toContain(`"standard": "${deepseek}"`);
     expect(printed).toContain(`"fallback": null`);
     expect(printed).not.toMatch(/朝市は土曜|fake-key/);
+  });
+
+  describe("--games（T-122）", () => {
+    const stuck: StaffTrialReport = {
+      errors: [],
+      screens: {
+        opened: { text: "星ひろい", buttons: ["はじめる"] },
+        pressed: "はじめる",
+        after: { text: "星 0", buttons: [] },
+        moments: [
+          { at: 3, did: "最初のボタンを押して待った", changed: true, text: "星 0" },
+          { at: 7, did: "何もせず待った", changed: false, text: "星 0" },
+        ],
+      },
+    };
+    /** 画面の代わり。動かされたページと、閉じたかを控える。 */
+    const fakeTrials = () => {
+      const pages: string[] = [];
+      let closed = false;
+      return {
+        pages,
+        closed: () => closed,
+        open: async () => ({
+          run: async (html: string) => (pages.push(html), stuck),
+          close: async () => void (closed = true),
+        }),
+      };
+    };
+
+    it("模擬の社員で、選んだ頼みを順に通し、動かした結果と確かめを数え、表を書く。外へ通信しない", async () => {
+      const trials = fakeTrials();
+      const request = vi.fn();
+      const said = vi.spyOn(console, "log").mockImplementation(() => {});
+      expect(
+        await main(["--mock", "--games", "--only=1,7"], {}, { folder, pollMs: 5, openTrials: trials.open, request }),
+      ).toBe(0);
+      expect(request).not.toHaveBeenCalled();
+      expect(trials.closed()).toBe(true);
+      expect(trials.pages).toHaveLength(2);
+      expect(trials.pages[0]).toContain("<canvas");
+      const [games] = await readdir(folder);
+      const names = await readdir(path.join(folder, games ?? ""));
+      expect(names.toSorted()).toEqual(["01", "01.md", "07", "07.md", "summary.md"]);
+      const summary = await readFile(path.join(folder, games ?? "", "summary.md"), "utf8");
+      expect(summary).toContain(`| 1 | ${gameAsks[0]} | done |`);
+      expect(summary).toContain(`| 7 | ${gameAsks[6]} | done |`);
+      expect(summary).toContain("| 1/1 | 0 | 1 | あり |");
+      const full = await readFile(path.join(folder, games ?? "", "01.md"), "utf8");
+      expect(full).toContain("最後に何もせず待った間、画面は止まっていました。");
+      const printed = said.mock.calls.map((call) => call.join(" ")).join("\n");
+      expect(printed).toContain('"checked": true');
+      expect(printed).not.toContain(gameAsks[0]);
+    });
+
+    it("--before では、途中の様子を渡さず、報告の前の確かめもしない。上限を超えそうなら、次の頼みをしない", async () => {
+      const trials = fakeTrials();
+      vi.spyOn(console, "log").mockImplementation(() => {});
+      expect(
+        await main(["--mock", "--games", "--before", "--only=1"], {}, { folder, pollMs: 5, openTrials: trials.open }),
+      ).toBe(0);
+      const [games] = await readdir(folder);
+      expect(games).toMatch(/-before$/u);
+      const full = await readFile(path.join(folder, games ?? "", "01.md"), "utf8");
+      expect(full).not.toContain("途中の様子");
+      expect(full).toContain("「はじめる」を押して、数秒あとの画面");
+      const summary = await readFile(path.join(folder, games ?? "", "summary.md"), "utf8");
+      expect(summary).toContain("| なし |");
+
+      // 1回の頼みの上限（0.05ドル）より少ない上限では、1つも頼まない。
+      expect(
+        await main(["--mock", "--games", "--budget=0.01"], {}, { folder, pollMs: 5, openTrials: fakeTrials().open }),
+      ).toBe(1);
+      expect(await main(["--games", "--budget=x", "--mock"], {}, { folder })).toBe(1);
+    });
   });
 });

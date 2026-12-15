@@ -19,7 +19,7 @@ import {
   type MessageRow,
   type RunRow,
 } from "./records.ts";
-import { cut, staffRequest } from "./request.ts";
+import { checkedCalls, cut, pagesOf, staffRequest } from "./request.ts";
 import { runTool, type ToolResult } from "./tools.ts";
 import { askTrial, unseenResult } from "./trial.ts";
 
@@ -50,7 +50,7 @@ export const staffLimits: StaffLimits = {
   costMicroUsd: 50_000,
   callEstimateMicroUsd: 5_000,
   answerWaitMs: 120_000,
-  trialWaitMs: 20_000,
+  trialWaitMs: 40_000,
 };
 
 /** 1回の返事の道具の呼び出しを、記録する数の上限（関門の依頼の形と同じ）。 */
@@ -75,6 +75,11 @@ export interface StaffOptions {
   /** 作品を街に出す（staff.release）のお祝いを付ける台帳。省くと、街に出す命令を受け付けない。 */
   ledger?: Pick<ReturnType<typeof createLedger>, "changeCoinsIn">;
   limits?: Partial<StaffLimits>;
+  /**
+   * ページを書いた頼みで、最初の報告の前に、確かめの1回を入れる（T-122）。既定は入れる。
+   * 入れない（false）のは、この票の前の働き方と比べるとき（live:agent --games --before）だけ。
+   */
+  checkBeforeReport?: boolean;
   now?: () => Date;
 }
 
@@ -122,6 +127,7 @@ export function createStaff({
   personas = async (_tx, _userId, companyId) => (companyId === "studio" ? persona : undefined),
   ledger,
   limits: overrides,
+  checkBeforeReport = true,
   now = () => new Date(),
 }: StaffOptions) {
   const limits: StaffLimits = { ...staffLimits, ...overrides };
@@ -349,7 +355,16 @@ export function createStaff({
               "select 1 from staff_messages where user_id = $1 and run_id = $2 and role = 'user' and for_call > $3 limit 1",
               [userId, runId, n],
             );
-      if (toolCalls.length > 0 || unheard) {
+      // ページを書いた頼みで初めて報告しようとしたら、終えずに、報告の前の確かめを渡す（T-122）。
+      // 確かめの言葉は記録に足さず、発言の記録から作る（requestMessages）。
+      const check =
+        toolCalls.length === 0 &&
+        !unheard &&
+        n < limits.calls &&
+        checkBeforeReport &&
+        pagesOf(messages).pages.length > 0 &&
+        checkedCalls(messages).length === 0;
+      if (toolCalls.length > 0 || unheard || check) {
         await tx.query("update staff_runs set updated_at = $3 where user_id = $1 and id = $2", [userId, runId, at]);
       } else {
         await tx.query(

@@ -78,8 +78,32 @@ export const StaffScreen = z.object({
 });
 export type StaffScreen = z.infer<typeof StaffScreen>;
 
-/** 開いてすぐの画面、押したもの、押して数秒見たあとの画面。 */
-const screens = { opened: StaffScreen, pressed: z.string().max(40).optional(), after: StaffScreen };
+/** 途中の様子の数の上限（T-122）。 */
+export const staffMomentLimit = 8;
+
+/**
+ * 触りながら見た、途中の様子の1つ（T-122）。at は開いてからの秒、did はそのときにしたこと、
+ * changed は前の様子から画面（文字・要素の位置・キャンバスの絵）が変わったか、text はそのときの画面の文字。
+ * did 以外は作品の中のコードが作れるので、参考の資料として扱う。
+ */
+export const StaffMoment = z.object({
+  at: z.number().min(0).max(60),
+  did: z.string().max(40),
+  changed: z.boolean(),
+  text: z.string().max(200),
+});
+export type StaffMoment = z.infer<typeof StaffMoment>;
+
+/**
+ * 開いてすぐの画面、押したもの、押して数秒見たあとの画面。moments は、押したあと触りながら見た途中の様子
+ * （T-122。古い画面は送らない）。
+ */
+const screens = {
+  opened: StaffScreen,
+  pressed: z.string().max(40).optional(),
+  after: StaffScreen,
+  moments: z.array(StaffMoment).max(staffMomentLimit).optional(),
+};
 
 /** 動かした結果。screens がなければ、動き始めたあと、画面の様子が返ってこなかった（重い処理で止まったなど）。 */
 export const StaffTrialReport = z.strictObject({
