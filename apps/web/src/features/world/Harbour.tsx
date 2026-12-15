@@ -23,6 +23,7 @@ import { greeting } from "./talk.ts";
 import { Open } from "./Open.tsx";
 import { Talk } from "./Talk.tsx";
 import { HiddenTrials } from "./Trial.tsx";
+import { WorkingButton, WorkingList, workingNow } from "./Working.tsx";
 import "./world.css";
 import "./workshop.css";
 import "./interior.css";
@@ -51,7 +52,8 @@ type Page =
   | "archive"
   | "square"
   | "pier"
-  | "talk";
+  | "talk"
+  | "working";
 const positions = [
   { label: "時計広場", x: 777, y: 568 },
   { label: "運河西通り", x: 269, y: 474 },
@@ -273,7 +275,9 @@ export default function Harbour({
     square: "時計広場",
     pier: "帆船桟橋",
     talk: company.agent + "と話す",
+    working: "働いている社員",
   };
+  const working = online ? workingNow(game.works, game.companies, online) : [];
   const talkItem = game.works.find((w) => w.id === talkWork);
   const busyWork = game.works.find((w) => w.company === company.id && w.id !== talkWork && online?.[w.id]?.working);
   const previousWork = talkWork === null ? game.works.filter((w) => w.company === company.id).at(-1) : undefined;
@@ -349,6 +353,7 @@ export default function Harbour({
           </div>
         </div>
         <div className="wm-top-right">
+          <WorkingButton entries={working} onOpen={() => open("working")} />
           <button
             className="wm-wallet"
             onClick={() => open("coins")}
@@ -505,6 +510,15 @@ export default function Harbour({
                 </a>
               </div>
             </div>
+          )}
+          {page === "working" && (
+            <WorkingList
+              entries={working}
+              onTalk={(id) => {
+                const work = game.works.find((w) => w.id === id);
+                if (work) talkAbout(work);
+              }}
+            />
           )}
           {page === "companies" && (
             <div className="wm-content">

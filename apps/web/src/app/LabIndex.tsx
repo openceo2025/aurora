@@ -27,6 +27,11 @@ export function LabIndex() {
         <li>
           <Link to="/lab/open">できたものを開く画面（/lab/open）</Link>
         </li>
+        <li>
+          <Link to="/lab/world?together=2">社員が同時に働く（2人）</Link>
+          {" · "}
+          <Link to="/lab/world?together=3">3人（上限）</Link>
+        </li>
       </ul>
       <p>
         <Link to="/">入口へ戻る</Link>

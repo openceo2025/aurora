@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useSearchParams } from "react-router";
 import { InteriorLab } from "./InteriorLab.tsx";
+import { TogetherLab } from "./TogetherLab.tsx";
 import { isInterior } from "./interiors.ts";
 import { playerAddress } from "@aurora/contracts";
 import { httpEntry, type EntryApi } from "../entry/api.ts";
@@ -23,6 +24,8 @@ export default function Island({ start = "town" }: { start?: "town" | "studio" }
   const [search] = useSearchParams();
   const id = search.get("interior");
   if ((pathname === "/" || pathname === "/lab/world") && isInterior(id)) return <InteriorLab key={id} id={id} />;
+  const together = Number(search.get("together"));
+  if (pathname === "/lab/world" && together > 0) return <TogetherLab key={together} count={together} />;
   // 試しの部屋は、いつも端末の港（サーバーなしで見られる）。
   if (pathname === "/lab/world") return <Voyage start={start} />;
   return <Gate start={start} />;

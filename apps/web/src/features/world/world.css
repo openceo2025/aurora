@@ -320,6 +320,15 @@
 .wm-settings {
   width: 41px;
 }
+.wm-working {
+  padding: 2px 10px;
+}
+/* 働いている社員の数が並ぶと狭いので、コインの字を省く（数と絵で分かる。読み上げは aria-label）。 */
+@media (max-width: 480px) {
+  .wm-top-right:has(.wm-working) .wm-wallet small {
+    display: none;
+  }
+}
 .wm-place {
   position: absolute;
   top: clamp(80px, 7.2vw, 94px);
