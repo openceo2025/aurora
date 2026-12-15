@@ -3,7 +3,7 @@ id: T-104
 title: 社員がそれぞれ、同時に働く
 model: opus
 wave: 8
-status: in_progress
+status: done
 deps: [T-122]
 owns: [apps/server/src/projects/story-runtime.ts, apps/server/src/projects/index.ts, apps/server/src/projects/work-at-once.test.ts, apps/server/src/projects/README.md, apps/server/src/gateway/**, apps/server/src/jobs/**, apps/server/src/staff/**, packages/contracts/src/staff.ts, apps/web/src/features/world/**, apps/web/src/lab/**, apps/web/src/app/LabIndex.tsx, docs/07-architecture.md]
 ---
@@ -118,7 +118,6 @@ owns: [apps/server/src/projects/story-runtime.ts, apps/server/src/projects/index
 
 残ったこと：
 
-- 出来上がりの条件の「`try:live` が前と同じに通る」は、まだ。オーナーが段1の確かめで `try:live`（元のフォルダの main）を使っているので、終わってから、この枝で通し、取り込む。
 - 実AIで2人を同時に働かせる確かめは、段2の終わりに `try:live` で行う。
 
 置いた仮定：
@@ -134,3 +133,18 @@ owns: [apps/server/src/projects/story-runtime.ts, apps/server/src/projects/index
 - `try:live` の1日の上限は、`live:agent` で使った額を数えない。同じ日に両方を使うと、合わせて0.5ドルをわずかに超えうる。
 
 外に出る操作：なし（この票では実AIを呼んでいない）。
+
+### 取り込みの前の確かめ（カエデ、Claude Opus 5.5、2026-12-15）
+
+オーナーの言葉「回答したよ。すすめて」（2026-12-15）と、票の決まり（段1の確かめの前でも、gate と `try:live` に影響がなければ取り込んでよい）にしたがって確かめた。オーナーが段1の確かめで使っている `try:live`（main、4310・5273）は止めずに、この枝を別の番号（`PORT=4410`、`WEB_PORT=5373`）で `try:live` として起こした。鍵は main の `.env` を `--env-file` で読み、作業フォルダには写していない。
+
+- main を取り込んで `corepack pnpm run gate`：通った。
+- `try:live`（実AI、新しいデータ、手元の Chrome 375×812・指の入力）で、頼む→遊ぶ→直してもらう：
+  - 頼む「ねこが魚をつかまえる、小さなゲームを作って。指で遊べるようにして」：67秒で終わった。書く→画面の見えない枠で動かす（エラー0）→直す→もう一度動かす→報告→報告の前の確かめ（T-122）→報告。
+  - 直してもらう「魚がもっと次々に落ちてくるようにして。とった数も見えるようにして」：49秒で終わった。読む→直す7回→動かす（エラー0）→報告。
+  - 遊ぶ：できたページを開いて「はじめる」を押し、魚を狙って押した。魚が次々に落ち、5匹とれて数が増え、30秒で「おわり！」と最高記録が出た。ページのエラーなし。
+  - 合計20回の呼び出し、0.0078ドル（約1円）。モデルは標準のまま。
+- 前（T-121・T-122）と同じ流れで通った。試しの枠は、話す画面を開いていなくても、街の画面の見えない枠で動いた。
+- 確かめに使ったサーバーと画面、Chrome は止めた。オーナーの段1の確かめ用のものは止めていない。
+
+外に出る操作（取り込みの前の確かめ）：実AI（DeepInfra）を20回、0.0078ドル使った（オーナーの了承：1日0.5ドルまで）。GitHub は使っていない（未ログイン）。
