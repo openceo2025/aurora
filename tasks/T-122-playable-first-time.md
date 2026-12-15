@@ -3,7 +3,7 @@ id: T-122
 title: 頼んだものが、最初からちゃんと遊べる
 model: opus
 wave: 7
-status: pending
+status: in_progress
 deps: [T-121]
 owns: [packages/contracts/src/staff.ts, apps/server/src/staff/**, apps/server/package.json, pnpm-lock.yaml, apps/web/src/features/world/Trial.tsx, apps/web/src/features/world/Trial.test.tsx, docs/07-architecture.md, docs/setup/local.md]
 ---
