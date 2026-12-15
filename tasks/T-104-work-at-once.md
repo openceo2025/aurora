@@ -5,7 +5,7 @@ model: opus
 wave: 8
 status: in_progress
 deps: [T-122]
-owns: [apps/server/src/projects/story-runtime.ts, apps/server/src/projects/README.md, apps/server/src/gateway/**, apps/server/src/jobs/**, apps/server/src/staff/**, packages/contracts/src/staff.ts, apps/web/src/features/world/**, apps/web/src/lab/**, docs/07-architecture.md]
+owns: [apps/server/src/projects/story-runtime.ts, apps/server/src/projects/index.ts, apps/server/src/projects/work-at-once.test.ts, apps/server/src/projects/README.md, apps/server/src/gateway/**, apps/server/src/jobs/**, apps/server/src/staff/**, packages/contracts/src/staff.ts, apps/web/src/features/world/**, apps/web/src/lab/**, docs/07-architecture.md]
 ---
 
 ## 目的

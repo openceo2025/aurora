@@ -33,6 +33,9 @@ export const staffReleaseKey = (workId: string) => `staff:${workId}:release`;
 /** 1回の頼みで、口を挟める回数（T-099）。 */
 export const staffSayLimit = 10;
 
+/** 利用者1人が同時に進められる頼みの数（T-104）。社員ごとには1つ。 */
+export const staffRunLimit = 3;
+
 /** 進めていない頼みへの、口を挟む・答える命令の断り。 */
 const finished = {
   ok: false as const,
@@ -80,6 +83,18 @@ export function staffCommands({
           ok: false,
           code: "busy",
           message: "社員はいま別の頼みを進めています。終わるか、止めてから頼んでください。",
+        };
+      }
+      // 利用者ごとの同時の数（T-104）。命令の受付は利用者ごとに順に通る（dispatch の錠）ので、数えてから足しても重ならない。
+      const [working] = await tx.query<{ count: number }>(
+        "select count(*)::int as count from staff_runs where user_id = $1 and state = 'working'",
+        [userId],
+      );
+      if ((working?.count ?? 0) >= staffRunLimit) {
+        return {
+          ok: false,
+          code: "locked",
+          message: `いまは${staffRunLimit}人まで同時に働けます。だれかの仕事が終わるか、止めてから頼んでください。`,
         };
       }
 

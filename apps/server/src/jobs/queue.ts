@@ -110,7 +110,13 @@ export function createJobQueue({ db, now, leaseMs, deadlineMs, concurrency }: Qu
                 select count(*) from generation_jobs active
                 where active.kind = j.kind and active.status = 'running' and active.lease_until > $1
               ) < ($2::jsonb ->> j.kind)::int)
-            order by (j.deadline <= $1) desc, j.available_at, j.id
+            -- 同じ利用者の呼び出しが走っていれば、ほかの利用者の待っている仕事を先に取る（T-104）。
+            order by (j.deadline <= $1) desc,
+              exists (
+                select from generation_jobs mine
+                where mine.user_id = j.user_id and mine.status = 'running' and mine.lease_until > $1
+              ),
+              j.available_at, j.id
             limit 1 for update of j skip locked
           )
           update generation_jobs set status = 'running', attempts = attempts + 1,

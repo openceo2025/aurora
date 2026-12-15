@@ -217,25 +217,77 @@ export async function buildStoryRuntime({
       .send(Buffer.from(bytes));
   });
 
-  let pending: Promise<unknown> | undefined;
-  const timer = setInterval(() => {
-    if (pending) return;
-    pending = projects
-      .workOne()
-      .then(async () => {
-        await harbour?.workOne();
-        await staff?.workOne();
-        await reviews.workOne();
-        await market.workOne();
-      })
-      .catch((err: unknown) => app.log.error({ err }, "制作処理に失敗しました"))
-      .finally(() => {
-        pending = undefined;
-      });
-  }, 150);
-  app.addHook("onClose", async () => {
-    clearInterval(timer);
-    await pending;
+  const workers = startWorkers({
+    generate: () => projects.generation.workOne(),
+    async step() {
+      await projects.stepOne();
+      await harbour?.workOne();
+      await staff?.workOne();
+      await reviews.workOne();
+      await market.workOne();
+    },
+    onError: (err) => app.log.error({ err }, "制作処理に失敗しました"),
   });
+  app.addHook("onClose", () => workers.close());
   return app;
+}
+
+/** 生成の関門の仕事を、同時に走らせる数。関門の待ち行列は、種類ごとの上限（文章は4）でも止める。 */
+export const generationLanes = 4;
+
+/**
+ * ワーカーを回す（T-104）。
+ * - 生成の関門の仕事（AIの呼び出し）は、返事が来るまで時間がかかるので、繰り返しの外で、`lanes` 本まで同時に走らせる。
+ *   1本は、取れる仕事がなくなるまで続けて取る。空きがあれば、1回の刻みで1本ずつ足す（暇なときの問い合わせは1回の刻みで1つ）。
+ * - 港・社員・市場・作品の手（`step`）は、呼び出しの終わりを待たずに、刻みごとに進める。
+ * - `close` は、刻みを止め、走っている呼び出しと手を全部待つ。
+ */
+export function startWorkers({
+  generate,
+  step,
+  onError,
+  lanes = generationLanes,
+  tickMs = 150,
+}: {
+  generate: () => Promise<boolean>;
+  step: () => Promise<unknown>;
+  onError: (err: unknown) => void;
+  lanes?: number;
+  tickMs?: number;
+}) {
+  let closing = false;
+  let stepping: Promise<unknown> | undefined;
+  const running = new Set<Promise<void>>();
+
+  function addLane() {
+    const lane: Promise<void> = (async () => {
+      while (!closing && (await generate()));
+    })()
+      .catch(onError)
+      .finally(() => running.delete(lane));
+    running.add(lane);
+  }
+
+  const timer = setInterval(() => {
+    if (closing) return;
+    if (running.size < lanes) addLane();
+    if (stepping) return;
+    stepping = step()
+      .catch(onError)
+      .finally(() => {
+        stepping = undefined;
+      });
+  }, tickMs);
+
+  return {
+    /** いま走っている呼び出しの本数。 */
+    get generating() {
+      return running.size;
+    },
+    async close() {
+      closing = true;
+      clearInterval(timer);
+      await Promise.all([stepping, ...running]);
+    },
+  };
 }

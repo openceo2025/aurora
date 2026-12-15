@@ -375,28 +375,34 @@ export function createProjects({
   }
 
   let lastAdvanced: string | undefined;
+  /** 作品を1つ、次の段へ進める（生成の関門の仕事は進めない）。進めたら true。 */
+  async function stepOne(): Promise<boolean> {
+    const active = await db.query<{ id: string }>(
+      "select id from projects where state in ('running','waiting_answer') order by started_at, id",
+    );
+    const after = active.findIndex(({ id }) => id === lastAdvanced) + 1;
+    for (const row of [...active.slice(after), ...active.slice(0, after)]) {
+      const next = await advance(ProjectId.parse(row.id));
+      if (typeof next === "object") {
+        await submit(next);
+        lastAdvanced = row.id;
+        return true;
+      }
+      if (next) {
+        lastAdvanced = row.id;
+        return true;
+      }
+    }
+    return false;
+  }
   return {
     generation: gateway,
     commands: projectCommands({ ledger, recipes, prices, isFirstSession, onRelease, publicWorkUrl }),
+    stepOne,
+    /** 生成の関門の仕事を1つ（返事が来るまで待つ）と、作品を1つ進める。試験と一度きりの道具が使う。 */
     async workOne(): Promise<boolean> {
       const generated = await gateway.workOne();
-      const active = await db.query<{ id: string }>(
-        "select id from projects where state in ('running','waiting_answer') order by started_at, id",
-      );
-      const after = active.findIndex(({ id }) => id === lastAdvanced) + 1;
-      for (const row of [...active.slice(after), ...active.slice(0, after)]) {
-        const next = await advance(ProjectId.parse(row.id));
-        if (typeof next === "object") {
-          await submit(next);
-          lastAdvanced = row.id;
-          return true;
-        }
-        if (next) {
-          lastAdvanced = row.id;
-          return true;
-        }
-      }
-      return generated;
+      return (await stepOne()) || generated;
     },
   };
 }

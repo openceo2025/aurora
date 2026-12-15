@@ -362,6 +362,44 @@ describe("生成の関門", () => {
     expect(await db.query("select attempts from generation_jobs where user_id = $1", [bob])).toEqual([{ attempts: 1 }]);
   });
 
+  it("同じ利用者の呼び出しが走っていれば、ほかの利用者の待っている仕事を先に取る（T-104）", async () => {
+    const finish = Promise.withResolvers<void>();
+    const ports = createFakePorts();
+    const fake = ports.text.house;
+    let entered = 0;
+    ports.text.house = {
+      async *stream(input, context) {
+        entered++;
+        await finish.promise;
+        yield* fake.stream(input, context);
+      },
+    };
+    const { gateway } = await setup(ports, {
+      concurrency: { text: 2, image: 1, music: 1, speech: 1, video: 1, moderation: 1 },
+    });
+    await gateway.submit(alice, "a1", text);
+    time += 1;
+    await gateway.submit(alice, "a2", text);
+    time += 1;
+    await gateway.submit(bob, "b1", text);
+    const first = gateway.workOne();
+    await vi.waitFor(() => expect(entered).toBe(1));
+    const second = gateway.workOne();
+    try {
+      await vi.waitFor(() => expect(entered).toBe(2));
+      expect((await gateway.get(alice, "a1"))?.status).toBe("running");
+      expect((await gateway.get(bob, "b1"))?.status).toBe("running");
+      expect((await gateway.get(alice, "a2"))?.status).toBe("queued");
+      // 上限（文章2）に届いているので、3つ目は取らない。
+      expect(await gateway.workOne()).toBe(false);
+    } finally {
+      finish.resolve();
+      await Promise.all([first, second]);
+    }
+    expect(await gateway.workOne()).toBe(true);
+    expect((await gateway.get(alice, "a2"))?.status).toBe("done");
+  });
+
   it("一時拒否の再試行は3回で止め、取り消しを1回記録する", async () => {
     const call = vi.fn();
     const { gateway, ledger } = await setup(
